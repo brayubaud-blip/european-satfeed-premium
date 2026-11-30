@@ -4935,3 +4935,80 @@ h1 span,.latest-row h2 span,.premium-content h2 span{
   .premium-section{padding:82px 20px !important}
   .premium-content h2{font-size:clamp(66px,18vw,100px) !important}
 }
+
+/* ===== SATFEED VISUAL POLISH v2 ===== */
+body{
+  color:#edf5ff !important;
+  background:
+    radial-gradient(900px 520px at 78% 8%,rgba(34,121,196,.20),transparent 65%),
+    radial-gradient(760px 500px at 8% 48%,rgba(223,255,0,.045),transparent 68%),
+    #081827 !important;
+}
+p,.hero-copy,.section-head>p,.latest-copy p,.feature p,.review-card p,.faq-answer,.giveaway-card p{
+  color:#b8c8d8 !important;
+  font-size:clamp(13px,1.05vw,16px) !important;
+  line-height:1.75 !important;
+}
+.header{
+  background:rgba(5,16,28,.72) !important;
+  border-bottom:1px solid rgba(133,194,238,.18) !important;
+}
+.hero{
+  min-height:760px !important;
+  background:
+    radial-gradient(700px 650px at 83% 45%,rgba(35,128,207,.30),transparent 68%),
+    radial-gradient(600px 500px at 12% 72%,rgba(223,255,0,.08),transparent 70%),
+    linear-gradient(135deg,#081827 0%,#0d2943 55%,#071421 100%) !important;
+}
+.hero-content{max-width:900px !important}
+h1{
+  font-size:clamp(70px,9vw,132px) !important;
+  line-height:.86 !important;
+  letter-spacing:-3px !important;
+}
+.hero-copy{max-width:650px !important;font-size:17px !important}
+.section{
+  background:
+    radial-gradient(700px 450px at 90% 15%,rgba(40,132,205,.10),transparent 70%),
+    #091a2b !important;
+}
+.section-head h2,.latest-row h2{
+  color:#f6f9fd !important;
+  font-size:clamp(58px,7vw,100px) !important;
+}
+.catalogue-sidebar,.archive-card,.review-card,.giveaway-card{
+  background:linear-gradient(145deg,rgba(13,38,61,.96),rgba(7,22,36,.98)) !important;
+  border-color:rgba(117,184,229,.22) !important;
+}
+.catalogue-sidebar{box-shadow:0 20px 70px rgba(0,0,0,.25) !important}
+.archive-card .cover{background:#102b43 !important}
+.card-info h3{font-size:clamp(18px,1.6vw,25px) !important}
+.card-info p{font-size:12px !important;color:#9fb4c8 !important}
+.feature{
+  min-height:280px !important;
+  background:rgba(8,25,41,.52) !important;
+}
+.feature h3{font-size:21px !important;color:#f5f8fc !important}
+.feature p{font-size:14px !important}
+.latest-section{
+  background:
+    radial-gradient(800px 550px at 76% 45%,rgba(32,126,204,.20),transparent 68%),
+    #081a2b !important;
+}
+.premium-section{
+  background:
+    radial-gradient(800px 600px at 72% 45%,rgba(33,130,210,.30),transparent 66%),
+    radial-gradient(500px 400px at 20% 30%,rgba(223,255,0,.08),transparent 68%),
+    #081827 !important;
+}
+.footer{background:#061421 !important}
+.giveaway-card{box-shadow:0 25px 80px rgba(0,0,0,.28) !important}
+.giveaway-card .participants-count,
+.giveaway-card .participant-count,
+#giveawayCount,#giveawayCountFooter{color:#dfff00 !important;font-size:28px !important;font-weight:800 !important}
+.giveaway-empty{color:#b4c6d8 !important}
+@media(max-width:760px){
+  h1{font-size:clamp(58px,17vw,92px) !important}
+  .hero-copy{font-size:15px !important}
+  p,.feature p,.latest-copy p{font-size:14px !important}
+}
