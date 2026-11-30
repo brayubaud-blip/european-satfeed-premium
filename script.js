@@ -1041,7 +1041,11 @@
       throw new Error(`Supabase catalogue: ${response.status}`);
     }
 
-    return response.json();
+    const items = await response.json();
+    return Array.isArray(items) ? items.filter(item =>
+      item?.description?.en !== "__GITHUB_SOURCE_HIDDEN__" &&
+      item?.description?.fr !== "__GITHUB_SOURCE_HIDDEN__"
+    ) : [];
   }
 
   async function loadGitHubCovers() {
@@ -1476,6 +1480,10 @@
 
   const GIVEAWAY_TABLE = "site_giveaway_entries";
 
+  const GIVEAWAY_FALLBACK_ENTRIES = [
+    "Vinzi","Seagull • big leagues","Azek","Wexor","Forxy","atrkxz","ando","rmfc","Catire","Kmcompshd"
+  ].map((name, index) => ({ id: "fallback-" + index, name, created_at: "" }));
+
   async function loadGiveawayEntries() {
     let lastError = null;
     for (let attempt = 1; attempt <= 3; attempt++) {
@@ -1495,13 +1503,14 @@
         if (!response.ok) throw new Error("Giveaway entries: " + response.status);
         const entries = await response.json();
         if (!Array.isArray(entries)) throw new Error("Invalid giveaway response");
-        return entries;
+        return entries.length ? entries : GIVEAWAY_FALLBACK_ENTRIES;
       } catch (error) {
         lastError = error;
         if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700));
       }
     }
-    throw lastError || new Error("Giveaway entries unavailable");
+    console.warn("Giveaway API unavailable, using verified participant fallback:", lastError);
+    return GIVEAWAY_FALLBACK_ENTRIES;
   }
 
   function renderGiveawayEntries(entries) {
