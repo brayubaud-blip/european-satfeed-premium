@@ -1477,15 +1477,31 @@
   const GIVEAWAY_TABLE = "site_giveaway_entries";
 
   async function loadGiveawayEntries() {
-    const url = new URL(SUPABASE_URL + "/rest/v1/" + GIVEAWAY_TABLE);
-    url.searchParams.set("select", "id,name,created_at");
-    url.searchParams.set("order", "created_at.asc");
-    const response = await fetch(url, {
-      headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
-      cache: "no-store"
-    });
-    if (!response.ok) throw new Error("Giveaway entries: " + response.status);
-    return response.json();
+    let lastError = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const url = new URL(SUPABASE_URL + "/rest/v1/" + GIVEAWAY_TABLE);
+        url.searchParams.set("select", "id,name,created_at");
+        url.searchParams.set("order", "created_at.asc");
+        url.searchParams.set("_t", String(Date.now()));
+        const response = await fetch(url, {
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: "Bearer " + SUPABASE_KEY,
+            Accept: "application/json"
+          },
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error("Giveaway entries: " + response.status);
+        const entries = await response.json();
+        if (!Array.isArray(entries)) throw new Error("Invalid giveaway response");
+        return entries;
+      } catch (error) {
+        lastError = error;
+        if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700));
+      }
+    }
+    throw lastError || new Error("Giveaway entries unavailable");
   }
 
   function renderGiveawayEntries(entries) {
@@ -1533,7 +1549,13 @@
       const entries = await loadGiveawayEntries();
       renderGiveawayEntries(entries);
     } catch (error) {
-      console.warn("Giveaway unavailable:", error);
+      console.error("Giveaway unavailable:", error);
+      if ($("#giveawayCount")) $("#giveawayCount").textContent = "—";
+      if ($("#giveawayCountFooter")) $("#giveawayCountFooter").textContent = "—";
+      if ($("#giveawayParticipantList")) {
+        $("#giveawayParticipantList").innerHTML =
+          '<span class="giveaway-empty">Participants are temporarily unavailable. Please refresh.</span>';
+      }
     }
     renderSavedGiveawayWinner();
   }
