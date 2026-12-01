@@ -5133,3 +5133,236 @@ h1{
   .catalogue-tools{grid-template-columns:1fr !important}
   .cover{height:220px !important}
 }
+
+
+/* ===== EUROPEAN SATFEED PREMIUM — VISUAL OVERHAUL ===== */
+:root{
+  --bg:#081b33;
+  --panel:#0d2b4d;
+  --panel2:#123b67;
+  --line:#2b5680;
+  --white:#f7fbff;
+  --muted:#a9bfd5;
+  --yellow:#f0ff2b;
+  --red:#ff4d5e;
+  --navy:#0a2b50;
+}
+body{
+  background:
+    radial-gradient(circle at 82% 8%,rgba(240,255,43,.08),transparent 25%),
+    radial-gradient(circle at 8% 38%,rgba(34,139,230,.16),transparent 30%),
+    linear-gradient(180deg,#071b32 0%,#0b2f57 45%,#071a31 100%);
+  color:var(--white);
+}
+.topline{
+  height:31px;
+  background:linear-gradient(90deg,#0b3766,#104b83,#0b3766);
+  color:#eaf3ff;
+  border-bottom:1px solid #3c72a4;
+}
+.topline .pulse{background:var(--yellow);box-shadow:0 0 10px rgba(240,255,43,.7)}
+.header{
+  height:88px;
+  background:rgba(7,25,47,.88);
+  border-bottom:1px solid #35638e;
+  backdrop-filter:blur(20px);
+}
+.brand-name{color:#b9d0e7}
+.brand-name b{color:#fff}
+.header nav a{color:#b3c9df}
+.header nav a:hover{color:var(--yellow)}
+.header-visitors{color:#9db7cf!important}
+.header-cta{
+  background:var(--yellow);
+  color:#071727;
+  border-radius:5px;
+  box-shadow:0 8px 26px rgba(240,255,43,.14);
+}
+.hero{
+  min-height:700px;
+  padding:112px 9% 55px;
+  background:
+    radial-gradient(circle at 74% 42%,rgba(29,125,214,.34),transparent 31%),
+    radial-gradient(circle at 87% 20%,rgba(240,255,43,.10),transparent 19%),
+    linear-gradient(135deg,#071b32 0%,#0b3763 58%,#071b32 100%);
+}
+.hero-grid{
+  background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);
+  opacity:.22;
+}
+.hero:after{border-color:rgba(240,255,43,.14);box-shadow:0 0 0 35px rgba(240,255,43,.025),0 0 0 90px rgba(34,139,230,.035)}
+.eyebrow{color:var(--yellow)}
+.eyebrow-line{background:var(--yellow)}
+h1{font-size:clamp(64px,8.5vw,116px);letter-spacing:-2px}
+.hero-copy{color:#c0d3e6;font-size:14px;line-height:1.75}
+.button-yellow{background:var(--yellow);box-shadow:0 10px 30px rgba(240,255,43,.12)}
+.button-ghost{border-color:#5c86ad;background:rgba(5,20,37,.28)}
+.hero-meta{color:#8eabc5}
+.ticker{
+  background:linear-gradient(90deg,#0b3766,#14538c,#0b3766);
+  color:#f2f7fc;
+  border-top:1px solid #3d6e99;
+  border-bottom:1px solid #3d6e99;
+}
+.ticker i{color:var(--yellow)}
+.section{
+  background:rgba(7,27,50,.72);
+}
+.section:nth-of-type(even){background:rgba(10,48,84,.58)}
+.section-head>p{color:#b4c9dc;font-size:13px;line-height:1.75}
+.catalogue-layout{gap:34px}
+.catalogue-sidebar{
+  background:linear-gradient(165deg,rgba(17,63,105,.95),rgba(7,29,53,.96));
+  border-color:#3a6b96;
+  box-shadow:0 18px 50px rgba(0,0,0,.18);
+}
+.catalogue-side-title{color:var(--yellow)}
+.catalogue-sidebar .filter{
+  color:#b8cce0;
+  border-radius:8px;
+}
+.catalogue-sidebar .filter:hover{background:rgba(240,255,43,.08);color:#fff}
+.catalogue-sidebar .filter.active{
+  background:var(--yellow);
+  color:#071727;
+  box-shadow:0 8px 24px rgba(240,255,43,.12);
+}
+.catalogue-sidebar .filter.active small{color:#071727}
+.catalogue-tools{margin-bottom:26px}
+.catalogue-search,.catalogue-tools select,.catalogue-refresh{
+  background:rgba(5,24,44,.68);
+  border-color:#39668e;
+}
+.catalogue-search input{color:#fff}
+.catalogue-search:focus-within{border-color:var(--yellow);box-shadow:0 0 0 3px rgba(240,255,43,.06)}
+.catalogue-refresh:hover:not(:disabled){background:#123d68;border-color:var(--yellow)}
+.archive-grid{gap:20px}
+.archive-card{
+  background:linear-gradient(155deg,#10385f,#08213c);
+  border-color:#315c83;
+  border-radius:12px;
+  box-shadow:0 12px 35px rgba(0,0,0,.16);
+}
+.archive-card:hover{
+  transform:translateY(-7px);
+  border-color:#7c9fbe;
+  box-shadow:0 20px 50px rgba(0,0,0,.28);
+}
+.cover{background:linear-gradient(145deg,#155087,#071d35)}
+.cover:after{background:linear-gradient(0deg,rgba(4,17,31,.84),transparent 62%)}
+.card-tag{background:var(--yellow);border-radius:3px}
+.card-info{padding:18px 17px 19px}
+.card-meta{color:#8eacc7}
+.card-info h3{font-size:21px;line-height:1.15}
+.card-info p{color:#a9bfd5;font-size:11.5px;line-height:1.6}
+.card-access-note{
+  color:var(--yellow)!important;
+  font-size:8px!important;
+  font-weight:900;
+  letter-spacing:1.5px;
+  margin-bottom:8px;
+}
+.cover-favorite{
+  background:#0b2947;
+  border-color:#3a6388;
+}
+.cover-favorite:hover{background:#123b64}
+.archive-bottom{border-color:#315a80;color:#8da9c2}
+.latest-section{
+  background:
+    radial-gradient(circle at 75% 30%,rgba(240,255,43,.07),transparent 24%),
+    linear-gradient(135deg,#0b3763,#09294a 60%,#071d36);
+  border-top:1px solid #315e87;
+  border-bottom:1px solid #315e87;
+}
+.latest-copy p{color:#b9cde0}
+.drop-bar{border-color:#4a7196;color:#b8cde0}
+.included-section{background:linear-gradient(180deg,#0a2e52,#071f3b)}
+.features{border-color:#3a668e}
+.feature{border-color:#3a668e}
+.feature-icon,.feature-no{color:var(--yellow)}
+.feature p{color:#a9c0d5;font-size:11px}
+.premium-section{
+  background:
+    radial-gradient(circle at 76% 48%,rgba(240,255,43,.10),transparent 19%),
+    linear-gradient(120deg,#0a3763 0%,#0c4c80 52%,#071d37 100%);
+  border-top:1px solid #4a789f;
+  border-bottom:1px solid #4a789f;
+}
+.premium-section:before{border-color:rgba(240,255,43,.14);box-shadow:0 0 0 55px rgba(240,255,43,.025),0 0 0 110px rgba(34,139,230,.04)}
+.premium-content>p{color:#c1d5e7;font-size:13px}
+.price strong{color:var(--yellow);text-shadow:0 0 25px rgba(240,255,43,.12)}
+.premium-aside{
+  border-color:#5d83a5;
+  background:rgba(5,23,42,.35);
+  box-shadow:0 20px 60px rgba(0,0,0,.18);
+}
+.faq-section{background:#071d35}
+details{border-color:#315b80}
+summary{color:#f5f9fd}
+details p{color:#a9bfd4;font-size:12px}
+.reviews-section{background:linear-gradient(180deg,#0a2e52,#08213c)}
+.reviews-milestone{
+  border-color:#41698d;
+  background:linear-gradient(135deg,rgba(17,67,108,.9),rgba(6,27,49,.92));
+}
+.reviews-progress{background:#234666}
+.review-card{
+  background:linear-gradient(155deg,#10385e,#08213c);
+  border-color:#345f85;
+}
+.review-card:hover{border-color:#9bb8d1}
+.review-card blockquote{color:#f0f6fc}
+.giveaway-section{
+  background:
+    radial-gradient(circle at 18% 30%,rgba(240,255,43,.10),transparent 24%),
+    linear-gradient(135deg,#082d50,#0d4778 55%,#071c34);
+}
+.giveaway-card{
+  background:linear-gradient(155deg,#103b65,#071f39);
+  border-color:#4b7195;
+  box-shadow:0 24px 70px rgba(0,0,0,.25);
+}
+.giveaway-participant-note,.giveaway-participants,.giveaway-result{
+  background:rgba(4,20,37,.72);
+  border-color:#345e83;
+}
+.giveaway-participant strong{color:#f5f9fd!important;font-size:12px!important}
+.giveaway-participant>span{color:#86a6c2}
+.giveaway-participants-head{border-color:#345e83;color:#9eb8ce}
+.giveaway-participant{border-color:rgba(255,255,255,.08)}
+.giveaway-empty{color:#8fa9bf}
+.footer{
+  background:#061a30;
+  border-color:#315a80;
+}
+.footer>p,.footer-links a{color:#a8bfd4}
+.footer-links a:hover{color:var(--yellow)}
+/* make the premium page feel designed, not like a stack of text boxes */
+.section-head h2,.latest-row h2,.premium-content h2,.giveaway-copy h2{letter-spacing:-2.2px}
+.section-head h2{font-size:clamp(52px,6.4vw,82px)}
+.latest-row h2{font-size:clamp(62px,8vw,108px)}
+.premium-content h2{font-size:clamp(70px,8.5vw,108px)}
+.giveaway-copy h2{font-size:clamp(62px,7.8vw,102px)}
+@media(max-width:900px){
+  .header{height:82px}
+  .archive-grid{gap:16px}
+}
+@media(max-width:650px){
+  .topline{background:#0b3766;color:#eaf3ff}
+  .header{height:68px;background:rgba(7,25,47,.95)}
+  .header nav{top:68px;background:#082642;border-color:#315d83}
+  .hero{padding:82px 6% 40px;min-height:0}
+  h1{font-size:clamp(54px,14vw,82px)}
+  .hero-copy{font-size:12px}
+  .section,.latest-section,.premium-section,.faq-section{padding:68px 6%}
+  .section-head h2{font-size:clamp(44px,12vw,66px)}
+  .archive-grid{gap:11px}
+  .archive-card{border-radius:9px}
+  .card-info{padding:11px 10px 13px}
+  .card-info h3{font-size:16px}
+  .card-info p{font-size:10px}
+  .catalogue-sidebar{background:linear-gradient(160deg,#103b65,#092442)}
+  .premium-section{background:linear-gradient(155deg,#0b3c68,#071d35)}
+  .giveaway-card{border-radius:12px}
+}
