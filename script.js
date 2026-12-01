@@ -117,7 +117,8 @@
     { id:"folders", icon:"folders", fr:"DOSSIERS", en:"FOLDERS", es:"CARPETAS", uk:"ПАПКИ", zh:"文件夹", ar:"مجلدات" },
     { id:"old", icon:"old", fr:"ANCIEN", en:"OLD", es:"CLÁSICO", uk:"АРХІВ", zh:"经典", ar:"قديم" },
     { id:"edits", icon:"edits", fr:"EDITS", en:"EDITS", es:"EDITS", uk:"ЕДІТИ", zh:"剪辑", ar:"تعديلات" },
-    { id:"collections", icon:"collections", fr:"COLLECTIONS", en:"COLLECTIONS", es:"COLECCIONES", uk:"КОЛЕКЦІЇ", zh:"收藏", ar:"مجموعات" }
+    { id:"collections", icon:"collections", fr:"COLLECTIONS", en:"COLLECTIONS", es:"COLECCIONES", uk:"КОЛЕКЦІЇ", zh:"收藏", ar:"مجموعات" },
+    { id:"favorites", icon:"favorites", fr:"FAVORIS", en:"FAVORITES", es:"FAVORITOS", uk:"ОБРАНЕ", zh:"收藏夹", ar:"المفضلة" }
   ];
 
   const translations = {
@@ -1159,17 +1160,18 @@
         const dateLabel = dateMatch
           ? `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`
           : "";
+        const archiveLabel = `SATFEED ${number}`;
 
         return {
           id: `github-${file.name}`,
           source: "github",
           title: {
-            fr: `Archive ${number}${dateLabel ? " · " + dateLabel : ""}`,
-            en: `Archive ${number}${dateLabel ? " · " + dateLabel : ""}`
+            fr: `${archiveLabel}${dateLabel ? " · " + dateLabel : ""}`,
+            en: `${archiveLabel}${dateLabel ? " · " + dateLabel : ""}`
           },
           description: {
-            fr: dateLabel ? `Cover football · ${dateLabel}` : "Cover football de l'archive",
-            en: dateLabel ? `Football cover · ${dateLabel}` : "Football archive cover"
+            fr: dateLabel ? `Cover football · ${dateLabel}` : "Cover football European Satfeed",
+            en: dateLabel ? `Football cover · ${dateLabel}` : "European Satfeed football cover"
           },
           category: "comps",
           image_url: file.download_url,
