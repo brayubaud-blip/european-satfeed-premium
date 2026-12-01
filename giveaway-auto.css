@@ -1,0 +1,54 @@
+/* GIVEAWAY AUTO DRAW — premium, compact, responsive */
+.giveaway-countdown{
+  margin:18px 0 20px;
+  padding:18px 18px 16px;
+  border:1px solid rgba(11,47,87,.14);
+  border-radius:18px;
+  background:
+    radial-gradient(circle at 85% 20%,rgba(240,255,43,.22),transparent 30%),
+    linear-gradient(145deg,#fff,#f3f8fc);
+  box-shadow:0 16px 38px rgba(11,47,87,.10),inset 0 1px 0 rgba(255,255,255,.9);
+  position:relative;
+  overflow:hidden;
+}
+.giveaway-countdown:after{
+  content:"";
+  position:absolute;left:0;top:0;width:42%;height:3px;
+  background:linear-gradient(90deg,#f0ff2b,#155486);
+}
+.giveaway-countdown-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.giveaway-countdown-kicker{font:800 9px/1 "DM Sans",sans-serif;letter-spacing:2px;color:#0b2f57}
+.giveaway-countdown-zone{font:700 8px/1 "DM Sans",sans-serif;letter-spacing:1.2px;color:#55718a}
+.giveaway-countdown-time{
+  margin:10px 0 3px;
+  font:900 clamp(38px,7vw,64px)/.92 "Barlow Condensed",sans-serif;
+  letter-spacing:2px;color:#0b2f57;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 7px 25px rgba(11,47,87,.12);
+}
+.giveaway-countdown-date{font:700 11px/1.35 "DM Sans",sans-serif;color:#31506a}
+.giveaway-countdown-local{margin-top:5px;font:500 9px/1.35 "DM Sans",sans-serif;color:#71869a}
+.giveaway-auto-note{
+  margin-top:12px;padding-top:10px;border-top:1px solid rgba(11,47,87,.1);
+  font:800 8px/1.4 "DM Sans",sans-serif;letter-spacing:1px;color:#155486
+}
+.giveaway-countdown.is-live{
+  border-color:rgba(240,255,43,.85);
+  box-shadow:0 18px 50px rgba(240,255,43,.16),0 0 0 3px rgba(240,255,43,.12);
+}
+.giveaway-countdown.is-live .giveaway-countdown-time{color:#155486}
+.giveaway-countdown.is-finished .giveaway-countdown-time{color:#0b2f57}
+.giveaway-countdown.is-finished .giveaway-auto-note{color:#237a4b}
+.giveaway-winner-live{
+  margin-top:12px;padding:14px 15px;border-radius:15px;
+  background:linear-gradient(135deg,#0b2f57,#155486);
+  color:#fff;box-shadow:0 16px 38px rgba(11,47,87,.18);
+}
+.giveaway-winner-live span{display:block;font:800 8px/1 "DM Sans",sans-serif;letter-spacing:2px;opacity:.7}
+.giveaway-winner-live strong{display:block;margin-top:5px;font:900 clamp(27px,6vw,48px)/.95 "Barlow Condensed",sans-serif;color:#f0ff2b;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .giveaway-countdown{padding:15px;margin:14px 0 16px;border-radius:15px}
+  .giveaway-countdown-time{font-size:44px}
+  .giveaway-countdown-date{font-size:10px}
+  .giveaway-auto-note{font-size:7px}
+}
