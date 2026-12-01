@@ -6,7 +6,7 @@
   const SUPABASE_KEY = "sb_publishable_MWi4yR-uw_TfrxJJrKdS1Q_783VTF6Z";
 
   const GITHUB_COVERS_URL =
-    "https://api.github.com/repos/brayubaud-blip/european-satfeed-premium/contents/covers?ref=main";
+    "https://api.github.com/repos/brayubaud-blip/european-satfeed-premium/contents/covers";
 
   const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -29,7 +29,7 @@
   document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   let activeFilter = "all";
   window.ESP_ACTIVE_CATALOGUE_FILTER = activeFilter;
-  const CATALOGUE_PAGE_SIZE = 12;
+  const CATALOGUE_PAGE_SIZE = 24;
   let cardsLimit = CATALOGUE_PAGE_SIZE;
   let catalogueItems = [];
   let loadingPromise = null;
@@ -773,7 +773,9 @@
       <button type="button" class="lightbox-close" aria-label="Close preview">×</button>
       <button type="button" class="lightbox-arrow lightbox-prev" aria-label="Previous cover">‹</button>
       <figure class="lightbox-figure">
-        <img class="lightbox-image" alt="">
+        <div class="lightbox-stage">
+          <img class="lightbox-image" alt="">
+        </div>
         <figcaption>
           <strong class="lightbox-title"></strong>
           <p class="lightbox-description"></p>
@@ -781,11 +783,69 @@
         </figcaption>
       </figure>
       <button type="button" class="lightbox-arrow lightbox-next" aria-label="Next cover">›</button>
+      <div class="lightbox-controls" aria-label="Image controls">
+        <button type="button" class="lightbox-zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" class="lightbox-zoom-reset" aria-label="Reset zoom">100%</button>
+        <button type="button" class="lightbox-zoom-in" aria-label="Zoom in">+</button>
+      </div>
     `;
     document.body.append(lightbox);
     lightbox.querySelector(".lightbox-close").addEventListener("click", closeLightbox);
     lightbox.querySelector(".lightbox-prev").addEventListener("click", () => stepLightbox(-1));
     lightbox.querySelector(".lightbox-next").addEventListener("click", () => stepLightbox(1));
+
+    let zoom = 1;
+    let panX = 0;
+    let panY = 0;
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    const stage = lightbox.querySelector(".lightbox-stage");
+
+    const applyZoom = next => {
+      zoom = Math.max(1, Math.min(4, Number(next.toFixed(2))));
+      if (zoom === 1) { panX = 0; panY = 0; }
+      const image = lightbox.querySelector(".lightbox-image");
+      if (image) {
+        image.style.transform = `translate3d(${panX}px,${panY}px,0) scale(${zoom})`;
+        image.style.cursor = zoom > 1 ? (dragging ? "grabbing" : "grab") : "zoom-in";
+      }
+      const reset = lightbox.querySelector(".lightbox-zoom-reset");
+      if (reset) reset.textContent = Math.round(zoom * 100) + "%";
+    };
+
+    const resetZoom = () => applyZoom(1);
+    lightbox.querySelector(".lightbox-zoom-in").addEventListener("click", () => applyZoom(zoom + .25));
+    lightbox.querySelector(".lightbox-zoom-out").addEventListener("click", () => applyZoom(zoom - .25));
+    lightbox.querySelector(".lightbox-zoom-reset").addEventListener("click", resetZoom);
+
+    stage.addEventListener("wheel", event => {
+      event.preventDefault();
+      applyZoom(zoom + (event.deltaY < 0 ? .15 : -.15));
+    }, {passive:false});
+
+    stage.addEventListener("pointerdown", event => {
+      if (zoom <= 1) return;
+      dragging = true;
+      dragStartX = event.clientX - panX;
+      dragStartY = event.clientY - panY;
+      stage.setPointerCapture?.(event.pointerId);
+      applyZoom(zoom);
+    });
+    stage.addEventListener("pointermove", event => {
+      if (!dragging || zoom <= 1) return;
+      panX = event.clientX - dragStartX;
+      panY = event.clientY - dragStartY;
+      applyZoom(zoom);
+    });
+    const stopDrag = () => {
+      dragging = false;
+      applyZoom(zoom);
+    };
+    stage.addEventListener("pointerup", stopDrag);
+    stage.addEventListener("pointercancel", stopDrag);
+
+    resetZoom();
     lightbox.addEventListener("click", event => {
       if (event.target === lightbox) closeLightbox();
     });
@@ -1065,19 +1125,27 @@
   }
 
   async function loadGitHubCovers() {
-    const response = await fetch(GITHUB_COVERS_URL, {
-      headers: { Accept: "application/vnd.github+json" },
-      cache: "no-store"
-    });
+    const allFiles = [];
+    for (let page = 1; page <= 10; page++) {
+      const url = new URL(GITHUB_COVERS_URL);
+      url.searchParams.set("ref", "main");
+      url.searchParams.set("per_page", "100");
+      url.searchParams.set("page", String(page));
 
-    if (!response.ok) {
-      throw new Error(`GitHub covers: ${response.status}`);
+      const response = await fetch(url.toString(), {
+        headers: { Accept: "application/vnd.github+json" },
+        cache: "no-store"
+      });
+
+      if (!response.ok) throw new Error(`GitHub covers: ${response.status}`);
+      const files = await response.json();
+      if (!Array.isArray(files) || !files.length) break;
+
+      allFiles.push(...files);
+      if (files.length < 100) break;
     }
 
-    const files = await response.json();
-    if (!Array.isArray(files)) return [];
-
-    return files
+    return allFiles
       .filter(file =>
         file.type === "file" &&
         /\.(jpg|jpeg|png|webp|gif)$/i.test(file.name)
@@ -1086,21 +1154,27 @@
         a.name.localeCompare(b.name, undefined, { numeric: true })
       )
       .map((file, index) => {
-        const number =
-          (file.name.match(/photo_(\d+)/i) || [])[1] || index + 1;
+        const number = (file.name.match(/photo_(\d+)/i) || [])[1] || index + 1;
+        const dateMatch = file.name.match(/@(\d{2})-(\d{2})-(\d{4})[ _](\d{2})-(\d{2})-(\d{2})/);
+        const dateLabel = dateMatch
+          ? `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`
+          : "";
 
         return {
           id: `github-${file.name}`,
           source: "github",
           title: {
-            fr: `COVER ${number}`,
-            en: `COVER ${number}`
+            fr: `Archive ${number}${dateLabel ? " · " + dateLabel : ""}`,
+            en: `Archive ${number}${dateLabel ? " · " + dateLabel : ""}`
           },
-          description: { fr: "", en: "" },
-          category: "unclassified",
+          description: {
+            fr: dateLabel ? `Cover football · ${dateLabel}` : "Cover football de l'archive",
+            en: dateLabel ? `Football cover · ${dateLabel}` : "Football archive cover"
+          },
+          category: "comps",
           image_url: file.download_url,
           published: true,
-          position: index,
+          position: 1000 + index,
           github_file: file.name
         };
       });
