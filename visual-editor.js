@@ -1095,8 +1095,9 @@
     const ocrStatus = $("#esp-cover-ocr-status");
     const runOcr = async () => {
       const selected = coverFileInput?.files?.[0];
-      if (!selected || !selected.type.startsWith("image/")) {
-        if (ocrStatus) ocrStatus.textContent = "Sélectionne d'abord une image.";
+      const source = selected && selected.type.startsWith("image/") ? selected : (!existingVideo ? existingUrl : "");
+      if (!source) {
+        if (ocrStatus) ocrStatus.textContent = "Sélectionne une image.";
         return;
       }
       if (ocrButton) ocrButton.disabled = true;
@@ -1392,12 +1393,14 @@
   }
 
   async function detectCoverTitleFromImage(file, statusElement) {
-    if (!file || !file.type.startsWith("image/")) return "";
+    const sourceIsImageFile = file && typeof file !== "string" && file.type?.startsWith("image/");
+    const source = file || "";
+    if (!source || (typeof source !== "string" && !sourceIsImageFile)) return "";
     try {
       if (statusElement) statusElement.textContent = "Détection automatique du titre sur la cover…";
       const worker = await ensureOcrWorker();
       const result = await worker.recognize(file);
-      const fallback = bulkTitleFromFilename(file.name);
+      const fallback = typeof source === "string" ? "Nouvelle cover" : bulkTitleFromFilename(source.name);
       const title = cleanOcrTitle(result?.data?.text, fallback);
       if (statusElement) statusElement.textContent = title && title !== fallback
         ? "✓ Titre détecté automatiquement — tu peux le modifier."
