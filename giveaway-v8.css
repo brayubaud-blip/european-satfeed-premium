@@ -1,0 +1,92 @@
+/* GIVEAWAY V8 — cleaner presentation */
+.giveaway-section{
+  background:
+    radial-gradient(circle at 12% 18%,rgba(240,255,43,.18),transparent 25rem),
+    radial-gradient(circle at 88% 72%,rgba(21,84,134,.12),transparent 30rem),
+    #f5f9fc!important;
+}
+.giveaway-shell{
+  width:min(1120px,100%)!important;
+  margin:0 auto!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1.02fr) minmax(360px,.98fr)!important;
+  gap:34px!important;
+  align-items:stretch!important;
+}
+.giveaway-copy{
+  padding:clamp(12px,2vw,28px) 0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+}
+.giveaway-copy h2{margin:12px 0 16px!important;font-size:clamp(42px,6vw,78px)!important;line-height:.88!important}
+.giveaway-copy>p{max-width:560px!important;color:#486277!important;line-height:1.6!important}
+.giveaway-rules{margin-top:22px!important;display:grid!important;gap:8px!important}
+.giveaway-rules>div{
+  display:grid!important;grid-template-columns:30px minmax(0,1fr)!important;gap:10px!important;
+  padding:11px 12px!important;border:1px solid rgba(11,47,87,.09)!important;
+  border-radius:12px!important;background:rgba(255,255,255,.76)!important;
+}
+.giveaway-rules b{color:#155486!important;font:900 11px/1 "Barlow Condensed",sans-serif!important}
+.giveaway-rules span{font-size:10px!important;color:#486277!important;line-height:1.4!important}
+.giveaway-card{
+  min-width:0!important;
+  padding:22px!important;
+  border-radius:24px!important;
+  background:linear-gradient(145deg,#0b2f57 0%,#123f69 58%,#0b2f57 100%)!important;
+  border:1px solid rgba(240,255,43,.28)!important;
+  box-shadow:0 28px 70px rgba(11,47,87,.22),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+.giveaway-card-top{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+  padding-bottom:14px!important;border-bottom:1px solid rgba(255,255,255,.12)!important;
+}
+.giveaway-card-top span{font-size:9px!important;letter-spacing:2px!important;color:rgba(255,255,255,.62)!important}
+.giveaway-card-top strong{
+  padding:7px 10px!important;border-radius:999px!important;
+  background:rgba(240,255,43,.12)!important;color:#f0ff2b!important;font-size:8px!important;letter-spacing:1px!important;
+}
+.giveaway-participant-note{
+  margin:15px 0!important;padding:12px!important;border-radius:14px!important;
+  background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.09)!important;
+}
+.giveaway-participant-note strong{font-size:9px!important;color:#fff!important}
+.giveaway-participant-note p{font-size:9px!important;line-height:1.45!important;color:rgba(255,255,255,.62)!important}
+.giveaway-participants{margin-top:15px!important}
+.giveaway-participants-head{display:flex!important;justify-content:space-between!important;align-items:center!important;margin-bottom:8px!important}
+.giveaway-participants-head span{font:800 9px/1 "DM Sans",sans-serif!important;letter-spacing:1.7px!important;color:rgba(255,255,255,.62)!important}
+.giveaway-participants-head strong{
+  min-width:30px!important;height:30px!important;display:grid!important;place-items:center!important;
+  border-radius:50%!important;background:#f0ff2b!important;color:#0b2f57!important;font:900 13px "Barlow Condensed",sans-serif!important;
+}
+.giveaway-participant-list{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;
+  max-height:330px!important;overflow:auto!important;padding-right:2px!important;
+}
+.giveaway-participant{
+  min-width:0!important;display:flex!important;align-items:center!important;gap:8px!important;
+  padding:9px 10px!important;border-radius:10px!important;
+  background:rgba(255,255,255,.075)!important;border:1px solid rgba(255,255,255,.08)!important;
+}
+.giveaway-participant>span{
+  flex:0 0 21px!important;width:21px!important;height:21px!important;display:grid!important;place-items:center!important;
+  border-radius:6px!important;background:rgba(240,255,43,.13)!important;color:#f0ff2b!important;font:800 8px "DM Sans",sans-serif!important;
+}
+.giveaway-participant strong{
+  min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  color:#fff!important;font:700 10px "DM Sans",sans-serif!important;
+}
+.giveaway-footer{margin-top:14px!important;padding-top:13px!important;border-top:1px solid rgba(255,255,255,.12)!important}
+.giveaway-footer .giveaway-draw{display:none!important}
+.giveaway-result{margin-top:10px!important}
+.giveaway-result .giveaway-winner-label{display:block!important;font-size:8px!important;letter-spacing:2px!important;color:#f0ff2b!important}
+.giveaway-result strong{display:block!important;margin-top:3px!important;color:#fff!important;font:900 28px "Barlow Condensed",sans-serif!important}
+@media(max-width:850px){
+  .giveaway-shell{grid-template-columns:1fr!important;gap:20px!important}
+  .giveaway-copy{padding:0!important}
+}
+@media(max-width:520px){
+  .giveaway-card{padding:15px!important;border-radius:18px!important}
+  .giveaway-participant-list{grid-template-columns:1fr!important}
+  .giveaway-copy h2{font-size:48px!important}
+}
