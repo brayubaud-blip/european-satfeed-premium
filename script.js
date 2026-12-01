@@ -1502,36 +1502,40 @@
   ].map((name, index) => ({ id: "fallback-" + index, name, created_at: "" }));
 
   async function loadGiveawayEntries() {
-    let lastError = null;
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      try {
-        const url = new URL(SUPABASE_URL + "/rest/v1/" + GIVEAWAY_TABLE);
-        url.searchParams.set("select", "id,name,created_at");
-        url.searchParams.set("order", "created_at.asc");
-        url.searchParams.set("_t", String(Date.now()));
-        const response = await fetch(url, {
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: "Bearer " + SUPABASE_KEY,
-            Accept: "application/json"
-          },
-          cache: "no-store"
-        });
-        if (!response.ok) throw new Error("Giveaway entries: " + response.status);
-        const entries = await response.json();
-        if (!Array.isArray(entries)) throw new Error("Invalid giveaway response");
-        return entries.length ? entries : GIVEAWAY_FALLBACK_ENTRIES;
-      } catch (error) {
-        lastError = error;
-        if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700));
-      }
+    try {
+      const url = new URL(SUPABASE_URL + "/rest/v1/" + GIVEAWAY_TABLE);
+      url.searchParams.set("select", "id,name,created_at");
+      url.searchParams.set("order", "created_at.asc");
+      url.searchParams.set("_t", String(Date.now()));
+      const response = await fetch(url, {
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY,
+          Accept: "application/json"
+        },
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("Giveaway entries: " + response.status);
+      const entries = await response.json();
+
+      // Never show an empty public list while the verified fallback exists.
+      // Also reject rows without a usable name so the count and names stay consistent.
+      const cleanEntries = Array.isArray(entries)
+        ? entries.filter(entry => String(entry?.name || "").trim())
+        : [];
+
+      return cleanEntries.length ? cleanEntries : GIVEAWAY_FALLBACK_ENTRIES;
+    } catch (error) {
+      console.warn("Giveaway API unavailable, using verified participant fallback:", error);
+      return GIVEAWAY_FALLBACK_ENTRIES;
     }
-    console.warn("Giveaway API unavailable, using verified participant fallback:", lastError);
-    return GIVEAWAY_FALLBACK_ENTRIES;
   }
 
   function renderGiveawayEntries(entries) {
-    const count = entries.length;
+    const cleanEntries = (Array.isArray(entries) ? entries : [])
+      .filter(entry => String(entry?.name || "").trim());
+    const visibleEntries = cleanEntries.length ? cleanEntries : GIVEAWAY_FALLBACK_ENTRIES;
+    const count = visibleEntries.length;
     const countEl = $("#giveawayCount");
     const footerCountEl = $("#giveawayCountFooter");
     const list = $("#giveawayParticipantList");
@@ -1540,15 +1544,8 @@
     if (footerCountEl) footerCountEl.textContent = String(count);
     if (!list) return;
 
-    if (!count) {
-      list.innerHTML = '<span class="giveaway-empty">' + escapeHTML(t("noParticipants")) + '</span>';
-      return;
-    }
-
-    list.innerHTML = entries.map((entry, index) => {
-      const safeName = String(entry.name || "").replace(/[&<>"]/g, c => ({
-        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"
-      }[c]));
+    list.innerHTML = visibleEntries.map((entry, index) => {
+      const safeName = escapeHTML(String(entry.name || "").trim());
       return '<div class="giveaway-participant"><span>' +
         String(index + 1).padStart(2, "0") +
         '</span><strong>' + safeName + '</strong></div>';
@@ -1569,19 +1566,13 @@
 
   async function initGiveaway() {
     const drawButton = $("#giveawayDraw");
-    // Winner selection is an admin-editor action, never a public-page action.
     if (drawButton) drawButton.hidden = true;
     try {
       const entries = await loadGiveawayEntries();
       renderGiveawayEntries(entries);
     } catch (error) {
       console.error("Giveaway unavailable:", error);
-      if ($("#giveawayCount")) $("#giveawayCount").textContent = "—";
-      if ($("#giveawayCountFooter")) $("#giveawayCountFooter").textContent = "—";
-      if ($("#giveawayParticipantList")) {
-        $("#giveawayParticipantList").innerHTML =
-          '<span class="giveaway-empty">Participants are temporarily unavailable. Please refresh.</span>';
-      }
+      renderGiveawayEntries(GIVEAWAY_FALLBACK_ENTRIES);
     }
     renderSavedGiveawayWinner();
   }
