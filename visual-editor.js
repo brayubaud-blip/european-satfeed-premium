@@ -277,7 +277,7 @@
 
           <div class="esp-panel" style="margin:16px 0;background:#101927">
             <h3>IMPORTER PLUSIEURS COVERS</h3>
-            <p class="esp-muted">Sélectionne 200 images ou plus en une seule fois. Les titres seront créés à partir des noms de fichiers.</p>
+            <p class="esp-muted">Sélectionne 200 images ou plus en une seule fois. Le robot lit automatiquement le texte des covers lors d'un ajout individuel. Pour les gros lots, le nom du fichier sert de secours ; tu peux ensuite modifier chaque cover et relancer DÉTECTER.</p>
             <label>Catégorie pour les covers importées</label>
             <select id="esp-bulk-category">
               ${categories.map(([id,label]) => `<option value="${id}" ${id === "edits" ? "selected" : ""}>${label}</option>`).join("")}
@@ -1006,7 +1006,7 @@
 
     showMenu(`
       <h3>${item ? "MODIFIER LE MÉDIA" : "AJOUTER AU CATALOGUE"}</h3>
-      <p class="esp-muted">Saisis le contenu en ${languageName}. La traduction française/anglaise est générée à l'enregistrement.</p>
+      <p class="esp-muted">Le titre peut être détecté depuis l'image. Tu choisis ensuite la catégorie manuellement. La traduction française/anglaise est générée à l'enregistrement.</p>
 
       <label>${item ? "Remplacer le média" : "Image ou vidéo"}</label>
       <input type="file" id="esp-cover-file" accept="${videoOnly ? "video/mp4,video/webm,video/quicktime,video/x-m4v" : "image/*,video/mp4,video/webm,video/quicktime,video/x-m4v"}" ${item || videoOnly ? "" : "multiple"}>
@@ -1014,10 +1014,11 @@
       ${item ? "" : '<p id="esp-cover-file-count" class="esp-muted">Tu peux sélectionner plusieurs images : une cover sera créée pour chaque fichier.</p>'}
       <div id="esp-cover-preview" class="esp-media-preview" aria-live="polite"></div>
 
-      <label>Titre (${currentLanguage.toUpperCase()})</label>
-      <input id="esp-cover-title" value="${escapeHTML(titleValue)}">
+      <label>Titre (LANG)</label>
+      <div class="esp-title-row"><input id="esp-cover-title" value="${escapeHTML(titleValue)}"><button class="esp-btn" type="button" id="esp-cover-ocr">DÉTECTER</button></div>
+      <p id="esp-cover-ocr-status" class="esp-muted">Le robot peut lire le texte imprimé sur la cover et proposer le titre. Tu gardes le contrôle.</p>
 
-      <label>Description (${currentLanguage.toUpperCase()})</label>
+      <label>Description (LANG)</label>
       <textarea id="esp-cover-description" rows="3">${escapeHTML(descriptionValue)}</textarea>
 
       <label>Catégorie</label>
@@ -1088,6 +1089,27 @@
       });
     } else if (coverFileInput) {
       coverFileInput.addEventListener("change", renderMediaPreview);
+    }
+
+    const ocrButton = $("#esp-cover-ocr");
+    const ocrStatus = $("#esp-cover-ocr-status");
+    const runOcr = async () => {
+      const selected = coverFileInput?.files?.[0];
+      if (!selected || !selected.type.startsWith("image/")) {
+        if (ocrStatus) ocrStatus.textContent = "Sélectionne d'abord une image.";
+        return;
+      }
+      if (ocrButton) ocrButton.disabled = true;
+      const detected = await detectCoverTitleFromImage(selected, ocrStatus);
+      if (detected && $("#esp-cover-title")) $("#esp-cover-title").value = detected;
+      if (ocrButton) ocrButton.disabled = false;
+    };
+    ocrButton?.addEventListener("click", runOcr);
+    if (!item && coverFileInput) {
+      coverFileInput.addEventListener("change", async () => {
+        const selected = coverFileInput.files?.[0];
+        if (selected && selected.type.startsWith("image/")) await runOcr();
+      });
     }
 
     if (item) {
@@ -1167,7 +1189,7 @@
             await recordUndo("Ajouter " + createdIds.length + " covers", {
               kind: "catalogue", action: "deleteIds", ids: createdIds
             });
-            await refreshAdminAndPublic();
+            await refreshAdminAndPublic(true);
             closeMenu();
             message(imported + " cover(s) ajoutée(s)." +
               (failures.length ? " " + failures.length + " fichier(s) en échec." : ""));
@@ -1255,7 +1277,7 @@
         }
 
         closeMenu();
-        await refreshAdminAndPublic();
+        await refreshAdminAndPublic(true);
         message("Média enregistré. Les versions française et anglaise sont prêtes.");
       } catch (error) {
         button.disabled = false;
@@ -1329,6 +1351,63 @@
     if (error) throw error;
 
     return db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+
+  // OCR TITLE DETECTOR — reads the text printed on an uploaded cover.
+  let ocrWorkerPromise = null;
+
+  async function ensureOcrWorker() {
+    if (window.Tesseract) {
+      if (!ocrWorkerPromise) ocrWorkerPromise = window.Tesseract.createWorker("eng");
+      return ocrWorkerPromise;
+    }
+    await new Promise((resolve, reject) => {
+      const existing = document.querySelector('script[data-esp-tesseract="true"]');
+      if (existing) {
+        existing.addEventListener("load", resolve, { once: true });
+        existing.addEventListener("error", reject, { once: true });
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+      script.dataset.espTesseract = "true";
+      script.onload = resolve;
+      script.onerror = () => reject(new Error("OCR indisponible"));
+      document.head.appendChild(script);
+    });
+    if (!window.Tesseract) throw new Error("OCR indisponible");
+    if (!ocrWorkerPromise) ocrWorkerPromise = window.Tesseract.createWorker("eng");
+    return ocrWorkerPromise;
+  }
+
+  function cleanOcrTitle(text, fallback) {
+    const lines = String(text || "")
+      .split(/\n+/)
+      .map(line => line.replace(/[^\p{L}\p{N}.'’+&:/\- ]/gu, " ").replace(/\s+/g, " ").trim())
+      .filter(line => /[A-Za-zÀ-ÿ]/.test(line) && line.length >= 4 && line.length <= 120);
+    if (!lines.length) return fallback;
+    const keywords = /\b(vs?|versus|comp|satfeed|folder|edit|ucl|league|fc|psg|barcelona|madrid|neymar|messi|mbappe|football)\b/i;
+    lines.sort((a,b) => (b.length + (keywords.test(b) ? 45 : 0)) - (a.length + (keywords.test(a) ? 45 : 0)));
+    return lines[0].replace(/^[-–—•|:]+|[-–—•|:]+$/g, "").trim() || fallback;
+  }
+
+  async function detectCoverTitleFromImage(file, statusElement) {
+    if (!file || !file.type.startsWith("image/")) return "";
+    try {
+      if (statusElement) statusElement.textContent = "Détection automatique du titre sur la cover…";
+      const worker = await ensureOcrWorker();
+      const result = await worker.recognize(file);
+      const fallback = bulkTitleFromFilename(file.name);
+      const title = cleanOcrTitle(result?.data?.text, fallback);
+      if (statusElement) statusElement.textContent = title && title !== fallback
+        ? "✓ Titre détecté automatiquement — tu peux le modifier."
+        : "Titre non détecté clairement — titre basé sur le fichier.";
+      return title;
+    } catch (error) {
+      console.warn("OCR cover title:", error);
+      if (statusElement) statusElement.textContent = "OCR indisponible — titre basé sur le fichier.";
+      return "";
+    }
   }
 
   function bulkTitleFromFilename(filename) {
@@ -1410,7 +1489,7 @@
           kind: "catalogue", action: "deleteIds", ids: createdIds
         });
       }
-      await refreshAdminAndPublic();
+      await refreshAdminAndPublic(true);
       const skipped = rejected ? " · Refusées (format ou taille) : " + rejected : "";
       status.textContent = "Terminé : " + imported + "/" + valid.length +
         " cover(s) importée(s)" + skipped + (failures.length ? " · Échecs : " + failures.length : "");
