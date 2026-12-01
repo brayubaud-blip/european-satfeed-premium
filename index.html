@@ -17,10 +17,13 @@
 
   <link rel="stylesheet" href="style.css?v=20261201-3">
   <link rel="stylesheet" href="layout-refinement.css?v=20261201-1">
-  <link rel="stylesheet" href="catalogue-premium.css?v=20261201-1">\n  <link rel="stylesheet" href="professional-v4.css?v=20261201-1">
+  <link rel="stylesheet" href="catalogue-premium.css?v=20261201-1">
+  <link rel="stylesheet" href="professional-v4.css?v=20261201-1">
   <link rel="stylesheet" href="clean-v5.css?v=20261201-1">
   <link rel="stylesheet" href="polish-v6.css?v=20261201-1">
-  <link rel="stylesheet" href="ux-v7.css?v=20261201-1">\n</head>
+  <link rel="stylesheet" href="ux-v7.css?v=20261201-1">
+  <link rel="stylesheet" href="giveaway-auto.css?v=20261201-1">
+</head>
 
 <body>
 
@@ -308,6 +311,17 @@
             <strong id="giveawayStatus" data-i18n="giveawayNotOpen">NOT OPEN YET</strong>
           </div>
 
+          <div class="giveaway-countdown" id="giveawayCountdown" aria-live="polite">
+            <div class="giveaway-countdown-top">
+              <span class="giveaway-countdown-kicker">DRAW COUNTDOWN</span>
+              <span class="giveaway-countdown-zone" id="giveawayCountdownZone">PARIS · FRANCE</span>
+            </div>
+            <div class="giveaway-countdown-time" id="giveawayCountdownTime">--:--:--</div>
+            <div class="giveaway-countdown-date" id="giveawayCountdownDate">Thursday, December 3 · 19:00 Paris time</div>
+            <div class="giveaway-countdown-local" id="giveawayCountdownLocal">Your local time will be shown automatically.</div>
+            <div class="giveaway-auto-note">THE DRAW IS AUTOMATIC — NO BUTTON NEEDED. BE ON THE SITE WHEN THE COUNTDOWN HITS ZERO.</div>
+          </div>
+
           <div class="giveaway-participant-note">
             <span class="giveaway-note-icon">✓</span>
             <div>
@@ -473,6 +487,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="catalogue.js"></script>
   <script src="script.js?v=20261201-7"></script>
+  <script src="giveaway-auto.js?v=20261201-1"></script>
   <script src="visual-editor.js?v=20261130-3"></script>
 
   <script src="ux-v7.js?v=20261201-1"></script>\n</body>
