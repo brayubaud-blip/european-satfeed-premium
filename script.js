@@ -184,11 +184,11 @@
       topline:"FOOTBALL CONTENT. BUILT FOR EDITORS.", navArchive:"Archive", navLatest:"Latest drops",
       navIncluded:"What's inside", navPremium:"Premium", navFaq:"FAQ", join:"JOIN PREMIUM ↗",
       eyebrow:"THE PREMIUM FOOTBALL ACCESS",
-      heroCopy:"Comps 50FPS, dossiers haute qualité, nouveaux drops et demandes — tout au même endroit.",
-      explore:"EXPLORE THE COLLECTION", preview:"FREE PREVIEW ↗",
-      heroMeta:"COMPS 50FPS · DOSSIERS HD · DROPS RAPIDES",
-      archiveEyebrow:"BROWSE THE LIBRARY", archiveTitle:"THE COLLECTION",
-      archiveDesc:"Parcours les derniers comps et dossiers. Ouvre une cover pour voir la collection et débloque la bibliothèque complète avec Premium.",
+      heroCopy:"50FPS comps, full-match folders, rare clips and fresh drops — built for editors who want more footage, faster.",
+      explore:"EXPLORE THE LIBRARY", preview:"FREE PREVIEW ↗",
+      heroMeta:"50FPS COMPS · HIGH-QUALITY FOLDERS · FAST DROPS",
+      archiveEyebrow:"BROWSE THE LIBRARY", archiveTitle:"THE SATFEED LIBRARY",
+      archiveDesc:"Explore selected comps and folders from the archive. Open a cover to preview the collection, then unlock the full library with Premium.",
       favorite:"Favorite", favorited:"Added to favorites", addCoverAdmin:"+ ADD A COVER",
       archiveFoot:"MORE COLLECTIONS ARE ADDED REGULARLY.",
       latestEyebrow:"FRESH FROM THE COLLECTION", latestTitle:"LATEST<br><span>DROPS</span>",
@@ -196,15 +196,15 @@
       followTelegram:"FOLLOW THE TELEGRAM CHANNEL ↗", dropText:"NEW CONTENT. SAME PASSION.",
       updating:"REGULARLY UPDATED", includedEyebrow:"THE PREMIUM EXPERIENCE",
       includedTitle:"WHAT YOU<br>GET",
-      includedDesc:"Dossiers propres, comps 50FPS, clips récents et système de demandes : tout ce qu’il faut pour monter.",
-      feature1Title:"HIGH-QUALITY FOLDERS", feature1Desc:"Des dossiers organisés avec du contenu haute qualité, prêts à être utilisés dans tes montages.",
-      feature2Title:"VIRAL FOOTBALL CLIPS", feature2Desc:"Des clips et moments football sélectionnés pour donner plus de choix et d’impact à tes edits.",
-      feature3Title:"FAST COMP DROPS", feature3Desc:"Des comps récents publiés rapidement pour que tu aies toujours du nouveau à travailler.",
-      feature4Title:"REQUESTS & MORE", feature4Desc:"Demande un joueur, un club, un match ou un dossier précis grâce au système de requests Premium.",
-      premiumEyebrow:"PREMIUM ACCESS",
-      premiumDesc:"Débloque toute la bibliothèque European Satfeed et récupère le contenu dont tu as réellement besoin pour tes edits.",
+      includedDesc:"Everything is built around editing: clean footage, 50FPS comps, full folders, fresh drops and direct requests.",
+      feature1Title:"HIGH-QUALITY FOLDERS", feature1Desc:"Full football folders packed with usable footage, organized so you can get straight to the edit.",
+      feature2Title:"RARE & VIRAL CLIPS", feature2Desc:"Hard-to-find moments, key scenes and viral clips ready to give your edits more options.",
+      feature3Title:"FAST COMP DROPS", feature3Desc:"Fresh 50FPS comps released regularly, so the library keeps moving instead of going stale.",
+      feature4Title:"REQUESTS & MORE", feature4Desc:"Need a player, match, club or specific folder? Send a request and get it added when possible.",
+      premiumEyebrow:"THE EDITOR'S FOOTBALL LIBRARY",
+      premiumDesc:"One Premium space for 50FPS comps, high-quality folders, rare footage, fresh drops and member requests.",
       oneTime:"/ ONE-TIME PAYMENT", getAccess:"GET PREMIUM ACCESS",
-      secureNote:"Un seul paiement. Suis les instructions après le checkout pour recevoir ton accès Premium.",
+      secureNote:"One payment. Premium access. Follow the checkout instructions and get straight into the private library.",
       faqEyebrow:"GOOD TO KNOW", faqDesc:"Les réponses essentielles avant de rejoindre Premium.",
       q1:"What is included in Premium access?",
       a1:"Access to the full folders, comps and content shared through the Premium channel, based on the available drops.",
@@ -1019,6 +1019,22 @@
     updateStatus(`${shown.length} / ${visible.length} ${t("itemsShown")}`);
   }
 
+  const STATIC_CATALOGUE_FALLBACK = [
+    {id:"static-paris-lyon",title:{en:"Paris vs Lyon 2026-27",fr:"Paris vs Lyon 2026-27"},description:{en:"Premium football folder",fr:"Dossier football Premium"},category:"folders",image_url:"https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1794158968016-e3716677-8ee3-408e-bda1-0445e08f70d4.png",published:true,position:3},
+    {id:"static-archive-01",title:{en:"SATFEED ARCHIVE 01",fr:"ARCHIVE SATFEED 01"},description:{en:"European Satfeed football footage",fr:"Footage football European Satfeed"},category:"comps",image_url:"https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1793647462260-b378e22f-7462-4093-9726-edbd694b7c51.jpg",published:true,position:11},
+    {id:"static-archive-02",title:{en:"SATFEED ARCHIVE 02",fr:"ARCHIVE SATFEED 02"},description:{en:"European Satfeed football footage",fr:"Footage football European Satfeed"},category:"comps",image_url:"https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1793647472487-3244fe0b-ee70-4148-b433-f5786bdd5e81.jpg",published:true,position:12},
+    {id:"static-archive-03",title:{en:"SATFEED ARCHIVE 03",fr:"ARCHIVE SATFEED 03"},description:{en:"European Satfeed football footage",fr:"Footage football European Satfeed"},category:"comps",image_url:"https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1793647505050-6f492462-a77f-44a8-8591-c19579154ef3.jpg",published:true,position:13},
+    {id:"static-archive-04",title:{en:"SATFEED ARCHIVE 04",fr:"ARCHIVE SATFEED 04"},description:{en:"European Satfeed football footage",fr:"Footage football European Satfeed"},category:"comps",image_url:"https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1793647797673-ff1aa8b7-783b-42fe-9da3-1ab8b1320ebf.jpg",published:true,position:14},
+    {id:"static-archive-05",title:{en:"SATFEED ARCHIVE 05",fr:"ARCHIVE SATFEED 05"},description:{en:"European Satfeed football footage",fr:"Footage football European Satfeed"},category:"comps",image_url:"https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1793648330146-18a423fb-d295-4e37-88ed-08ab3f48e247.jpg",published:true,position:15},
+    {id:"static-archive-06",title:{en:"SATFEED ARCHIVE 06",fr:"ARCHIVE SATFEED 06"},description:{en:"European Satfeed football footage",fr:"Footage football European Satfeed"},category:"comps",image_url:"https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1793648388904-3791e596-24f9-45ed-b1b9-70d2ec96337f.jpg",published:true,position:16},
+    {id:"static-archive-07",title:{en:"SATFEED ARCHIVE 07",fr:"ARCHIVE SATFEED 07"},description:{en:"European Satfeed football footage",fr:"Footage football European Satfeed"},category:"comps",image_url:"https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1793648404610-c1812500-7f80-4095-97c6-d58aa88fb5f2.jpg",published:true,position:17},
+    {id:"static-archive-08",title:{en:"SATFEED ARCHIVE 08",fr:"ARCHIVE SATFEED 08"},description:{en:"European Satfeed football footage",fr:"Footage football European Satfeed"},category:"comps",image_url:"https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1793648521677-65cbe7e3-f544-44b6-a8c9-f85d76b86306.jpg",published:true,position:18},
+    {id:"static-archive-09",title:{en:"SATFEED ARCHIVE 09",fr:"ARCHIVE SATFEED 09"},description:{en:"European Satfeed football footage",fr:"Footage football European Satfeed"},category:"comps",image_url:"https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1793648876249-b89485b8-cf87-4f84-882a-7150464a2d75.jpg",published:true,position:19},
+    {id:"static-archive-10",title:{en:"SATFEED ARCHIVE 10",fr:"ARCHIVE SATFEED 10"},description:{en:"European Satfeed football footage",fr:"Footage football European Satfeed"},category:"comps",image_url:"https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1793652513400-97bdda0e-719d-4bba-a850-35b85961788b.jpg",published:true,position:20},
+    {id:"static-archive-11",title:{en:"SATFEED ARCHIVE 11",fr:"ARCHIVE SATFEED 11"},description:{en:"European Satfeed football footage",fr:"Footage football European Satfeed"},category:"comps",image_url:"https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1793652589119-0e07a2c0-aedb-4602-b20b-de8348083e58.jpg",published:true,position:21},
+    {id:"static-archive-12",title:{en:"SATFEED ARCHIVE 12",fr:"ARCHIVE SATFEED 12"},description:{en:"European Satfeed football footage",fr:"Footage football European Satfeed"},category:"comps",image_url:"https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1793652652073-eb3ccc82-8e73-4bb1-b113-82b028915b6d.jpg",published:true,position:22}
+  ];
+
   async function loadSupabaseCatalogue() {
     const query = new URL(`${SUPABASE_URL}/rest/v1/catalogue`);
 
@@ -1337,8 +1353,9 @@
         loadGitHubCovers()
       ]);
 
-      const supabaseItems =
+      let supabaseItems =
         results[0].status === "fulfilled" ? results[0].value : [];
+      if (!supabaseItems.length) supabaseItems = STATIC_CATALOGUE_FALLBACK.slice();
 
       const githubItems =
         results[1].status === "fulfilled" ? results[1].value : [];
