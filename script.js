@@ -80,7 +80,8 @@
     button.classList.toggle("is-favorite", active);
     button.setAttribute("aria-pressed", String(active));
     button.setAttribute("aria-label", favoriteLabel(active));
-    button.querySelector(".favorite-label").textContent = favoriteLabel(active);
+    const label = button.querySelector(".favorite-label");
+    if (label) label.textContent = favoriteLabel(active);
     button.querySelector(".favorite-star").textContent = active ? "★" : "☆";
     if (!active && activeFilter === "favorites") {
       renderFilters();
@@ -117,6 +118,7 @@
     { id:"folders", icon:"folders", fr:"DOSSIERS", en:"FOLDERS", es:"CARPETAS", uk:"ПАПКИ", zh:"文件夹", ar:"مجلدات" },
     { id:"old", icon:"old", fr:"ANCIEN", en:"OLD", es:"CLÁSICO", uk:"АРХІВ", zh:"经典", ar:"قديم" },
     { id:"edits", icon:"edits", fr:"EDITS", en:"EDITS", es:"EDITS", uk:"ЕДІТИ", zh:"剪辑", ar:"تعديلات" },
+    { id:"runs", icon:"collections", fr:"RUNS", en:"RUNS", es:"RUNS", uk:"РАНИ", zh:"跑动", ar:"جري" },
     { id:"collections", icon:"collections", fr:"COLLECTIONS", en:"COLLECTIONS", es:"COLECCIONES", uk:"КОЛЕКЦІЇ", zh:"收藏", ar:"مجموعات" },
     { id:"favorites", icon:"favorites", fr:"FAVORIS", en:"FAVORITES", es:"FAVORITOS", uk:"ОБРАНЕ", zh:"收藏夹", ar:"المفضلة" }
   ];
