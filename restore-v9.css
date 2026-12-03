@@ -263,3 +263,182 @@ h2 .yellow,.yellow{color:var(--esp-yellow) !important}
   font-size:24px !important;
   margin-top:5px !important;
 }
+
+
+/* ===== FINAL CATALOGUE / BRAND CLEANUP ===== */
+
+/* No white eye-burning blocks anywhere in the public catalogue/FAQ. */
+.archive-section,
+.included-section,
+.faq-section{
+  background:
+    radial-gradient(800px 500px at 85% 12%,rgba(30,126,207,.14),transparent 68%),
+    linear-gradient(180deg,#071827 0%,#091e31 100%) !important;
+  color:#f4f8fc !important;
+}
+.archive-section .section-head h2,
+.included-section .section-head h2,
+.faq-section .section-head h2,
+.archive-section .section-head>p,
+.included-section .section-head>p,
+.faq-section .section-head>p{
+  color:#f4f8fc !important;
+}
+.archive-section .section-head>p,
+.included-section .section-head>p,
+.faq-section .section-head>p{color:#aebfd0 !important}
+
+/* Catalogue controls: dark, compact, no giant white containers. */
+.catalogue-layout{
+  grid-template-columns:205px minmax(0,1fr) !important;
+  gap:24px !important;
+}
+.catalogue-sidebar{
+  background:linear-gradient(155deg,#0d3154,#071d32) !important;
+  border:1px solid rgba(133,196,230,.22) !important;
+  box-shadow:0 18px 55px rgba(0,0,0,.24) !important;
+}
+.catalogue-side-title{color:#f0ff2b !important}
+.catalogue-sidebar .filter{
+  background:transparent !important;
+  color:#aebfd0 !important;
+}
+.catalogue-sidebar .filter.active{
+  background:#f0ff2b !important;
+  color:#071827 !important;
+}
+
+/* Search and refresh are one clean row. */
+.catalogue-tools{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) 165px !important;
+  gap:10px !important;
+  background:transparent !important;
+}
+.catalogue-search{
+  min-height:54px !important;
+  background:#071827 !important;
+  border:1px solid rgba(133,196,230,.24) !important;
+  box-shadow:none !important;
+}
+.catalogue-search input{
+  color:#f7fbff !important;
+}
+.catalogue-search input::placeholder{color:#7e96aa !important}
+.catalogue-refresh{
+  min-height:54px !important;
+  background:#0c3155 !important;
+  border:1px solid rgba(133,196,230,.25) !important;
+}
+
+/* Actual cover cards: show the images, not blue/white placeholder boxes. */
+.archive-grid{
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  gap:18px !important;
+  min-height:180px !important;
+}
+.archive-card{
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  background:#081d31 !important;
+  border:1px solid rgba(133,196,230,.22) !important;
+  border-radius:12px !important;
+  overflow:hidden !important;
+}
+.archive-card .cover{
+  background:#071827 !important;
+  aspect-ratio:3/4 !important;
+  height:auto !important;
+}
+.archive-card .cover img,
+.archive-card .cover video{
+  width:100% !important;
+  height:100% !important;
+  object-fit:cover !important;
+  display:block !important;
+}
+.archive-card .cover:after{
+  background:linear-gradient(0deg,rgba(3,12,22,.80),transparent 55%) !important;
+}
+.archive-card .card-info{
+  background:#081d31 !important;
+  padding:15px !important;
+}
+.archive-card .card-info h3{
+  color:#f7fbff !important;
+  font-size:19px !important;
+  line-height:1.15 !important;
+}
+.archive-card .card-info p{color:#9fb4c7 !important}
+.archive-card .card-meta{color:#7993a9 !important}
+
+/* Kill the ugly blue square/box around the logo. The image itself is the logo. */
+.brand-mark{
+  width:52px !important;
+  height:52px !important;
+  min-width:52px !important;
+  padding:0 !important;
+  margin:0 !important;
+  border:0 !important;
+  background:transparent !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  display:block !important;
+}
+.brand-mark .site-logo{
+  width:52px !important;
+  height:52px !important;
+  max-width:none !important;
+  max-height:none !important;
+  object-fit:cover !important;
+  border-radius:9px !important;
+  border:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.brand-mark::before,
+.brand-mark::after{content:none !important;display:none !important}
+
+/* Header: only the top logo remains. */
+.header .brand{gap:12px !important}
+.header .brand-name{color:#8fa9bd !important}
+.header .brand-name b{color:#f5f9fd !important}
+
+/* Footer no longer contains a second logo. */
+.footer{
+  grid-template-columns:1fr 1fr !important;
+  align-items:center !important;
+}
+.footer>p{
+  grid-column:1 !important;
+  text-align:left !important;
+}
+.footer-links{
+  grid-column:2 !important;
+  justify-content:flex-end !important;
+}
+.copyright{grid-column:1/-1 !important}
+
+@media(max-width:1050px){
+  .archive-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+}
+@media(max-width:760px){
+  .catalogue-layout{grid-template-columns:1fr !important}
+  .catalogue-tools{grid-template-columns:minmax(0,1fr) 130px !important}
+  .archive-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .brand-mark,.brand-mark .site-logo{width:44px !important;height:44px !important;min-width:44px !important}
+}
+@media(max-width:500px){
+  .catalogue-tools{grid-template-columns:1fr !important}
+  .archive-grid{grid-template-columns:1fr !important}
+  .footer{grid-template-columns:1fr !important}
+  .footer>p,.footer-links{grid-column:1 !important;justify-content:center !important;text-align:center !important}
+}
+
+/* If the catalogue has a temporary loading state, keep it readable on the dark surface. */
+.archive-status{
+  color:#aebfd0 !important;
+  min-height:22px !important;
+}
