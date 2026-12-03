@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="ux-v7.css?v=20261201-1">
   <link rel="stylesheet" href="giveaway-auto.css?v=20261201-1">
   <link rel="stylesheet" href="giveaway-v8.css?v=20261201-1">
-  <link rel="stylesheet" href="restore-v9.css?v=20261203-7">
+  <link rel="stylesheet" href="restore-v9.css?v=20261203-8">
 </head>
 
 <body class="esp-christmas-mode">
@@ -282,69 +282,27 @@
       </div>
     </section>
 
-    <!-- 30 BUYERS GIVEAWAY -->
+    <!-- COMPLETED GIVEAWAY + CHRISTMAS ANNOUNCEMENT -->
     <section class="section giveaway-section" id="giveaway">
       <div class="giveaway-shell">
         <div class="giveaway-copy">
-          <div class="eyebrow">
-            <span class="eyebrow-line"></span>
-            <span data-i18n="giveawayTitle">30 BUYERS MILESTONE</span>
-          </div>
-          <h2 data-i18n="giveawayPrize">ONE FREE<br><span class="yellow">PREMIUM ACCESS</span></h2>
-          <p data-i18n="giveawayCopy">The first giveaway is over. Congratulations to our winner! The next special draw is coming on 25 December.</p>
-
-          <div class="giveaway-rules">
-            <div><b>01</b><span data-i18n="giveawayRule1">Reply to the giveaway announcement in the channel with your name.</span></div>
-            <div><b>02</b><span data-i18n="giveawayRule2">Your name will be added to the participant list by the admin.</span></div>
-            <div><b>03</b><span data-i18n="giveawayRule3">Stay active on the site and wait for the draw.</span></div>
-          </div>
+          <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="giveawayTitle">THE FIRST DRAW IS COMPLETE</span></div>
+          <h2 data-i18n="giveawayPrize">ONE WINNER.<br><span class="yellow">ONE FREE PREMIUM.</span></h2>
+          <p data-i18n="giveawayCopy">Thank you to everyone who took part. Congratulations to our winner — the next chance to win is coming on 25 December.</p>
+          <a class="giveaway-main-link" href="https://t.me/EUROPEAN_PREM_TEASER" target="_blank" rel="noopener" data-i18n="pollPrompt">VOTE IN THE TEASER POLL ↗</a>
         </div>
-
-        <div class="giveaway-card">
-          <div class="giveaway-card-top">
-            <span data-i18n="giveawayLabel">GIVEAWAY</span>
-            <strong id="giveawayStatus" data-i18n="giveawayEnded">NOT OPEN YET</strong>
-          </div>
-
-          <div class="giveaway-ended-banner">
-            <span class="giveaway-ended-check" aria-hidden="true">✓</span>
-            <div><strong data-i18n="giveawayEnded">GIVEAWAY COMPLETED</strong><small data-i18n="giveawayEndedSub">THE WINNER HAS BEEN ANNOUNCED</small></div>
-          </div>
-          <div class="giveaway-participant-note">
-            <span class="giveaway-note-icon">✓</span>
-            <div>
-              <strong data-i18n="adminAdded">YOUR NAME IS ADDED BY THE ADMIN</strong>
-              <p data-i18n="adminAddedDesc">Reply to the giveaway message in the Telegram channel with your name. Once verified, it will appear here.</p>
-            </div>
-          </div>
-
-          <div class="giveaway-result" id="giveawayResult" aria-live="polite" hidden></div>
-
-          <div class="giveaway-next-card">
-            <span class="giveaway-next-kicker" data-i18n="christmasNext">NEXT GIVEAWAY · 25 DECEMBER 2026</span>
-            <strong data-i18n="christmasTitle">CHRISTMAS SPECIAL 🎄</strong>
-            <p data-i18n="christmasCopy">Another chance to win Premium access. Keep an eye on the channel for the announcement.</p>
-            <a href="https://t.me/EUROPEAN_PREM_TEASER" target="_blank" rel="noopener" data-i18n="pollPrompt">ANSWER THE POLL ON OUR TEASER ↗</a>
-          </div>
-
-          <div class="giveaway-participants">
-            <div class="giveaway-participants-head">
-              <span data-i18n="participants">PARTICIPANTS</span>
-              <strong id="giveawayCount">10</strong>
-            </div>
-            <div class="giveaway-participant-list" id="giveawayParticipantList">
-              <span class="giveaway-empty" data-i18n="noParticipants">No participants added yet.</span>
-            </div>
-          </div>
-
-          <div class="giveaway-footer">
-            <span><strong id="giveawayCountFooter">10</strong> <span data-i18n="participants">PARTICIPANTS</span></span>
-            <button type="button" id="giveawayDraw" class="giveaway-draw" data-i18n="drawWinner">DRAW WINNER</button>
+        <div class="giveaway-card giveaway-card-completed">
+          <div class="giveaway-card-top"><span data-i18n="giveawayLabel">PREVIOUS GIVEAWAY</span><strong id="giveawayStatus" data-i18n="giveawayEnded">COMPLETED</strong></div>
+          <div class="giveaway-result giveaway-result-final" id="giveawayResult" aria-live="polite"><span class="giveaway-winner-label" data-i18n="winner">WINNER</span><strong class="giveaway-winner-name">RMFC</strong><small class="giveaway-winner-date">DRAWN ON · 3 DECEMBER 2026 · PARIS</small></div>
+          <div class="giveaway-next-card giveaway-next-compact">
+            <div class="giveaway-next-date" data-i18n="christmasNext">UP NEXT · 25 DECEMBER 2026</div>
+            <strong data-i18n="christmasTitle">CHRISTMAS GIVEAWAY 🎄</strong>
+            <p data-i18n="christmasCopy">A new chance to win free Premium access. Join the teaser channel and take part in the poll.</p>
+            <a href="https://t.me/EUROPEAN_PREM_TEASER" target="_blank" rel="noopener" data-i18n="pollPrompt">VOTE IN THE TEASER POLL ↗</a>
           </div>
         </div>
       </div>
     </section>
-
     <!-- PREMIUM -->
     <section class="premium-section" id="premium">
       <div class="premium-noise"></div>
@@ -484,7 +442,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="catalogue.js"></script>
   <script src="catalogue-failsafe.js?v=20261203-1"></script>
-  <script src="script.js?v=20261203-8"></script>
+  <script src="script.js?v=20261203-9"></script>
   <script src="giveaway-auto.js?v=20261203-2"></script>
   <script src="visual-editor.js?v=20261130-3"></script>
 
