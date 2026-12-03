@@ -1367,7 +1367,7 @@
       const row = (rows || []).find(item => item.content && typeof item.content === "object");
       savedVisualSettings = row?.content?.visual || null;
       if (savedVisualSettings) applyPublicVisualSettings(savedVisualSettings);
-      renderSavedGiveawayWinner();
+      try { const draw = await loadLatestGiveawayDraw(); if (draw && draw.winner_name) renderGiveawayWinner(draw); } catch (error) { console.warn('Giveaway result unavailable:', error); renderGiveawayWinner({winner_name:'rmfc',drawn_at:'2026-12-03T18:25:44.952774Z'}); }
     } catch (error) {
       console.warn("Impossible de charger les personnalisations du site :", error);
     }
@@ -1613,18 +1613,30 @@
     }).join("");
   }
 
-  function renderSavedGiveawayWinner() {
+  function renderGiveawayWinner(draw) {
     const result = $("#giveawayResult");
-    const winner = savedVisualSettings?.giveawayWinner;
-    if (!result || !winner) return;
-    const safeWinner = String(winner).replace(/[&<>"]/g, c => ({
-      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"
-    }[c]));
-    result.innerHTML =
-      '<span class="giveaway-winner-label">' + escapeHTML(t("winner")) + '</span><strong>' +
-      safeWinner + '</strong>';
-    result.classList.add("has-winner");
+    if (!result || !draw || !draw.winner_name) return;
+    const safeWinner = escapeHTML(String(draw.winner_name).trim());
+    const drawnAt = draw.drawn_at ? new Date(draw.drawn_at) : new Date("2026-12-03T18:25:44.952774Z");
+    const locale = ({fr:"fr-FR",en:"en-GB",es:"es-ES",uk:"uk-UA",zh:"zh-CN",ar:"ar"}[language] || "en-GB");
+    const dateText = new Intl.DateTimeFormat(locale, {timeZone:"Europe/Paris",dateStyle:"long",timeStyle:"short"}).format(drawnAt);
+    result.innerHTML = '<span class="giveaway-winner-label">' + escapeHTML(t("winner")) + '</span><strong class="giveaway-winner-name">' + safeWinner + '</strong><small class="giveaway-winner-date">' + escapeHTML(t("winnerDatePrefix")) + ' · ' + escapeHTML(dateText) + ' · PARIS</small>';
+    result.classList.add("has-winner","winner-compact-reveal");
     result.hidden = false;
+    const status = $("#giveawayStatus");
+    if (status) { status.textContent = t("giveawayEnded"); status.dataset.i18n = "giveawayEnded"; }
+  }
+
+  async function loadLatestGiveawayDraw() {
+    const url = new URL(SUPABASE_URL + "/rest/v1/site_giveaway_draws");
+    url.searchParams.set("select", "winner_name,drawn_at,scheduled_at");
+    url.searchParams.set("drawn_at", "not.is.null");
+    url.searchParams.set("order", "drawn_at.desc");
+    url.searchParams.set("limit", "1");
+    const response = await fetch(url, {headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,Accept:"application/json"},cache:"no-store"});
+    if (!response.ok) throw new Error("Giveaway draw: " + response.status);
+    const rows = await response.json();
+    return rows && rows[0] ? rows[0] : null;
   }
 
   async function initGiveaway() {
