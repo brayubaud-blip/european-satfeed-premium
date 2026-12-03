@@ -1,0 +1,265 @@
+/* EUROPEAN SATFEED PREMIUM — RESTORE V9
+   Final visual correction layer. Keeps existing content and functionality,
+   restores the yellow/blue identity and removes the washed-out/boxed look. */
+
+:root{
+  --esp-blue:#0b2f57;
+  --esp-blue-deep:#061a30;
+  --esp-blue-mid:#123f70;
+  --esp-yellow:#f0ff2b;
+  --esp-red:#ef4350;
+  --esp-white:#f7fbff;
+  --esp-text:#10263d;
+  --esp-muted:#71859a;
+}
+
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(circle at 50% -10%,rgba(18,63,112,.18),transparent 38%),
+    linear-gradient(180deg,#071d35 0%,#0b2f57 34%,#edf4f8 65%,#071d35 100%) !important;
+  color:var(--esp-text) !important;
+}
+
+/* HEADER — clean, compact, readable */
+.header{
+  height:76px !important;
+  min-height:76px !important;
+  padding:0 clamp(20px,4vw,48px) !important;
+  background:rgba(6,26,48,.96) !important;
+  border-bottom:1px solid rgba(240,255,43,.16) !important;
+  box-shadow:0 12px 35px rgba(0,0,0,.24) !important;
+  backdrop-filter:blur(14px);
+}
+.brand{min-width:220px !important;gap:12px !important}
+.brand-mark{
+  width:48px !important;
+  height:48px !important;
+  min-width:48px !important;
+  border:1px solid rgba(240,255,43,.45) !important;
+  border-radius:11px !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+.site-logo{width:100% !important;height:100% !important;object-fit:cover !important}
+.brand-name{
+  color:#9fb5c9 !important;
+  font-size:9px !important;
+  letter-spacing:2px !important;
+  line-height:1.15 !important;
+}
+.brand-name b{
+  color:#fff !important;
+  font-size:11px !important;
+}
+.header nav{gap:25px !important}
+.header nav a{
+  color:#aebfd0 !important;
+  font-size:9px !important;
+  letter-spacing:1.25px !important;
+}
+.header nav a:hover{color:#fff !important}
+.header-visitors{
+  color:#a9bdcf !important;
+  background:rgba(255,255,255,.055) !important;
+  border-color:rgba(255,255,255,.16) !important;
+}
+.header-visitors strong{color:var(--esp-yellow) !important}
+.lang-picker-trigger{
+  color:#dce7f0 !important;
+  background:rgba(255,255,255,.055) !important;
+  border-color:rgba(255,255,255,.16) !important;
+}
+.header-cta{
+  background:var(--esp-yellow) !important;
+  color:#071522 !important;
+  border:0 !important;
+  box-shadow:0 10px 28px rgba(240,255,43,.14) !important;
+}
+
+/* TOP / HERO */
+.hero{
+  min-height:600px !important;
+  background:
+    radial-gradient(circle at 78% 40%,rgba(24,92,151,.65),transparent 31%),
+    radial-gradient(circle at 12% 80%,rgba(240,255,43,.07),transparent 28%),
+    linear-gradient(120deg,#061a30 0%,#0b2f57 58%,#071d35 100%) !important;
+}
+.hero-content{max-width:820px !important}
+.hero-copy{color:#c6d6e4 !important}
+.hero-meta{color:#91a9be !important}
+.hero h1 span{color:var(--esp-yellow) !important}
+
+/* ALL LIGHT SECTIONS — no dead pure-white background */
+.archive-section,
+.included-section,
+.faq-section{
+  background:
+    linear-gradient(180deg,#edf5f8 0%,#dfeaf1 100%) !important;
+}
+.archive-section .section-head h2,
+.included-section .section-head h2,
+.faq-section .section-head h2{color:#092541 !important}
+.archive-section .section-head>p,
+.included-section .section-head>p,
+.faq-section .section-head>p{color:#60778c !important}
+
+/* CATALOGUE — cards remain visible and premium */
+.catalogue-layout{gap:24px !important}
+.catalogue-sidebar{
+  background:rgba(255,255,255,.82) !important;
+  border-color:#c8d8e4 !important;
+  box-shadow:0 15px 40px rgba(7,29,53,.09) !important;
+}
+.catalogue-side-title{color:#496a84 !important}
+.catalogue-sidebar .filter{color:#4d667c !important}
+.catalogue-sidebar .filter.active{
+  background:var(--esp-blue) !important;
+  border-color:var(--esp-blue) !important;
+}
+.catalogue-tools{position:relative;z-index:3}
+.catalogue-search{
+  background:rgba(255,255,255,.92) !important;
+  border-color:#c7d7e3 !important;
+}
+.catalogue-refresh{
+  background:var(--esp-blue) !important;
+  border-color:var(--esp-blue) !important;
+}
+.archive-grid{
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:17px !important;
+}
+.archive-card{
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  background:#f8fbfd !important;
+  border:1px solid #c8d8e4 !important;
+  box-shadow:0 12px 32px rgba(7,29,53,.10) !important;
+}
+.archive-card:hover{
+  border-color:rgba(240,255,43,.72) !important;
+  box-shadow:0 20px 48px rgba(7,29,53,.16) !important;
+}
+.cover{background:#123f70 !important}
+.card-info{
+  background:#f8fbfd !important;
+  color:#10263d !important;
+}
+.card-info h3{color:#092541 !important}
+.card-info p{color:#61778b !important}
+.card-meta{color:#70869a !important}
+.cover-favorite{
+  background:#edf4f8 !important;
+  color:#426078 !important;
+  border-color:#c8d8e4 !important;
+}
+.archive-bottom{color:#6b8194 !important;border-color:#c4d5e0 !important}
+
+/* LATEST / PREMIUM / REVIEWS — restore brand rhythm */
+.latest-section{
+  background:
+    radial-gradient(circle at 75% 30%,rgba(32,101,166,.45),transparent 32%),
+    linear-gradient(135deg,#071d35,#0b2f57) !important;
+}
+.latest-copy p{color:#c5d5e2 !important}
+
+.reviews-section{
+  background:
+    radial-gradient(circle at 15% 20%,rgba(240,255,43,.06),transparent 28%),
+    linear-gradient(145deg,#061a30,#0b2f57) !important;
+}
+.review-card{background:rgba(255,255,255,.055) !important}
+
+.premium-section{
+  background:
+    radial-gradient(circle at 80% 42%,rgba(24,95,157,.55),transparent 30%),
+    linear-gradient(120deg,#061a30,#0b2f57 62%,#071d35) !important;
+}
+
+/* GIVEAWAY — keep the strong blue card, remove washed-out page */
+.giveaway-section{
+  background:
+    radial-gradient(circle at 12% 25%,rgba(240,255,43,.09),transparent 26%),
+    linear-gradient(135deg,#dfeaf1 0%,#edf5f8 55%,#d7e5ee 100%) !important;
+}
+.giveaway-copy h2{color:#082541 !important}
+.giveaway-copy>p{color:#587188 !important}
+.giveaway-rules{border-color:#c5d6e1 !important}
+.giveaway-rules>div{border-color:#cfdee7 !important}
+.giveaway-rules span{color:#5d7185 !important}
+.giveaway-card{
+  background:
+    radial-gradient(circle at 85% 12%,rgba(31,103,170,.42),transparent 35%),
+    linear-gradient(145deg,#071d35,#0b2f57 65%,#092846) !important;
+  border-color:rgba(240,255,43,.38) !important;
+}
+.giveaway-result{
+  color:#fff !important;
+  background:rgba(240,255,43,.08) !important;
+  border-color:rgba(240,255,43,.28) !important;
+}
+.giveaway-participant-list{
+  background:#092846 !important;
+}
+.giveaway-participant strong{
+  color:#fff !important;
+  visibility:visible !important;
+  opacity:1 !important;
+}
+
+/* REMOVE THE BIG BLUE LOGO SIDE BOX EFFECT */
+.brand-mark,
+.site-logo{
+  box-shadow:none !important;
+}
+.brand-mark::before,
+.brand-mark::after{display:none !important}
+
+/* TITLES / TEXT */
+.eyebrow{color:var(--esp-yellow) !important}
+.section .eyebrow-line{background:var(--esp-yellow) !important}
+h1,h2,.latest-row h2{letter-spacing:-.4px}
+h2 .yellow,.yellow{color:var(--esp-yellow) !important}
+
+/* FOOTER */
+.footer{
+  background:#061a30 !important;
+  border-color:#274663 !important;
+}
+
+/* MOBILE */
+@media(max-width:1050px){
+  .archive-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+}
+@media(max-width:760px){
+  .header{height:64px !important;min-height:64px !important}
+  .brand{min-width:0 !important}
+  .brand-mark{width:42px !important;height:42px !important;min-width:42px !important}
+  .brand-name{font-size:7px !important}
+  .brand-name b{font-size:8px !important}
+  .archive-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .archive-section,.included-section,.faq-section{background:#e5eff4 !important}
+}
+@media(max-width:430px){
+  .brand-name{display:none !important}
+  .brand-mark{width:38px !important;height:38px !important;min-width:38px !important}
+  .archive-grid{gap:9px !important}
+}
+
+/* Winner result must never be invisible */
+.giveaway-winner-label{
+  display:block !important;
+  color:var(--esp-yellow) !important;
+  font-size:8px !important;
+  font-weight:900 !important;
+  letter-spacing:2px !important;
+}
+.giveaway-result strong{
+  display:block !important;
+  color:#fff !important;
+  font-size:24px !important;
+  margin-top:5px !important;
+}
