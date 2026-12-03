@@ -1050,3 +1050,11 @@ h2 .yellow,.yellow{color:var(--esp-yellow) !important}
 .esp-christmas-mode .header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(65,157,103,.55),rgba(234,255,36,.45),rgba(184,57,68,.5),transparent);pointer-events:none}
 .esp-christmas-mode .hero{background-image:radial-gradient(circle at 12% 82%,rgba(45,133,85,.12),transparent 24%),radial-gradient(circle at 84% 22%,rgba(170,48,62,.13),transparent 27%),linear-gradient(120deg,#061a30 0%,#0b2f57 58%,#071d35 100%)!important}
 @media(max-width:760px){.giveaway-next-card{padding:12px}.giveaway-winner-name{font-size:20px!important}}
+
+/* Preserve the language switcher in the header across desktop and mobile layouts */
+.language-picker{display:flex!important;position:relative!important;align-items:center!important;flex:0 0 auto!important;visibility:visible!important;opacity:1!important;z-index:60!important}
+.lang-picker-trigger{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:76px!important;min-height:38px!important;color:#e5eff7!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(139,177,205,.24)!important;border-radius:999px!important;cursor:pointer!important}
+.language-menu{position:absolute!important;top:calc(100% + 10px)!important;right:0!important;left:auto!important;z-index:1000!important;min-width:190px!important;padding:8px!important;background:#09233a!important;border:1px solid rgba(139,177,205,.25)!important;border-radius:12px!important;box-shadow:0 18px 45px rgba(0,0,0,.4)!important}
+.language-menu[hidden]{display:none!important}
+.language-option{display:flex!important;width:100%!important;align-items:center!important;gap:10px!important;padding:10px!important;color:#e8f0f6!important;background:transparent!important;border:0!important;border-radius:7px!important;text-align:left!important}
+.language-option:hover,.language-option.active{background:rgba(234,255,36,.1)!important;color:#eaff24!important}
