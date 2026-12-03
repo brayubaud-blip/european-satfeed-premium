@@ -1011,7 +1011,6 @@ h2 .yellow,.yellow{color:var(--esp-yellow) !important}
 /* Giveaway animation is only allowed inside the Giveaway section. */
 #giveaway .giveaway-result,#giveaway .giveaway-winner-live{animation:none}
 #giveaway .giveaway-result.has-winner{display:flex}
-body:not(:has(#giveaway:hover)) .giveaway-winner-live{animation:none!important}
 @media(max-width:760px){
  .archive-section .catalogue-layout{grid-template-columns:1fr!important}
  .archive-section .catalogue-sidebar{position:static!important}
