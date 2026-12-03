@@ -603,13 +603,19 @@
       requestInFlight = true;
       try {
         const count = await requestDailyVisitorCount(trackThisBrowser);
-        display.textContent = Math.round(count).toLocaleString(
+        const formattedCount = Math.round(count).toLocaleString(
           document.documentElement.lang || "en"
         );
+        display.textContent = formattedCount;
+        const footerDisplay = $("#footerTodayVisitorCount");
+        if (footerDisplay) footerDisplay.textContent = formattedCount;
         display.dataset.ready = "true";
+        if (footerDisplay) footerDisplay.dataset.ready = "true";
       } catch (error) {
         // Keep the small placeholder until the Supabase SQL setup is completed.
         if (!display.dataset.ready) display.textContent = "—";
+        const footerDisplay = $("#footerTodayVisitorCount");
+        if (footerDisplay && !footerDisplay.dataset.ready) footerDisplay.textContent = "—";
         if (firstRequest) console.warn("Daily visitor counter is not configured yet:", error);
       } finally {
         firstRequest = false;
