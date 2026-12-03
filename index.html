@@ -24,10 +24,10 @@
   <link rel="stylesheet" href="ux-v7.css?v=20261201-1">
   <link rel="stylesheet" href="giveaway-auto.css?v=20261201-1">
   <link rel="stylesheet" href="giveaway-v8.css?v=20261201-1">
-  <link rel="stylesheet" href="restore-v9.css?v=20261203-5">
+  <link rel="stylesheet" href="restore-v9.css?v=20261203-6">
 </head>
 
-<body>
+<body class="esp-christmas-mode">
 
   <header class="header">
     <a class="brand" href="#home" aria-label="European Satfeed Premium home">
@@ -291,7 +291,7 @@
             <span data-i18n="giveawayTitle">30 BUYERS MILESTONE</span>
           </div>
           <h2 data-i18n="giveawayPrize">ONE FREE<br><span class="yellow">PREMIUM ACCESS</span></h2>
-          <p>When European Satfeed reaches 30 buyers, one active person from the channel will win free Premium access.</p>
+          <p data-i18n="giveawayCopy">The first giveaway is over. Congratulations to our winner! The next special draw is coming on 25 December.</p>
 
           <div class="giveaway-rules">
             <div><b>01</b><span data-i18n="giveawayRule1">Reply to the giveaway announcement in the channel with your name.</span></div>
@@ -306,17 +306,10 @@
             <strong id="giveawayStatus" data-i18n="giveawayNotOpen">NOT OPEN YET</strong>
           </div>
 
-          <div class="giveaway-countdown" id="giveawayCountdown" aria-live="polite">
-            <div class="giveaway-countdown-top">
-              <span class="giveaway-countdown-kicker">DRAW COUNTDOWN</span>
-              <span class="giveaway-countdown-zone" id="giveawayCountdownZone">PARIS · FRANCE</span>
-            </div>
-            <div class="giveaway-countdown-time" id="giveawayCountdownTime">--:--:--</div>
-            <div class="giveaway-countdown-date" id="giveawayCountdownDate">Thursday, December 3 · 19:00 Paris time</div>
-            <div class="giveaway-countdown-local" id="giveawayCountdownLocal">Your local time will be shown automatically.</div>
-            <div class="giveaway-auto-note">THE DRAW IS AUTOMATIC — NO BUTTON NEEDED. BE ON THE SITE WHEN THE COUNTDOWN HITS ZERO.</div>
+          <div class="giveaway-ended-banner">
+            <span class="giveaway-ended-check" aria-hidden="true">✓</span>
+            <div><strong data-i18n="giveawayEnded">GIVEAWAY COMPLETED</strong><small data-i18n="giveawayEndedSub">THE WINNER HAS BEEN ANNOUNCED</small></div>
           </div>
-
           <div class="giveaway-participant-note">
             <span class="giveaway-note-icon">✓</span>
             <div>
@@ -325,7 +318,14 @@
             </div>
           </div>
 
-          <div class="giveaway-result" id="giveawayResult" aria-live="polite"></div>
+          <div class="giveaway-result" id="giveawayResult" aria-live="polite" hidden></div>
+
+          <div class="giveaway-next-card">
+            <span class="giveaway-next-kicker" data-i18n="christmasNext">NEXT GIVEAWAY · 25 DECEMBER 2026</span>
+            <strong data-i18n="christmasTitle">CHRISTMAS SPECIAL 🎄</strong>
+            <p data-i18n="christmasCopy">Another chance to win Premium access. Keep an eye on the channel for the announcement.</p>
+            <a href="https://t.me/EUROPEAN_PREM_TEASER" target="_blank" rel="noopener" data-i18n="pollPrompt">ANSWER THE POLL ON OUR TEASER ↗</a>
+          </div>
 
           <div class="giveaway-participants">
             <div class="giveaway-participants-head">
@@ -484,8 +484,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="catalogue.js"></script>
   <script src="catalogue-failsafe.js?v=20261203-1"></script>
-  <script src="script.js?v=20261203-5"></script>
-  <script src="giveaway-auto.js?v=20261201-1"></script>
+  <script src="script.js?v=20261203-6"></script>
+  <script src="giveaway-auto.js?v=20261203-2"></script>
   <script src="visual-editor.js?v=20261130-3"></script>
 
   <script src="ux-v7.js?v=20261201-1"></script>\n</body>
