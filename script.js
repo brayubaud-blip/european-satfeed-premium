@@ -1042,7 +1042,16 @@
 
       const meta = document.createElement("div");
       meta.className = "card-meta";
-      meta.textContent = t("cardArchive");
+      const categoryName = normalizeCategory(item.category);
+      const season = seasonOf(item);
+      const categoryLabel = categoryName === "folders" ? t("foldersLabel") :
+        categoryName === "comps" ? "COMPS" :
+        categoryName === "edits" ? "EDITS" :
+        categoryName === "old" ? "OLD" :
+        categoryName === "collections" ? "COLLECTIONS" :
+        categoryName.toUpperCase();
+      meta.innerHTML = '<span>' + categoryLabel + '</span>' +
+        (season ? '<span>' + String(season).toUpperCase() + '</span>' : '<span>50 FPS</span>');
 
       const title = document.createElement("h3");
       title.className = "catalogue-title";
@@ -1062,9 +1071,7 @@
       favorite.className = "cover-favorite" + (isFavorite ? " is-favorite" : "");
       favorite.setAttribute("aria-pressed", String(isFavorite));
       favorite.setAttribute("aria-label", favoriteLabel(isFavorite));
-      favorite.innerHTML = '<span class="favorite-star" aria-hidden="true">' +
-        (isFavorite ? "★" : "☆") + '</span><span class="favorite-label">' +
-        favoriteLabel(isFavorite) + '</span>';
+      favorite.innerHTML = '<span class="favorite-star" aria-hidden="true">' + (isFavorite ? "★" : "☆") + '</span>';
       favorite.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
