@@ -742,6 +742,10 @@
   function renderFilters() {
     if (!filtersContainer) return;
     filtersContainer.replaceChildren();
+    filtersContainer.hidden = false;
+    filtersContainer.style.display = "grid";
+    filtersContainer.style.visibility = "visible";
+    filtersContainer.style.opacity = "1";
     const filterCategories = [...categories, { id: "favorites", icon:"favorites", fr: "FAVORIS", en: "FAVORITES", es:"FAVORITES", uk:"ОБРАНЕ", zh:"收藏", ar:"المفضلة" }];
     filterCategories.forEach(category => {
       const button = document.createElement('button');
@@ -759,6 +763,7 @@
       button.addEventListener('click', () => { activeFilter = category.id; window.ESP_ACTIVE_CATALOGUE_FILTER = activeFilter; window.dispatchEvent(new CustomEvent("esp:catalogue-filter-change", { detail: { category: activeFilter } })); cardsLimit = CATALOGUE_PAGE_SIZE; renderFilters(); renderCards(); });
       filtersContainer.append(button);
     });
+    filtersContainer.querySelectorAll(".filter").forEach(button => { button.style.display = "grid"; button.style.visibility = "visible"; });
   }
   function refreshCatalogueControls() { renderFilters(); }
 
@@ -770,6 +775,7 @@
     lightbox.hidden = true;
     lightbox.innerHTML = `
       <button type="button" class="lightbox-close" aria-label="Close preview">×</button>
+      <button type="button" class="lightbox-favorite" aria-label="Add to favorites"><span class="favorite-star" aria-hidden="true">☆</span></button>
       <button type="button" class="lightbox-arrow lightbox-prev" aria-label="Previous cover">‹</button>
       <figure class="lightbox-figure">
         <div class="lightbox-stage">
@@ -790,6 +796,12 @@
     `;
     document.body.append(lightbox);
     lightbox.querySelector(".lightbox-close").addEventListener("click", closeLightbox);
+    lightbox.querySelector(".lightbox-favorite").addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const item = viewerItems[viewerIndex];
+      if (item) toggleFavorite(item, lightbox.querySelector(".lightbox-favorite"));
+    });
     lightbox.querySelector(".lightbox-prev").addEventListener("click", () => stepLightbox(-1));
     lightbox.querySelector(".lightbox-next").addEventListener("click", () => stepLightbox(1));
 
@@ -898,6 +910,12 @@
       media.alt = localized(item.title) || "Football archive";
     }
 
+    const lightboxFavorite = lightbox.querySelector(".lightbox-favorite");
+    const isFavorite = favoriteIds.has(favoriteKey(item));
+    lightboxFavorite.classList.toggle("is-favorite", isFavorite);
+    lightboxFavorite.setAttribute("aria-pressed", String(isFavorite));
+    lightboxFavorite.setAttribute("aria-label", favoriteLabel(isFavorite));
+    lightboxFavorite.querySelector(".favorite-star").textContent = isFavorite ? "★" : "☆";
     lightbox.querySelector(".lightbox-title").textContent = localized(item.title) || "";
     lightbox.querySelector(".lightbox-description").textContent = localized(item.description) || "";
     lightbox.querySelector(".lightbox-counter").textContent = (viewerIndex + 1) + " / " + viewerItems.length;
@@ -1077,7 +1095,20 @@
       });
       favorite.addEventListener("keydown", event => event.stopPropagation());
 
-      info.append(meta, title, accessNote, description, favorite);
+      favorite.classList.add("cover-favorite");
+      const enlarge = document.createElement("button");
+      enlarge.type = "button";
+      enlarge.className = "cover-enlarge";
+      enlarge.setAttribute("aria-label", t("viewCoverPrefix") + (localized(item.title) || t("cardArchive")));
+      enlarge.innerHTML = '<span aria-hidden="true">⤢</span>';
+      enlarge.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        openLightbox(visible, itemIndex);
+      });
+      enlarge.addEventListener("keydown", event => event.stopPropagation());
+      cover.append(favorite, enlarge);
+      info.append(meta, title, accessNote, description);
       card.append(cover, info);
       grid.append(card);
     });
