@@ -1058,3 +1058,32 @@ h2 .yellow,.yellow{color:var(--esp-yellow) !important}
 .language-menu[hidden]{display:none!important}
 .language-option{display:flex!important;width:100%!important;align-items:center!important;gap:10px!important;padding:10px!important;color:#e8f0f6!important;background:transparent!important;border:0!important;border-radius:7px!important;text-align:left!important}
 .language-option:hover,.language-option.active{background:rgba(234,255,36,.1)!important;color:#eaff24!important}
+
+/* GIVEAWAY — compact completed-draw layout, no obsolete steps or participant counter */
+#giveaway.giveaway-section{
+  background:radial-gradient(ellipse at 12% 18%,rgba(234,255,36,.07),transparent 30%),radial-gradient(ellipse at 88% 82%,rgba(20,103,159,.18),transparent 32%),linear-gradient(145deg,#061522,#09243c 60%,#061522)!important;
+  color:#edf4f8!important;
+}
+#giveaway .giveaway-shell{align-items:center!important;gap:clamp(28px,5vw,76px)!important}
+#giveaway .giveaway-copy h2{color:#f4f8fb!important;font-size:clamp(38px,5.1vw,68px)!important;line-height:.98!important}
+#giveaway .giveaway-copy>p{max-width:510px!important;color:#b8c9d6!important;font-size:15px!important;line-height:1.7!important}
+#giveaway .giveaway-main-link{display:inline-flex!important;margin-top:18px!important;color:#eaff24!important;font-size:11px!important;font-weight:900!important;letter-spacing:1.3px!important;text-decoration:none!important}
+#giveaway .giveaway-card-completed{padding:clamp(20px,2.4vw,32px)!important;gap:0!important;border:1px solid rgba(234,255,36,.25)!important;border-radius:22px!important;background:linear-gradient(145deg,#0d3455,#092541 62%,#071d32)!important;box-shadow:0 24px 65px rgba(0,0,0,.2)!important}
+#giveaway .giveaway-card-top{padding-bottom:16px!important;margin-bottom:16px!important;border-bottom:1px solid rgba(180,210,229,.13)!important}
+#giveaway .giveaway-card-top>span{color:#a9bfd0!important;font-size:10px!important;letter-spacing:2px!important}
+#giveaway .giveaway-card-top>strong{padding:7px 11px!important;border-radius:99px!important;background:rgba(234,255,36,.1)!important;color:#eaff24!important;font-size:9px!important;letter-spacing:1px!important}
+#giveaway .giveaway-result-final{display:flex!important;flex-direction:column!important;gap:6px!important;padding:7px 0 20px!important;margin:0!important;background:transparent!important;border:0!important;overflow:visible!important}
+#giveaway .giveaway-winner-label{color:#eaff24!important;font-size:9px!important;letter-spacing:2px!important}
+#giveaway .giveaway-winner-name{color:#fff!important;font-size:clamp(27px,3vw,38px)!important;line-height:1.05!important;font-weight:900!important}
+#giveaway .giveaway-winner-date{color:#a9bfd0!important;font-size:10px!important;letter-spacing:.5px!important}
+#giveaway .giveaway-next-compact{display:grid!important;gap:8px!important;padding:17px 18px!important;border:1px solid rgba(151,190,211,.17)!important;border-radius:14px!important;background:rgba(3,19,33,.38)!important}
+#giveaway .giveaway-next-date{color:#eaff24!important;font-size:9px!important;font-weight:900!important;letter-spacing:1.5px!important}
+#giveaway .giveaway-next-compact>strong{color:#f3f7fa!important;font-size:clamp(16px,1.5vw,20px)!important;line-height:1.2!important}
+#giveaway .giveaway-next-compact>p{margin:0!important;color:#b8c9d6!important;font-size:12px!important;line-height:1.55!important}
+#giveaway .giveaway-next-compact>a{display:inline-flex!important;width:max-content!important;max-width:100%!important;margin-top:3px!important;color:#eaff24!important;font-size:10px!important;font-weight:900!important;letter-spacing:1px!important;text-decoration:none!important}
+#giveaway .giveaway-ended-banner,#giveaway .giveaway-participant-note,#giveaway .giveaway-rules,#giveaway .giveaway-participants,#giveaway .giveaway-footer{display:none!important}
+@media(max-width:760px){
+ #giveaway .giveaway-shell{grid-template-columns:1fr!important;gap:24px!important}
+ #giveaway .giveaway-copy h2{font-size:clamp(36px,10vw,54px)!important}
+ #giveaway .giveaway-card-completed{padding:18px!important}
+}
