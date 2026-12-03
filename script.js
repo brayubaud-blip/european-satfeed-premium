@@ -1102,6 +1102,9 @@
       favorite.addEventListener("keydown", event => event.stopPropagation());
 
       favorite.classList.add("cover-favorite");
+      const titleRow = document.createElement("div");
+      titleRow.className = "catalogue-title-row";
+      titleRow.append(title, favorite);
       const enlarge = document.createElement("button");
       enlarge.type = "button";
       enlarge.className = "cover-enlarge";
@@ -1113,8 +1116,8 @@
         openLightbox(visible, itemIndex);
       });
       enlarge.addEventListener("keydown", event => event.stopPropagation());
-      cover.append(favorite, enlarge);
-      info.append(meta, title, accessNote, description);
+      cover.append(enlarge);
+      info.append(meta, titleRow, accessNote, description);
       card.append(cover, info);
       grid.append(card);
     });
