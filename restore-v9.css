@@ -1017,3 +1017,13 @@ h2 .yellow,.yellow{color:var(--esp-yellow) !important}
  .archive-section #filters .filter{flex:0 0 132px!important}
  .archive-card .cover-favorite,.archive-card .cover-enlarge{opacity:1!important;transform:none!important}
 }
+
+/* Compact European Satfeed signature bar */
+.footer{padding-top:22px!important}
+.satfeed-statusbar{width:min(100%,1240px);margin:0 auto 30px;min-height:66px;padding:12px 17px;display:grid;grid-template-columns:minmax(210px,1.35fr) minmax(130px,.8fr) minmax(125px,.75fr) minmax(190px,1fr) auto;align-items:center;gap:17px;border:1px solid rgba(139,177,205,.17);border-radius:13px;background:linear-gradient(105deg,rgba(13,43,69,.82),rgba(7,25,42,.94));box-shadow:0 12px 35px rgba(0,0,0,.12)}
+.satfeed-status-brand{display:flex;align-items:center;gap:11px;min-width:0}.satfeed-status-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#54d69a;box-shadow:0 0 10px rgba(84,214,154,.5)}.satfeed-status-brand div,.satfeed-status-stat,.satfeed-status-detail{display:flex;flex-direction:column;gap:4px;min-width:0}
+.satfeed-status-brand strong{color:#eaf2f8;font-size:10px;letter-spacing:1.55px;font-weight:900;white-space:nowrap}.satfeed-status-brand small,.satfeed-status-stat span,.satfeed-status-detail span{color:#829db3;font-size:7px;letter-spacing:1.25px;font-weight:800;white-space:nowrap}
+.satfeed-status-stat,.satfeed-status-detail{padding-left:16px;border-left:1px solid rgba(139,177,205,.15)}.satfeed-status-stat strong{color:#eaff24;font-size:17px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}.satfeed-status-detail strong{color:#eaf2f8;font-size:10px;letter-spacing:1px}
+.satfeed-status-link{justify-self:end;color:#eaff24!important;font-size:8px;font-weight:900;letter-spacing:1.35px;text-decoration:none;padding:10px 12px;border:1px solid rgba(234,255,36,.25);border-radius:7px;white-space:nowrap}.satfeed-status-link:hover{background:rgba(234,255,36,.08);border-color:#eaff24}.satfeed-status-link span{font-size:12px;margin-left:4px}
+@media(max-width:850px){.satfeed-statusbar{grid-template-columns:1fr 1fr 1fr;gap:13px}.satfeed-status-brand{grid-column:span 2}.satfeed-status-link{justify-self:start}}
+@media(max-width:520px){.satfeed-statusbar{grid-template-columns:1fr 1fr;padding:13px;gap:12px;margin-bottom:22px}.satfeed-status-brand{grid-column:1/-1;padding-bottom:9px;border-bottom:1px solid rgba(139,177,205,.15)}.satfeed-status-stat,.satfeed-status-detail{padding-left:0;border-left:0}.satfeed-status-link{grid-column:1/-1;justify-self:start}}
