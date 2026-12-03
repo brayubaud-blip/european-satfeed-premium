@@ -1027,3 +1027,26 @@ h2 .yellow,.yellow{color:var(--esp-yellow) !important}
 .satfeed-status-link{justify-self:end;color:#eaff24!important;font-size:8px;font-weight:900;letter-spacing:1.35px;text-decoration:none;padding:10px 12px;border:1px solid rgba(234,255,36,.25);border-radius:7px;white-space:nowrap}.satfeed-status-link:hover{background:rgba(234,255,36,.08);border-color:#eaff24}.satfeed-status-link span{font-size:12px;margin-left:4px}
 @media(max-width:850px){.satfeed-statusbar{grid-template-columns:1fr 1fr 1fr;gap:13px}.satfeed-status-brand{grid-column:span 2}.satfeed-status-link{justify-self:start}}
 @media(max-width:520px){.satfeed-statusbar{grid-template-columns:1fr 1fr;padding:13px;gap:12px;margin-bottom:22px}.satfeed-status-brand{grid-column:1/-1;padding-bottom:9px;border-bottom:1px solid rgba(139,177,205,.15)}.satfeed-status-stat,.satfeed-status-detail{padding-left:0;border-left:0}.satfeed-status-link{grid-column:1/-1;justify-self:start}}
+
+/* Completed Giveaway: dark Satfeed styling, small winner reveal, Christmas details */
+.giveaway-section{background:radial-gradient(ellipse at 12% 18%,rgba(28,110,79,.16),transparent 30%),radial-gradient(ellipse at 88% 82%,rgba(178,45,58,.12),transparent 28%),linear-gradient(145deg,#071827,#09233a 60%,#071827)!important;color:#f2f7fa!important}
+.giveaway-copy h2{color:#f3f7fa!important}.giveaway-copy>p{color:#b7c8d5!important}
+.giveaway-rules{border-color:rgba(151,190,211,.2)!important}.giveaway-rules>div{border-color:rgba(151,190,211,.16)!important}.giveaway-rules span{color:#bdcbd6!important}
+.giveaway-card{background:linear-gradient(145deg,#0d3455,#092541 62%,#071d32)!important;border-color:rgba(234,255,36,.32)!important}
+.giveaway-ended-banner{display:flex;align-items:center;gap:12px;padding:13px 16px;margin:0 0 16px;border:1px solid rgba(89,190,139,.28);border-radius:13px;background:linear-gradient(110deg,rgba(25,92,68,.22),rgba(9,39,59,.55))}
+.giveaway-ended-check{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(84,214,154,.13);color:#72e0a9;font-size:17px;font-weight:900}
+.giveaway-ended-banner div{display:flex;flex-direction:column;gap:4px}.giveaway-ended-banner strong{font-size:10px;letter-spacing:1.6px;color:#8ce5b7}.giveaway-ended-banner small{font-size:8px;letter-spacing:1.1px;color:#9eb5c8}
+#giveaway .giveaway-countdown{display:none!important}
+#giveaway .giveaway-result.has-winner{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;margin:12px 0;background:linear-gradient(115deg,rgba(234,255,36,.09),rgba(14,53,79,.8))!important;border:1px solid rgba(234,255,36,.34)!important;border-radius:13px;overflow:hidden}
+.giveaway-winner-label{color:#eaff24!important;font-size:8px!important;letter-spacing:2px!important;font-weight:900!important}
+.giveaway-winner-name{color:#fff!important;font-size:23px!important;line-height:1.1!important;letter-spacing:.3px!important}
+.giveaway-winner-date{color:#a9bfd0!important;font-size:9px!important;letter-spacing:.6px}
+.winner-compact-reveal{animation:giveawayWinnerIn .65s cubic-bezier(.2,.8,.2,1) both}
+@keyframes giveawayWinnerIn{0%{opacity:0;transform:translateY(8px) scale(.985);box-shadow:0 0 0 rgba(234,255,36,0)}60%{opacity:1;transform:translateY(0) scale(1);box-shadow:0 0 22px rgba(234,255,36,.13)}100%{opacity:1;box-shadow:0 0 0 rgba(234,255,36,0)}}
+.giveaway-next-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin:13px 0 17px;padding:14px 16px;border:1px solid rgba(234,255,36,.24);border-radius:13px;background:linear-gradient(115deg,rgba(27,86,67,.2),rgba(111,35,48,.15),rgba(9,38,61,.85));position:relative;overflow:hidden}
+.giveaway-next-kicker{color:#d8e86c;font-size:8px;font-weight:900;letter-spacing:1.7px}.giveaway-next-card strong{color:#f3f7fa;font-size:15px;letter-spacing:1.2px}
+.giveaway-next-card p{margin:0;color:#afc2d1;font-size:11px;line-height:1.5}.giveaway-next-card a{margin-top:3px;color:#eaff24!important;font-size:9px;font-weight:900;letter-spacing:1.1px;text-decoration:none}.giveaway-next-card a:hover{text-decoration:underline}
+.esp-christmas-mode .header{border-bottom-color:rgba(91,171,126,.2)!important}
+.esp-christmas-mode .header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(65,157,103,.55),rgba(234,255,36,.45),rgba(184,57,68,.5),transparent);pointer-events:none}
+.esp-christmas-mode .hero{background-image:radial-gradient(circle at 12% 82%,rgba(45,133,85,.12),transparent 24%),radial-gradient(circle at 84% 22%,rgba(170,48,62,.13),transparent 27%),linear-gradient(120deg,#061a30 0%,#0b2f57 58%,#071d35 100%)!important}
+@media(max-width:760px){.giveaway-next-card{padding:12px}.giveaway-winner-name{font-size:20px!important}}
