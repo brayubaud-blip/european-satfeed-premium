@@ -1008,8 +1008,7 @@ h2 .yellow,.yellow{color:var(--esp-yellow) !important}
 .section-head>p,.hero-copy,.latest-copy p,.faq-question,.faq-answer{color:#b5c7d5!important}
 .faq-question{color:#edf3f8!important}
 
-/* Giveaway animation is only allowed inside the Giveaway section. */
-#giveaway .giveaway-result,#giveaway .giveaway-winner-live{animation:none}
+/* Giveaway result and draw effects remain scoped to the Giveaway section only. */
 #giveaway .giveaway-result.has-winner{display:flex}
 @media(max-width:760px){
  .archive-section .catalogue-layout{grid-template-columns:1fr!important}
