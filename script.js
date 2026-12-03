@@ -1367,7 +1367,6 @@
       const row = (rows || []).find(item => item.content && typeof item.content === "object");
       savedVisualSettings = row?.content?.visual || null;
       if (savedVisualSettings) applyPublicVisualSettings(savedVisualSettings);
-      try { const draw = await loadLatestGiveawayDraw(); if (draw && draw.winner_name) renderGiveawayWinner(draw); } catch (error) { console.warn('Giveaway result unavailable:', error); renderGiveawayWinner({winner_name:'rmfc',drawn_at:'2026-12-03T18:25:44.952774Z'}); }
     } catch (error) {
       console.warn("Impossible de charger les personnalisations du site :", error);
     }
