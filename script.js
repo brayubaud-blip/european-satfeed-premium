@@ -1123,60 +1123,13 @@
   }
 
   async function loadGitHubCovers() {
-    const allFiles = [];
-    for (let page = 1; page <= 10; page++) {
-      const url = new URL(GITHUB_COVERS_URL);
-      url.searchParams.set("ref", "main");
-      url.searchParams.set("per_page", "100");
-      url.searchParams.set("page", String(page));
-
-      const response = await fetch(url.toString(), {
-        headers: { Accept: "application/vnd.github+json" },
-        cache: "no-store"
-      });
-
-      if (!response.ok) throw new Error(`GitHub covers: ${response.status}`);
-      const files = await response.json();
-      if (!Array.isArray(files) || !files.length) break;
-
-      allFiles.push(...files);
-      if (files.length < 100) break;
-    }
-
-    return allFiles
-      .filter(file =>
-        file.type === "file" &&
-        /\.(jpg|jpeg|png|webp|gif)$/i.test(file.name)
-      )
-      .sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { numeric: true })
-      )
-      .map((file, index) => {
-        const number = (file.name.match(/photo_(\d+)/i) || [])[1] || index + 1;
-        const dateMatch = file.name.match(/@(\d{2})-(\d{2})-(\d{4})[ _](\d{2})-(\d{2})-(\d{2})/);
-        const dateLabel = dateMatch
-          ? `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`
-          : "";
-        const archiveLabel = `SATFEED ${number}`;
-
-        return {
-          id: `github-${file.name}`,
-          source: "github",
-          title: {
-            fr: `${archiveLabel}${dateLabel ? " · " + dateLabel : ""}`,
-            en: `${archiveLabel}${dateLabel ? " · " + dateLabel : ""}`
-          },
-          description: {
-            fr: dateLabel ? `Cover football · ${dateLabel}` : "Cover football European Satfeed",
-            en: dateLabel ? `Football cover · ${dateLabel}` : "European Satfeed football cover"
-          },
-          category: "comps",
-          image_url: file.download_url,
-          published: true,
-          position: 1000 + index,
-          github_file: file.name
-        };
-      });
+    /*
+      Public catalogue source of truth = Supabase catalogue.
+      The old GitHub auto-import created generic "SATFEED 01/02/03..." cards
+      from logo/placeholder images. Those are not football covers and must
+      never appear as catalogue content.
+    */
+    return [];
   }
 
   let savedVisualSettings = null;
