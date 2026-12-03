@@ -120,7 +120,6 @@
     { id:"edits", icon:"edits", fr:"EDITS", en:"EDITS", es:"EDITS", uk:"ЕДІТИ", zh:"剪辑", ar:"تعديلات" },
     { id:"runs", icon:"collections", fr:"RUNS", en:"RUNS", es:"RUNS", uk:"РАНИ", zh:"跑动", ar:"جري" },
     { id:"collections", icon:"collections", fr:"COLLECTIONS", en:"COLLECTIONS", es:"COLECCIONES", uk:"КОЛЕКЦІЇ", zh:"收藏", ar:"مجموعات" },
-    { id:"favorites", icon:"favorites", fr:"FAVORIS", en:"FAVORITES", es:"FAVORITOS", uk:"ОБРАНЕ", zh:"收藏夹", ar:"المفضلة" }
   ];
 
   const translations = {
@@ -743,10 +742,7 @@
   function renderFilters() {
     if (!filtersContainer) return;
     filtersContainer.replaceChildren();
-    const filterCategories = [
-      ...categories,
-      { id: "favorites", icon:"favorites", fr: "FAVORIS", en: "FAVORITES", es:"FAVORITOS", uk:"ОБРАНЕ", zh:"收藏", ar:"المفضلة" }
-    ];
+    const filterCategories = [...categories, { id: "favorites", icon:"favorites", fr: "FAVORIS", en: "FAVORITES", es:"FAVORITES", uk:"ОБРАНЕ", zh:"收藏", ar:"المفضلة" }];
     filterCategories.forEach(category => {
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'filter'; button.dataset.filter = category.id;
@@ -1590,6 +1586,8 @@
     result.innerHTML =
       '<span class="giveaway-winner-label">' + escapeHTML(t("winner")) + '</span><strong>' +
       safeWinner + '</strong>';
+    result.classList.add("has-winner");
+    result.hidden = false;
   }
 
   async function initGiveaway() {
