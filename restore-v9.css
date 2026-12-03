@@ -701,3 +701,107 @@ h2 .yellow,.yellow{color:var(--esp-yellow) !important}
   .archive-grid{grid-template-columns:1fr !important}
   .catalogue-title{font-size:19px !important}
 }
+
+
+/* ===== FINAL FIX — CATEGORIES, GIVEAWAY, REVIEWS ===== */
+
+/* The sidebar is the category navigation. Keep it visible and legible. */
+.catalogue-layout{grid-template-columns:230px minmax(0,1fr) !important;gap:24px !important}
+.catalogue-sidebar{
+  display:block !important;visibility:visible !important;opacity:1 !important;
+  align-self:start !important;min-height:0 !important;
+  padding:20px 16px !important;
+  background:linear-gradient(155deg,#0d2b49,#081d32) !important;
+  border:1px solid rgba(115,174,214,.24) !important;
+  border-radius:18px !important;
+}
+.catalogue-side-title{color:#eaff24 !important;font-size:10px !important;letter-spacing:1.6px !important}
+.catalogue-sidebar #filters,
+.catalogue-sidebar .filters{
+  display:grid !important;visibility:visible !important;opacity:1 !important;
+  gap:7px !important;margin:0 !important;
+}
+.catalogue-sidebar .filter{
+  display:grid !important;grid-template-columns:28px 1fr auto !important;
+  align-items:center !important;gap:10px !important;width:100% !important;
+  min-height:42px !important;padding:7px 9px !important;
+  color:#b9cbd9 !important;background:transparent !important;
+  border:1px solid transparent !important;border-radius:9px !important;
+  text-align:left !important;
+}
+.catalogue-sidebar .filter .filter-label{color:inherit !important;font-size:9px !important}
+.catalogue-sidebar .filter small{color:inherit !important;opacity:.72 !important}
+.catalogue-sidebar .filter-icon{color:#91abc0 !important}
+.catalogue-sidebar .filter.active{
+  color:#071827 !important;background:#eaff24 !important;border-color:#eaff24 !important;
+}
+.catalogue-sidebar .filter.active .filter-icon,
+.catalogue-sidebar .filter.active .filter-label,
+.catalogue-sidebar .filter.active small{color:#071827 !important}
+.catalogue-sidebar .filter:hover:not(.active){
+  background:rgba(255,255,255,.055) !important;border-color:rgba(142,190,224,.18) !important;color:#fff !important;
+}
+
+/* Search field matches the site; no glaring white input. */
+.catalogue-tools{grid-template-columns:minmax(0,1fr) 155px !important}
+.catalogue-search{
+  min-height:58px !important;background:#081d30 !important;
+  border:1px solid rgba(120,174,211,.25) !important;border-radius:13px !important;
+}
+.catalogue-search>span{color:#eaff24 !important}
+.catalogue-search input{
+  color:#f1f7fc !important;background:transparent !important;
+  caret-color:#eaff24 !important;
+}
+.catalogue-search input::placeholder{color:#7f9bb2 !important;opacity:1 !important}
+.catalogue-refresh{min-height:58px !important;border-radius:13px !important}
+
+/* Giveaway: remove the pale blue/white wash and use navy across the entire section. */
+.giveaway-section{
+  color:#edf5fb !important;
+  background:
+    radial-gradient(ellipse at 12% 20%,rgba(234,255,36,.07),transparent 30%),
+    radial-gradient(ellipse at 85% 70%,rgba(28,111,177,.18),transparent 42%),
+    linear-gradient(135deg,#061522 0%,#09243c 58%,#061522 100%) !important;
+}
+.giveaway-copy h2{color:#f2f7fb !important}
+.giveaway-copy h2 .yellow{color:#eaff24 !important}
+.giveaway-copy>p{color:#b7c8d6 !important}
+.giveaway-rules{border-color:rgba(160,194,218,.22) !important}
+.giveaway-rules>div{border-color:rgba(160,194,218,.16) !important;color:#d4e0e9 !important}
+.giveaway-rules span{color:#d4e0e9 !important}
+.giveaway-card{
+  background:linear-gradient(150deg,#0d3455,#092541 62%,#071d32) !important;
+  border:1px solid rgba(234,255,36,.35) !important;
+}
+.giveaway-countdown{background:#f4f8fa !important;color:#0a2b47 !important}
+.giveaway-countdown *{color:inherit}
+.giveaway-countdown-time{color:#155b91 !important}
+.giveaway-participant-note,.giveaway-participants-list,.giveaway-participant-list{
+  background:#0a2b47 !important;color:#eaf3fa !important;border-color:rgba(140,184,215,.22) !important;
+}
+.giveaway-participant,.giveaway-participant-row{color:#eaf3fa !important;background:rgba(255,255,255,.035) !important}
+
+/* Reviews: both new testimonials get the same readable premium card treatment. */
+.reviews-section{background:linear-gradient(145deg,#061522,#09243c 65%,#061522) !important}
+.reviews-section .section-head h2{color:#f1f6fa !important}
+.reviews-section .section-head>p{color:#a9bdcd !important}
+.review-card{
+  background:linear-gradient(150deg,#0d2b47,#081d31) !important;
+  border:1px solid rgba(130,183,219,.2) !important;
+  color:#f2f7fb !important;
+}
+.review-card blockquote{color:#f0f5fa !important}
+.review-card-top>span:last-child{color:#9eb5c8 !important}
+
+@media(max-width:760px){
+  .catalogue-layout{grid-template-columns:1fr !important}
+  .catalogue-sidebar #filters,.catalogue-sidebar .filters{
+    display:flex !important;overflow-x:auto !important;gap:7px !important;
+  }
+  .catalogue-sidebar .filter{flex:0 0 auto !important;min-width:120px !important}
+  .catalogue-tools{grid-template-columns:minmax(0,1fr) 112px !important}
+}
+@media(max-width:430px){
+  .catalogue-tools{grid-template-columns:1fr !important}
+}
