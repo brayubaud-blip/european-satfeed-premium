@@ -6,8 +6,6 @@
   const DRAW_ID = "giveaway-2026-12-03";
   const $ = (s,r=document) => r.querySelector(s);
   async function boot() {
-    const status = $("#giveawayStatus");
-    if (status) { status.textContent = "GIVEAWAY COMPLETED"; status.dataset.i18n = "giveawayEnded"; }
     const countdown = $("#giveawayCountdown");
     if (countdown) countdown.remove();
     try {
