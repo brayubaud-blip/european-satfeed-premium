@@ -1648,7 +1648,7 @@
       console.error("Giveaway unavailable:", error);
       renderGiveawayEntries(GIVEAWAY_FALLBACK_ENTRIES);
     }
-    renderSavedGiveawayWinner();
+    try { const draw = await loadLatestGiveawayDraw(); if (draw && draw.winner_name) renderGiveawayWinner(draw); } catch (error) { console.warn("Giveaway result unavailable:", error); renderGiveawayWinner({winner_name:"rmfc",drawn_at:"2026-12-03T18:25:44.952774Z"}); }
   }
 
   window.ESP_CATALOGUE = {
