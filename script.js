@@ -488,7 +488,7 @@
       goGiveaway:"ALLER AU GIVEAWAY ↓", giveawayLabel:"GIVEAWAY", giveawayNotOpen:"PAS ENCORE OUVERT",
       adminAdded:"TON NOM EST AJOUTÉ PAR L'ADMIN", adminAddedDesc:"Réponds au message du giveaway dans le canal Telegram avec ton nom. Après vérification, il apparaîtra ici.",
       participants:"PARTICIPANTS", noParticipants:"Aucun participant ajouté pour le moment.", drawWinner:"TIRER LE GAGNANT",
-      membersOnly:"RÉSERVÉ AUX MEMBRES", buyerFeedback:"AVIS D'ACHETEUR", giveawayTitle:"30 ACHETEURS — OBJECTIF", giveawayPrize:"UN ACCÈS<br><span class=\"yellow\">PREMIUM GRATUIT</span>", giveawayRule1:"Réponds à l'annonce du giveaway dans le canal avec ton nom.", giveawayRule2:"Ton nom sera ajouté à la liste des participants par l'admin.", giveawayRule3:"Reste actif sur le site et attends le tirage.", winner:"GAGNANT"
+      membersOnly:"RÉSERVÉ AUX MEMBRES", buyerFeedback:"AVIS D'ACHETEUR", giveawayTitle:"30 ACHETEURS — OBJECTIF", giveawayPrize:"UN ACCÈS<br><span class=\"yellow\">PREMIUM GRATUIT</span>", giveawayRule1:"Réponds à l'annonce du giveaway dans le canal avec ton nom.", giveawayRule2:"Ton nom sera ajouté à la liste des participants par l'admin.", giveawayRule3:"Reste actif sur le site et attends le tirage.", giveawayEnded:"GIVEAWAY TERMINÉ", giveawayEndedSub:"LE GAGNANT A ÉTÉ ANNONCÉ", giveawayCopy:"Le premier giveaway est terminé. Félicitations à notre gagnant ! Le prochain tirage spécial arrive le 25 décembre.", christmasNext:"PROCHAIN GIVEAWAY · 25 DÉCEMBRE 2026", christmasTitle:"CHRISTMAS SPECIAL 🎄", christmasCopy:"Une nouvelle chance de gagner un accès Premium. Surveille le canal pour l'annonce.", pollPrompt:"RÉPONDS AU SONDAGE DU TEASER ↗", winnerDatePrefix:"TIRAGE EFFECTUÉ LE", winner:"GAGNANT"
     },
     en: {
       cardArchive:"FOOTBALL ARCHIVE", includedPremium:"INCLUDED WITH PREMIUM", video:"VIDEO",
@@ -497,7 +497,7 @@
       goGiveaway:"GO TO THE GIVEAWAY ↓", giveawayLabel:"GIVEAWAY", giveawayNotOpen:"NOT OPEN YET",
       adminAdded:"YOUR NAME IS ADDED BY THE ADMIN", adminAddedDesc:"Reply to the giveaway message in the Telegram channel with your name. Once verified, it will appear here.",
       participants:"PARTICIPANTS", noParticipants:"No participants added yet.", drawWinner:"DRAW WINNER",
-      membersOnly:"MEMBERS ONLY", buyerFeedback:"BUYER FEEDBACK", giveawayTitle:"30 BUYERS MILESTONE", giveawayPrize:"ONE FREE<br><span class=\"yellow\">PREMIUM ACCESS</span>", giveawayRule1:"Reply to the giveaway announcement in the channel with your name.", giveawayRule2:"Your name will be added to the participant list by the admin.", giveawayRule3:"Stay active on the site and wait for the draw.", winner:"WINNER"
+      membersOnly:"MEMBERS ONLY", buyerFeedback:"BUYER FEEDBACK", giveawayTitle:"30 BUYERS MILESTONE", giveawayPrize:"ONE FREE<br><span class=\"yellow\">PREMIUM ACCESS</span>", giveawayRule1:"Reply to the giveaway announcement in the channel with your name.", giveawayRule2:"Your name will be added to the participant list by the admin.", giveawayRule3:"Stay active on the site and wait for the draw.", giveawayEnded:"GIVEAWAY COMPLETED", giveawayEndedSub:"THE WINNER HAS BEEN ANNOUNCED", giveawayCopy:"The first giveaway is over. Congratulations to our winner! The next special draw is coming on 25 December.", christmasNext:"NEXT GIVEAWAY · 25 DECEMBER 2026", christmasTitle:"CHRISTMAS SPECIAL 🎄", christmasCopy:"Another chance to win Premium access. Keep an eye on the channel for the announcement.", pollPrompt:"ANSWER THE POLL ON OUR TEASER ↗", winnerDatePrefix:"DRAWN ON", winner:"WINNER"
     },
     es: {
       cardArchive:"ARCHIVO DE FÚTBOL", includedPremium:"INCLUIDO CON PREMIUM", video:"VÍDEO",
@@ -506,7 +506,7 @@
       goGiveaway:"IR AL GIVEAWAY ↓", giveawayLabel:"GIVEAWAY", giveawayNotOpen:"AÚN NO ABIERTO",
       adminAdded:"TU NOMBRE LO AÑADE EL ADMIN", adminAddedDesc:"Responde al mensaje del giveaway en el canal de Telegram con tu nombre. Una vez verificado, aparecerá aquí.",
       participants:"PARTICIPANTES", noParticipants:"Todavía no hay participantes.", drawWinner:"ELEGIR GANADOR",
-      membersOnly:"SOLO PARA MIEMBROS", buyerFeedback:"OPINIONES DE COMPRADORES", giveawayTitle:"OBJETIVO: 30 COMPRADORES", giveawayPrize:"UN ACCESO<br><span class=\"yellow\">PREMIUM GRATIS</span>", giveawayRule1:"Responde al anuncio del giveaway en el canal con tu nombre.", giveawayRule2:"El admin añadirá tu nombre a la lista de participantes.", giveawayRule3:"Mantente activo en el sitio y espera el sorteo.", winner:"GANADOR"
+      membersOnly:"SOLO PARA MIEMBROS", buyerFeedback:"OPINIONES DE COMPRADORES", giveawayTitle:"OBJETIVO: 30 COMPRADORES", giveawayPrize:"UN ACCESO<br><span class=\"yellow\">PREMIUM GRATIS</span>", giveawayRule1:"Responde al anuncio del giveaway en el canal con tu nombre.", giveawayRule2:"El admin añadirá tu nombre a la lista de participantes.", giveawayRule3:"Mantente activo en el sitio y espera el sorteo.", giveawayEnded:"GIVEAWAY FINALIZADO", giveawayEndedSub:"EL GANADOR YA HA SIDO ANUNCIADO", giveawayCopy:"El primer giveaway ha terminado. ¡Felicidades al ganador! El próximo sorteo especial será el 25 de diciembre.", christmasNext:"PRÓXIMO GIVEAWAY · 25 DE DICIEMBRE DE 2026", christmasTitle:"ESPECIAL DE NAVIDAD 🎄", christmasCopy:"Otra oportunidad para ganar acceso Premium. Sigue el canal para conocer el anuncio.", pollPrompt:"RESPONDE A LA ENCUESTA DEL TEASER ↗", winnerDatePrefix:"SORTEO REALIZADO EL", winner:"GANADOR"
     },
     uk: {
       cardArchive:"ФУТБОЛЬНИЙ АРХІВ", includedPremium:"ВХОДИТЬ ДО PREMIUM", video:"ВІДЕО",
@@ -515,7 +515,7 @@
       goGiveaway:"ПЕРЕЙТИ ДО GIVEAWAY ↓", giveawayLabel:"GIVEAWAY", giveawayNotOpen:"ЩЕ НЕ ВІДКРИТО",
       adminAdded:"ТВОЄ ІМ'Я ДОДАЄ АДМІН", adminAddedDesc:"Відповідай на повідомлення giveaway у Telegram-каналі своїм ім'ям. Після перевірки воно з'явиться тут.",
       participants:"УЧАСНИКИ", noParticipants:"Учасників ще немає.", drawWinner:"ВИЗНАЧИТИ ПЕРЕМОЖЦЯ",
-      membersOnly:"ЛИШЕ ДЛЯ УЧАСНИКІВ", buyerFeedback:"ВІДГУК ПОКУПЦЯ", giveawayTitle:"ЦІЛЬ: 30 ПОКУПЦІВ", giveawayPrize:"БЕЗКОШТОВНИЙ<br><span class=\"yellow\">PREMIUM-ДОСТУП</span>", giveawayRule1:"Відповідай на оголошення giveaway у каналі своїм ім'ям.", giveawayRule2:"Адмін додасть твоє ім'я до списку учасників.", giveawayRule3:"Будь активним на сайті та чекай на розіграш.", winner:"ПЕРЕМОЖЕЦЬ"
+      membersOnly:"ЛИШЕ ДЛЯ УЧАСНИКІВ", buyerFeedback:"ВІДГУК ПОКУПЦЯ", giveawayTitle:"ЦІЛЬ: 30 ПОКУПЦІВ", giveawayPrize:"БЕЗКОШТОВНИЙ<br><span class=\"yellow\">PREMIUM-ДОСТУП</span>", giveawayRule1:"Відповідай на оголошення giveaway у каналі своїм ім'ям.", giveawayRule2:"Адмін додасть твоє ім'я до списку учасників.", giveawayRule3:"Будь активним на сайті та чекай на розіграш.", giveawayEnded:"РОЗІГРАШ ЗАВЕРШЕНО", giveawayEndedSub:"ПЕРЕМОЖЦЯ ВЖЕ ОГОЛОШЕНО", giveawayCopy:"Перший розіграш завершено. Вітаємо переможця! Наступний святковий розіграш відбудеться 25 грудня.", christmasNext:"НАСТУПНИЙ РОЗІГРАШ · 25 ГРУДНЯ 2026", christmasTitle:"РІЗДВЯНИЙ СПЕЦВИПУСК 🎄", christmasCopy:"Ще один шанс виграти Premium-доступ. Стеж за каналом, щоб не пропустити оголошення.", pollPrompt:"ПРОГОЛОСУЙ В ОПИТУВАННІ В TEASER ↗", winnerDatePrefix:"ДАТА РОЗІГРАШУ", winner:"ПЕРЕМОЖЕЦЬ"
     },
     zh: {
       cardArchive:"足球档案", includedPremium:"PREMIUM 专属", video:"视频",
@@ -524,7 +524,7 @@
       goGiveaway:"前往抽奖 ↓", giveawayLabel:"抽奖", giveawayNotOpen:"尚未开启",
       adminAdded:"管理员会添加你的名字", adminAddedDesc:"在 Telegram 频道的抽奖消息下回复你的名字。审核后，你的名字会显示在这里。",
       participants:"参与者", noParticipants:"暂时还没有参与者。", drawWinner:"抽取获胜者",
-      membersOnly:"仅限会员", buyerFeedback:"买家评价", giveawayTitle:"30 位买家目标", giveawayPrize:"一次免费<br><span class=\"yellow\">PREMIUM 权限</span>", giveawayRule1:"在频道的抽奖公告下回复你的名字。", giveawayRule2:"管理员会将你的名字加入参与者名单。", giveawayRule3:"保持网站活跃并等待抽奖结果。", winner:"获胜者"
+      membersOnly:"仅限会员", buyerFeedback:"买家评价", giveawayTitle:"30 位买家目标", giveawayPrize:"一次免费<br><span class=\"yellow\">PREMIUM 权限</span>", giveawayRule1:"在频道的抽奖公告下回复你的名字。", giveawayRule2:"管理员会将你的名字加入参与者名单。", giveawayRule3:"保持网站活跃并等待抽奖结果。", giveawayEnded:"抽奖已结束", giveawayEndedSub:"获奖者已经公布", giveawayCopy:"首轮抽奖已结束，恭喜获奖者！下一场特别抽奖将于12月25日举行。", christmasNext:"下一场抽奖 · 2026年12月25日", christmasTitle:"圣诞特别活动 🎄", christmasCopy:"又一次赢取 Premium 权限的机会。请关注频道公告。", pollPrompt:"参与 TEASER 频道投票 ↗", winnerDatePrefix:"开奖日期", winner:"获胜者"
     },
     ar: {
       cardArchive:"أرشيف كرة القدم", includedPremium:"مشمول مع بريميوم", video:"فيديو",
@@ -533,7 +533,7 @@
       goGiveaway:"اذهب إلى السحب ↓", giveawayLabel:"السحب", giveawayNotOpen:"لم يُفتح بعد",
       adminAdded:"سيضيف المسؤول اسمك", adminAddedDesc:"أرسل اسمك ردًا على رسالة السحب في قناة تيليجرام. بعد التحقق سيظهر اسمك هنا.",
       participants:"المشاركون", noParticipants:"لا يوجد مشاركون حتى الآن.", drawWinner:"اختيار الفائز",
-      membersOnly:"للأعضاء فقط", buyerFeedback:"آراء المشترين", giveawayTitle:"هدف 30 مشتريًا", giveawayPrize:"وصول بريميوم<br><span class=\"yellow\">مجاني</span>", giveawayRule1:"أرسل اسمك ردًا على إعلان السحب في القناة.", giveawayRule2:"سيضيف المسؤول اسمك إلى قائمة المشاركين.", giveawayRule3:"ابقَ نشطًا على الموقع وانتظر السحب.", winner:"الفائز"
+      membersOnly:"للأعضاء فقط", buyerFeedback:"آراء المشترين", giveawayTitle:"هدف 30 مشتريًا", giveawayPrize:"وصول بريميوم<br><span class=\"yellow\">مجاني</span>", giveawayRule1:"أرسل اسمك ردًا على إعلان السحب في القناة.", giveawayRule2:"سيضيف المسؤول اسمك إلى قائمة المشاركين.", giveawayRule3:"ابقَ نشطًا على الموقع وانتظر السحب.", giveawayEnded:"انتهت المسابقة", giveawayEndedSub:"تم الإعلان عن الفائز", giveawayCopy:"انتهت المسابقة الأولى. تهانينا للفائز! المسابقة الخاصة التالية ستكون في 25 ديسمبر.", christmasNext:"المسابقة القادمة · 25 ديسمبر 2026", christmasTitle:"عرض عيد الميلاد 🎄", christmasCopy:"فرصة جديدة للفوز بعضوية Premium. تابع القناة لمعرفة التفاصيل.", pollPrompt:"شارك في استطلاع قناة TEASER ↗", winnerDatePrefix:"تاريخ السحب", winner:"الفائز"
     }
   };
 
