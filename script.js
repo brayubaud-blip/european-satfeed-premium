@@ -1666,7 +1666,7 @@
   initDailyVisitorCounter();
   loadPublicVisualSettings();
   renderFilters();
-  initGiveaway();
+  // Christmas giveaway is managed by christmas-giveaway.js
 
   loadCatalogue().catch(error => {
     console.error(error);
