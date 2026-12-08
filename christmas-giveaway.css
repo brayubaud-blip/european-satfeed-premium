@@ -25,3 +25,20 @@
 @media(prefers-reduced-motion:reduce){.esp-snow-layer,.esp-christmas-giveaway:before,.esp-christmas-giveaway:after,.esp-garland span,.esp-christmas-prize>span{animation:none!important}}
 @media(max-width:850px){.esp-christmas-giveaway .giveaway-shell{grid-template-columns:1fr!important;gap:20px!important}}
 @media(max-width:520px){.esp-countdown-units{gap:5px}.esp-countdown-units div{padding:7px 2px}.esp-christmas-threshold{gap:7px}}
+
+
+/* Site-wide winter finish and subtle animated cover trim */
+body.esp-christmas-mode:before{
+  content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.22;
+  background-image:radial-gradient(2px 2px at 12% 18%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 72% 35%,#fff 98%,transparent),radial-gradient(2px 2px at 42% 70%,#fff 98%,transparent),radial-gradient(1.5px 1.5px at 88% 82%,#fff 98%,transparent);
+  background-size:230px 230px;animation:espSiteSnow 22s linear infinite;
+}
+.archive-card:before{
+  opacity:.22!important;
+  background:conic-gradient(from 0deg,transparent 0deg,transparent 225deg,#d9b85f 265deg,#f8e6ae 290deg,#bd3345 315deg,#2c8a60 340deg,transparent 360deg)!important;
+  animation:esp-cover-light 9s linear infinite!important;
+}
+.archive-card:hover:before,.archive-card:focus-within:before{opacity:.72!important}
+.archive-card{border:1px solid rgba(217,184,95,.18)!important}
+@keyframes espSiteSnow{from{background-position:0 -230px}to{background-position:0 460px}}
+@media(prefers-reduced-motion:reduce){body.esp-christmas-mode:before,.archive-card:before{animation:none!important}}
