@@ -172,7 +172,7 @@
     const panel=document.createElement("section");
     panel.id="espChristmasSoundPanel";
     panel.className="esp-spotify-panel";
-    panel.innerHTML='<div class="esp-spotify-heading"><span>🎄 CHRISTMAS PLAYLIST</span><div class="esp-spotify-actions"><button type="button" id="espSpotifySilence" hidden disabled>PAUSE</button><button type="button" id="espSpotifyToggle" aria-expanded="false">OPEN PLAYLIST ＋</button></div></div><div class="esp-spotify-frame-wrap" id="espSpotifyFrameWrap" hidden></div><small class="esp-spotify-volume-hint">VOLUME: USE SPOTIFY OR YOUR DEVICE CONTROLS</small>';
+    panel.innerHTML='<div class="esp-spotify-heading"><span>🎄 CHRISTMAS PLAYLIST</span><div class="esp-spotify-actions"><button type="button" id="espSpotifySilence" hidden disabled>PAUSE</button><button type="button" id="espSpotifyToggle" aria-expanded="false">OPEN PLAYLIST ＋</button></div></div><div class="esp-spotify-frame-wrap" id="espSpotifyFrameWrap" hidden></div><small class="esp-spotify-volume-hint">VOLUME: USE DEVICE CONTROLS · <a href="https://open.spotify.com/playlist/7l4sdtYsHVypensTVz8rb3" target="_blank" rel="noopener">OPEN SPOTIFY ↗</a></small>';
     document.body.append(panel);
     playlistButton=$("espSpotifyToggle");
     spotifyControlButton=$("espSpotifySilence");
