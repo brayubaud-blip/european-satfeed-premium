@@ -20,8 +20,8 @@
 .esp-home-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
 .esp-home-tags span{padding:7px 10px;border:1px solid rgba(151,190,216,.25);border-radius:4px;color:#dce8f0;font-size:8px;font-weight:900;letter-spacing:1.1px;background:rgba(7,28,47,.48)}
 .esp-home-includes{display:grid;grid-template-columns:1fr 1fr;gap:13px 22px;max-width:650px;margin-top:29px}
-.esp-home-includes>div{display:flex;align-items:center;gap:10px;color:#e4edf4;font-size:9px;font-weight:800;letter-spacing:.65px;line-height:1.5}
-.esp-home-includes i{font-style:normal;color:#eaff24;font-size:9px;font-weight:900}
+.esp-home-includes>div{display:flex;align-items:center;gap:10px;color:#e4edf4;font-size:12px;font-weight:600;letter-spacing:0;line-height:1.5}
+.esp-home-includes i{font-style:normal;color:#eaff24;font-size:10px;font-weight:800;flex:0 0 18px}
 .esp-home-actions{margin-top:30px!important;gap:10px!important;flex-wrap:wrap}
 .esp-home-actions .button{min-height:47px;padding:13px 16px!important;font-size:9px!important}
 .esp-home-explore{border-color:rgba(234,255,36,.3)!important;color:#eaff24!important}
@@ -54,7 +54,7 @@
  .esp-home-title{font-size:clamp(60px,16vw,86px)!important;line-height:.82!important}
  .esp-home-description{font-size:12px!important}
  .esp-home-includes{grid-template-columns:1fr;gap:10px;margin-top:23px}
- .esp-home-includes>div{font-size:8px}
+ .esp-home-includes>div{font-size:11px}
  .esp-home-actions .button{flex:1;justify-content:center;gap:8px;padding-inline:10px!important;font-size:8px!important}
  .esp-home-checkout{padding:22px 18px}
  .esp-checkout-foot{font-size:6px}
