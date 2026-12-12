@@ -26,6 +26,7 @@
   }
   function apply(){
     buildControls();
+    if(config.enabled===false && audio && !audio.paused){audio.pause();button.textContent="🎵 PLAY";}
     const url=(config.url||DEFAULT_AUDIO).trim();
     if(audio.src!==url) audio.src=url;
     let vol=config.volume??.12;
