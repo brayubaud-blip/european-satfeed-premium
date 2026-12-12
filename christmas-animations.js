@@ -2,10 +2,10 @@
   "use strict";
   const API="https://afipejmgjkigcbohsxkt.supabase.co/rest/v1";
   const KEY="sb_publishable_MWi4y4R-uw_TfrxJJrKdS1Q_783VTF6Z";
+  const PLAYLIST_ID="7l4sdtYsHVypensTVz8rb3";
   const $=id=>document.getElementById(id);
-  let music={enabled:true,url:"",volume:.16},effects={snow:true,garlands:true,hats:true};
-  let audioContext=null, masterGain=null, musicTimer=null, musicPlaying=false, nextNoteTime=0, noteIndex=0, volumeInput,playButton,muteButton,muted=false;
-  const melody=[659,659,659,659,659,659,659,784,523,587,659,698,698,698,698,698,659,659,659,659,587,587,659,587,784];
+  let music={enabled:true},effects={snow:true,garlands:true,hats:true};
+  let playlistFrame=null,playlistButton=null,playlistOpen=false;
   function createSnow(){
     let layer=document.querySelector(".esp-xmas-snowfall");
     if(!layer){layer=document.createElement("div");layer.className="esp-xmas-snowfall";layer.setAttribute("aria-hidden","true");document.body.append(layer);}
@@ -44,66 +44,36 @@
     });
     requestAnimationFrame(animateBands);
   }
-  function ensureAudio(){
-    if(!audioContext){
-      const Ctx=window.AudioContext||window.webkitAudioContext;
-      if(!Ctx)throw new Error("Audio is not supported by this browser");
-      audioContext=new Ctx();
-      masterGain=audioContext.createGain();
-      masterGain.gain.value=muted?0:Number(volumeInput?.value||16)/100;
-      masterGain.connect(audioContext.destination);
-    }
-    if(audioContext.state==="closed")throw new Error("Audio context is closed");
-  }
-  function scheduleNote(){
-    if(!musicPlaying||!audioContext)return;
-    const beat=.34;
-    while(nextNoteTime<audioContext.currentTime+.18){
-      const freq=melody[noteIndex%melody.length],osc=audioContext.createOscillator(),gain=audioContext.createGain();
-      osc.type="sine";osc.frequency.setValueAtTime(freq,nextNoteTime);
-      gain.gain.setValueAtTime(.0001,nextNoteTime);gain.gain.exponentialRampToValueAtTime(.18,nextNoteTime+.025);gain.gain.exponentialRampToValueAtTime(.0001,nextNoteTime+beat*.88);
-      osc.connect(gain);gain.connect(masterGain);osc.start(nextNoteTime);osc.stop(nextNoteTime+beat);
-      noteIndex++;nextNoteTime+=beat;
-    }
-  }
-  async function toggleMusic(){
-    if(!playButton)return;
-    playButton.disabled=true;
-    try{
-      ensureAudio();
-      if(audioContext.state!=="running")await audioContext.resume();
-      if(audioContext.state!=="running")throw new Error("Audio is still suspended");
-      if(musicPlaying){
-        musicPlaying=false;clearInterval(musicTimer);musicTimer=null;playButton.textContent="▶ MUSIC";
-      }else{
-        musicPlaying=true;nextNoteTime=audioContext.currentTime+.05;
-        scheduleNote();musicTimer=setInterval(scheduleNote,90);playButton.textContent="Ⅱ PAUSE";
-      }
-    }catch(e){
-      musicPlaying=false;clearInterval(musicTimer);musicTimer=null;
-      playButton.textContent="▶ TAP TO RETRY";
-      console.warn("[Christmas music]",e);
-    }finally{playButton.disabled=false;}
-  }
   function buildMusic(){
-    if($("espChristmasSoundPanel")){$("espChristmasSoundPanel").remove();}
-    const panel=document.createElement("div");panel.id="espChristmasSoundPanel";
-    panel.innerHTML='<span class="esp-xmas-music-note" aria-hidden="true">♫</span><button type="button" id="espChristmasSoundToggle">▶ MUSIC</button><input id="espChristmasVolume" type="range" min="0" max="35" value="16" aria-label="Music volume"><button type="button" id="espChristmasMute">MUTE</button>';
-    document.body.append(panel);playButton=$("espChristmasSoundToggle");volumeInput=$("espChristmasVolume");muteButton=$("espChristmasMute");
-    playButton.addEventListener("click",toggleMusic);
-    volumeInput.addEventListener("input",()=>{if(masterGain&&!muted)masterGain.gain.setTargetAtTime(Number(volumeInput.value)/100,audioContext.currentTime,.04);try{localStorage.setItem("esp-xmas-volume",volumeInput.value);}catch(_){}});
-    muteButton.addEventListener("click",()=>{muted=!muted;if(masterGain)masterGain.gain.setTargetAtTime(muted?0:Number(volumeInput.value)/100,audioContext.currentTime,.04);muteButton.textContent=muted?"UNMUTE":"MUTE";try{localStorage.setItem("esp-xmas-muted",String(muted));}catch(_){}});
+    if($("espChristmasSoundPanel"))return;
+    const panel=document.createElement("section");panel.id="espChristmasSoundPanel";panel.className="esp-spotify-panel";
+    panel.innerHTML='<div class="esp-spotify-heading"><span>🎄 CHRISTMAS PLAYLIST</span><button type="button" id="espSpotifyToggle" aria-expanded="false">OPEN PLAYLIST ＋</button></div><div class="esp-spotify-frame-wrap" id="espSpotifyFrameWrap" hidden></div>';
+    document.body.append(panel);
+    playlistButton=$("espSpotifyToggle");
+    playlistButton.addEventListener("click",()=>{
+      playlistOpen=!playlistOpen;
+      const wrap=$("espSpotifyFrameWrap");
+      if(playlistOpen&&!playlistFrame){
+        playlistFrame=document.createElement("iframe");
+        playlistFrame.title="European Satfeed Christmas Spotify playlist";
+        playlistFrame.src="https://open.spotify.com/embed/playlist/"+PLAYLIST_ID+"?utm_source=generator&theme=0";
+        playlistFrame.width="100%";playlistFrame.height="352";playlistFrame.style.border="0";
+        playlistFrame.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+        playlistFrame.loading="lazy";playlistFrame.setAttribute("allowfullscreen","");
+        wrap.append(playlistFrame);
+      }
+      wrap.hidden=!playlistOpen;
+      playlistButton.textContent=playlistOpen?"CLOSE PLAYLIST −":"OPEN PLAYLIST ＋";
+      playlistButton.setAttribute("aria-expanded",String(playlistOpen));
+      panel.classList.toggle("is-open",playlistOpen);
+    });
   }
   function apply(){
     document.body.classList.toggle("esp-xmas-snow-off",effects.snow===false);document.body.classList.toggle("esp-xmas-garlands-off",effects.garlands===false);document.body.classList.toggle("esp-xmas-hats-off",effects.hats===false);
     if(effects.snow===false)document.querySelector(".esp-xmas-snowfall")?.remove();else createSnow();
     decorateCovers();document.querySelectorAll(".esp-xmas-cover-lights").forEach((el,i)=>el.dataset.phase=String(i*17));
-    if(!playButton)buildMusic();
-    let vol=Number(music.volume??.16);try{const saved=localStorage.getItem("esp-xmas-volume");if(saved!==null)vol=Number(saved)/100;muted=localStorage.getItem("esp-xmas-muted")==="true";}catch(_){}
-    volumeInput.value=String(Math.round(Math.max(0,Math.min(.35,vol))*100));muteButton.textContent=muted?"UNMUTE":"MUTE";
-    if(masterGain)masterGain.gain.value=muted?0:Number(volumeInput.value)/100;
+    if(!playlistButton)buildMusic();
     $("espChristmasSoundPanel").hidden=music.enabled===false;
-    if(music.enabled===false&&musicPlaying){musicPlaying=false;clearInterval(musicTimer);playButton.textContent="▶ MUSIC";}
   }
   async function loadSettings(){
     try{const r=await fetch(API+"/site_settings?select=content&id=eq.public&limit=1",{headers:{apikey:KEY,Authorization:"Bearer "+KEY},cache:"no-store"});if(!r.ok)throw Error("Settings HTTP "+r.status);const rows=await r.json(),v=rows?.[0]?.content?.visual||{};music={...music,...(v.christmasMusic||{})};effects={...effects,...(v.christmasEffects||{})};}catch(e){console.warn("[Christmas settings] Defaults used",e);}
