@@ -2566,9 +2566,9 @@
     }
   }, true);
 
-  // Raccourci propriétaire : Ctrl + Maj + P (écouté en capture pour éviter les interceptions).
+  // Raccourci propriétaire : Ctrl + Alt + P (évite les raccourcis courants d'Edge).
   document.addEventListener("keydown", async event => {
-    if (event.ctrlKey && event.shiftKey && !event.altKey && String(event.key).toLowerCase() === "p") {
+    if (event.ctrlKey && event.altKey && !event.shiftKey && String(event.key).toLowerCase() === "p") {
       event.preventDefault();
       event.stopImmediatePropagation();
       try {
