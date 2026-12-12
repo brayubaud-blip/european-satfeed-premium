@@ -2566,10 +2566,11 @@
     }
   }, true);
 
-  // Raccourci propriétaire simple : Ctrl + M.
+  // Raccourci propriétaire : Ctrl + M (écouté en capture pour éviter les interceptions).
   document.addEventListener("keydown", async event => {
-    if (event.ctrlKey && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "m") {
+    if (event.ctrlKey && !event.altKey && !event.shiftKey && String(event.key).toLowerCase() === "m") {
       event.preventDefault();
+      event.stopImmediatePropagation();
       try {
         if (await checkOwner()) await openAdmin();
         else showLogin();
@@ -2581,7 +2582,7 @@
       login.classList.remove("open");
       admin.classList.remove("open");
     }
-  });
+  }, true);
 
   // Raccourci téléphone : appuyer cinq fois sur le logo ES+.
   const brand = $(".brand");
