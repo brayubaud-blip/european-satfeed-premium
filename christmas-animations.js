@@ -65,6 +65,6 @@
   }
   window.addEventListener("esp:christmas-settings",e=>{music={...music,...(e.detail?.music||{})};effects={...effects,...(e.detail?.effects||{})};apply();});
   const observer=new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)decorateCovers(n);})));
-  function init(){loadSettings();observer.observe(document.body,{childList:true,subtree:true});}
+  function init(){loadSettings();observer.observe(document.body,{childList:true,subtree:true});if(!motionPathOK&&!reduceMotion)requestAnimationFrame(fallbackRunnerFrame);}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
