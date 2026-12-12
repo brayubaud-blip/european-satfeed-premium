@@ -230,3 +230,27 @@
  .esp-christmas-giveaway{padding:34px 6% 40px!important}
  .esp-christmas-giveaway .giveaway-shell{gap:12px!important}
 }
+
+
+/* COMPACT LATEST DROPS — tighter heading, copy and drop strip */
+.latest-section{padding:36px 7% 40px!important}
+.latest-section .latest-inner{max-width:1120px!important}
+.latest-section .eyebrow{margin-bottom:10px!important}
+.latest-section .latest-row{gap:28px!important;align-items:center!important;margin:0 0 17px!important}
+.latest-section .latest-row h2{font-size:clamp(38px,4.7vw,58px)!important;line-height:.88!important;margin:0!important}
+.latest-section .latest-copy{max-width:390px!important}
+.latest-section .latest-copy p{font-size:11px!important;line-height:1.5!important;margin:0 0 8px!important}
+.latest-section .latest-copy .text-link{font-size:9px!important;letter-spacing:.8px!important}
+.latest-section .drop-bar{min-height:0!important;padding:10px 13px!important;gap:12px!important;border-radius:6px!important}
+.latest-section .drop-number,.latest-section .drop-bar>span:not(.drop-status){font-size:9px!important;letter-spacing:.8px!important}
+.latest-section .drop-status{font-size:8px!important;letter-spacing:.6px!important;gap:6px!important}
+.latest-section .drop-status i{width:6px!important;height:6px!important}
+@media(max-width:760px){
+ .latest-section{padding:30px 6% 34px!important}
+ .latest-section .latest-row{gap:12px!important;margin-bottom:13px!important;align-items:flex-start!important}
+ .latest-section .latest-row h2{font-size:clamp(36px,9vw,46px)!important}
+ .latest-section .latest-copy p{font-size:10px!important}
+ .latest-section .drop-bar{padding:9px 10px!important;gap:7px!important;flex-wrap:wrap!important}
+ .latest-section .drop-number,.latest-section .drop-bar>span:not(.drop-status){font-size:8px!important}
+ .latest-section .drop-status{margin-left:auto!important;font-size:7px!important}
+}
