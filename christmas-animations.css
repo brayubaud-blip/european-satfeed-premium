@@ -61,3 +61,4 @@ body.esp-christmas-mode:after{
 .esp-spotify-volume-hint{display:block;margin-top:6px;color:#c5d0dc;font:500 8px/1.35 "DM Sans",Arial,sans-serif;letter-spacing:.025em;opacity:.78}
 .esp-spotify-frame-wrap #espSpotifyEmbed{width:100%;min-width:0}
 @media(max-width:600px){#espSpotifySilence{min-height:34px!important;padding:7px 8px!important;font-size:8px!important}.esp-spotify-volume-hint{font-size:8px}}
+.esp-spotify-volume-hint a{color:#f4d77b;text-decoration:none;font-weight:700;white-space:nowrap}.esp-spotify-volume-hint a:hover{text-decoration:underline}
