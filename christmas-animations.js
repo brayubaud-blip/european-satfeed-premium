@@ -4,7 +4,6 @@
   const KEY="sb_publishable_MWi4y4R-uw_TfrxJJrKdS1Q_783VTF6Z";
   const PLAYLIST_ID="7l4sdtYsHVypensTVz8rb3";
   const $=id=>document.getElementById(id);
-  const reduceMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   let music={enabled:true},effects={snow:true,garlands:true};
   let playlistFrame=null,playlistButton=null,playlistOpen=false;
   let snowLayer=null,rafId=0,lastTime=0,coverObserver=null;
@@ -15,7 +14,7 @@
   }
 
   function createSnow(){
-    if(reduceMotion||effects.snow===false){snowLayer?.remove();snowLayer=null;return;}
+    if(effects.snow===false){snowLayer?.remove();snowLayer=null;return;}
     if(!snowLayer||!snowLayer.isConnected){
       snowLayer=document.createElement("div");
       snowLayer.className="esp-xmas-snowfall";
@@ -23,13 +22,13 @@
       document.body.append(snowLayer);
     }
     if(snowLayer.childElementCount)return;
-    for(let i=0;i<14;i++){
+    for(let i=0;i<24;i++){
       const flake=document.createElement("i");
       const duration=17000+Math.random()*14000;
       const drift=(Math.random()-.5)*58;
       flake.style.left=(Math.random()*100)+"%";
-      flake.style.width=flake.style.height=(1.5+Math.random()*1.7)+"px";
-      flake.style.opacity=(.28+Math.random()*.34).toFixed(2);
+      flake.style.width=flake.style.height=(2+Math.random()*1.6)+"px";
+      flake.style.opacity=(.42+Math.random()*.38).toFixed(2);
       flake.animate([
         {transform:"translate3d(0,-4vh,0)",opacity:0},
         {transform:"translate3d("+(drift*.35)+"px,48vh,0)",opacity:1,offset:.5},
@@ -40,7 +39,7 @@
   }
 
   function makeCover(cover){
-    if(effects.garlands===false||reduceMotion||cover.querySelector(".esp-xmas-cover-lights"))return;
+    if(effects.garlands===false||cover.querySelector(".esp-xmas-cover-lights"))return;
     const overlay=document.createElement("span");
     overlay.className="esp-xmas-cover-lights";
     overlay.setAttribute("aria-hidden","true");
@@ -52,11 +51,13 @@
   }
 
   function decorate(root=document){
-    if(effects.garlands===false||reduceMotion)return;
-    if(root.matches?.(".archive-card .cover"))makeCover(root);
-    root.querySelectorAll?.(".archive-card .cover").forEach(makeCover);
+    if(effects.garlands===false)return;
+    const covers=[];
+    if(root.nodeType===1&&root.classList?.contains("cover")&&root.closest(".archive-card"))covers.push(root);
+    root.querySelectorAll?.(".cover").forEach(el=>{if(el.closest(".archive-card"))covers.push(el);});
+    covers.forEach(makeCover);
     if(!rafId)rafId=requestAnimationFrame(animateRunners);
-  }
+  }  }
 
   // Rounded-rectangle path made of straight sections and quarter-circle arcs.
   // Position and tangent are sampled by distance, so the light never pauses at corners.
