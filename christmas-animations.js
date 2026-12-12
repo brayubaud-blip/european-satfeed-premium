@@ -5,7 +5,7 @@
   const PLAYLIST_ID="7l4sdtYsHVypensTVz8rb3";
   const $=id=>document.getElementById(id);
   let music={enabled:true},effects={snow:true,garlands:true};
-  let playlistFrame=null,playlistButton=null,playlistOpen=false;
+  let playlistButton=null,playlistOpen=false,spotifyController=null,spotifyApiPromise=null,spotifyPaused=true,spotifyControlButton=null;
   let snowLayer=null,rafId=0,lastTime=0,coverObserver=null;
 
   function removeLegacySnow(){
@@ -22,7 +22,7 @@
       document.body.append(snowLayer);
     }
     if(snowLayer.childElementCount)return;
-    for(let i=0;i<24;i++){
+    for(let i=0;i<32;i++){
       const flake=document.createElement("i");
       const duration=17000+Math.random()*14000;
       const drift=(Math.random()-.5)*58;
@@ -111,26 +111,81 @@
     rafId=requestAnimationFrame(animateRunners);
   }
 
+  function updateSpotifyControl(){
+    if(!spotifyControlButton)return;
+    spotifyControlButton.textContent=spotifyPaused?"RESUME":"PAUSE";
+    spotifyControlButton.setAttribute("aria-label",spotifyPaused?"Resume playlist playback":"Pause playlist playback");
+  }
+
+  function loadSpotifyIframeApi(){
+    if(window.SpotifyIframeApi)return Promise.resolve(window.SpotifyIframeApi);
+    if(spotifyApiPromise)return spotifyApiPromise;
+    spotifyApiPromise=new Promise((resolve,reject)=>{
+      const previous=window.onSpotifyIframeApiReady;
+      window.onSpotifyIframeApiReady=api=>{
+        window.SpotifyIframeApi=api;
+        if(typeof previous==="function")try{previous(api);}catch(e){console.warn("[Spotify callback]",e);}
+        resolve(api);
+      };
+      let script=document.querySelector("script[data-esp-spotify-api]");
+      if(!script){
+        script=document.createElement("script");
+        script.src="https://open.spotify.com/embed/iframe-api/v1";
+        script.async=true;
+        script.dataset.espSpotifyApi="true";
+        script.onerror=()=>{spotifyApiPromise=null;reject(new Error("Spotify player could not load"));};
+        document.head.append(script);
+      }
+    });
+    return spotifyApiPromise;
+  }
+
+  async function mountSpotifyPlayer(wrap){
+    if(spotifyController||wrap.dataset.loading==="true")return;
+    wrap.dataset.loading="true";
+    try{
+      const IFrameAPI=await loadSpotifyIframeApi();
+      const host=document.createElement("div");
+      host.id="espSpotifyEmbed";
+      wrap.append(host);
+      IFrameAPI.createController(host,{uri:"spotify:playlist:"+PLAYLIST_ID,width:"100%",height:"352"},controller=>{
+        spotifyController=controller;
+        controller.addListener("ready",()=>{spotifyControlButton.hidden=false;spotifyControlButton.disabled=false;});
+        controller.addListener("playback_update",event=>{spotifyPaused=!!event.data.isPaused;updateSpotifyControl();});
+        controller.addListener("playback_started",()=>{spotifyPaused=false;updateSpotifyControl();});
+        spotifyControlButton.hidden=false;
+        spotifyControlButton.disabled=false;
+        updateSpotifyControl();
+      });
+    }catch(error){
+      wrap.dataset.loading="false";
+      const hint=document.createElement("small");
+      hint.className="esp-spotify-volume-hint";
+      hint.textContent="Spotify player unavailable. Open the playlist directly instead.";
+      if(!wrap.querySelector(".esp-spotify-volume-hint"))wrap.append(hint);
+      console.warn("[Spotify playlist]",error);
+    }
+  }
+
   function buildMusic(){
     if($("espChristmasSoundPanel"))return;
     const panel=document.createElement("section");
     panel.id="espChristmasSoundPanel";
     panel.className="esp-spotify-panel";
-    panel.innerHTML='<div class="esp-spotify-heading"><span>🎄 CHRISTMAS PLAYLIST</span><button type="button" id="espSpotifyToggle" aria-expanded="false">OPEN PLAYLIST ＋</button></div><div class="esp-spotify-frame-wrap" id="espSpotifyFrameWrap" hidden></div>';
+    panel.innerHTML='<div class="esp-spotify-heading"><span>🎄 CHRISTMAS PLAYLIST</span><div class="esp-spotify-actions"><button type="button" id="espSpotifySilence" hidden disabled>PAUSE</button><button type="button" id="espSpotifyToggle" aria-expanded="false">OPEN PLAYLIST ＋</button></div></div><div class="esp-spotify-frame-wrap" id="espSpotifyFrameWrap" hidden></div><small class="esp-spotify-volume-hint">VOLUME: USE SPOTIFY OR YOUR DEVICE CONTROLS</small>';
     document.body.append(panel);
     playlistButton=$("espSpotifyToggle");
+    spotifyControlButton=$("espSpotifySilence");
+    spotifyControlButton.addEventListener("click",()=>{
+      if(!spotifyController)return;
+      if(spotifyPaused){spotifyController.resume();spotifyPaused=false;}
+      else{spotifyController.pause();spotifyPaused=true;}
+      updateSpotifyControl();
+    });
     playlistButton.addEventListener("click",()=>{
       playlistOpen=!playlistOpen;
       const wrap=$("espSpotifyFrameWrap");
-      if(playlistOpen&&!playlistFrame){
-        playlistFrame=document.createElement("iframe");
-        playlistFrame.title="European Satfeed Christmas Spotify playlist";
-        playlistFrame.src="https://open.spotify.com/embed/playlist/"+PLAYLIST_ID+"?utm_source=generator&theme=0&autoplay=1";
-        playlistFrame.width="100%";playlistFrame.height="352";playlistFrame.style.border="0";
-        playlistFrame.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
-        playlistFrame.loading="lazy";playlistFrame.setAttribute("allowfullscreen","");
-        wrap.append(playlistFrame);
-      }
+      if(playlistOpen&&!spotifyController)mountSpotifyPlayer(wrap);
       wrap.hidden=!playlistOpen;
       playlistButton.textContent=playlistOpen?"HIDE PLAYLIST −":"OPEN PLAYLIST ＋";
       playlistButton.setAttribute("aria-expanded",String(playlistOpen));
