@@ -2566,16 +2566,31 @@
     }
   }, true);
 
-  // Raccourci propriétaire discret : Ctrl + Alt + Maj + E.
+  // Raccourci propriétaire discret : maintenir Ctrl, appuyer sur E puis D.
+  let ownerShortcutArmed = false;
+  let ownerShortcutTimer = null;
   document.addEventListener("keydown", async event => {
     const key = event.key.toLowerCase();
-    if (event.ctrlKey && event.altKey && event.shiftKey && key === "e") {
+    if (event.ctrlKey && key === "e" && !event.altKey && !event.shiftKey) {
       event.preventDefault();
+      ownerShortcutArmed = true;
+      clearTimeout(ownerShortcutTimer);
+      ownerShortcutTimer = setTimeout(() => { ownerShortcutArmed = false; }, 1800);
+      return;
+    }
+    if (ownerShortcutArmed && event.ctrlKey && key === "d") {
+      event.preventDefault();
+      ownerShortcutArmed = false;
+      clearTimeout(ownerShortcutTimer);
       try {
         if (await checkOwner()) await openAdmin();
         else showLogin();
       } catch (error) { message(error.message); }
       return;
+    }
+    if (ownerShortcutArmed && key !== "Control") {
+      ownerShortcutArmed = false;
+      clearTimeout(ownerShortcutTimer);
     }
 
     if (event.key === "Escape") {
