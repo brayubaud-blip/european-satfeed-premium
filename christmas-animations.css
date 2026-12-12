@@ -1,19 +1,12 @@
-/* Christmas motion: snow must visibly fall; tiny bulbs must travel around each cover */
-.esp-xmas-snowfall{position:fixed;inset:0;z-index:99991;overflow:hidden;pointer-events:none;contain:strict}
-.esp-xmas-snowfall i{position:absolute;top:-18px;left:var(--flake-left,50%);width:var(--flake-size);height:var(--flake-size);border-radius:50%;background:#fff;opacity:var(--flake-opacity);box-shadow:0 0 4px #fff,0 0 8px #cdeaff;animation:esp-xmas-fall var(--fall-duration) linear var(--fall-delay) infinite!important;will-change:top,transform}
-@keyframes esp-xmas-fall{0%{top:-18px;transform:translateX(0);opacity:0}8%{opacity:var(--flake-opacity)}50%{transform:translateX(calc(var(--flake-drift)*-.35))}92%{opacity:var(--flake-opacity)}100%{top:105vh;transform:translateX(var(--flake-drift));opacity:0}}
-/* A fine festive wire, with small lights that physically travel around the frame */
+/* Clean Christmas effects: falling snow and one slim moving light band per cover */
+.esp-xmas-snowfall{position:fixed;inset:0;z-index:99991;overflow:hidden;pointer-events:none}
+.esp-xmas-snowfall i{position:absolute;top:0;left:var(--flake-left,50%);display:block;border-radius:50%;background:#fff;will-change:transform,opacity}
 .archive-card .cover{position:relative!important;isolation:isolate;overflow:hidden}
-.esp-xmas-cover-lights{position:absolute;z-index:8;inset:4px;border-radius:8px;pointer-events:none}
-.esp-xmas-garland-wire{position:absolute;inset:2px;border:1px solid rgba(238,207,126,.72);border-radius:8px;box-shadow:0 0 3px #f4d77b66}
-.esp-xmas-cover-lights i{position:absolute;left:0;top:0;width:4px;height:4px;border-radius:50%;background:#f4d16e;box-shadow:0 0 3px 1px currentColor;offset-path:inset(2px round 8px);offset-distance:var(--bulb-travel);offset-rotate:0deg;animation:esp-xmas-travel 7s linear var(--bulb-delay) infinite,esp-xmas-blink 1.15s ease-in-out var(--bulb-delay) infinite alternate;will-change:offset-distance,opacity}
-.esp-xmas-cover-lights i:nth-of-type(4n+1){color:#ff4355;background:#ff4355}
-.esp-xmas-cover-lights i:nth-of-type(4n+2){color:#43e58c;background:#43e58c}
-.esp-xmas-cover-lights i:nth-of-type(4n+3){color:#ffe27c;background:#ffe27c}
-.esp-xmas-cover-lights i:nth-of-type(4n){color:#68caff;background:#68caff}
-@keyframes esp-xmas-travel{from{offset-distance:var(--bulb-travel)}to{offset-distance:calc(var(--bulb-travel) + 100%)}}
-@keyframes esp-xmas-blink{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
-/* Subtle motion on the festive details and catalogue cards */
+.esp-xmas-cover-lights{position:absolute;z-index:8;inset:0;border-radius:8px;pointer-events:none;overflow:hidden}
+.esp-xmas-cover-lights:before{content:"";position:absolute;inset:0;padding:1.5px;border-radius:inherit;background:conic-gradient(from 0deg,transparent 0 68%,rgba(244,215,123,.12) 74%,#f4d77b 80%,#fff8d9 83%,#f4d77b 87%,rgba(244,215,123,.12) 92%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:esp-xmas-band-spin 3.8s linear infinite;filter:drop-shadow(0 0 3px rgba(244,215,123,.8))}
+@keyframes esp-xmas-band-spin{to{transform:rotate(360deg)}}
+/* Remove the old oversized rotating card decoration; the thin band above replaces it. */
+.archive-card:before{animation:none!important;opacity:0!important}
 .esp-christmas-mode .hero h1:after,.esp-christmas-mode .section-head h2:after,.esp-christmas-mode .latest-row h2:after,.esp-christmas-mode .premium-content h2:after,.esp-christmas-mode .giveaway-copy h2:after{animation:esp-xmas-hat-bob 2.8s ease-in-out infinite}
 @keyframes esp-xmas-hat-bob{0%,100%{transform:rotate(-12deg) translateY(-.16em)}50%{transform:rotate(-3deg) translateY(-.34em)}}
 .esp-christmas-mode .feature h3:after{animation:esp-xmas-star 2s ease-in-out infinite alternate}
