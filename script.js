@@ -695,6 +695,13 @@
       }
     };
 
+    if (new URLSearchParams(window.location.search).get("esp-test-notification") === "1") {
+      showPurchaseNotification({
+        id: "LOCAL-PREVIEW-" + Date.now(),
+        purchased_at: new Date().toISOString()
+      });
+    }
+
     refresh();
     window.setInterval(refresh, 30000);
     document.addEventListener("visibilitychange", () => {
