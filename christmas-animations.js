@@ -5,7 +5,7 @@
   const PLAYLIST_ID="7l4sdtYsHVypensTVz8rb3";
   const $=id=>document.getElementById(id);
   let music={enabled:true},effects={snow:true,garlands:true,hats:true};
-  let playlistFrame=null,playlistButton=null,playlistOpen=true;
+  let playlistFrame=null,playlistButton=null,playlistOpen=false;
   function createSnow(){
     let layer=document.querySelector(".esp-xmas-snowfall");
     if(!layer){layer=document.createElement("div");layer.className="esp-xmas-snowfall";layer.setAttribute("aria-hidden","true");document.body.append(layer);}
