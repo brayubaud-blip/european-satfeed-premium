@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "european-satfeed-premium",
+  "compatibility_date": "2026-12-12",
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "none",
+    "exclude": [
+      "supabase/**",
+      "README.md",
+      ".git/**",
+      ".github/**"
+    ]
+  }
+}
