@@ -20,3 +20,18 @@
 .esp-xmas-garlands-off .esp-xmas-cover-lights{display:none!important}
 .esp-xmas-hats-off .hero h1:after,.esp-xmas-hats-off .section-head h2:after,.esp-xmas-hats-off .latest-row h2:after,.esp-xmas-hats-off .premium-content h2:after,.esp-xmas-hats-off .giveaway-copy h2:after{display:none!important}
 @media(max-width:600px){#espChristmasSoundPanel{right:8px;bottom:8px;padding:8px 9px;gap:4px}#espChristmasSoundPanel input{width:54px}#espChristmasSoundPanel button{font-size:9px}}
+
+/* Mobile-friendly Christmas music controls */
+#espChristmasSoundPanel{max-width:calc(100vw - 24px);box-sizing:border-box;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#espChristmasSoundPanel button{min-height:32px;touch-action:manipulation}
+@media(max-width:600px){
+  #espChristmasSoundPanel{right:10px;left:10px;bottom:max(10px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 20px);margin-left:auto;justify-content:center;gap:3px;padding:6px 8px}
+  #espChristmasSoundPanel input{width:clamp(42px,14vw,58px);min-width:0}
+  #espChristmasSoundPanel button{font-size:9px;padding:6px 5px}
+  .esp-xmas-light-runner{width:22px;height:2px}
+}
+@media(max-width:360px){
+  #espChristmasSoundPanel{left:6px;right:6px;max-width:calc(100vw - 12px);gap:1px;padding:5px 6px}
+  #espChristmasSoundPanel input{width:40px}
+  #espChristmasSoundPanel button{font-size:8px}
+}
