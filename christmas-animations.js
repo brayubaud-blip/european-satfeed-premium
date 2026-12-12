@@ -45,7 +45,15 @@
     requestAnimationFrame(animateBands);
   }
   function ensureAudio(){
-    if(!audioContext){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw new Error("Web Audio unavailable");audioContext=new Ctx();masterGain=audioContext.createGain();masterGain.gain.value=muted?0:Number(volumeInput?.value||16)/100;masterGain.connect(audioContext.destination);}
+    if(!audioContext){
+      const Ctx=window.AudioContext||window.webkitAudioContext;
+      if(!Ctx)throw new Error("Audio is not supported by this browser");
+      audioContext=new Ctx();
+      masterGain=audioContext.createGain();
+      masterGain.gain.value=muted?0:Number(volumeInput?.value||16)/100;
+      masterGain.connect(audioContext.destination);
+    }
+    if(audioContext.state==="closed")throw new Error("Audio context is closed");
   }
   function scheduleNote(){
     if(!musicPlaying||!audioContext)return;
@@ -59,11 +67,23 @@
     }
   }
   async function toggleMusic(){
+    if(!playButton)return;
+    playButton.disabled=true;
     try{
-      ensureAudio();await audioContext.resume();
-      if(musicPlaying){musicPlaying=false;clearInterval(musicTimer);playButton.textContent="▶ MUSIC";}
-      else{musicPlaying=true;nextNoteTime=audioContext.currentTime+.05; scheduleNote();musicTimer=setInterval(scheduleNote,90);playButton.textContent="Ⅱ PAUSE";}
-    }catch(e){playButton.textContent="AUDIO UNAVAILABLE";console.warn("[Christmas music]",e);}
+      ensureAudio();
+      if(audioContext.state!=="running")await audioContext.resume();
+      if(audioContext.state!=="running")throw new Error("Audio is still suspended");
+      if(musicPlaying){
+        musicPlaying=false;clearInterval(musicTimer);musicTimer=null;playButton.textContent="▶ MUSIC";
+      }else{
+        musicPlaying=true;nextNoteTime=audioContext.currentTime+.05;
+        scheduleNote();musicTimer=setInterval(scheduleNote,90);playButton.textContent="Ⅱ PAUSE";
+      }
+    }catch(e){
+      musicPlaying=false;clearInterval(musicTimer);musicTimer=null;
+      playButton.textContent="▶ TAP TO RETRY";
+      console.warn("[Christmas music]",e);
+    }finally{playButton.disabled=false;}
   }
   function buildMusic(){
     if($("espChristmasSoundPanel")){$("espChristmasSoundPanel").remove();}
