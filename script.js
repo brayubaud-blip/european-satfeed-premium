@@ -1301,7 +1301,7 @@
     if (premiumAside && Object.keys(premium).length) {
       if (!premium.enabled) {
         premiumAside.classList.remove("esp-premium-round");
-        premiumAside.innerHTML = "<span>EUROPEAN<br>SATFEED<br>PREMIUM</span><b>ES+</b><span data-i18n="membersOnly"></span>";
+        premiumAside.innerHTML = '<span>EUROPEAN<br>SATFEED<br>PREMIUM</span><b>ES+</b><span data-i18n="membersOnly"></span>';
         premiumAside.removeAttribute("style");
       } else {
         premiumAside.innerHTML = "";
