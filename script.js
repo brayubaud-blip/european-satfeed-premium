@@ -484,7 +484,7 @@
     fr: {
       cardArchive:"ARCHIVE FOOTBALL", includedPremium:"INCLUS AVEC PREMIUM", video:"VIDÉO",
       viewCoverPrefix:"Agrandir la cover : ", itemsShown:"contenu(s) affiché(s).", unclassified:"NON CLASSÉ", foldersLabel:"DOSSIERS",
-      giveawayMilestone:"OBJECTIF GIVEAWAY", giveawayCopy:"À 30 acheteurs, une personne du canal recevra un accès Premium gratuit. Reste actif sur le site et ne rate pas le giveaway.",
+      giveawayMilestone:"OBJECTIF GIVEAWAY", giveawayCopy:"Le premier giveaway est terminé. Félicitations à notre gagnant ! Le prochain tirage spécial arrive le 25 décembre.",
       goGiveaway:"ALLER AU GIVEAWAY ↓", giveawayLabel:"GIVEAWAY PRÉCÉDENT", giveawayNotOpen:"PAS ENCORE OUVERT",
       adminAdded:"TON NOM EST AJOUTÉ PAR L'ADMIN", adminAddedDesc:"Réponds au message du giveaway dans le canal Telegram avec ton nom. Après vérification, il apparaîtra ici.",
       participants:"PARTICIPANTS", noParticipants:"Aucun participant ajouté pour le moment.", drawWinner:"TIRER LE GAGNANT",
@@ -493,7 +493,7 @@
     en: {
       cardArchive:"FOOTBALL ARCHIVE", includedPremium:"INCLUDED WITH PREMIUM", video:"VIDEO",
       viewCoverPrefix:"View cover: ", itemsShown:"item(s) shown.", unclassified:"UNCLASSIFIED", foldersLabel:"FOLDERS",
-      giveawayMilestone:"GIVEAWAY MILESTONE", giveawayCopy:"At 30 buyers, one person from the channel will receive free Premium access. Stay active on the site and don't miss the giveaway.",
+      giveawayMilestone:"GIVEAWAY MILESTONE", giveawayCopy:"The first giveaway is over. Congratulations to our winner! The next special draw is coming on 25 December.",
       goGiveaway:"GO TO THE GIVEAWAY ↓", giveawayLabel:"PREVIOUS GIVEAWAY", giveawayNotOpen:"NOT OPEN YET",
       adminAdded:"YOUR NAME IS ADDED BY THE ADMIN", adminAddedDesc:"Reply to the giveaway message in the Telegram channel with your name. Once verified, it will appear here.",
       participants:"PARTICIPANTS", noParticipants:"No participants added yet.", drawWinner:"DRAW WINNER",
