@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="christmas-animations.css?v=20261212-17">
   <link rel="stylesheet" href="home-hero-v10.css?v=20261212-2">
   <link rel="stylesheet" href="home-hero-v12.css?v=20261212-3">
-  <link rel="stylesheet" href="homepage-final-v13.css?v=20261212-13">
+  <link rel="stylesheet" href="homepage-final-v13.css?v=20261212-14">
   <link rel="stylesheet" href="catalogue-display-fix-v11.css?v=20261212-1">
 </head>
 
@@ -279,7 +279,24 @@
         <article class="review-card"><div class="review-card-top"><span class="review-mark" aria-hidden="true">SATFEED</span><span data-i18n="buyerFeedback">BUYER FEEDBACK</span></div><blockquote>“This premium is so good and so many comps , 10/10 🔥”</blockquote></article>
         <article class="review-card"><div class="review-card-top"><span class="review-mark" aria-hidden="true">SATFEED</span><span data-i18n="buyerFeedback">BUYER FEEDBACK</span></div><blockquote>“This premium product is one of the best I've ever purchased, Honestly, it's a 10/10 ⭐”</blockquote></article>
       </div>
+      <div class="reviews-more-wrap">
+        <button type="button" class="reviews-show-more" id="reviewsShowMore">SHOW MORE</button>
+      </div>
     </section>
+    <script>
+      (() => {
+        const section = document.getElementById("reviews");
+        const button = document.getElementById("reviewsShowMore");
+        if (!section || !button) return;
+        const cards = [...section.querySelectorAll(".review-card")];
+        cards.forEach((card, index) => { if (index >= 4) card.hidden = true; });
+        if (cards.length <= 4) button.hidden = true;
+        button.addEventListener("click", () => {
+          cards.forEach(card => { card.hidden = false; });
+          button.hidden = true;
+        });
+      })();
+    </script>
 
     <!-- COMPLETED GIVEAWAY + CHRISTMAS ANNOUNCEMENT -->
     <section class="section giveaway-section esp-christmas-giveaway" id="giveaway">
@@ -406,7 +423,7 @@
   <script src="catalogue-failsafe.js?v=20261203-1"></script>
   <script src="script.js?v=20261212-27"></script>
   <script src="giveaway-auto.js?v=20261203-2"></script>
-  <script src="visual-editor.js?v=20261212-3"></script>
+  <script src="visual-editor.js?v=20261212-4"></script>
   <script src="christmas-giveaway.js?v=20261212-2"></script>
   <script src="christmas-animations.js?v=20261212-20"></script>
 
