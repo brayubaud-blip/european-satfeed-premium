@@ -567,66 +567,138 @@
     }
   }
 
-  async function requestDailyVisitorCount(trackThisBrowser = false) {
-    const functionName = trackThisBrowser
-      ? "track_daily_site_visitor"
-      : "get_daily_site_visitors";
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${functionName}`, {
+  async function requestSiteVisitorStats() {
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/site-visitor-stats`, {
       method: "POST",
       headers: {
         apikey: SUPABASE_KEY,
         Authorization: `Bearer ${SUPABASE_KEY}`,
         "Content-Type": "application/json"
       },
-      body: trackThisBrowser
-        ? JSON.stringify({ p_visitor_id: getPublicVisitorId() })
-        : "{}",
+      body: JSON.stringify({ visitor_id: getPublicVisitorId() }),
       cache: "no-store"
     });
     if (!response.ok) {
       const detail = await response.text().catch(() => "");
-      throw new Error("Daily visitor counter " + response.status + (detail ? ": " + detail : ""));
+      throw new Error("Site visitor stats " + response.status + (detail ? ": " + detail : ""));
     }
-    const count = await response.json();
-    if (!Number.isFinite(Number(count))) throw new Error("Invalid visitor count response");
-    return Math.max(0, Number(count));
+    const stats = await response.json();
+    if (!stats || !Number.isFinite(Number(stats.today)) ||
+        !Number.isFinite(Number(stats.total)) || !Number.isFinite(Number(stats.online))) {
+      throw new Error("Invalid visitor statistics response");
+    }
+    return stats;
   }
 
   function initDailyVisitorCounter() {
-    const display = $("#todayVisitorCount");
-    if (!display) return;
+    const todayDisplay = $("#todayVisitorCount");
+    const totalDisplay = $("#footerTotalVisitorCount");
+    const onlineDisplay = $("#footerOnlineCount");
+    if (!todayDisplay) return;
 
-    let firstRequest = true;
+    const dismissedKey = "esp-last-purchase-notification-id";
+    let lastPurchaseNotifiedId = "";
+    try {
+      lastPurchaseNotifiedId = localStorage.getItem(dismissedKey) || "";
+    } catch (_) {}
+
+    let toastTimer = null;
     let requestInFlight = false;
-    const refresh = async (trackThisBrowser = false) => {
-      if (requestInFlight) return;
+
+    const formatElapsed = (value) => {
+      const timestamp = new Date(value).getTime();
+      if (!Number.isFinite(timestamp)) return "";
+      const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+      const lang = document.documentElement.lang || "en";
+      if (lang === "fr") {
+        if (minutes < 1) return "À l’instant";
+        if (minutes < 60) return "Il y a " + minutes + " min";
+        const hours = Math.floor(minutes / 60);
+        if (hours < 24) return "Il y a " + hours + (hours > 1 ? " h" : " h");
+        return "Il y a 1 jour";
+      }
+      if (minutes < 1) return "Just now";
+      if (minutes < 60) return minutes + " min ago";
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return hours + (hours === 1 ? " hour ago" : " hours ago");
+      return "1 day ago";
+    };
+
+    const showPurchaseNotification = (purchase) => {
+      if (!purchase || !purchase.id || !purchase.purchased_at) return;
+      const purchasedAt = new Date(purchase.purchased_at).getTime();
+      if (!Number.isFinite(purchasedAt) || Date.now() - purchasedAt > 24 * 60 * 60 * 1000) return;
+      const purchaseId = String(purchase.id);
+      if (purchaseId === lastPurchaseNotifiedId) return;
+
+      lastPurchaseNotifiedId = purchaseId;
+      try { localStorage.setItem(dismissedKey, purchaseId); } catch (_) {}
+
+      let toast = document.querySelector(".esp-sale-toast");
+      if (!toast) {
+        toast = document.createElement("aside");
+        toast.className = "esp-sale-toast";
+        toast.setAttribute("role", "status");
+        toast.setAttribute("aria-live", "polite");
+        toast.innerHTML =
+          '<span class="esp-sale-toast__mark" aria-hidden="true">✓</span>' +
+          '<span class="esp-sale-toast__copy"><strong></strong><small></small></span>' +
+          '<button class="esp-sale-toast__close" type="button" aria-label="Close notification">×</button>';
+        document.body.append(toast);
+        toast.querySelector(".esp-sale-toast__close").addEventListener("click", () => {
+          toast.classList.remove("is-visible");
+          if (toastTimer) window.clearTimeout(toastTimer);
+        });
+      }
+
+      const lang = document.documentElement.lang || "en";
+      const title = toast.querySelector(".esp-sale-toast__copy strong");
+      const time = toast.querySelector(".esp-sale-toast__copy small");
+      title.textContent = lang === "fr"
+        ? "Quelqu’un a acheté European Satfeed Premium"
+        : "Someone purchased European Satfeed Premium";
+      time.textContent = formatElapsed(purchase.purchased_at);
+      const close = toast.querySelector(".esp-sale-toast__close");
+      close.setAttribute("aria-label", lang === "fr" ? "Fermer la notification" : "Close notification");
+
+      toast.classList.remove("is-visible");
+      requestAnimationFrame(() => toast.classList.add("is-visible"));
+      if (toastTimer) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 9000);
+    };
+
+    const refresh = async () => {
+      if (requestInFlight || document.hidden) return;
       requestInFlight = true;
       try {
-        const count = await requestDailyVisitorCount(trackThisBrowser);
-        const formattedCount = Math.round(count).toLocaleString(
-          document.documentElement.lang || "en"
-        );
-        display.textContent = formattedCount;
-        const footerDisplay = $("#footerTodayVisitorCount");
-        if (footerDisplay) footerDisplay.textContent = formattedCount;
-        display.dataset.ready = "true";
-        if (footerDisplay) footerDisplay.dataset.ready = "true";
+        const stats = await requestSiteVisitorStats();
+        const locale = document.documentElement.lang || "en";
+        todayDisplay.textContent = Math.round(stats.today).toLocaleString(locale);
+        todayDisplay.dataset.ready = "true";
+
+        if (totalDisplay) {
+          totalDisplay.textContent = Math.round(stats.total).toLocaleString(locale);
+          totalDisplay.dataset.ready = "true";
+        }
+        if (onlineDisplay) {
+          onlineDisplay.textContent = Math.round(stats.online).toLocaleString(locale);
+          onlineDisplay.dataset.ready = "true";
+        }
+        showPurchaseNotification(stats.latest_purchase);
       } catch (error) {
-        // Keep the small placeholder until the Supabase SQL setup is completed.
-        if (!display.dataset.ready) display.textContent = "—";
-        const footerDisplay = $("#footerTodayVisitorCount");
-        if (footerDisplay && !footerDisplay.dataset.ready) footerDisplay.textContent = "—";
-        if (firstRequest) console.warn("Daily visitor counter is not configured yet:", error);
+        if (!todayDisplay.dataset.ready) todayDisplay.textContent = "—";
+        if (totalDisplay && !totalDisplay.dataset.ready) totalDisplay.textContent = "—";
+        if (onlineDisplay && !onlineDisplay.dataset.ready) onlineDisplay.textContent = "—";
+        console.warn("Site visitor statistics unavailable:", error);
       } finally {
-        firstRequest = false;
         requestInFlight = false;
       }
     };
 
-    refresh(true);
-    window.setInterval(() => refresh(false), 15000);
+    refresh();
+    window.setInterval(refresh, 30000);
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) refresh(false);
+      if (!document.hidden) refresh();
     });
   }
 
