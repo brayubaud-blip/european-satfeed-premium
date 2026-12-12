@@ -15,3 +15,34 @@
 .site-logo{object-fit:contain!important;filter:none!important;mix-blend-mode:normal!important}
 .esp-paypal-button{cursor:pointer}
 @media(max-width:700px){.header .header-cta{min-height:36px;padding:0 12px!important;font-size:10px!important}.esp-home-hero-v12 .esp-home-title{font-size:clamp(52px,13vw,78px)!important}}
+
+
+/* Final homepage fixes: restore the text brand mark and prevent checkout clipping */
+.header .brand-mark,
+.footer .brand-mark{
+  width:48px!important;height:48px!important;min-width:48px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  overflow:visible!important;border:1px solid rgba(234,255,36,.48)!important;
+  border-radius:11px!important;background:rgba(234,255,36,.06)!important;
+  color:#f5f8fc!important;font:900 27px/.9 "Barlow Condensed",sans-serif!important;
+  letter-spacing:-2px!important;
+}
+.header .brand-mark>span,
+.footer .brand-mark>span{color:#eaff24!important}
+.hero.esp-home-hero-v12{
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;align-items:center!important;
+  padding-bottom:clamp(58px,7vw,92px)!important;
+}
+.esp-home-hero-v12 .esp-home-showcase{
+  height:auto!important;max-height:none!important;min-height:0!important;
+  overflow:visible!important;align-self:center!important;
+}
+.esp-home-hero-v12 .esp-home-showcase .esp-pay-button{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;height:auto!important;min-height:62px!important;
+}
+@media(max-width:900px){
+  .hero.esp-home-hero-v12{padding-top:48px!important;padding-bottom:58px!important}
+  .esp-home-hero-v12 .esp-home-showcase{width:100%!important}
+}
