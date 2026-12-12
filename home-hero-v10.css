@@ -1,0 +1,62 @@
+/* European Satfeed Premium — home hero v10 */
+.esp-home-hero{
+  min-height:min(820px,calc(100svh - 82px))!important;
+  padding:clamp(72px,8vw,118px) clamp(6%,9vw,11%) 78px!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1.2fr) minmax(310px,.72fr)!important;
+  align-items:center!important;
+  gap:clamp(34px,6vw,92px)!important;
+  position:relative!important;
+  overflow:hidden!important;
+}
+.esp-home-hero .hero-grid{opacity:.42}
+.esp-home-copy{max-width:760px!important;min-width:0;position:relative;z-index:2}
+.esp-home-copy .hero-kicker{display:flex;align-items:center;gap:10px;color:#eaff24;font-size:9px;font-weight:900;letter-spacing:2.4px}
+.esp-home-welcome{margin:28px 0 2px;color:#a8bac9;font-size:clamp(10px,1vw,13px);font-weight:800;letter-spacing:4px}
+.esp-home-title{margin:0 0 22px!important;font-size:clamp(68px,8.5vw,124px)!important;line-height:.77!important;letter-spacing:-.045em!important}
+.esp-home-title>span:first-child{color:#eaff24}
+.esp-home-title .esp-title-dot{color:#eaff24}
+.esp-home-description{max-width:520px!important;color:#c0cfdb!important;font-size:clamp(13px,1.15vw,16px)!important;line-height:1.75!important}
+.esp-home-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.esp-home-tags span{padding:7px 10px;border:1px solid rgba(151,190,216,.25);border-radius:4px;color:#dce8f0;font-size:8px;font-weight:900;letter-spacing:1.1px;background:rgba(7,28,47,.48)}
+.esp-home-includes{display:grid;grid-template-columns:1fr 1fr;gap:13px 22px;max-width:650px;margin-top:29px}
+.esp-home-includes>div{display:flex;align-items:center;gap:10px;color:#e4edf4;font-size:9px;font-weight:800;letter-spacing:.65px;line-height:1.5}
+.esp-home-includes i{font-style:normal;color:#eaff24;font-size:9px;font-weight:900}
+.esp-home-actions{margin-top:30px!important;gap:10px!important;flex-wrap:wrap}
+.esp-home-actions .button{min-height:47px;padding:13px 16px!important;font-size:9px!important}
+.esp-home-explore{border-color:rgba(234,255,36,.3)!important;color:#eaff24!important}
+.esp-home-checkout{position:relative;z-index:2;max-width:440px;width:100%;justify-self:end;padding:clamp(22px,3vw,34px);border:1px solid rgba(148,191,220,.25);border-radius:13px;background:linear-gradient(155deg,rgba(13,48,77,.96),rgba(5,22,38,.97));box-shadow:0 25px 75px rgba(0,0,0,.32)}
+.esp-home-checkout:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:#eaff24;border-radius:13px 0 0 13px}
+.esp-checkout-top{display:flex;align-items:center;gap:9px;color:#b9cbd8;font-size:8px;font-weight:900;letter-spacing:1.5px}
+.esp-checkout-live{width:7px;height:7px;border-radius:50%;background:#76e2a8;box-shadow:0 0 12px #76e2a8}
+.esp-checkout-price{display:flex;align-items:flex-end;gap:12px;margin:29px 0 8px}
+.esp-checkout-price strong{font:900 clamp(48px,5vw,66px)/.9 "Barlow Condensed",sans-serif;letter-spacing:-1px;color:#fff}
+.esp-checkout-price span{padding-bottom:5px;color:#eaff24;font-size:8px;font-weight:900;letter-spacing:1.1px}
+.esp-home-checkout>p{margin:15px 0 23px;color:#aebfd0;font-size:11px;line-height:1.7}
+.esp-pay-button{display:flex;align-items:center;gap:12px;min-height:62px;padding:11px 13px;margin-top:10px;border:1px solid rgba(167,196,216,.2);border-radius:8px;color:#f5f8fb;background:rgba(255,255,255,.045);transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.esp-pay-button:hover{transform:translateY(-2px);border-color:#eaff24;background:rgba(234,255,36,.07)}
+.esp-pay-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:7px;background:#eaff24;color:#071827;font-size:16px;font-weight:1000}
+.esp-paypal-button .esp-pay-icon{background:#dceeff;color:#0a4b83}
+.esp-pay-button>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.esp-pay-button b{font-size:10px;letter-spacing:.8px}
+.esp-pay-button small{color:#a7bac9;font-size:9px}
+.esp-pay-button>i{font-style:normal;color:#eaff24;font-size:17px}
+.esp-checkout-note{margin-top:17px;color:#9eb2c2;font-size:9px;line-height:1.6}
+.esp-checkout-foot{display:flex;justify-content:space-between;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid rgba(167,196,216,.15);color:#829bae;font-size:7px;font-weight:900;letter-spacing:.8px}
+@media(max-width:900px){
+ .esp-home-hero{min-height:auto!important;grid-template-columns:1fr!important;padding:75px 7% 65px!important;gap:36px!important}
+ .esp-home-title{font-size:clamp(70px,13vw,112px)!important}
+ .esp-home-checkout{justify-self:start;max-width:560px}
+}
+@media(max-width:560px){
+ .esp-home-hero{padding:55px 6% 52px!important;gap:28px!important}
+ .esp-home-welcome{margin-top:22px;letter-spacing:3px}
+ .esp-home-title{font-size:clamp(60px,16vw,86px)!important;line-height:.82!important}
+ .esp-home-description{font-size:12px!important}
+ .esp-home-includes{grid-template-columns:1fr;gap:10px;margin-top:23px}
+ .esp-home-includes>div{font-size:8px}
+ .esp-home-actions .button{flex:1;justify-content:center;gap:8px;padding-inline:10px!important;font-size:8px!important}
+ .esp-home-checkout{padding:22px 18px}
+ .esp-checkout-foot{font-size:6px}
+}
+@media(prefers-reduced-motion:reduce){.esp-pay-button{transition:none}}
