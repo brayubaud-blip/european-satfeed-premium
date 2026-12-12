@@ -1,0 +1,47 @@
+/* European Satfeed Premium — homepage refresh v12 */
+.esp-home-hero-v12{
+  min-height:min(790px,calc(100svh - 78px))!important;
+  padding:clamp(54px,7vw,100px) clamp(5%,8vw,10%) 70px!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1.08fr) minmax(330px,.82fr)!important;
+  align-items:center!important;
+  gap:clamp(30px,5vw,76px)!important;
+}
+.esp-home-hero-v12 .esp-home-copy{max-width:690px!important;position:relative;z-index:2}
+.esp-home-kicker{margin:0 0 22px;color:#eaff24;font-size:10px;font-weight:900;letter-spacing:2.5px}
+.esp-home-hero-v12 .esp-home-title{font-size:clamp(58px,7.3vw,106px)!important;line-height:.88!important;letter-spacing:-.04em!important;margin:0 0 22px!important}
+.esp-home-hero-v12 .esp-home-title span{color:#eaff24}
+.esp-home-hero-v12 .esp-home-description{max-width:540px!important;margin:0!important;color:#d0dce5!important;font-size:clamp(14px,1.15vw,16px)!important;line-height:1.75!important}
+.esp-home-benefits{list-style:none;padding:0;margin:25px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+.esp-home-benefits li{position:relative;padding-left:17px;color:#edf3f7;font-size:12px;line-height:1.5}
+.esp-home-benefits li:before{content:"";position:absolute;left:0;top:.58em;width:6px;height:6px;border-radius:50%;background:#eaff24}
+.esp-home-hero-v12 .esp-home-actions{margin-top:30px!important}
+.esp-home-showcase{max-width:430px!important;width:100%;justify-self:end;padding:14px!important;border:1px solid rgba(168,198,219,.26)!important;border-radius:12px!important;background:linear-gradient(155deg,rgba(13,48,77,.97),rgba(5,22,38,.98))!important;box-shadow:0 25px 75px rgba(0,0,0,.34)!important}
+.esp-home-art{position:relative;overflow:hidden;border-radius:7px;background:#071827;min-height:180px;display:grid;place-items:center}
+.esp-home-art img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain}
+.esp-art-label{position:absolute;left:12px;bottom:10px;padding:6px 9px;background:rgba(5,20,34,.78);color:#eaff24;font-size:8px;font-weight:900;letter-spacing:1.4px}
+.esp-showcase-price{display:flex;align-items:flex-end;gap:12px;margin:20px 8px 0}
+.esp-showcase-price strong{font:900 56px/.9 "Barlow Condensed",sans-serif;color:#fff;letter-spacing:-1px}
+.esp-showcase-price span{padding-bottom:5px;color:#eaff24;font-size:8px;font-weight:900;letter-spacing:1px}
+.esp-home-showcase>p{margin:12px 8px 17px;color:#b9c9d5;font-size:11px;line-height:1.65}
+.esp-home-showcase .esp-pay-button{margin:9px 0 0}
+.esp-home-showcase .esp-checkout-note{margin:14px 8px 4px}
+.esp-premium-artwork{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:hidden}
+.esp-premium-artwork img{display:block;width:min(100%,440px);max-height:340px;object-fit:contain;border-radius:8px}
+.esp-premium-artwork>span{color:#eaff24;font-size:9px;font-weight:900;letter-spacing:1.5px}
+@media(max-width:900px){
+ .esp-home-hero-v12{min-height:auto!important;grid-template-columns:1fr!important;padding:65px 7% 60px!important;gap:34px!important}
+ .esp-home-showcase{justify-self:start;max-width:560px!important}
+ .esp-home-hero-v12 .esp-home-title{font-size:clamp(64px,12vw,100px)!important}
+}
+@media(max-width:560px){
+ .esp-home-hero-v12{padding:48px 6% 48px!important;gap:27px!important}
+ .esp-home-hero-v12 .esp-home-title{font-size:clamp(54px,14vw,78px)!important}
+ .esp-home-hero-v12 .esp-home-description{font-size:12px!important}
+ .esp-home-benefits{grid-template-columns:1fr;gap:10px;margin-top:20px}
+ .esp-home-benefits li{font-size:11px}
+ .esp-home-showcase{padding:10px!important}
+ .esp-home-art img{max-height:240px}
+ .esp-showcase-price strong{font-size:49px}
+ .esp-premium-artwork img{max-height:240px}
+}
