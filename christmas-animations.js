@@ -28,7 +28,27 @@
       const runner=document.createElement("span");runner.className="esp-xmas-light-runner";trim.append(runner);cover.append(trim);\n      if(!motionPathOK&&!reduceMotion)trim.dataset.jsMotion="1";
     });
   }
-  function fallbackRunnerFrame(){\n    if(motionPathOK||reduceMotion)return;\n    const now=performance.now()/1000;\n    document.querySelectorAll(".esp-xmas-cover-lights[data-js-motion=\\"1\\"]").forEach(trim=>{\n      const runner=trim.firstElementChild,cover=trim.parentElement;if(!runner||!cover)return;\n      const rect=cover.getBoundingClientRect();if(rect.bottom<0||rect.top>innerHeight||rect.right<0||rect.left>innerWidth)return;\n      const w=rect.width-4,h=rect.height-4;if(w<8||h<8)return;\n      const perimeter=2*(w+h),d=(now*48+(Number(trim.dataset.phase)||0))%perimeter;let x,y,a;\n      if(d<w){x=2+d;y=2;a=0;}else if(d<w+h){x=rect.width-2;y=2+d-w;a=90;}else if(d<2*w+h){x=rect.width-2-(d-w-h);y=rect.height-2;a=180;}else{x=2;y=rect.height-2-(d-2*w-h);a=270;}\n      runner.style.transform="translate3d("+x+"px,"+y+"px,0) translate(-50%,-50%) rotate("+a+"deg)";\n    });\n    requestAnimationFrame(fallbackRunnerFrame);\n  }\n  function buildMusic(){
+  function fallbackRunnerFrame(){
+    if(motionPathOK||reduceMotion)return;
+    const now=performance.now()/1000;
+    document.querySelectorAll('.esp-xmas-cover-lights[data-js-motion="1"]').forEach(trim=>{
+      const runner=trim.firstElementChild,cover=trim.parentElement;
+      if(!runner||!cover)return;
+      const rect=cover.getBoundingClientRect();
+      if(rect.bottom<0||rect.top>innerHeight||rect.right<0||rect.left>innerWidth)return;
+      const w=rect.width-4,h=rect.height-4;
+      if(w<8||h<8)return;
+      const perimeter=2*(w+h),d=(now*48+(Number(trim.dataset.phase)||0))%perimeter;
+      let x,y,angle;
+      if(d<w){x=2+d;y=2;angle=0;}
+      else if(d<w+h){x=rect.width-2;y=2+d-w;angle=90;}
+      else if(d<2*w+h){x=rect.width-2-(d-w-h);y=rect.height-2;angle=180;}
+      else{x=2;y=rect.height-2-(d-2*w-h);angle=270;}
+      runner.style.transform="translate3d("+x+"px,"+y+"px,0) translate(-50%,-50%) rotate("+angle+"deg)";
+    });
+    requestAnimationFrame(fallbackRunnerFrame);
+  }
+  function buildMusic(){
     if($("espChristmasSoundPanel"))return;
     const panel=document.createElement("section");panel.id="espChristmasSoundPanel";panel.className="esp-spotify-panel";
     panel.innerHTML='<div class="esp-spotify-heading"><span>🎄 CHRISTMAS PLAYLIST</span><button type="button" id="espSpotifyToggle" aria-expanded="false">OPEN PLAYLIST ＋</button></div><div class="esp-spotify-frame-wrap" id="espSpotifyFrameWrap" hidden></div>';
