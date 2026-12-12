@@ -42,3 +42,41 @@ body.esp-christmas-mode:before{
 .archive-card{border:1px solid rgba(217,184,95,.18)!important}
 @keyframes espSiteSnow{from{background-position:0 -230px}to{background-position:0 460px}}
 @media(prefers-reduced-motion:reduce){body.esp-christmas-mode:before,.archive-card:before{animation:none!important}}
+
+
+/* Christmas refresh — visible across the full site, intentionally subtle */
+.archive-card:before {
+  animation: esp-garland-spin 8s linear infinite;
+  opacity: .76;
+}
+.archive-card:hover:before { opacity: 1; }
+@keyframes esp-garland-spin { to { transform: rotate(360deg); } }
+
+.esp-christmas-mode .hero h1:after,
+.esp-christmas-mode .section-head h2:after,
+.esp-christmas-mode .latest-row h2:after,
+.esp-christmas-mode .premium-content h2:after,
+.esp-christmas-mode .giveaway-copy h2:after {
+  content: " 🎅";
+  display: inline-block;
+  font-size: .48em;
+  vertical-align: top;
+  transform: rotate(-12deg) translateY(-.16em);
+  filter: drop-shadow(0 2px 5px #0008);
+  animation: esp-hat-bob 3.8s ease-in-out infinite;
+}
+@keyframes esp-hat-bob { 0%,100% { transform: rotate(-12deg) translateY(-.16em); } 50% { transform: rotate(-7deg) translateY(-.28em); } }
+.esp-christmas-mode .feature h3:after {
+  content: " ✦";
+  color: #e7c56a;
+  font-size: .78em;
+}
+.esp-christmas-mode .archive-card:before {
+  background: conic-gradient(from 0deg, #c82b36, #e6c45f, #1d8a57, #c82b36);
+}
+.esp-christmas-mode .archive-card { position: relative; }
+@media (prefers-reduced-motion: reduce) {
+  .esp-christmas-mode .archive-card:before,
+  .esp-christmas-mode h1:after,
+  .esp-christmas-mode h2:after { animation: none !important; }
+}
