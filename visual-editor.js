@@ -2566,6 +2566,21 @@
     }
   }, true);
 
+  // Discreet direct access from the header opens the owner login.
+  const ownerAccessButton = document.getElementById("esp-owner-access");
+  if (ownerAccessButton) {
+    ownerAccessButton.addEventListener("click", async event => {
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        if (await checkOwner()) await openAdmin();
+        else showLogin();
+      } catch (error) {
+        message("Impossible d'ouvrir l'accès propriétaire : " + error.message);
+      }
+    });
+  }
+
   // Raccourci secret ordinateur : Ctrl + Maj + E ouvre l'administration
   // sans activer le mode édition, afin de garder la navigation normale.
   document.addEventListener("keydown", async event => {
@@ -2669,7 +2684,7 @@
   });
 
   // Au chargement, le propriétaire conserve la navigation normale.
-  // L'administration ne s'ouvre qu'avec le raccourci secret ou les 5 taps mobile.
+  // L'administration s'ouvre via le bouton discret, le raccourci ou les 5 taps mobile.
   checkOwner().catch(error => {
     console.warn("ADMIN :", error.message);
   });
