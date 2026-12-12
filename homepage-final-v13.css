@@ -58,3 +58,7 @@
   display:block!important;width:100%!important;height:100%!important;
   max-width:110px!important;max-height:54px!important;object-fit:contain!important;
 }
+
+/* Compact text-only hero kicker; no owner artwork is forced into the checkout card. */
+.esp-home-art.esp-home-art-text{min-height:42px!important;height:42px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;overflow:visible!important;background:transparent!important;border-radius:0!important}
+.esp-home-art-text .esp-art-label{position:static!important;display:inline-block!important;padding:0!important;background:transparent!important;color:#eaff24!important;font-size:9px!important;letter-spacing:1.6px!important}
