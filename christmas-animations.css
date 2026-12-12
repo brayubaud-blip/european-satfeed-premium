@@ -1,131 +1,59 @@
-/* Christmas effects: continuous falling snow and a single travelling light around each cover */
-.esp-xmas-snowfall{position:fixed;inset:0;z-index:99991;overflow:hidden;pointer-events:none}
-.esp-xmas-snowfall i{position:absolute;top:0;left:var(--flake-left,50%);display:block;border-radius:50%;background:#fff;will-change:transform,opacity}
-.archive-card .cover{position:relative!important;isolation:isolate;overflow:hidden}
-.esp-xmas-cover-lights{position:absolute;z-index:8;inset:0;border-radius:8px;pointer-events:none;overflow:hidden}
-.esp-xmas-light-runner{position:absolute;left:0;top:0;width:27px;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,#e9c66e 25%,#fff8d9 55%,#e9c66e 80%,transparent);box-shadow:0 0 5px 1px #f4d77b,0 0 10px #f4d77b88;transform-origin:center;will-change:left,top,transform}
-.archive-card:before{animation:none!important;opacity:0!important}
-.esp-christmas-mode .hero h1:after,.esp-christmas-mode .section-head h2:after,.esp-christmas-mode .latest-row h2:after,.esp-christmas-mode .premium-content h2:after,.esp-christmas-mode .giveaway-copy h2:after{animation:esp-xmas-hat-bob 2.8s ease-in-out infinite}
-@keyframes esp-xmas-hat-bob{0%,100%{transform:rotate(-12deg) translateY(-.16em)}50%{transform:rotate(-3deg) translateY(-.34em)}}
-.esp-christmas-mode .feature h3:after{animation:esp-xmas-star 2s ease-in-out infinite alternate}
-@keyframes esp-xmas-star{to{opacity:.45;transform:rotate(180deg) scale(1.25)}}
-#espChristmasSoundPanel{position:fixed;right:18px;bottom:18px;z-index:100001;display:flex;align-items:center;gap:9px;padding:10px 13px;background:rgba(7,22,38,.97);border:1px solid #e8c66d;border-radius:999px;box-shadow:0 8px 26px #0009;color:#fff;font:700 10px "DM Sans",Arial,sans-serif;backdrop-filter:blur(10px)}
-#espChristmasSoundPanel[hidden]{display:none!important}
-#espChristmasSoundPanel button{border:0;background:transparent;color:#fff;font:inherit;cursor:pointer;padding:5px 7px;white-space:nowrap}
-#espChristmasSoundPanel #espChristmasSoundToggle{color:#f4d77b}
-#espChristmasSoundPanel input{width:76px;accent-color:#e4c36e}
-.esp-xmas-music-note{font-size:17px;color:#f4d77b;animation:esp-xmas-note 1.8s ease-in-out infinite}
-@keyframes esp-xmas-note{50%{transform:translateY(-4px) rotate(12deg)}}
-.esp-xmas-snow-off .esp-xmas-snowfall{display:none!important}
-.esp-xmas-garlands-off .esp-xmas-cover-lights{display:none!important}
-.esp-xmas-hats-off .hero h1:after,.esp-xmas-hats-off .section-head h2:after,.esp-xmas-hats-off .latest-row h2:after,.esp-xmas-hats-off .premium-content h2:after,.esp-xmas-hats-off .giveaway-copy h2:after{display:none!important}
-@media(max-width:600px){#espChristmasSoundPanel{right:8px;bottom:8px;padding:8px 9px;gap:4px}#espChristmasSoundPanel input{width:54px}#espChristmasSoundPanel button{font-size:9px}}
-
-/* Mobile-friendly Christmas music controls */
-#espChristmasSoundPanel{max-width:calc(100vw - 24px);box-sizing:border-box;padding-bottom:max(8px,env(safe-area-inset-bottom))}
-#espChristmasSoundPanel button{min-height:32px;touch-action:manipulation}
-@media(max-width:600px){
-  #espChristmasSoundPanel{right:10px;left:10px;bottom:max(10px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 20px);margin-left:auto;justify-content:center;gap:3px;padding:6px 8px}
-  #espChristmasSoundPanel input{width:clamp(42px,14vw,58px);min-width:0}
-  #espChristmasSoundPanel button{font-size:9px;padding:6px 5px}
-  .esp-xmas-light-runner{width:22px;height:2px}
-}
-@media(max-width:360px){
-  #espChristmasSoundPanel{left:6px;right:6px;max-width:calc(100vw - 12px);gap:1px;padding:5px 6px}
-  #espChristmasSoundPanel input{width:40px}
-  #espChristmasSoundPanel button{font-size:8px}
-}
-/* Spotify Christmas playlist — compact launcher, responsive official embed */
-#espChristmasSoundPanel.esp-spotify-panel{position:fixed;right:16px;bottom:16px;z-index:100001;display:block;width:min(352px,calc(100vw - 32px));box-sizing:border-box;padding:10px;background:rgba(7,22,38,.97);border:1px solid #e8c66d;border-radius:16px;box-shadow:0 8px 26px #0009;color:#fff;font:700 10px "DM Sans",Arial,sans-serif;backdrop-filter:blur(10px)}
-#espChristmasSoundPanel.esp-spotify-panel[hidden]{display:none!important}
-.esp-spotify-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
-.esp-spotify-heading>span{color:#f4d77b;letter-spacing:.07em}
-.esp-spotify-heading button{border:0;border-radius:999px;background:#f4d77b;color:#10243a;font:700 10px "DM Sans",Arial,sans-serif;padding:9px 12px;cursor:pointer;white-space:nowrap;min-height:34px}
-.esp-spotify-frame-wrap{margin-top:8px;overflow:hidden;border-radius:12px}
-.esp-spotify-frame-wrap iframe{display:block;width:100%;max-width:100%;border:0;border-radius:12px}
-@media(max-width:600px){#espChristmasSoundPanel.esp-spotify-panel{right:10px;left:10px;bottom:max(10px,env(safe-area-inset-bottom));width:auto;max-width:none;padding:8px}.esp-spotify-heading button{min-height:36px}}
-
-/* Smooth continuous perimeter runner; avoid per-frame JS position jumps */
-.esp-xmas-light-runner{position:absolute;left:0;top:0;width:30px;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,#e9c66e 25%,#fff8d9 55%,#e9c66e 80%,transparent);box-shadow:0 0 5px 1px #f4d77b,0 0 10px #f4d77b88;offset-path:inset(2px round 8px);offset-distance:0%;offset-rotate:auto;animation:esp-xmas-runner-loop 7s linear infinite;will-change:offset-distance}
-@keyframes esp-xmas-runner-loop{to{offset-distance:100%}}
-.esp-xmas-snowfall{z-index:5;opacity:.72}
-.esp-xmas-snowfall i{filter:drop-shadow(0 0 1px #dff4ff)!important}
-@media(prefers-reduced-motion:reduce){.esp-xmas-light-runner{animation-duration:18s}}
-
-/* Cross-browser responsive controls and accessible interaction */
-#espChristmasSoundPanel.esp-spotify-panel{
-  right:clamp(10px,2vw,20px);bottom:calc(10px + env(safe-area-inset-bottom,0px));
-  width:min(320px,calc(100vw - 20px));padding:8px;
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-}
-.esp-spotify-heading{gap:6px;min-width:0}
-.esp-spotify-heading>span{font-size:10px;line-height:1.2}
-.esp-spotify-heading button{
-  flex:0 0 auto;min-height:34px;padding:7px 10px;border-radius:20px;
-  font-size:9px;letter-spacing:.025em;touch-action:manipulation;
-  -webkit-tap-highlight-color:transparent;
-}
-.esp-spotify-heading button:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.esp-spotify-frame-wrap iframe{min-height:152px}
-@media(max-width:600px){
-  #espChristmasSoundPanel.esp-spotify-panel{
-    left:auto;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));
-    width:min(300px,calc(100vw - 20px));padding:7px;border-radius:13px;
-  }
-  .esp-spotify-heading>span{font-size:9px}
-  .esp-spotify-heading button{min-height:36px;padding:7px 9px;font-size:9px}
-}
-@media(max-width:380px){
-  #espChristmasSoundPanel.esp-spotify-panel{right:7px;bottom:calc(7px + env(safe-area-inset-bottom,0px));width:calc(100vw - 14px)}
-  .esp-spotify-heading>span{font-size:8px}
-  .esp-spotify-heading button{min-height:34px;padding:6px 8px;font-size:8px}
-}
-@media(hover:hover) and (pointer:fine){
-  .esp-spotify-heading button{transition:filter .18s ease,transform .18s ease}
-  .esp-spotify-heading button:hover{filter:brightness(1.06);transform:translateY(-1px)}
-}
-@media(prefers-reduced-motion:reduce){
-  .esp-xmas-light-runner{animation:none!important}
-  .esp-xmas-snowfall i{animation:none!important}
-  .esp-spotify-heading button{transition:none!important}
-}
-
-
-/* Keep only the gentle, individually animated falling flakes. Remove the old fixed-pattern overlays. */
-.esp-christmas-mode:before,
-.esp-christmas-mode:after,
-body.esp-christmas-mode:before{content:none!important;display:none!important;background:none!important;animation:none!important}
-.esp-snow-layer{display:none!important;background:none!important;animation:none!important}
-
-/* Restore the compact playlist control to its original bottom-right position. */
-#espChristmasSoundPanel.esp-spotify-panel{
-  left:auto;right:18px;bottom:18px;width:min(320px,calc(100vw - 36px));
-  max-width:calc(100vw - 36px);margin:0;padding:8px 10px;
-}
-@media(max-width:600px){
-  #espChristmasSoundPanel.esp-spotify-panel{
-    left:auto;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));
-    width:min(300px,calc(100vw - 20px));max-width:calc(100vw - 20px);margin:0;
-  }
-}
-@media(max-width:380px){
-  #espChristmasSoundPanel.esp-spotify-panel{right:7px;bottom:calc(7px + env(safe-area-inset-bottom,0px));width:calc(100vw - 14px);max-width:calc(100vw - 14px)}
-}
-
-/* FINAL OVERRIDE: remove every snow layer and every cover-border light effect. */
+/* European Satfeed — refined Christmas motion */
 .esp-christmas-mode:before,
 .esp-christmas-mode:after,
 body.esp-christmas-mode:before,
-body.esp-christmas-mode:after,
-.esp-xmas-snowfall,
-.esp-snow-layer,
-.esp-xmas-cover-lights,
+body.esp-christmas-mode:after{
+  content:none!important;display:none!important;background:none!important;animation:none!important;
+}
+.archive-card:before{animation:none!important;opacity:0!important}
+.esp-xmas-snowfall{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.esp-xmas-snowfall i{position:absolute;top:-5vh;display:block;border-radius:50%;background:#fff;filter:drop-shadow(0 0 1px #e9f5ff);will-change:transform,opacity}
+.archive-card .cover{position:relative!important;isolation:isolate;overflow:hidden}
+.esp-xmas-cover-lights{position:absolute;z-index:8;inset:0;border-radius:8px;pointer-events:none;overflow:hidden}
 .esp-xmas-light-runner{
-  display:none!important;
-  content:none!important;
-  background:none!important;
-  animation:none!important;
-  opacity:0!important;
-  box-shadow:none!important;
-  border:0!important;
+  position:absolute;left:0;top:0;width:48px;height:1.5px;border-radius:99px;
+  background:linear-gradient(90deg,transparent 0%,#d9b45c 24%,#fff5ce 50%,#e9c66e 70%,transparent 100%);
+  box-shadow:0 0 3px 1px #f4d77b88,0 0 7px #f4d77b55;
+  transform-origin:center;will-change:transform;
+}
+.esp-christmas-mode .hero h1:after,
+.esp-christmas-mode .section-head h2:after,
+.esp-christmas-mode .latest-row h2:after,
+.esp-christmas-mode .premium-content h2:after,
+.esp-christmas-mode .giveaway-copy h2:after{animation:esp-xmas-hat-bob 2.8s ease-in-out infinite}
+@keyframes esp-xmas-hat-bob{0%,100%{transform:rotate(-12deg) translateY(-.16em)}50%{transform:rotate(-3deg) translateY(-.34em)}}
+.esp-christmas-mode .feature h3:after{animation:esp-xmas-star 2s ease-in-out infinite alternate}
+@keyframes esp-xmas-star{to{opacity:.45;transform:rotate(180deg) scale(1.25)}}
+
+/* Spotify launcher */
+#espChristmasSoundPanel.esp-spotify-panel{
+  position:fixed;z-index:100001;right:18px;bottom:18px;left:auto;
+  display:block;width:min(320px,calc(100vw - 36px));max-width:calc(100vw - 36px);
+  box-sizing:border-box;margin:0;padding:8px 10px;
+  color:#fff;background:rgba(7,22,38,.97);border:1px solid #e8c66d;border-radius:14px;
+  box-shadow:0 8px 26px #0009;font:700 10px "DM Sans",Arial,sans-serif;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)
+}
+#espChristmasSoundPanel[hidden]{display:none!important}
+.esp-spotify-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;min-height:32px}
+.esp-spotify-heading>span{color:#f4d77b;font-size:10px;line-height:1.2;letter-spacing:.07em}
+.esp-spotify-heading button{flex:0 0 auto;min-height:34px;padding:7px 10px;border:0;border-radius:20px;background:#f4d77b;color:#10243a;font:700 9px "DM Sans",Arial,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.esp-spotify-heading button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.esp-spotify-frame-wrap{margin-top:8px;overflow:hidden;border-radius:12px}
+.esp-spotify-frame-wrap iframe{display:block;width:100%;max-width:100%;min-height:152px;border:0;border-radius:12px}
+@media(max-width:600px){
+  #espChristmasSoundPanel.esp-spotify-panel{right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(300px,calc(100vw - 20px));max-width:calc(100vw - 20px);padding:7px}
+  .esp-spotify-heading>span{font-size:9px}
+  .esp-spotify-heading button{min-height:36px;padding:7px 9px}
+}
+@media(max-width:380px){
+  #espChristmasSoundPanel.esp-spotify-panel{right:7px;bottom:calc(7px + env(safe-area-inset-bottom,0px));width:calc(100vw - 14px);max-width:calc(100vw - 14px)}
+  .esp-spotify-heading>span{font-size:8px}
+  .esp-spotify-heading button{min-height:34px;padding:6px 8px;font-size:8px}
+}
+@media(hover:hover) and (pointer:fine){.esp-spotify-heading button{transition:filter .18s ease,transform .18s ease}.esp-spotify-heading button:hover{filter:brightness(1.06);transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){
+  .esp-xmas-snowfall{display:none!important}
+  .esp-xmas-cover-lights{display:none!important}
+  .esp-spotify-heading button{transition:none!important}
 }
