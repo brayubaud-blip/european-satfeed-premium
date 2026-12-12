@@ -503,7 +503,7 @@ h1 span,.latest-row h2 span,.premium-content h2 span {
 }
 
 .latest-section:after {
-  content:"ES+";
+  content:"";
   position:absolute;
   right:4%;
   top:0;
