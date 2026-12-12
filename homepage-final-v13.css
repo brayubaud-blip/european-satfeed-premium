@@ -46,3 +46,15 @@
   .hero.esp-home-hero-v12{padding-top:48px!important;padding-bottom:58px!important}
   .esp-home-hero-v12 .esp-home-showcase{width:100%!important}
 }
+
+
+/* Logo intentionally left empty until the owner adds the yellow image in admin */
+.header .brand-mark{
+  width:48px!important;height:48px!important;min-width:48px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;padding:0!important;
+}
+.header .brand-mark .site-logo{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:110px!important;max-height:54px!important;object-fit:contain!important;
+}
