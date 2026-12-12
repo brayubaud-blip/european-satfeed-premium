@@ -304,3 +304,70 @@
  .esp-christmas-giveaway .giveaway-card{padding:10px!important}
  .esp-owner-access{width:25px;height:25px;flex-basis:25px;margin-right:2px}
 }
+
+
+/* BALANCED LAYOUT — narrower content areas, comfortably readable type */
+.latest-section{padding:34px 5% 38px!important}
+.latest-section .latest-inner{width:min(100%,960px)!important;margin-inline:auto!important}
+.latest-section .latest-row{gap:34px!important}
+.latest-section .latest-row h2{font-size:clamp(42px,4.8vw,60px)!important}
+.latest-section .latest-copy{max-width:420px!important}
+.latest-section .latest-copy p{font-size:12px!important;line-height:1.55!important}
+.latest-section .latest-copy .text-link{font-size:10px!important}
+.latest-section .drop-bar{padding:10px 14px!important}
+.latest-section .drop-number,.latest-section .drop-bar>span:not(.drop-status){font-size:10px!important}
+.latest-section .drop-status{font-size:9px!important}
+.included-section{padding:52px 5% 56px!important}
+.included-section>.section-head,.included-section>.features{width:min(100%,1040px)!important;margin-left:auto!important;margin-right:auto!important}
+.included-section .section-head{margin-bottom:22px!important}
+.included-section .section-head h2{font-size:clamp(42px,4.8vw,60px)!important}
+.included-section .section-head>p{font-size:12px!important;line-height:1.6!important}
+.included-section .features{gap:8px!important;background:transparent!important}
+.included-section .feature{padding:16px 15px 17px!important;border-radius:8px!important}
+.included-section .feature-icon{width:29px!important;height:29px!important;margin:11px 0 9px!important}
+.included-section .feature h3{font-size:12px!important;margin-bottom:8px!important}
+.included-section .feature p{font-size:10.5px!important;line-height:1.5!important}
+.reviews-section{padding:38px 5% 44px!important}
+.reviews-section>.section-head,.reviews-section>.reviews-milestone,.reviews-section>.reviews-grid{width:min(100%,1040px)!important;margin-left:auto!important;margin-right:auto!important}
+.reviews-section .section-head{margin-bottom:16px!important}
+.reviews-section .section-head h2{font-size:clamp(36px,4vw,48px)!important}
+.reviews-section .section-head>p{font-size:12px!important;line-height:1.55!important}
+.reviews-milestone{padding:12px 15px!important;margin-bottom:13px!important}
+.reviews-buyer-count strong{font-size:38px!important}
+.reviews-milestone-top strong{font-size:16px!important}
+.reviews-milestone-content p{font-size:10.5px!important;line-height:1.5!important}
+.reviews-grid{gap:8px!important}
+.review-card{padding:10px 11px 11px!important}
+.review-card blockquote{font-size:10.5px!important;line-height:1.45!important}
+.esp-christmas-giveaway{padding:38px 5% 44px!important}
+.esp-christmas-giveaway .giveaway-shell{width:min(100%,1000px)!important;margin-inline:auto!important;gap:20px!important}
+.esp-christmas-giveaway .giveaway-copy h2{font-size:clamp(42px,5vw,60px)!important}
+.esp-christmas-giveaway .giveaway-copy>p{font-size:12px!important;line-height:1.55!important}
+.esp-christmas-giveaway .giveaway-card{padding:14px!important}
+@media(max-width:900px){
+ .included-section>.section-head,.included-section>.features,
+ .reviews-section>.section-head,.reviews-section>.reviews-milestone,.reviews-section>.reviews-grid{width:100%!important}
+}
+@media(max-width:760px){
+ .latest-section{padding:28px 5% 32px!important}
+ .latest-section .latest-inner{width:100%!important}
+ .latest-section .latest-row{gap:15px!important}
+ .latest-section .latest-row h2{font-size:clamp(38px,9vw,48px)!important}
+ .latest-section .latest-copy p{font-size:11px!important}
+ .latest-section .drop-number,.latest-section .drop-bar>span:not(.drop-status){font-size:9px!important}
+ .included-section{padding:36px 5% 40px!important}
+ .included-section .section-head h2{font-size:clamp(38px,9vw,48px)!important}
+ .included-section .section-head>p{font-size:11px!important}
+ .included-section .feature{padding:13px 11px!important}
+ .included-section .feature h3{font-size:11px!important}
+ .included-section .feature p{font-size:9.5px!important}
+ .reviews-section{padding:32px 5% 36px!important}
+ .reviews-section .section-head h2{font-size:clamp(34px,8vw,43px)!important}
+ .reviews-section .section-head>p{font-size:11px!important}
+ .reviews-milestone-content p{font-size:10px!important}
+ .review-card{padding:8px 9px!important}
+ .review-card blockquote{font-size:9.5px!important}
+ .esp-christmas-giveaway{padding:32px 5% 36px!important}
+ .esp-christmas-giveaway .giveaway-copy h2{font-size:clamp(40px,10vw,52px)!important}
+ .esp-christmas-giveaway .giveaway-copy>p{font-size:11px!important}
+}
