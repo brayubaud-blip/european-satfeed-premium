@@ -6,7 +6,7 @@ body.esp-christmas-mode:after{
   content:none!important;display:none!important;background:none!important;animation:none!important;
 }
 .archive-card:before{animation:none!important;opacity:0!important}
-.esp-xmas-snowfall{position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.esp-xmas-snowfall{position:fixed;inset:0;z-index:9998;overflow:hidden;pointer-events:none;isolation:isolate}
 .esp-xmas-snowfall i{position:absolute;top:-5vh;display:block;border-radius:50%;background:#fff;filter:drop-shadow(0 0 1px #e9f5ff);will-change:transform,opacity}
 .archive-card .cover{position:relative!important;isolation:isolate;overflow:hidden}
 .esp-xmas-cover-lights{position:absolute;z-index:8;inset:0;border-radius:8px;pointer-events:none;overflow:hidden}
@@ -52,8 +52,4 @@ body.esp-christmas-mode:after{
   .esp-spotify-heading button{min-height:34px;padding:6px 8px;font-size:8px}
 }
 @media(hover:hover) and (pointer:fine){.esp-spotify-heading button{transition:filter .18s ease,transform .18s ease}.esp-spotify-heading button:hover{filter:brightness(1.06);transform:translateY(-1px)}}
-@media(prefers-reduced-motion:reduce){
-  .esp-xmas-snowfall{display:none!important}
-  .esp-xmas-cover-lights{display:none!important}
-  .esp-spotify-heading button{transition:none!important}
-}
+@media(prefers-reduced-motion:reduce){.esp-spotify-heading button{transition:none!important}}
