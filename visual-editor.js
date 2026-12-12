@@ -2566,35 +2566,16 @@
     }
   }, true);
 
-  // Raccourci propriétaire : maintenir Ctrl + Alt + Maj, appuyer sur E puis D.
-  // Les trois modificateurs évitent le raccourci Ctrl+E du navigateur.
-  let ownerShortcutArmed = false;
-  let ownerShortcutTimer = null;
+  // Raccourci propriétaire simple : Ctrl + M.
   document.addEventListener("keydown", async event => {
-    const key = event.key.toLowerCase();
-    const ownerModifiers = event.ctrlKey && event.altKey && event.shiftKey;
-    if (ownerModifiers && key === "e") {
+    if (event.ctrlKey && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "m") {
       event.preventDefault();
-      ownerShortcutArmed = true;
-      clearTimeout(ownerShortcutTimer);
-      ownerShortcutTimer = setTimeout(() => { ownerShortcutArmed = false; }, 1800);
-      return;
-    }
-    if (ownerShortcutArmed && ownerModifiers && key === "d") {
-      event.preventDefault();
-      ownerShortcutArmed = false;
-      clearTimeout(ownerShortcutTimer);
       try {
         if (await checkOwner()) await openAdmin();
         else showLogin();
       } catch (error) { message(error.message); }
       return;
     }
-    if (ownerShortcutArmed && key !== "Control" && key !== "Alt" && key !== "Shift") {
-      ownerShortcutArmed = false;
-      clearTimeout(ownerShortcutTimer);
-    }
-
     if (event.key === "Escape") {
       closeMenu();
       login.classList.remove("open");
