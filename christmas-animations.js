@@ -45,8 +45,8 @@
       trim.append(wire);
       for (let i = 0; i < 24; i++) {
         const bulb = document.createElement("i");
-        bulb.style.setProperty("--bulb-delay", (i * -.13) + "s");
-        bulb.style.setProperty("--bulb-position", (i / 24 * 100) + "%");
+        bulb.style.setProperty("--bulb-delay", (i * -.29) + "s");
+        bulb.style.setProperty("--bulb-travel", (i / 24 * 100) + "%");
         trim.append(bulb);
       }
       cover.append(trim);
