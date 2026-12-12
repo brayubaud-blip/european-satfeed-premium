@@ -57,7 +57,7 @@
     root.querySelectorAll?.(".cover").forEach(el=>{if(el.closest(".archive-card"))covers.push(el);});
     covers.forEach(makeCover);
     if(!rafId)rafId=requestAnimationFrame(animateRunners);
-  }  }
+  }
 
   // Rounded-rectangle path made of straight sections and quarter-circle arcs.
   // Position and tangent are sampled by distance, so the light never pauses at corners.
