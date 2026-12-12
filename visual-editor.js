@@ -2570,7 +2570,7 @@
   // sans activer le mode édition, afin de garder la navigation normale.
   document.addEventListener("keydown", async event => {
     const key = event.key.toLowerCase();
-    if (event.ctrlKey && event.shiftKey && (key === "e" || key === "a")) {
+    if ((event.ctrlKey && event.shiftKey && (key === "e" || key === "a")) || (event.altKey && event.shiftKey && key === "e") || (event.ctrlKey && event.altKey && key === "e")) {
       event.preventDefault();
       try {
         if (await checkOwner()) await openAdmin();
