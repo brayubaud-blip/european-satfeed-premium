@@ -1,11 +1,9 @@
-/* Clean Christmas effects: falling snow and one slim moving light band per cover */
+/* Christmas effects: continuous falling snow and a single travelling light around each cover */
 .esp-xmas-snowfall{position:fixed;inset:0;z-index:99991;overflow:hidden;pointer-events:none}
 .esp-xmas-snowfall i{position:absolute;top:0;left:var(--flake-left,50%);display:block;border-radius:50%;background:#fff;will-change:transform,opacity}
 .archive-card .cover{position:relative!important;isolation:isolate;overflow:hidden}
 .esp-xmas-cover-lights{position:absolute;z-index:8;inset:0;border-radius:8px;pointer-events:none;overflow:hidden}
-.esp-xmas-cover-lights:before{content:"";position:absolute;inset:0;padding:1.5px;border-radius:inherit;background:conic-gradient(from 0deg,transparent 0 68%,rgba(244,215,123,.12) 74%,#f4d77b 80%,#fff8d9 83%,#f4d77b 87%,rgba(244,215,123,.12) 92%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:esp-xmas-band-spin 3.8s linear infinite;filter:drop-shadow(0 0 3px rgba(244,215,123,.8))}
-@keyframes esp-xmas-band-spin{to{transform:rotate(360deg)}}
-/* Remove the old oversized rotating card decoration; the thin band above replaces it. */
+.esp-xmas-light-runner{position:absolute;left:0;top:0;width:27px;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,#e9c66e 25%,#fff8d9 55%,#e9c66e 80%,transparent);box-shadow:0 0 5px 1px #f4d77b,0 0 10px #f4d77b88;transform-origin:center;will-change:left,top,transform}
 .archive-card:before{animation:none!important;opacity:0!important}
 .esp-christmas-mode .hero h1:after,.esp-christmas-mode .section-head h2:after,.esp-christmas-mode .latest-row h2:after,.esp-christmas-mode .premium-content h2:after,.esp-christmas-mode .giveaway-copy h2:after{animation:esp-xmas-hat-bob 2.8s ease-in-out infinite}
 @keyframes esp-xmas-hat-bob{0%,100%{transform:rotate(-12deg) translateY(-.16em)}50%{transform:rotate(-3deg) translateY(-.34em)}}
