@@ -27,7 +27,8 @@
     covers.forEach(cover=>{
       if(cover.querySelector(".esp-xmas-cover-lights"))return;
       const trim=document.createElement("span");trim.className="esp-xmas-cover-lights";trim.setAttribute("aria-hidden","true");
-      const runner=document.createElement("span");runner.className="esp-xmas-light-runner";trim.append(runner);cover.append(trim);\n      if(!motionPathOK&&!reduceMotion)trim.dataset.jsMotion="1";
+      const runner=document.createElement("span");runner.className="esp-xmas-light-runner";trim.append(runner);cover.append(trim);
+      if(!motionPathOK&&!reduceMotion)trim.dataset.jsMotion="1";
     });
   }
   function fallbackRunnerFrame(){
