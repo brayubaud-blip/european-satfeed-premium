@@ -59,6 +59,11 @@
   max-width:110px!important;max-height:54px!important;object-fit:contain!important;
 }
 
-/* Compact text-only hero kicker; no owner artwork is forced into the checkout card. */
-.esp-home-art.esp-home-art-text{min-height:42px!important;height:42px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;overflow:visible!important;background:transparent!important;border-radius:0!important}
-.esp-home-art-text .esp-art-label{position:static!important;display:inline-block!important;padding:0!important;background:transparent!important;color:#eaff24!important;font-size:9px!important;letter-spacing:1.6px!important}
+
+/* Premium CTA sits beside the main navigation links. */
+.header nav .header-cta{display:inline-flex!important;align-items:center;justify-content:center;min-height:38px;padding:0 15px!important;margin-left:8px;border-radius:4px!important;background:#eaff24!important;color:#071827!important;font-size:10px!important;font-weight:950!important;letter-spacing:1px!important;box-shadow:0 0 18px rgba(234,255,36,.24)!important;transition:transform .2s ease,box-shadow .2s ease,background .2s ease!important}
+.header nav .header-cta:hover{transform:translateY(-2px);background:#f4ff76!important;box-shadow:0 0 28px rgba(234,255,36,.42)!important}
+.esp-home-art{min-height:180px!important;height:180px!important;border:1px solid rgba(168,198,219,.26)!important;background:linear-gradient(145deg,rgba(8,24,39,.96),rgba(12,48,76,.72))!important;border-radius:7px!important}
+.esp-premium-artwork{min-height:280px!important;display:flex!important;align-items:center!important;justify-content:center!important;border:1px solid rgba(168,198,219,.26)!important;border-radius:9px!important;background:linear-gradient(145deg,rgba(8,24,39,.96),rgba(12,48,76,.72))!important;padding:18px!important}
+.esp-premium-artwork-frame{width:100%;min-height:220px;border:1px dashed rgba(234,255,36,.22);border-radius:7px;background:rgba(3,14,25,.22)}
+@media(max-width:700px){.header nav .header-cta{min-height:34px;padding:0 10px!important;font-size:9px!important;margin:4px 0!important}.esp-home-art{min-height:145px!important;height:145px!important}.esp-premium-artwork{min-height:210px!important}.esp-premium-artwork-frame{min-height:155px}}
