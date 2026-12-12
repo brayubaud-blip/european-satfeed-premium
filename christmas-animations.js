@@ -9,6 +9,7 @@
   const motionPathOK=!!(window.CSS&&CSS.supports&&CSS.supports("offset-path: inset(2px round 8px)")&&CSS.supports("offset-distance: 100%"));
   const reduceMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   function createSnow(){
+    if(reduceMotion)return;
     let layer=document.querySelector(".esp-xmas-snowfall");
     if(!layer){layer=document.createElement("div");layer.className="esp-xmas-snowfall";layer.setAttribute("aria-hidden","true");document.body.append(layer);}
     if(layer.childElementCount)return;
