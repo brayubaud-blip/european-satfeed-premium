@@ -89,3 +89,25 @@
   .esp-xmas-snowfall i{animation:none!important}
   .esp-spotify-heading button{transition:none!important}
 }
+
+
+/* Keep only the gentle, individually animated falling flakes. Remove the old fixed-pattern overlays. */
+.esp-christmas-mode:before,
+.esp-christmas-mode:after,
+body.esp-christmas-mode:before{content:none!important;display:none!important;background:none!important;animation:none!important}
+.esp-snow-layer{display:none!important;background:none!important;animation:none!important}
+
+/* Restore the compact playlist control to its original bottom-right position. */
+#espChristmasSoundPanel.esp-spotify-panel{
+  left:auto;right:18px;bottom:18px;width:min(320px,calc(100vw - 36px));
+  max-width:calc(100vw - 36px);margin:0;padding:8px 10px;
+}
+@media(max-width:600px){
+  #espChristmasSoundPanel.esp-spotify-panel{
+    left:auto;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+    width:min(300px,calc(100vw - 20px));max-width:calc(100vw - 20px);margin:0;
+  }
+}
+@media(max-width:380px){
+  #espChristmasSoundPanel.esp-spotify-panel{right:7px;bottom:calc(7px + env(safe-area-inset-bottom,0px));width:calc(100vw - 14px);max-width:calc(100vw - 14px)}
+}
