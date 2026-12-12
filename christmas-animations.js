@@ -2,12 +2,13 @@
   "use strict";
   const API = "https://afipejmgjkigcbohsxkt.supabase.co/rest/v1";
   const KEY = "sb_publishable_MWi4y4R-uw_TfrxJJrKdS1Q_783VTF6Z";
-  const DEFAULT_AUDIO = "https://commons.wikimedia.org/wiki/Special:Redirect/file/We_Wish_you_a_Merry_Christmas_%28Kevin_MacLeod_%29_%28ISRC_USUAN1100369%29.mp3";
+  const DEFAULT_AUDIO = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/We%20Wish%20You.mp3";
   const $ = id => document.getElementById(id);
   let audio, playButton, volumeInput, muteButton;
   let music = { enabled: true, url: DEFAULT_AUDIO, volume: 0.16 };
   let effects = { snow: true, garlands: true, hats: true };
   let startedByGesture = false;
+  let fallbackTried = false;
 
   function createSnow() {
     let layer = document.querySelector(".esp-xmas-snowfall");
@@ -20,12 +21,18 @@
     if (layer.childElementCount) return;
     for (let i = 0; i < 68; i++) {
       const flake = document.createElement("i");
+      const duration = 8500 + Math.random() * 10500;
+      const drift = (Math.random() - .5) * 150;
       flake.style.left = (Math.random() * 100) + "%";
-      flake.style.setProperty("--fall-duration", (7 + Math.random() * 13) + "s");
-      flake.style.setProperty("--fall-delay", (-Math.random() * 20) + "s");
-      flake.style.setProperty("--flake-size", (2 + Math.random() * 4) + "px");
-      flake.style.setProperty("--flake-drift", ((Math.random() - .5) * 130) + "px");
-      flake.style.setProperty("--flake-opacity", (.45 + Math.random() * .55).toFixed(2));
+      flake.style.width = (2 + Math.random() * 3) + "px";
+      flake.style.height = flake.style.width;
+      flake.style.opacity = (.5 + Math.random() * .5).toFixed(2);
+      flake.style.filter = "drop-shadow(0 0 3px #dff4ff)";
+      flake.animate([
+        { transform: "translate3d(0,-5vh,0)", opacity: 0 },
+        { transform: "translate3d(" + (drift * .35) + "px,45vh,0)", opacity: 1, offset: .48 },
+        { transform: "translate3d(" + drift + "px,110vh,0)", opacity: 0 }
+      ], { duration, delay: -Math.random() * duration, iterations: Infinity, easing: "linear" });
       layer.append(flake);
     }
   }
@@ -40,15 +47,6 @@
       const trim = document.createElement("span");
       trim.className = "esp-xmas-cover-lights";
       trim.setAttribute("aria-hidden", "true");
-      const wire = document.createElement("span");
-      wire.className = "esp-xmas-garland-wire";
-      trim.append(wire);
-      for (let i = 0; i < 24; i++) {
-        const bulb = document.createElement("i");
-        bulb.style.setProperty("--bulb-delay", (i * -.29) + "s");
-        bulb.style.setProperty("--bulb-travel", (i / 24 * 100) + "%");
-        trim.append(bulb);
-      }
       cover.append(trim);
     });
   }
@@ -80,10 +78,9 @@
       try {
         await audio.play();
         playButton.textContent = "Ⅱ PAUSE";
-        playButton.dataset.state = "playing";
       } catch (error) {
-        playButton.textContent = "↻ RETRY";
-        console.warn("[Christmas music] Playback error:", error);
+        playButton.textContent = "▶ RETRY";
+        console.warn("[Christmas music] Playback could not start:", error);
       }
     };
     playButton.addEventListener("click", play);
@@ -99,10 +96,16 @@
     audio.addEventListener("play", () => { playButton.textContent = "Ⅱ PAUSE"; });
     audio.addEventListener("pause", () => { playButton.textContent = "▶ MUSIC"; });
     audio.addEventListener("error", () => {
-      playButton.textContent = "AUDIO ERROR";
-      console.warn("[Christmas music] File could not be loaded:", audio.currentSrc);
+      if (!fallbackTried && audio.src !== DEFAULT_AUDIO) {
+        fallbackTried = true;
+        audio.src = DEFAULT_AUDIO;
+        audio.load();
+        playButton.textContent = "▶ MUSIC";
+      } else {
+        playButton.textContent = "AUDIO ERROR";
+      }
+      console.warn("[Christmas music] Audio source failed:", audio.currentSrc);
     });
-    // Browsers block audible autoplay. Start on the visitor's first real interaction.
     document.addEventListener("pointerdown", () => {
       if (startedByGesture || music.enabled === false) return;
       startedByGesture = true;
@@ -119,7 +122,7 @@
     decorateCovers();
     buildMusic();
     const url = (music.url || DEFAULT_AUDIO).trim();
-    if (audio.src !== url) { audio.src = url; audio.load(); }
+    if (audio.src !== url) { fallbackTried = false; audio.src = url; audio.load(); }
     let vol = Number(music.volume ?? .16);
     try {
       const saved = localStorage.getItem("esp-xmas-volume");
