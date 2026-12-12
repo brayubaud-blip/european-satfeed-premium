@@ -2566,19 +2566,21 @@
     }
   }, true);
 
-  // Raccourci propriétaire discret : maintenir Ctrl, appuyer sur E puis D.
+  // Raccourci propriétaire : maintenir Ctrl + Alt + Maj, appuyer sur E puis D.
+  // Les trois modificateurs évitent le raccourci Ctrl+E du navigateur.
   let ownerShortcutArmed = false;
   let ownerShortcutTimer = null;
   document.addEventListener("keydown", async event => {
     const key = event.key.toLowerCase();
-    if (event.ctrlKey && key === "e" && !event.altKey && !event.shiftKey) {
+    const ownerModifiers = event.ctrlKey && event.altKey && event.shiftKey;
+    if (ownerModifiers && key === "e") {
       event.preventDefault();
       ownerShortcutArmed = true;
       clearTimeout(ownerShortcutTimer);
       ownerShortcutTimer = setTimeout(() => { ownerShortcutArmed = false; }, 1800);
       return;
     }
-    if (ownerShortcutArmed && event.ctrlKey && key === "d") {
+    if (ownerShortcutArmed && ownerModifiers && key === "d") {
       event.preventDefault();
       ownerShortcutArmed = false;
       clearTimeout(ownerShortcutTimer);
@@ -2588,7 +2590,7 @@
       } catch (error) { message(error.message); }
       return;
     }
-    if (ownerShortcutArmed && key !== "Control") {
+    if (ownerShortcutArmed && key !== "Control" && key !== "Alt" && key !== "Shift") {
       ownerShortcutArmed = false;
       clearTimeout(ownerShortcutTimer);
     }
