@@ -2566,26 +2566,10 @@
     }
   }, true);
 
-  // Discreet direct access from the header opens the owner login.
-  const ownerAccessButton = document.getElementById("esp-owner-access");
-  if (ownerAccessButton) {
-    ownerAccessButton.addEventListener("click", async event => {
-      event.preventDefault();
-      event.stopPropagation();
-      try {
-        if (await checkOwner()) await openAdmin();
-        else showLogin();
-      } catch (error) {
-        message("Impossible d'ouvrir l'accès propriétaire : " + error.message);
-      }
-    });
-  }
-
-  // Raccourci secret ordinateur : Ctrl + Maj + E ouvre l'administration
-  // sans activer le mode édition, afin de garder la navigation normale.
+  // Raccourci propriétaire discret : Ctrl + Alt + Maj + E.
   document.addEventListener("keydown", async event => {
     const key = event.key.toLowerCase();
-    if ((event.ctrlKey && event.shiftKey && (key === "e" || key === "a")) || (event.altKey && event.shiftKey && key === "e") || (event.ctrlKey && event.altKey && key === "e")) {
+    if (event.ctrlKey && event.altKey && event.shiftKey && key === "e") {
       event.preventDefault();
       try {
         if (await checkOwner()) await openAdmin();
