@@ -53,3 +53,11 @@ body.esp-christmas-mode:after{
 }
 @media(hover:hover) and (pointer:fine){.esp-spotify-heading button{transition:filter .18s ease,transform .18s ease}.esp-spotify-heading button:hover{filter:brightness(1.06);transform:translateY(-1px)}}
 @media(prefers-reduced-motion:reduce){.esp-spotify-heading button{transition:none!important}}
+
+/* Compact Spotify playback control */
+.esp-spotify-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:0 0 auto}
+#espSpotifySilence{min-height:30px!important;padding:6px 9px!important;border:1px solid #e8c66d!important;background:transparent!important;color:#f4d77b!important;font-size:8px!important;letter-spacing:.04em}
+#espSpotifySilence[hidden]{display:none!important}
+.esp-spotify-volume-hint{display:block;margin-top:6px;color:#c5d0dc;font:500 8px/1.35 "DM Sans",Arial,sans-serif;letter-spacing:.025em;opacity:.78}
+.esp-spotify-frame-wrap #espSpotifyEmbed{width:100%;min-width:0}
+@media(max-width:600px){#espSpotifySilence{min-height:34px!important;padding:7px 8px!important;font-size:8px!important}.esp-spotify-volume-hint{font-size:8px}}
