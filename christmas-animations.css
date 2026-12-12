@@ -35,3 +35,12 @@
   #espChristmasSoundPanel input{width:40px}
   #espChristmasSoundPanel button{font-size:8px}
 }
+/* Spotify Christmas playlist — compact launcher, responsive official embed */
+#espChristmasSoundPanel.esp-spotify-panel{position:fixed;right:16px;bottom:16px;z-index:100001;display:block;width:min(352px,calc(100vw - 32px));box-sizing:border-box;padding:10px;background:rgba(7,22,38,.97);border:1px solid #e8c66d;border-radius:16px;box-shadow:0 8px 26px #0009;color:#fff;font:700 10px "DM Sans",Arial,sans-serif;backdrop-filter:blur(10px)}
+#espChristmasSoundPanel.esp-spotify-panel[hidden]{display:none!important}
+.esp-spotify-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
+.esp-spotify-heading>span{color:#f4d77b;letter-spacing:.07em}
+.esp-spotify-heading button{border:0;border-radius:999px;background:#f4d77b;color:#10243a;font:700 10px "DM Sans",Arial,sans-serif;padding:9px 12px;cursor:pointer;white-space:nowrap;min-height:34px}
+.esp-spotify-frame-wrap{margin-top:8px;overflow:hidden;border-radius:12px}
+.esp-spotify-frame-wrap iframe{display:block;width:100%;max-width:100%;border:0;border-radius:12px}
+@media(max-width:600px){#espChristmasSoundPanel.esp-spotify-panel{right:10px;left:10px;bottom:max(10px,env(safe-area-inset-bottom));width:auto;max-width:none;padding:8px}.esp-spotify-heading button{min-height:36px}}
