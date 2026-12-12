@@ -101,7 +101,8 @@
       const rect=cover.getBoundingClientRect();
       if(rect.width<24||rect.height<24||rect.bottom<0||rect.top>innerHeight||rect.right<0||rect.left>innerWidth)return;
       const w=rect.width,h=rect.height;
-      const radius=Math.min(8,Math.max(3,Math.min(w,h)*.08));\n      const perimeter=2*Math.max(0,w-4-2*radius)+2*Math.max(0,h-4-2*radius)+2*Math.PI*radius;
+      const radius=Math.min(8,Math.max(3,Math.min(w,h)*.08));
+      const perimeter=2*Math.max(0,w-4-2*radius)+2*Math.max(0,h-4-2*radius)+2*Math.PI*radius;
       const distance=((now*.052+Number(overlay.dataset.phase||0))%perimeter);
       const p=pointOnPath(w,h,distance);
       runner.style.transform="translate3d("+p.x+"px,"+p.y+"px,0) translate(-50%,-50%) rotate("+p.angle+"deg)";
