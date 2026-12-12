@@ -22,7 +22,7 @@
       document.body.append(snowLayer);
     }
     if(snowLayer.childElementCount)return;
-    for(let i=0;i<32;i++){
+    for(let i=0;i<50;i++){
       const flake=document.createElement("i");
       const duration=17000+Math.random()*14000;
       const drift=(Math.random()-.5)*58;
