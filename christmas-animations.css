@@ -111,3 +111,21 @@ body.esp-christmas-mode:before{content:none!important;display:none!important;bac
 @media(max-width:380px){
   #espChristmasSoundPanel.esp-spotify-panel{right:7px;bottom:calc(7px + env(safe-area-inset-bottom,0px));width:calc(100vw - 14px);max-width:calc(100vw - 14px)}
 }
+
+/* FINAL OVERRIDE: remove every snow layer and every cover-border light effect. */
+.esp-christmas-mode:before,
+.esp-christmas-mode:after,
+body.esp-christmas-mode:before,
+body.esp-christmas-mode:after,
+.esp-xmas-snowfall,
+.esp-snow-layer,
+.esp-xmas-cover-lights,
+.esp-xmas-light-runner{
+  display:none!important;
+  content:none!important;
+  background:none!important;
+  animation:none!important;
+  opacity:0!important;
+  box-shadow:none!important;
+  border:0!important;
+}
