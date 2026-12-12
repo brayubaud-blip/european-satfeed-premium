@@ -291,9 +291,14 @@
         const cards = [...section.querySelectorAll(".review-card")];
         cards.forEach((card, index) => { if (index >= 4) card.hidden = true; });
         if (cards.length <= 4) button.hidden = true;
+        let expanded = false;
         button.addEventListener("click", () => {
-          cards.forEach(card => { card.hidden = false; });
-          button.hidden = true;
+          expanded = !expanded;
+          cards.forEach((card, index) => {
+            card.hidden = !expanded && index >= 4;
+          });
+          button.textContent = expanded ? "CLOSE" : "SHOW MORE";
+          if (!expanded) section.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       })();
     </script>
