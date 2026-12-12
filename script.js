@@ -1329,6 +1329,18 @@
       const element = findPublicSettingElement(key);
       if (element?.tagName === "IMG") element.src = url;
     });
+    const headerLogo = document.querySelector(".header .brand-mark");
+    if (headerLogo) {
+      headerLogo.replaceChildren();
+      if (visual.logoUrl && /^https:\/\//i.test(visual.logoUrl)) {
+        const image = document.createElement("img");
+        image.src = visual.logoUrl;
+        image.alt = "European Satfeed Premium";
+        image.className = "site-logo";
+        headerLogo.append(image);
+      }
+    }
+
     Object.entries(visual.logos || {}).forEach(([key, url]) => {
       const element = findPublicSettingElement(key);
       if (!element) return;
@@ -1357,7 +1369,7 @@
         const center = heroStamp.querySelector(".esp-stamp-center");
         const bottom = heroStamp.querySelector(".esp-stamp-bottom");
         top.textContent = hero.topText ?? "EST.";
-        center.textContent = hero.centerText ?? "ES+";
+        center.textContent = hero.centerText ?? "";
         bottom.textContent = hero.bottomText ?? "PREMIUM";
         top.style.color = bottom.style.color = hero.smallColor || "#aab2bf";
         center.style.color = hero.centerColor || "#eaff00";
@@ -1380,7 +1392,7 @@
     if (premiumAside && Object.keys(premium).length) {
       if (!premium.enabled) {
         premiumAside.classList.remove("esp-premium-round");
-        premiumAside.innerHTML = '<span>EUROPEAN<br>SATFEED<br>PREMIUM</span><b>ES+</b><span data-i18n="membersOnly"></span>';
+        premiumAside.innerHTML = '<span>EUROPEAN<br>SATFEED<br>PREMIUM</span><span data-i18n="membersOnly"></span>';
         premiumAside.removeAttribute("style");
       } else {
         premiumAside.innerHTML = "";
@@ -1403,7 +1415,7 @@
           premiumAside.append(image);
         } else {
           const center=document.createElement("b");
-          center.textContent=premium.centerText||"ES+";
+          center.textContent=premium.centerText||"";
           center.style.cssText="position:absolute;left:8%;right:8%;top:50%;transform:translateY(-50%);text-align:center;z-index:2;font:900 "+(premium.centerSize||82)+"px 'Barlow Condensed',sans-serif;color:"+(premium.centerColor||"#eaff00")+";line-height:.9";
           premiumAside.append(center);
         }
