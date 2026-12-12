@@ -142,8 +142,9 @@
     createSnow();
     document.querySelectorAll(".esp-xmas-cover-lights").forEach(el=>el.remove());
     decorate();
-    if(!playlistButton){buildMusic();playlistButton.click();}
-    $("espChristmasSoundPanel").hidden=music.enabled===false;
+    if(!playlistButton)buildMusic();
+    const musicPanel=$("espChristmasSoundPanel");
+    if(musicPanel)musicPanel.hidden=music.enabled===false;
   }
 
   async function loadSettings(){
