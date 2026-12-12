@@ -1,0 +1,17 @@
+/* Homepage finishing touches — v13 */
+.header .header-cta{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  min-height:42px;padding:0 20px!important;border:1px solid #eaff24!important;
+  border-radius:4px!important;background:#eaff24!important;color:#071827!important;
+  font-size:11px!important;font-weight:950!important;letter-spacing:1.1px!important;
+  box-shadow:0 0 0 1px rgba(234,255,36,.12),0 0 22px rgba(234,255,36,.24)!important;
+  transition:transform .2s ease,box-shadow .2s ease,background .2s ease!important;
+}
+.header .header-cta:hover{transform:translateY(-2px);background:#f4ff76!important;box-shadow:0 0 28px rgba(234,255,36,.42)!important}
+.esp-home-hero-v12 .esp-home-kicker{font-size:12px!important;letter-spacing:3px!important;margin-bottom:18px!important}
+.esp-home-hero-v12 .esp-home-title{font-size:clamp(58px,7vw,100px)!important;line-height:.91!important;letter-spacing:-.045em!important}
+.esp-home-hero-v12 .esp-home-title span{color:#eaff24}
+.esp-home-hero-v12 .esp-home-description{max-width:570px!important}
+.site-logo{object-fit:contain!important;filter:none!important;mix-blend-mode:normal!important}
+.esp-paypal-button{cursor:pointer}
+@media(max-width:700px){.header .header-cta{min-height:36px;padding:0 12px!important;font-size:10px!important}.esp-home-hero-v12 .esp-home-title{font-size:clamp(52px,13vw,78px)!important}}
