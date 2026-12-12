@@ -44,3 +44,10 @@
 .esp-spotify-frame-wrap{margin-top:8px;overflow:hidden;border-radius:12px}
 .esp-spotify-frame-wrap iframe{display:block;width:100%;max-width:100%;border:0;border-radius:12px}
 @media(max-width:600px){#espChristmasSoundPanel.esp-spotify-panel{right:10px;left:10px;bottom:max(10px,env(safe-area-inset-bottom));width:auto;max-width:none;padding:8px}.esp-spotify-heading button{min-height:36px}}
+
+/* Smooth continuous perimeter runner; avoid per-frame JS position jumps */
+.esp-xmas-light-runner{position:absolute;left:0;top:0;width:30px;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,#e9c66e 25%,#fff8d9 55%,#e9c66e 80%,transparent);box-shadow:0 0 5px 1px #f4d77b,0 0 10px #f4d77b88;offset-path:inset(2px round 8px);offset-distance:0%;offset-rotate:auto;animation:esp-xmas-runner-loop 7s linear infinite;will-change:offset-distance}
+@keyframes esp-xmas-runner-loop{to{offset-distance:100%}}
+.esp-xmas-snowfall{z-index:5;opacity:.72}
+.esp-xmas-snowfall i{filter:drop-shadow(0 0 1px #dff4ff)!important}
+@media(prefers-reduced-motion:reduce){.esp-xmas-light-runner{animation-duration:18s}}
