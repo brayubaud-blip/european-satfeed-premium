@@ -257,6 +257,7 @@
         <button data-tab="hidden">COVERS MASQUÉES</button>
         <button data-tab="site">ÉDITER LE SITE</button>
         <button data-tab="appearance">APPARENCE</button>
+        <button data-tab="christmas">NOËL & SONS</button>
       </nav>
 
       <section id="esp-tab-catalogue">
@@ -352,6 +353,29 @@
           <input type="color" id="esp-main-color" value="#eaff00">
           <label>Couleur de fond</label>
           <input type="color" id="esp-bg-color" value="#080b12">
+        </div>
+      </section>
+
+      <section id="esp-tab-christmas" hidden>
+        <div class="esp-page-head">
+          <div>
+            <h3>AMBIANCE DE NOËL</h3>
+            <p class="esp-muted">Gère la musique et les effets visibles sur le site.</p>
+          </div>
+          <div class="esp-page-actions">
+            <button class="esp-btn primary" id="esp-save-christmas">ENREGISTRER</button>
+          </div>
+        </div>
+        <div class="esp-panel">
+          <label><input id="esp-christmas-music-enabled" type="checkbox" style="width:auto;margin-right:8px">Activer la musique de Noël</label>
+          <label>URL du fichier audio (MP3 / OGG)</label>
+          <input id="esp-christmas-music-url" type="url" placeholder="https://.../christmas.mp3">
+          <label>Volume initial (%)</label>
+          <input id="esp-christmas-music-volume" type="number" min="0" max="35" value="12">
+          <p class="esp-muted">Les navigateurs bloquent souvent le démarrage automatique du son. Les visiteurs pourront lancer la musique avec le bouton 🎵, régler le volume ou couper le son.</p>
+          <label><input id="esp-christmas-snow-enabled" type="checkbox" checked style="width:auto;margin-right:8px">Flocons de neige</label>
+          <label><input id="esp-christmas-garlands-enabled" type="checkbox" checked style="width:auto;margin-right:8px">Guirlandes animées autour des covers</label>
+          <label><input id="esp-christmas-hats-enabled" type="checkbox" checked style="width:auto;margin-right:8px">Chapeaux de Noël sur les titres</label>
         </div>
       </section>
 
@@ -2246,7 +2270,7 @@
       button.classList.toggle("active", button.dataset.tab === tab);
     });
 
-    ["catalogue", "hidden", "site", "appearance"].forEach(name => {
+    ["catalogue", "hidden", "site", "appearance", "christmas"].forEach(name => {
       const section = $(`#esp-tab-${name}`);
       if (section) section.hidden = name !== tab;
     });
@@ -2265,6 +2289,14 @@
     try {
       await loadCatalogueAdmin();
       await loadSettings();
+      const cm = settings.christmasMusic || {};
+      const ce = settings.christmasEffects || {};
+      $("#esp-christmas-music-enabled").checked = cm.enabled !== false;
+      $("#esp-christmas-music-url").value = cm.url || "";
+      $("#esp-christmas-music-volume").value = Math.round((cm.volume ?? 0.12) * 100);
+      $("#esp-christmas-snow-enabled").checked = ce.snow !== false;
+      $("#esp-christmas-garlands-enabled").checked = ce.garlands !== false;
+      $("#esp-christmas-hats-enabled").checked = ce.hats !== false;
       switchTab("catalogue");
     } catch (error) {
       message("Erreur de chargement ADMIN : " + error.message);
@@ -2394,6 +2426,26 @@
     } catch (error) {
       message("Sauvegarde impossible : " + error.message);
     }
+  };
+
+  $("#esp-save-christmas").onclick = async () => {
+    try { await recordUndo("Modifier l'ambiance de Noël"); }
+    catch (error) { message("Impossible de créer le point de retour : " + error.message); return; }
+    settings.christmasMusic = {
+      enabled: $("#esp-christmas-music-enabled").checked,
+      url: $("#esp-christmas-music-url").value.trim(),
+      volume: Math.max(0, Math.min(35, Number($("#esp-christmas-music-volume").value || 12))) / 100
+    };
+    settings.christmasEffects = {
+      snow: $("#esp-christmas-snow-enabled").checked,
+      garlands: $("#esp-christmas-garlands-enabled").checked,
+      hats: $("#esp-christmas-hats-enabled").checked
+    };
+    try {
+      await saveSettings();
+      window.dispatchEvent(new CustomEvent("esp:christmas-settings", {detail:{music:settings.christmasMusic,effects:settings.christmasEffects}}));
+      message("Ambiance de Noël enregistrée.");
+    } catch (error) { message("Erreur : " + error.message); }
   };
 
   $("#esp-save-appearance").onclick = async () => {
