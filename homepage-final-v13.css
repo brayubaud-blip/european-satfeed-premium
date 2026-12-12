@@ -140,3 +140,45 @@
   .esp-home-hero-v12 .esp-pay-brand{flex-basis:68px!important;width:68px!important;height:31px!important}
   .esp-home-hero-v12 .esp-paypal-brand{flex-basis:50px!important;width:50px!important}
 }
+
+
+/* COMPACT SECTIONS — reviews and Christmas giveaway */
+.reviews-section,.esp-christmas-giveaway{padding:clamp(46px,5.2vw,68px) clamp(5%,7vw,8%)!important}
+.reviews-section .section-head{margin-bottom:22px!important}
+.reviews-section .section-head h2{font-size:clamp(38px,4.6vw,58px)!important;line-height:.9!important;margin-top:12px!important}
+.reviews-section .section-head>p{max-width:290px!important;font-size:12px!important;line-height:1.55!important}
+.reviews-milestone{grid-template-columns:minmax(105px,.48fr) minmax(0,2fr)!important;gap:18px!important;margin-bottom:18px!important;padding:16px!important;border-radius:8px!important}
+.reviews-buyer-count strong{font-size:clamp(42px,5vw,62px)!important}
+.reviews-milestone-top{margin-bottom:8px!important}
+.reviews-milestone-top strong{font-size:19px!important}
+.reviews-milestone-content p{font-size:11px!important;line-height:1.5!important;margin:8px 0 6px!important}
+.reviews-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+.review-card{padding:13px 13px 14px!important;border-radius:7px!important}
+.review-card-top{gap:7px!important}
+.review-card-top>span{font-size:8px!important;letter-spacing:.8px!important}
+.review-card blockquote{font-size:11.5px!important;line-height:1.48!important;margin-top:10px!important}
+.esp-christmas-giveaway .giveaway-shell{width:min(980px,100%)!important;grid-template-columns:minmax(0,1fr) minmax(0,.92fr)!important;gap:22px!important;align-items:center!important}
+.esp-christmas-giveaway .giveaway-copy h2{font-size:clamp(42px,5.2vw,62px)!important;line-height:.88!important;margin:12px 0!important}
+.esp-christmas-giveaway .giveaway-copy>p{max-width:440px!important;font-size:12px!important;line-height:1.55!important;margin:0 0 14px!important}
+.esp-christmas-giveaway .esp-christmas-threshold{padding:10px 12px!important;margin:12px 0!important}
+.esp-christmas-giveaway .giveaway-main-link{min-height:40px!important;padding:11px 15px!important;font-size:9px!important}
+.esp-christmas-giveaway .giveaway-card{padding:17px!important;border-radius:16px!important}
+.esp-christmas-giveaway .esp-christmas-prize{padding:12px 7px 10px!important}
+.esp-christmas-giveaway .esp-christmas-prize>span{font-size:25px!important}
+.esp-christmas-giveaway .esp-christmas-prize strong{font-size:17px!important}
+.esp-christmas-giveaway .giveaway-participants{margin-top:10px!important}
+@media(max-width:900px){.reviews-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:760px){
+.reviews-section,.esp-christmas-giveaway{padding:42px 6%!important}
+.reviews-section .section-head h2{font-size:clamp(36px,9vw,48px)!important}
+.reviews-milestone{grid-template-columns:1fr!important;gap:10px!important;padding:14px!important}
+.reviews-buyer-count{flex-direction:row!important;align-items:baseline!important;gap:9px!important}
+.reviews-buyer-count strong{font-size:42px!important}
+.reviews-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.review-card{padding:11px!important}
+.review-card blockquote{font-size:10.5px!important;line-height:1.45!important}
+.esp-christmas-giveaway .giveaway-shell{grid-template-columns:1fr!important;gap:15px!important;margin-bottom:0!important}
+.esp-christmas-giveaway .giveaway-copy h2{font-size:clamp(42px,11vw,54px)!important}
+.esp-christmas-giveaway .giveaway-card{padding:15px!important}
+}
+@media(max-width:380px){.reviews-grid{grid-template-columns:1fr!important}}
