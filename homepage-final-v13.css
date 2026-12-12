@@ -368,3 +368,28 @@
  .esp-christmas-giveaway .giveaway-copy h2{font-size:clamp(40px,10vw,52px)!important}
  .esp-christmas-giveaway .giveaway-copy>p{font-size:11px!important}
 }
+
+
+/* REVIEWS — narrower section, readable feedback, progressive reveal */
+.reviews-section{padding:42px 5% 46px!important}
+.reviews-section .reviews-head,
+.reviews-section .reviews-milestone,
+.reviews-section .reviews-grid,
+.reviews-section .reviews-more-wrap{width:min(100%,920px)!important;margin-left:auto!important;margin-right:auto!important}
+.reviews-section .reviews-head{margin-bottom:20px!important}
+.reviews-section .reviews-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.reviews-section .review-card{padding:16px 17px!important;min-height:0!important}
+.reviews-section .review-card blockquote{font-size:13px!important;line-height:1.55!important;margin-top:11px!important}
+.reviews-section .review-card-top>span{font-size:9px!important}
+.reviews-more-wrap{display:flex;justify-content:center;margin-top:18px!important}
+.reviews-show-more{appearance:none;border:1px solid rgba(234,255,36,.55);background:rgba(234,255,36,.07);color:#eaff24;border-radius:5px;padding:11px 26px;font:700 11px/1 "DM Sans",sans-serif;letter-spacing:1px;cursor:pointer;transition:background .2s,border-color .2s}
+.reviews-show-more:hover{background:rgba(234,255,36,.15);border-color:#eaff24}
+.reviews-show-more[hidden]{display:none!important}
+.review-card[hidden]{display:none!important}
+@media(max-width:760px){
+ .reviews-section{padding:34px 5% 38px!important}
+ .reviews-section .reviews-head,.reviews-section .reviews-milestone,.reviews-section .reviews-grid,.reviews-section .reviews-more-wrap{width:100%!important}
+ .reviews-section .reviews-grid{grid-template-columns:1fr!important;gap:9px!important}
+ .reviews-section .review-card{padding:13px 14px!important}
+ .reviews-section .review-card blockquote{font-size:12px!important;line-height:1.5!important}
+}
