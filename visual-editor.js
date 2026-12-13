@@ -176,6 +176,22 @@
       .esp-context-action {min-height:40px;padding:9px 11px;font-size:9px}
       #esp-giveaway-admin-draw {top:18px;right:14px}
     }
+    .esp-owner-entry {
+      display:inline-flex;align-items:center;justify-content:center;gap:7px;
+      min-height:36px;padding:8px 11px;margin-right:8px;
+      border:1px solid rgba(234,255,0,.62);border-radius:4px;
+      background:rgba(9,24,42,.88);color:#eaff00;
+      font:800 10px "DM Sans",Arial,sans-serif;letter-spacing:.8px;
+      cursor:pointer;white-space:nowrap;transition:background .18s ease,color .18s ease,border-color .18s ease;
+    }
+    .esp-owner-entry:hover,.esp-owner-entry:focus-visible {
+      background:#eaff00;color:#080b12;border-color:#eaff00;outline:none;
+    }
+    .esp-owner-entry span:first-child {font-size:13px;line-height:1}
+    @media(max-width:650px) {
+      .esp-owner-entry {min-height:34px;padding:7px 9px;margin-right:4px;font-size:9px}
+      .esp-owner-entry span:last-child {display:none}
+    }
     body.esp-editing .premium-aside {
       outline:1px dashed #eaff00;outline-offset:7px;cursor:pointer;
     }
@@ -2639,6 +2655,31 @@
 
   // Raccourci téléphone : appuyer cinq fois sur le logo ES+.
   const brand = $(".brand");
+
+  // Bouton OWNER visible : ouvre la connexion propriétaire, sans raccourci clavier.
+  const ownerEntry = document.createElement("button");
+  ownerEntry.type = "button";
+  ownerEntry.className = "esp-owner-entry";
+  ownerEntry.setAttribute("aria-label", "Ouvrir l'administration propriétaire");
+  ownerEntry.innerHTML = '<span aria-hidden="true">♛</span><span>OWNER</span>';
+  const headerActions = $(".header-actions");
+  if (headerActions) headerActions.prepend(ownerEntry);
+  else if (brand?.parentElement) brand.parentElement.append(ownerEntry);
+
+  ownerEntry.addEventListener("click", async event => {
+    event.preventDefault();
+    event.stopPropagation();
+    ownerEntry.disabled = true;
+    try {
+      if (await checkOwner()) await openAdmin();
+      else showLogin();
+    } catch (error) {
+      message("Impossible d'ouvrir l'administration : " + error.message);
+    } finally {
+      ownerEntry.disabled = false;
+    }
+  });
+
 
   if (brand) {
     brand.addEventListener("dblclick", async event => {
