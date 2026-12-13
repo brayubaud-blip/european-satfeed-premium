@@ -2628,20 +2628,8 @@
     }
   }, true);
 
-  // Raccourci propriétaire : F9 seul (sur certains PC portables : Fn + F9).
-  // Aucun modificateur Windows/Edge n'est nécessaire.
-  document.addEventListener("keydown", async event => {
-    if ((event.code === "F9" || event.key === "F9") &&
-        !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey &&
-        !event.repeat) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      try {
-        if (await checkOwner()) await openAdmin();
-        else showLogin();
-      } catch (error) { message(error.message); }
-      return;
-    }
+  // Escape ferme les fenêtres de l'éditeur ; aucun raccourci clavier réservé à Windows/Edge.
+  document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       closeMenu();
       login.classList.remove("open");
@@ -2653,6 +2641,15 @@
   const brand = $(".brand");
 
   if (brand) {
+    brand.addEventListener("dblclick", async event => {
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        if (await checkOwner()) await openAdmin();
+        else showLogin();
+      } catch (error) { message(error.message); }
+    });
+
     let taps = 0;
     let tapTimer;
 
