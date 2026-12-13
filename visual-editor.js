@@ -458,8 +458,8 @@
     addVideoPageButton.id = "esp-page-add-video";
     addVideoPageButton.className = "esp-context-action";
     addVideoPageButton.type = "button";
-    addVideoPageButton.textContent = "+ VIDEO";
-    addVideoPageButton.title = "Ajouter une vidéo dans EDITS";
+    addVideoPageButton.textContent = "AJOUTER UNE VIDÉO";
+    addVideoPageButton.title = "Importer une vidéo depuis ce téléphone ou cet ordinateur dans la catégorie EDITS";
 
     archiveActions.append(addCoverPageButton, addVideoPageButton);
     archiveSection.append(archiveActions);
