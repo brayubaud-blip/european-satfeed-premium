@@ -780,7 +780,12 @@
     if (entry.meta?.kind === "catalogue") {
       try {
         const meta = entry.meta;
-        if (meta.action === "restore" && meta.row) {
+        if (meta.action === "restoreMany" && Array.isArray(meta.rows)) {
+          for (const row of meta.rows) {
+            const { error } = await db.from("catalogue").upsert(row);
+            if (error) throw error;
+          }
+        } else if (meta.action === "restore" && meta.row) {
           if (Array.isArray(meta.removeIds) && meta.removeIds.length) {
             const { error: tombstoneError } = await db.from("catalogue").delete().in("id", meta.removeIds);
             if (tombstoneError) throw tombstoneError;
@@ -904,16 +909,76 @@
       actions.className = "esp-actions";
 
       const edit = makeButton("MODIFIER", () => openCoverEditor(item));
+      const rename = makeButton("RENOMMER", () => renameCatalogueItem(item));
+      const category = document.createElement("select");
+      category.className = "esp-btn";
+      category.setAttribute("aria-label", "Changer la catégorie");
+      category.innerHTML = categorySelect(item.category || "unclassified");
+      category.value = item.category || "unclassified";
+      category.addEventListener("change", () => {
+        updateCatalogueItem(item, { category: category.value }, "Changer la catégorie");
+      });
+      const up = makeButton("↑", () => moveCatalogueItem(item, -1));
+      const down = makeButton("↓", () => moveCatalogueItem(item, 1));
+      up.title = "Déplacer vers le haut";
+      down.title = "Déplacer vers le bas";
       const hide = makeButton(
         item.published ? "MASQUER" : "PUBLIER",
         () => togglePublished(item)
       );
       const remove = makeButton("SUPPRIMER", () => deleteCover(item), "danger");
 
-      actions.append(edit, hide, remove);
+      actions.append(edit, rename, category, up, down, hide, remove);
       row.append(preview, details, actions);
       container.append(row);
     });
+  }
+
+  async function updateCatalogueItem(item, changes, label) {
+    if (!item || item.source === "github") {
+      message("Cette cover d'archive doit être modifiée depuis son éditeur.");
+      return;
+    }
+    try {
+      await recordUndo(label, { kind:"catalogue", action:"restore", row:item });
+      const { error } = await db.from("catalogue").update(changes).eq("id", item.id);
+      if (error) throw error;
+      await refreshAdminAndPublic();
+    } catch (error) {
+      message("Modification impossible : " + error.message);
+    }
+  }
+
+  async function renameCatalogueItem(item) {
+    const current = getText(item.title, "en") || getText(item.title, "fr");
+    const next = prompt("Nouveau nom de la cover :", current);
+    if (next === null || !next.trim() || next.trim() === current) return;
+    const value = next.trim();
+    const title = { ...(item.title && typeof item.title === "object" ? item.title : {}), fr:value, en:value };
+    await updateCatalogueItem(item, { title }, "Renommer une cover");
+  }
+
+  async function moveCatalogueItem(item, direction) {
+    const ordered = [...allItems]
+      .filter(entry => !getText(entry.description, "fr").startsWith("__GITHUB_SOURCE_HIDDEN__|"))
+      .sort((a,b) => Number(a.position || 0) - Number(b.position || 0));
+    const index = ordered.findIndex(entry => String(entry.id) === String(item.id));
+    const other = ordered[index + direction];
+    if (!other || item.source === "github" || other.source === "github") return;
+    try {
+      await recordUndo("Déplacer une cover", {
+        kind:"catalogue", action:"restoreMany", rows:[item, other]
+      });
+      const firstPosition = Number(item.position || 0);
+      const secondPosition = Number(other.position || 0);
+      const first = await db.from("catalogue").update({ position: secondPosition }).eq("id", item.id);
+      if (first.error) throw first.error;
+      const second = await db.from("catalogue").update({ position: firstPosition }).eq("id", other.id);
+      if (second.error) throw second.error;
+      await refreshAdminAndPublic();
+    } catch (error) {
+      message("Déplacement impossible : " + error.message);
+    }
   }
 
   function makeButton(label, callback, type = "") {
@@ -2391,9 +2456,6 @@
     }
   });
 
-    switchTab("catalogue");
-    openCoverEditor(null);
-  });
   // Cover creation is intentionally restricted to the ADMIN > CATALOGUE page.
   $("#esp-bulk-files").addEventListener("change", () => {
     const count = $("#esp-bulk-files").files?.length || 0;
