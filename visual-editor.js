@@ -2566,25 +2566,13 @@
     }
   }, true);
 
-  // Raccourci propriétaire : maintenir Ctrl et appuyer sur E + D.
-  // Les deux touches sont détectées pendant que Ctrl reste enfoncé.
-  let ownerShortcutPending = false;
-  let ownerShortcutTimer = null;
+  // Raccourci propriétaire : Ctrl + Maj + F9.
+  // Cette combinaison évite les raccourcis courants de Microsoft Edge et AltGr.
   document.addEventListener("keydown", async event => {
-    const cleanCtrl = event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey;
-    if (event.code === "KeyE" && cleanCtrl) {
+    if (event.code === "F9" && event.ctrlKey && event.shiftKey &&
+        !event.altKey && !event.metaKey && !event.repeat) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      ownerShortcutPending = true;
-      clearTimeout(ownerShortcutTimer);
-      ownerShortcutTimer = setTimeout(() => { ownerShortcutPending = false; }, 1400);
-      return;
-    }
-    if (ownerShortcutPending && event.code === "KeyD" && cleanCtrl && !event.repeat) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      ownerShortcutPending = false;
-      clearTimeout(ownerShortcutTimer);
       try {
         if (await checkOwner()) await openAdmin();
         else showLogin();
@@ -2592,8 +2580,6 @@
       return;
     }
     if (event.key === "Escape") {
-      ownerShortcutPending = false;
-      clearTimeout(ownerShortcutTimer);
       closeMenu();
       login.classList.remove("open");
       admin.classList.remove("open");
