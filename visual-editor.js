@@ -351,6 +351,11 @@
             Active le mode édition, puis touche ou clique sur un texte,
             un titre, un bouton ou une section pour le modifier.
           </p>
+          <div class="esp-panel" style="margin-top:14px;background:#101927">
+            <h3>IMAGE AU-DESSUS DE PAYPAL</h3>
+            <p class="esp-muted">Importe directement ton visuel portrait. Format conseillé : 1080 × 1440 px (ratio 3:4). L’image garde ses proportions.</p>
+            <button class="esp-btn primary" type="button" id="esp-open-payment-art">AJOUTER / REMPLACER L’IMAGE</button>
+          </div>
         </div>
       </section>
 
@@ -398,6 +403,8 @@
     </div>
   `;
   document.body.append(admin);
+
+  $("#esp-open-payment-art").addEventListener("click", openPaymentArtworkEditor);
 
   const toolbar = document.createElement("div");
   toolbar.className = "esp-toolbar";
@@ -742,12 +749,27 @@
       <p class="esp-help">L’image conserve automatiquement ses proportions : portrait, paysage ou carré. Elle ne sera pas étirée.</p>
       ${current ? '<img src="' + escapeHTML(current) + '" alt="" style="display:block;width:100%;height:auto;max-height:240px;object-fit:contain;margin:8px 0 14px;border:1px solid #39465a;border-radius:6px">' : '<div class="esp-media-preview is-empty">Aucune image ajoutée.</div>'}
       <label>Ajouter ou remplacer l’image</label>
-      <input type="file" id="esp-payment-art-file" accept="image/*">
+      <input type="file" id="esp-payment-art-file" accept="image/png,image/jpeg,image/webp">
+      <div id="esp-payment-art-preview" class="esp-media-preview is-empty">Aperçu de l’image · format conseillé 1080 × 1440 px</div>
       <button class="esp-btn primary" id="esp-payment-art-save">ENREGISTRER L’IMAGE</button>
       ${current ? '<button class="esp-btn danger" id="esp-payment-art-remove">SUPPRIMER L’IMAGE</button>' : ''}
       <button class="esp-btn" id="esp-payment-art-cancel">ANNULER</button>
     `);
     $("#esp-payment-art-cancel").onclick = closeMenu;
+    $("#esp-payment-art-file").addEventListener("change", () => {
+      const file = $("#esp-payment-art-file").files?.[0];
+      const preview = $("#esp-payment-art-preview");
+      if (!file) { preview.textContent = "Aperçu de l’image · format conseillé 1080 × 1440 px"; preview.classList.add("is-empty"); return; }
+      if (!file.type.startsWith("image/")) { preview.textContent = "Le fichier sélectionné n’est pas une image."; preview.classList.add("is-empty"); return; }
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => {
+        preview.classList.remove("is-empty");
+        preview.innerHTML = '<img src="' + url + '" alt="Aperçu du visuel"><span class="esp-help">' + image.naturalWidth + ' × ' + image.naturalHeight + ' px · ' + (file.size / 1024 / 1024).toFixed(2) + ' Mo</span>';
+      };
+      image.onerror = () => { URL.revokeObjectURL(url); preview.textContent = "Impossible de lire cette image."; };
+      image.src = url;
+    });
     $("#esp-payment-art-save").onclick = async () => {
       const file = $("#esp-payment-art-file").files?.[0];
       if (!file) { message("Choisis une image."); return; }
@@ -1531,7 +1553,8 @@
     const extension = (file.name.split(".").pop() || "jpg")
       .toLowerCase().replace(/[^a-z0-9]/g, "");
 
-    const path = `catalogue/${Date.now()}-${crypto.randomUUID()}.${extension}`;
+    const unique = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now();
+    const path = `catalogue/${Date.now()}-${unique}.${extension}`;
 
     const { error } = await db.storage.from(BUCKET).upload(path, file, {
       cacheControl: "3600",
