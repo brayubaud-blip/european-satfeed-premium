@@ -16,7 +16,7 @@ async function uploadHubImage(file,folder,maxMb=12){
  if(file.size>maxMb*1024*1024)throw new Error("Image must be smaller than "+maxMb+" MB.");
  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
  const token=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now();
- const path="hub/"+folder+"/"+(user?.id||"owner")+"-"+token+"."+ext;
+ const path="hub/"+(user?.id||"owner")+"/"+folder+"/"+token+"."+ext;
  const {error}=await db.storage.from("covers").upload(path,file,{upsert:false,contentType:file.type});
  if(error)throw error;
  return db.storage.from("covers").getPublicUrl(path).data.publicUrl;
