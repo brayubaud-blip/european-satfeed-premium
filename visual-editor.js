@@ -294,7 +294,7 @@
 
           <div class="esp-panel" style="margin:16px 0;background:#101927">
             <h3>IMPORTER PLUSIEURS COVERS</h3>
-            <p class="esp-muted">Sélectionne 200 images ou plus en une seule fois. Le robot lit automatiquement le texte des covers lors d'un ajout individuel. Pour les gros lots, le nom du fichier sert de secours ; tu peux ensuite modifier chaque cover et relancer DÉTECTER.</p>
+            <p class="esp-muted">Ajoute plusieurs images en une fois. Tu pourras ensuite ouvrir chaque cover pour modifier son titre, sa description ou son image.</p>
             <label>Catégorie pour les covers importées</label>
             <select id="esp-bulk-category">
               ${categories.map(([id,label]) => `<option value="${id}" ${id === "edits" ? "selected" : ""}>${label}</option>`).join("")}
@@ -1206,7 +1206,7 @@
 
       <label>Titre (LANG)</label>
       <div class="esp-title-row"><input id="esp-cover-title" value="${escapeHTML(titleValue)}"><button class="esp-btn" type="button" id="esp-cover-ocr">DÉTECTER</button></div>
-      <p id="esp-cover-ocr-status" class="esp-muted">Le robot peut lire le texte imprimé sur la cover et proposer le titre. Tu gardes le contrôle.</p>
+      <p id="esp-cover-ocr-status" class="esp-muted">Détection automatique du texte de l’image : vérifie toujours le titre avant d’enregistrer.</p>
 
       <label>Description (LANG)</label>
       <textarea id="esp-cover-description" rows="3">${escapeHTML(descriptionValue)}</textarea>
