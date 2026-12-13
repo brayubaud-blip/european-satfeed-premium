@@ -352,7 +352,7 @@
             un titre, un bouton ou une section pour le modifier.
           </p>
           <div class="esp-panel" style="margin-top:14px;background:#101927">
-            <h3>IMAGE AU-DESSUS DE PAYPAL</h3>
+            <h3>VISUEL PRINCIPAL AU-DESSUS DU PRIX</h3>
             <p class="esp-muted">Importe directement ton visuel portrait. Format conseillé : 1080 × 1440 px (ratio 3:4). L’image garde ses proportions.</p>
             <button class="esp-btn primary" type="button" id="esp-open-payment-art">AJOUTER / REMPLACER L’IMAGE</button>
           </div>
@@ -704,53 +704,45 @@
   }
 
   function applyPaymentArtworkSettings() {
-    const slot = $("#esp-payment-art");
+    const slot = $(".esp-home-art");
     if (!slot) return;
-    const url = settings.images?.["payment-art"] || "";
+    const saved = settings.images?.["hero-art-media"] || ((settings.images?.["hero-art-media"]?.url || settings.images?.["payment-art"]) ? {url:settings.images["payment-art"],type:"image"} : null);
     slot.replaceChildren();
-    slot.classList.toggle("is-empty", !url);
-    if (!url) {
-      const add = document.createElement("button");
-      add.type = "button";
-      add.className = "esp-payment-art-add";
-      add.textContent = "+ AJOUTER UNE IMAGE";
-      add.addEventListener("click", event => {
-        event.preventDefault();
-        event.stopPropagation();
-        if (owner && editing) openPaymentArtworkEditor();
-      });
-      slot.append(add);
-      slot.hidden = !editing;
-      return;
+    slot.classList.toggle("has-custom-media", !!saved?.url);
+    if (saved?.url) {
+      if (saved.type === "video") {
+        const video = document.createElement("video");
+        video.src = saved.url; video.autoplay = true; video.muted = true; video.loop = true; video.playsInline = true;
+        slot.append(video);
+      } else {
+        const image = document.createElement("img");
+        image.src = saved.url; image.alt = "European Satfeed Premium artwork";
+        slot.append(image);
+      }
+    } else {
+      const placeholder = document.createElement("span");
+      placeholder.className = "esp-home-art-placeholder";
+      placeholder.textContent = "PREMIUM VISUAL";
+      slot.append(placeholder);
     }
-    slot.hidden = false;
-    const image = document.createElement("img");
-    image.src = url;
-    image.alt = "European Satfeed payment artwork";
-    slot.append(image);
     if (owner && editing) {
       const edit = document.createElement("button");
-      edit.type = "button";
-      edit.className = "esp-payment-art-edit";
-      edit.textContent = "MODIFIER L’IMAGE";
-      edit.addEventListener("click", event => {
-        event.preventDefault();
-        event.stopPropagation();
-        openPaymentArtworkEditor();
-      });
+      edit.type = "button"; edit.className = "esp-payment-art-edit";
+      edit.textContent = saved?.url ? "MODIFIER LE VISUEL" : "+ AJOUTER UN VISUEL";
+      edit.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); openPaymentArtworkEditor(); });
       slot.append(edit);
     }
   }
 
   function openPaymentArtworkEditor() {
-    const current = settings.images?.["payment-art"] || "";
+    const current = (settings.images?.["hero-art-media"]?.url || settings.images?.["payment-art"]) || "";
     showMenu(`
-      <h3>IMAGE AU-DESSUS DE PAYPAL</h3>
+      <h3>VISUEL PRINCIPAL AU-DESSUS DU PRIX</h3>
       <p class="esp-help">L’image conserve automatiquement ses proportions : portrait, paysage ou carré. Elle ne sera pas étirée.</p>
       ${current ? '<img src="' + escapeHTML(current) + '" alt="" style="display:block;width:100%;height:auto;max-height:240px;object-fit:contain;margin:8px 0 14px;border:1px solid #39465a;border-radius:6px">' : '<div class="esp-media-preview is-empty">Aucune image ajoutée.</div>'}
-      <label>Ajouter ou remplacer l’image</label>
-      <input type="file" id="esp-payment-art-file" accept="image/png,image/jpeg,image/webp">
-      <div id="esp-payment-art-preview" class="esp-media-preview is-empty">Aperçu de l’image · format conseillé 1080 × 1440 px</div>
+      <label>Importer une image ou une vidéo depuis ton appareil</label>
+      <input type="file" id="esp-payment-art-file" accept="image/*,video/mp4,video/webm,video/quicktime,.mov">
+      <div id="esp-payment-art-preview" class="esp-media-preview is-empty">Aperçu de l’image · image conseillée : 1080 × 1440 px · vidéo MP4, WebM ou MOV (25 Mo max)</div>
       <button class="esp-btn primary" id="esp-payment-art-save">ENREGISTRER L’IMAGE</button>
       ${current ? '<button class="esp-btn danger" id="esp-payment-art-remove">SUPPRIMER L’IMAGE</button>' : ''}
       <button class="esp-btn" id="esp-payment-art-cancel">ANNULER</button>
@@ -759,16 +751,18 @@
     $("#esp-payment-art-file").addEventListener("change", () => {
       const file = $("#esp-payment-art-file").files?.[0];
       const preview = $("#esp-payment-art-preview");
-      if (!file) { preview.textContent = "Aperçu de l’image · format conseillé 1080 × 1440 px"; preview.classList.add("is-empty"); return; }
-      if (!file.type.startsWith("image/")) { preview.textContent = "Le fichier sélectionné n’est pas une image."; preview.classList.add("is-empty"); return; }
+      if (!file) { preview.textContent = "Aperçu du média · image 1080 × 1440 px ou vidéo"; preview.classList.add("is-empty"); return; }
+      if (!file.type.startsWith("image/") && !isVideoFile(file)) { preview.textContent = "Choisis une image ou une vidéo MP4, WebM ou MOV."; preview.classList.add("is-empty"); return; }
       const url = URL.createObjectURL(file);
-      const image = new Image();
-      image.onload = () => {
+      if (file.type.startsWith("image/")) {
+        const image = new Image();
+        image.onload = () => { preview.classList.remove("is-empty"); preview.innerHTML = '<img src="' + url + '" alt="Aperçu du visuel"><span class="esp-help">' + image.naturalWidth + ' × ' + image.naturalHeight + ' px · ' + (file.size / 1024 / 1024).toFixed(2) + ' Mo</span>'; };
+        image.onerror = () => { URL.revokeObjectURL(url); preview.textContent = "Impossible de lire cette image."; };
+        image.src = url;
+      } else {
         preview.classList.remove("is-empty");
-        preview.innerHTML = '<img src="' + url + '" alt="Aperçu du visuel"><span class="esp-help">' + image.naturalWidth + ' × ' + image.naturalHeight + ' px · ' + (file.size / 1024 / 1024).toFixed(2) + ' Mo</span>';
-      };
-      image.onerror = () => { URL.revokeObjectURL(url); preview.textContent = "Impossible de lire cette image."; };
-      image.src = url;
+        preview.innerHTML = '<video src="' + url + '" controls muted playsinline style="max-width:100%;max-height:165px"></video><span class="esp-help">' + (file.size / 1024 / 1024).toFixed(2) + ' Mo · vidéo</span>';
+      }
     });
     $("#esp-payment-art-save").onclick = async () => {
       const file = $("#esp-payment-art-file").files?.[0];
@@ -778,9 +772,10 @@
       button.textContent = "ENVOI…";
       try {
         await recordUndo("Modifier l’image au-dessus de PayPal");
-        const url = await uploadImage(file);
+        const url = await uploadMedia(file);
         settings.images ||= {};
-        settings.images["payment-art"] = url;
+        settings.images["hero-art-media"] = {url, type:file.type.startsWith("image/") ? "image" : "video"};
+        delete settings.images["payment-art"];
         await saveSettings(true);
         applyPaymentArtworkSettings();
         closeMenu();
