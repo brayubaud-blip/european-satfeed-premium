@@ -427,7 +427,7 @@
   const finishEditControl = document.createElement("button");
   finishEditControl.id = "esp-finish-edit-control";
   finishEditControl.type = "button";
-  finishEditControl.textContent = "ENREGISTRER & QUITTER";
+  finishEditControl.textContent = "TERMINER";
   const saveEditControl = document.createElement("button");
   saveEditControl.id = "esp-save-edit-control";
   saveEditControl.type = "button";
