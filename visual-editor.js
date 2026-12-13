@@ -2566,11 +2566,24 @@
     }
   }, true);
 
-  // Raccourci propriétaire : Ctrl + Alt + K.
+  // Raccourci propriétaire : Ctrl + E, puis D.
+  // Une séquence évite le conflit AltGr des claviers AZERTY.
+  let ownerShortcutPending = false;
+  let ownerShortcutTimer = null;
   document.addEventListener("keydown", async event => {
-    if (event.ctrlKey && event.altKey && !event.shiftKey && String(event.key).toLowerCase() === "k") {
+    if (event.code === "KeyE" && event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
       event.preventDefault();
       event.stopImmediatePropagation();
+      ownerShortcutPending = true;
+      clearTimeout(ownerShortcutTimer);
+      ownerShortcutTimer = setTimeout(() => { ownerShortcutPending = false; }, 1400);
+      return;
+    }
+    if (ownerShortcutPending && event.code === "KeyD" && !event.repeat) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      ownerShortcutPending = false;
+      clearTimeout(ownerShortcutTimer);
       try {
         if (await checkOwner()) await openAdmin();
         else showLogin();
@@ -2578,6 +2591,8 @@
       return;
     }
     if (event.key === "Escape") {
+      ownerShortcutPending = false;
+      clearTimeout(ownerShortcutTimer);
       closeMenu();
       login.classList.remove("open");
       admin.classList.remove("open");
