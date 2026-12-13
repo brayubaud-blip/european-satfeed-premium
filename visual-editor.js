@@ -2566,11 +2566,12 @@
     }
   }, true);
 
-  // Raccourci propriétaire : Ctrl + Maj + F9.
-  // Cette combinaison évite les raccourcis courants de Microsoft Edge et AltGr.
+  // Raccourci propriétaire : F9 seul (sur certains PC portables : Fn + F9).
+  // Aucun modificateur Windows/Edge n'est nécessaire.
   document.addEventListener("keydown", async event => {
-    if (event.code === "F9" && event.ctrlKey && event.shiftKey &&
-        !event.altKey && !event.metaKey && !event.repeat) {
+    if ((event.code === "F9" || event.key === "F9") &&
+        !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey &&
+        !event.repeat) {
       event.preventDefault();
       event.stopImmediatePropagation();
       try {
