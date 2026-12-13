@@ -735,16 +735,17 @@
   }
 
   function openPaymentArtworkEditor() {
-    const current = (settings.images?.["hero-art-media"]?.url || settings.images?.["payment-art"]) || "";
+    const savedMedia = settings.images?.["hero-art-media"] || null;
+    const current = savedMedia?.url || settings.images?.["payment-art"] || "";
     showMenu(`
       <h3>VISUEL PRINCIPAL AU-DESSUS DU PRIX</h3>
       <p class="esp-help">L’image conserve automatiquement ses proportions : portrait, paysage ou carré. Elle ne sera pas étirée.</p>
-      ${current ? '<img src="' + escapeHTML(current) + '" alt="" style="display:block;width:100%;height:auto;max-height:240px;object-fit:contain;margin:8px 0 14px;border:1px solid #39465a;border-radius:6px">' : '<div class="esp-media-preview is-empty">Aucune image ajoutée.</div>'}
+      ${current ? (savedMedia?.type === "video" ? '<video src="' + escapeHTML(current) + '" controls muted playsinline style="display:block;width:100%;max-height:240px;margin:8px 0 14px"></video>' : '<img src="' + escapeHTML(current) + '" alt="" style="display:block;width:100%;height:auto;max-height:240px;object-fit:contain;margin:8px 0 14px;border:1px solid #39465a;border-radius:6px">') : '<div class="esp-media-preview is-empty">Aucun visuel ajouté.</div>'}
       <label>Importer une image ou une vidéo depuis ton appareil</label>
       <input type="file" id="esp-payment-art-file" accept="image/*,video/mp4,video/webm,video/quicktime,.mov">
       <div id="esp-payment-art-preview" class="esp-media-preview is-empty">Aperçu de l’image · image conseillée : 1080 × 1440 px · vidéo MP4, WebM ou MOV (25 Mo max)</div>
-      <button class="esp-btn primary" id="esp-payment-art-save">ENREGISTRER L’IMAGE</button>
-      ${current ? '<button class="esp-btn danger" id="esp-payment-art-remove">SUPPRIMER L’IMAGE</button>' : ''}
+      <button class="esp-btn primary" id="esp-payment-art-save">ENREGISTRER LE VISUEL</button>
+      ${current ? '<button class="esp-btn danger" id="esp-payment-art-remove">SUPPRIMER LE VISUEL</button>' : ''}
       <button class="esp-btn" id="esp-payment-art-cancel">ANNULER</button>
     `);
     $("#esp-payment-art-cancel").onclick = closeMenu;
@@ -771,11 +772,12 @@
       button.disabled = true;
       button.textContent = "ENVOI…";
       try {
-        await recordUndo("Modifier l’image au-dessus de PayPal");
+        await recordUndo("Modifier le visuel principal au-dessus du prix");
         const url = await uploadMedia(file);
         settings.images ||= {};
         settings.images["hero-art-media"] = {url, type:file.type.startsWith("image/") ? "image" : "video"};
         delete settings.images["payment-art"];
+        delete settings.images["hero-art-media"];
         await saveSettings(true);
         applyPaymentArtworkSettings();
         closeMenu();
@@ -788,7 +790,7 @@
     };
     $("#esp-payment-art-remove")?.addEventListener("click", async () => {
       try {
-        await recordUndo("Supprimer l’image au-dessus de PayPal");
+        await recordUndo("Supprimer le visuel principal au-dessus du prix");
         delete settings.images["payment-art"];
         await saveSettings(true);
         applyPaymentArtworkSettings();
