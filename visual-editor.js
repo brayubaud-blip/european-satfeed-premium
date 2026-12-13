@@ -2566,12 +2566,13 @@
     }
   }, true);
 
-  // Raccourci propriétaire : Ctrl + E, puis D.
-  // Une séquence évite le conflit AltGr des claviers AZERTY.
+  // Raccourci propriétaire : maintenir Ctrl et appuyer sur E + D.
+  // Les deux touches sont détectées pendant que Ctrl reste enfoncé.
   let ownerShortcutPending = false;
   let ownerShortcutTimer = null;
   document.addEventListener("keydown", async event => {
-    if (event.code === "KeyE" && event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
+    const cleanCtrl = event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey;
+    if (event.code === "KeyE" && cleanCtrl) {
       event.preventDefault();
       event.stopImmediatePropagation();
       ownerShortcutPending = true;
@@ -2579,7 +2580,7 @@
       ownerShortcutTimer = setTimeout(() => { ownerShortcutPending = false; }, 1400);
       return;
     }
-    if (ownerShortcutPending && event.code === "KeyD" && !event.repeat) {
+    if (ownerShortcutPending && event.code === "KeyD" && cleanCtrl && !event.repeat) {
       event.preventDefault();
       event.stopImmediatePropagation();
       ownerShortcutPending = false;
