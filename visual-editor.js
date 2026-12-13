@@ -264,7 +264,7 @@
         <div class="esp-row" style="flex:0 1 auto">
           <button class="esp-btn" id="esp-admin-close">RETOUR AU SITE</button>
           <button class="esp-btn primary" id="esp-view-site">ACTIVER LE MODE ÉDITION</button>
-          <button class="esp-btn danger" id="esp-logout">DÉCONNEXION</button>
+          <button class="esp-btn danger" id="esp-logout">SE DÉCONNECTER</button>
         </div>
       </header>
 
@@ -420,8 +420,16 @@
   const finishEditControl = document.createElement("button");
   finishEditControl.id = "esp-finish-edit-control";
   finishEditControl.type = "button";
-  finishEditControl.textContent = "TERMINER";
-  editControls.append(undoControl, backgroundControl, finishEditControl);
+  finishEditControl.textContent = "ENREGISTRER & QUITTER";
+  const saveEditControl = document.createElement("button");
+  saveEditControl.id = "esp-save-edit-control";
+  saveEditControl.type = "button";
+  saveEditControl.textContent = "ENREGISTRER";
+  const resetEditControl = document.createElement("button");
+  resetEditControl.id = "esp-reset-edit-control";
+  resetEditControl.type = "button";
+  resetEditControl.textContent = "RÉINITIALISER";
+  editControls.append(undoControl, backgroundControl, saveEditControl, resetEditControl, finishEditControl);
   document.body.append(editControls);
 
   const archiveSection = $("#archive");
@@ -578,15 +586,12 @@
   async function loadSettings() {
     const { data, error } = await db
       .from("site_settings")
-      .select("*")
-      .limit(50);
+      .select("id,content,updated_at")
+      .eq("id", "public")
+      .maybeSingle();
 
     if (error) throw error;
-
-    settingsRow = (data || []).find(row =>
-      row.content && typeof row.content === "object"
-    ) || null;
-
+    settingsRow = data || null;
     settings = settingsRow?.content?.visual || {
       texts: {}, styles: {}, links: {}
     };
@@ -599,6 +604,7 @@
     settings.undoStack ||= [];
 
     applySettings();
+    applyPaymentArtworkSettings();
   }
 
   async function saveSettings(silent = false) {
@@ -609,23 +615,16 @@
       visual: settings
     };
 
-    let result;
+    // UPSERT évite l'erreur duplicate key si la ligne "public" existe déjà
+    // mais que l'éditeur n'avait pas encore chargé sa référence.
+    const { data, error } = await db
+      .from("site_settings")
+      .upsert({ id: "public", content, updated_at: new Date().toISOString() }, { onConflict: "id" })
+      .select("id,content,updated_at")
+      .single();
 
-    if (settingsRow?.id) {
-      result = await db.from("site_settings")
-        .update({ content })
-        .eq("id", settingsRow.id);
-    } else {
-      result = await db.from("site_settings")
-        .insert({ id: "public", content })
-        .select()
-        .single();
-
-      if (!result.error) settingsRow = result.data;
-    }
-
-    if (result.error) throw result.error;
-    if (settingsRow) settingsRow.content = content;
+    if (error) throw error;
+    settingsRow = data;
 
     if (!silent) message("Modifications enregistrées.");
   }
@@ -697,6 +696,91 @@
     }
   }
 
+  function applyPaymentArtworkSettings() {
+    const slot = $("#esp-payment-art");
+    if (!slot) return;
+    const url = settings.images?.["payment-art"] || "";
+    slot.replaceChildren();
+    slot.classList.toggle("is-empty", !url);
+    if (!url) {
+      const add = document.createElement("button");
+      add.type = "button";
+      add.className = "esp-payment-art-add";
+      add.textContent = "+ AJOUTER UNE IMAGE";
+      add.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (owner && editing) openPaymentArtworkEditor();
+      });
+      slot.append(add);
+      slot.hidden = !editing;
+      return;
+    }
+    slot.hidden = false;
+    const image = document.createElement("img");
+    image.src = url;
+    image.alt = "European Satfeed payment artwork";
+    slot.append(image);
+    if (owner && editing) {
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "esp-payment-art-edit";
+      edit.textContent = "MODIFIER L’IMAGE";
+      edit.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        openPaymentArtworkEditor();
+      });
+      slot.append(edit);
+    }
+  }
+
+  function openPaymentArtworkEditor() {
+    const current = settings.images?.["payment-art"] || "";
+    showMenu(`
+      <h3>IMAGE AU-DESSUS DE PAYPAL</h3>
+      <p class="esp-help">L’image conserve automatiquement ses proportions : portrait, paysage ou carré. Elle ne sera pas étirée.</p>
+      ${current ? '<img src="' + escapeHTML(current) + '" alt="" style="display:block;width:100%;height:auto;max-height:240px;object-fit:contain;margin:8px 0 14px;border:1px solid #39465a;border-radius:6px">' : '<div class="esp-media-preview is-empty">Aucune image ajoutée.</div>'}
+      <label>Ajouter ou remplacer l’image</label>
+      <input type="file" id="esp-payment-art-file" accept="image/*">
+      <button class="esp-btn primary" id="esp-payment-art-save">ENREGISTRER L’IMAGE</button>
+      ${current ? '<button class="esp-btn danger" id="esp-payment-art-remove">SUPPRIMER L’IMAGE</button>' : ''}
+      <button class="esp-btn" id="esp-payment-art-cancel">ANNULER</button>
+    `);
+    $("#esp-payment-art-cancel").onclick = closeMenu;
+    $("#esp-payment-art-save").onclick = async () => {
+      const file = $("#esp-payment-art-file").files?.[0];
+      if (!file) { message("Choisis une image."); return; }
+      const button = $("#esp-payment-art-save");
+      button.disabled = true;
+      button.textContent = "ENVOI…";
+      try {
+        await recordUndo("Modifier l’image au-dessus de PayPal");
+        const url = await uploadImage(file);
+        settings.images ||= {};
+        settings.images["payment-art"] = url;
+        await saveSettings(true);
+        applyPaymentArtworkSettings();
+        closeMenu();
+        message("Image ajoutée et enregistrée.");
+      } catch (error) {
+        message("Impossible d’enregistrer l’image : " + error.message);
+        button.disabled = false;
+        button.textContent = "ENREGISTRER L’IMAGE";
+      }
+    };
+    $("#esp-payment-art-remove")?.addEventListener("click", async () => {
+      try {
+        await recordUndo("Supprimer l’image au-dessus de PayPal");
+        delete settings.images["payment-art"];
+        await saveSettings(true);
+        applyPaymentArtworkSettings();
+        closeMenu();
+        message("Image supprimée.");
+      } catch (error) { message("Suppression impossible : " + error.message); }
+    });
+  }
+
   function applySettings() {
     prepareEditableElements();
 
@@ -751,6 +835,7 @@
     });
     applyHeroStampSettings();
     applyPremiumStampSettings();
+    applyPaymentArtworkSettings();
     if (settings.global?.mainColor) document.documentElement.style.setProperty("--yellow", settings.global.mainColor);
     if (settings.global?.backgroundColor) {
       document.documentElement.style.setProperty("--bg", settings.global.backgroundColor);
@@ -924,7 +1009,7 @@
       const actions = document.createElement("div");
       actions.className = "esp-actions";
 
-      const edit = makeButton("MODIFIER", () => openCoverEditor(item));
+      const edit = makeButton("REMPLACER / MODIFIER", () => openCoverEditor(item));
       const rename = makeButton("RENOMMER", () => renameCatalogueItem(item));
       const category = document.createElement("select");
       category.className = "esp-btn";
@@ -942,7 +1027,7 @@
         item.published ? "MASQUER" : "PUBLIER",
         () => togglePublished(item)
       );
-      const remove = makeButton("SUPPRIMER", () => deleteCover(item), "danger");
+      const remove = makeButton("SUPPRIMER LA COVER", () => deleteCover(item), "danger");
 
       actions.append(edit, rename, category, up, down, hide, remove);
       row.append(preview, details, actions);
@@ -2557,6 +2642,9 @@
     if (event.target.closest("#esp-edit-controls")) return;
     if (event.target.closest("#esp-admin,#esp-login,#esp-menu,.esp-toolbar")) return;
 
+    const paymentArt = event.target.closest("#esp-payment-art");
+    if (paymentArt) { event.preventDefault(); event.stopPropagation(); openPaymentArtworkEditor(); return; }
+
     const card = event.target.closest(".archive-card");
 
     if (card) {
@@ -2739,6 +2827,35 @@
         button.disabled = false;
         button.textContent = "TERMINER";
       }
+    }
+  }
+
+  saveEditControl.addEventListener("click", async () => {
+    saveEditControl.disabled = true;
+    saveEditControl.textContent = "ENREGISTREMENT…";
+    try { await saveSettings(); }
+    catch (error) { message("Sauvegarde impossible : " + error.message); }
+    finally { saveEditControl.disabled = false; saveEditControl.textContent = "ENREGISTRER"; }
+  });
+  resetEditControl.addEventListener("click", resetSiteToOriginal);
+  async function resetSiteToOriginal() {
+    if (!owner) return;
+    const accepted = window.confirm("Réinitialiser l’apparence du site ?\\n\\nLes textes, images, logos, couleurs et styles personnalisés seront retirés. Le catalogue et les contenus ne seront pas supprimés.");
+    if (!accepted) return;
+    try {
+      settings.texts = {};
+      settings.styles = {};
+      settings.links = {};
+      settings.images = {};
+      settings.logos = {};
+      delete settings.heroStamp;
+      delete settings.premiumStamp;
+      settings.global = {};
+      settings.undoStack = [];
+      await saveSettings(true);
+      window.location.reload();
+    } catch (error) {
+      message("Réinitialisation impossible : " + error.message);
     }
   }
 
