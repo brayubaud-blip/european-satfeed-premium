@@ -1,0 +1,26 @@
+
+/* OWNER CMS refinement + adaptive PayPal artwork */
+.esp-payment-art{position:relative;width:100%;max-width:100%;margin:12px 0 14px;padding:0;border:1px solid rgba(168,198,219,.28);border-radius:8px;overflow:hidden;background:rgba(8,24,39,.32);box-sizing:border-box}
+.esp-payment-art[hidden]{display:none!important}
+.esp-payment-art img{display:block;width:100%;height:auto;max-width:100%;object-fit:contain;object-position:center}
+.esp-payment-art-add,.esp-payment-art-edit{display:none;position:absolute;right:9px;bottom:9px;padding:9px 12px;border:1px solid #eaff00;border-radius:5px;background:#101927ed;color:#eaff00;font:800 10px "DM Sans",Arial,sans-serif;cursor:pointer}
+body.esp-editing .esp-payment-art.is-empty{display:flex;min-height:90px;align-items:center;justify-content:center;border:1px dashed #eaff00}
+body.esp-editing .esp-payment-art-add,body.esp-editing .esp-payment-art-edit{display:block}
+body.esp-editing .esp-payment-art.is-empty .esp-payment-art-add{position:static}
+.esp-admin-head>.esp-row{gap:8px}
+.esp-admin-head .esp-btn{min-height:42px}
+.esp-list-item{grid-template-columns:92px minmax(150px,1fr);gap:12px 15px;padding:15px 0}
+.esp-list-item .esp-actions{grid-column:2;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.esp-actions button,.esp-actions select{min-height:36px;padding:8px 10px;font-size:10px;border-radius:5px}
+.esp-list-item img,.esp-list-item video{width:92px;height:68px;object-fit:cover}
+.esp-page-head{align-items:center}
+#esp-catalogue-list{margin-top:16px}
+#esp-catalogue-list .esp-list-item:first-child{border-top:1px solid #293447}
+@media(max-width:650px){
+ .esp-list-item{grid-template-columns:68px minmax(0,1fr);gap:9px 11px}
+ .esp-list-item img,.esp-list-item video{width:68px;height:58px}
+ .esp-list-item .esp-actions{grid-column:1/-1}
+ .esp-list-item .esp-actions button,.esp-list-item .esp-actions select{flex:1 1 calc(50% - 7px);min-height:42px}
+ #esp-edit-controls{top:auto!important;bottom:10px!important;left:8px!important;right:8px!important;max-width:none!important;justify-content:center;gap:6px!important}
+ #esp-edit-controls button{white-space:normal;min-height:42px;padding:8px 7px;font-size:9px;flex:1 1 calc(33% - 8px)}
+}
