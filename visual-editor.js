@@ -2888,6 +2888,11 @@
 
   // Au chargement, le propriétaire conserve la navigation normale.
   // L'administration s'ouvre via le bouton discret, le raccourci ou les 5 taps mobile.
+  // Charge aussi les réglages publics au démarrage : les images personnalisées
+  // (dont le visuel au-dessus de PayPal) doivent apparaître pour tous les visiteurs.
+  loadSettings().catch(error => {
+    console.warn("SITE SETTINGS :", error.message);
+  });
   checkOwner().catch(error => {
     console.warn("ADMIN :", error.message);
   });
