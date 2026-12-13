@@ -4,12 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09111e"><meta name="description" content="European Satfeed private member hub">
 <link rel="manifest" href="/hub/manifest.webmanifest"><link rel="icon" href="/favicon.ico">
-<link rel="stylesheet" href="/hub/hub.css?v=1">
+<link rel="stylesheet" href="/hub/hub.css?v=2">
 <title>European Satfeed — Member Hub</title>
 </head>
 <body>
 <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
-<header class="topbar"><a class="brand" href="/"><span class="brand-mark">ES+</span><span>EUROPEAN<br><b>SATFEED HUB</b></span></a><div class="top-actions"><span id="sessionLabel" class="session-label">PRIVATE SPACE</span><button id="logoutBtn" class="btn ghost" hidden>LOG OUT</button></div></header>
+<header class="topbar"><a class="brand" href="/hub/"><span class="brand-mark">ES+</span><span>EUROPEAN<br><b>SATFEED HUB</b></span></a><div class="top-actions"><span id="sessionLabel" class="session-label">PRIVATE SPACE</span><button id="logoutBtn" class="btn ghost" hidden>LOG OUT</button></div></header>
 <main id="app">
 <section id="authView" class="auth-layout">
  <div class="intro"><p class="eyebrow">THE EDITOR'S FOOTBALL LIBRARY</p><h1><span id="hubHeroLine1">YOUR SPACE.</span><br><em id="hubHeroLine2">YOUR GAME.</em></h1><p class="muted" id="hubHeroDescription">A private home for comps, folders, requests and the European Satfeed community.</p><div class="intro-tags"><span>50 FPS</span><span>PRIVATE LIBRARY</span><span>MEMBER ACCESS</span></div></div>
@@ -17,7 +17,7 @@
  <form id="authForm"><label for="email">EMAIL</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"><button class="btn primary full" id="authSubmit">SIGN IN <span>↗</span></button><p id="authMessage" class="notice" aria-live="polite"></p></form><p class="tiny">Your account is personal. Access is controlled by the European Satfeed owner.</p></div>
 </section>
 <section id="memberView" hidden>
- <aside class="app-sidebar" aria-label="App navigation"><div class="sidebar-kicker">YOUR WORKSPACE</div><a class="side-link active" href="#librarySectionTitle"><span class="side-icon">▦</span>Library</a><a class="side-link" href="#spacesSectionTitle"><span class="side-icon">◈</span>Spaces</a><a class="side-link" href="#requestsSectionTitle"><span class="side-icon">↗</span>Drive requests</a><a class="side-link" href="#profileEditor"><span class="side-icon">◉</span>My profile</a><div class="sidebar-spacer"></div><div class="sidebar-foot">EUROPEAN SATFEED<br>PRIVATE MEMBER APP</div></aside>
+ <aside class="app-sidebar" aria-label="App navigation"><div class="sidebar-kicker">YOUR WORKSPACE</div><a class="side-link active" href="#librarySectionTitle"><span class="side-icon">▦</span>Library</a><a class="side-link" href="#spacesSectionTitle"><span class="side-icon">◈</span>Spaces</a><a class="side-link" href="#requestsSectionTitle"><span class="side-icon">↗</span>Drive requests</a><a class="side-link" id="profileNavLink" href="#profileEditor"><span class="side-icon">◉</span>My profile</a><div class="sidebar-spacer"></div><div class="sidebar-foot">EUROPEAN SATFEED<br>PRIVATE MEMBER APP</div></aside>
  <div class="welcome" id="welcomeBanner"><img id="profileBanner" class="welcome-banner" alt="" hidden><div><p class="eyebrow">WELCOME TO YOUR PRIVATE SPACE</p><h1 id="welcomeTitle">WELCOME BACK.</h1><p class="muted" id="welcomeText">Your football library is ready.</p></div><div class="welcome-mark">ES+</div></div>
  <section class="profile-strip panel"><img id="avatarPreview" class="avatar" alt="Profile avatar" src="https://ui-avatars.com/api/?name=ES&background=14243a&color=ffffff"><div class="profile-meta"><strong id="profileNickname">Member</strong><span id="memberBadge" class="badge">PENDING</span><small id="memberSince"></small></div><button id="editProfileBtn" class="btn ghost">EDIT PROFILE</button></section>
  <div id="pendingNotice" class="panel notice-panel" hidden><h2>ACCOUNT WAITING FOR ACCESS</h2><p>Your account has been created. The owner will assign your member status before you can enter the library.</p><a href="https://telegram.me/Njr_edit_10" target="_blank" rel="noopener" class="text-link">CONTACT ON TELEGRAM ↗</a></div>
@@ -39,5 +39,5 @@
 </section>
 </main>
 <footer><span>EUROPEAN SATFEED PREMIUM</span><span>PRIVATE MEMBER HUB · 2026</span></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/hub/hub.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/hub/hub.js?v=2"></script>
 </body></html>
