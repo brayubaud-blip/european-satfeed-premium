@@ -14,5 +14,34 @@ footer{display:flex;justify-content:space-between;gap:15px;padding:20px 4vw;bord
 @media(max-width:680px){main{padding:16px 14px 70px}.topbar{padding:0 15px;height:60px}.auth-layout{grid-template-columns:1fr;gap:25px}.intro h1{font-size:54px}.auth-panel{justify-self:stretch}.auth-layout{padding:25px 0}.auth-layout .intro-tags{margin-top:20px}#memberView{display:flex;flex-direction:column;gap:14px}.app-sidebar{position:fixed;z-index:50;left:10px;right:10px;bottom:8px;top:auto;height:auto;min-height:0;padding:7px;display:flex;flex-direction:row;justify-content:space-around;border-radius:12px;background:#17181feF;backdrop-filter:blur(16px)}.sidebar-kicker,.sidebar-spacer,.sidebar-foot{display:none}.side-link{flex:1;justify-content:center;flex-direction:column;gap:3px;padding:8px 4px;font-size:9px}.side-link.active:before{display:none}.side-icon{font-size:17px}.welcome,.profile-strip,#pendingNotice,#bannedNotice,#activeContent,#profileEditor,#ownerPanel{width:100%}.welcome{min-height:150px;padding:24px}.welcome-mark{font-size:50px}.welcome h1{font-size:32px}.section-title{align-items:flex-start;flex-direction:column}.search{max-width:none}.rail-track{grid-auto-columns:62%}.content-card img,.space-card img{height:130px}.spaces-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-tabs{width:100%}.admin-form,.design-form{grid-template-columns:1fr}.admin-form textarea,.design-form textarea,.design-form .design-preview,.design-actions{grid-column:1}.admin-row{flex-wrap:wrap}.admin-row strong{flex-basis:100%}.admin-row select{flex:1;max-width:none}.request-row{flex-wrap:wrap}.request-row strong{flex-basis:100%}footer{padding:18px 14px;flex-direction:column}}
 
 
-/* 2026-12-16 — display uploaded football covers at their natural portrait proportions */
-.content-card>img{width:100%;height:auto;aspect-ratio:3/4;object-fit:contain;object-position:center;background:#111218;display:block;}
+
+/* SATFEED APP REFRESH — cobalt, warm yellow and clean card surfaces */
+:root{color-scheme:dark;--bg:#0b2850;--panel:#17477c;--panel2:#205b91;--line:#3d6e9e;--text:#f7f9fc;--muted:#c0d0e2;--accent:#f4d04f;--rail:230px}
+body{background:radial-gradient(ellipse at 82% 0%,#1d5b98 0%,#0d3567 38%,#09264c 100%);color:var(--text)}
+.topbar{background:#0b2f5af2;border-bottom-color:#ffffff25}
+.brand{color:#d8e6f4}.brand b{color:#fff}.brand-mark{border-radius:9px;background:var(--accent);color:#12345b}
+.panel,.auth-panel,.profile-strip,.owner-panel,.app-sidebar{background:linear-gradient(145deg,#174a7d,#123b6a);border-color:#ffffff26;box-shadow:0 12px 35px #061a3633}
+.intro h1 em,.session-label,.eyebrow,.side-icon{color:var(--accent)}
+.intro-tags span{border-color:#ffffff35;color:#e4edf7}
+.tab.active,.admin-tab.active,.btn.primary{background:var(--accent);color:#102f55;border-color:var(--accent)}
+input,textarea,select{background:#0d315b;border-color:#4775a2;color:#fff}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+.btn{background:#20558a;border-color:#5883ad;color:#fff}
+.btn.ghost{background:#ffffff12}
+.welcome{background:linear-gradient(105deg,#1d5b96,#123c70 75%);border-color:#ffffff35}
+.profile-strip{background:#164879}
+.side-link{color:#d5e4f3}.side-link:hover,.side-link.active{background:#ffffff19;color:#fff}
+.sidebar-foot{border-color:#ffffff25;color:#b8cce1}
+.content-card,.space-card,.request-row,.admin-row{background:#164879;border-color:#ffffff28}
+.content-card:hover,.space-card:hover{border-color:var(--accent)}
+.content-card>img,.space-card>img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center;background:#12345b}
+.content-card-body,.space-card-body{background:linear-gradient(180deg,#164879,#123b6b)}
+.content-card p,.space-card p{color:#d0dfef}
+.rail-heading span,.request-row small,.admin-row small,.tiny,.notice{color:#c3d4e7}
+.owner-panel{background:linear-gradient(145deg,#174a7d,#10345f)}
+.admin-form,.admin-section>.panel{background:#174879;border-color:#ffffff28}
+.admin-tabs{background:#0e3766;border-color:#ffffff28}
+.design-preview{border-color:#5881a9}
+.badge{color:#ffe27b;background:#f4d04f18;border-color:#f4d04f66}
+footer{border-color:#ffffff25;color:#c0d0e2}
+@media(max-width:680px){.app-sidebar{background:#103b6deF;border-color:#ffffff30;box-shadow:0 10px 30px #041a35aa}}
