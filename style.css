@@ -5372,3 +5372,8 @@ details p{color:#a9bfd4;font-size:12px}
 .giveaway-participant{display:flex !important;align-items:center !important;gap:10px !important;min-height:42px !important;padding:9px 12px !important;visibility:visible !important;opacity:1 !important;}
 .giveaway-participant strong{display:block !important;visibility:visible !important;opacity:1 !important;color:inherit !important;}
 @media(max-width:600px){.giveaway-participant-list{grid-template-columns:1fr !important;}}
+
+
+/* 2026-12-16 — preserve portrait cover uploads instead of cropping them */
+.archive-card .cover{height:auto;aspect-ratio:3/4;min-height:0;background:#101927;}
+.archive-card .cover img{width:100%;height:100%;object-fit:contain;object-position:center;background:#101927;}
