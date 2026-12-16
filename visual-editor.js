@@ -2662,6 +2662,12 @@
     if (event.target.closest("#esp-edit-controls")) return;
     if (event.target.closest("#esp-admin,#esp-login,#esp-menu,.esp-toolbar")) return;
 
+    // The main artwork is .esp-home-art (not #esp-payment-art). Catch it
+    // before the generic .hero section editor so owners can upload directly
+    // from the visible frame above the €4.50 price.
+    const mainPaymentArtwork = event.target.closest(".esp-home-art");
+    if (mainPaymentArtwork) { event.preventDefault(); event.stopPropagation(); openPaymentArtworkEditor(); return; }
+
     const paymentArt = event.target.closest("#esp-payment-art");
     if (paymentArt) { event.preventDefault(); event.stopPropagation(); openPaymentArtworkEditor(); return; }
 
