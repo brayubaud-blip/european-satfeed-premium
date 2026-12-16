@@ -791,6 +791,7 @@
       try {
         await recordUndo("Supprimer le visuel principal au-dessus du prix");
         delete settings.images["payment-art"];
+        delete settings.images["hero-art-media"];
         await saveSettings(true);
         applyPaymentArtworkSettings();
         closeMenu();
