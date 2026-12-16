@@ -777,7 +777,6 @@
         settings.images ||= {};
         settings.images["hero-art-media"] = {url, type:file.type.startsWith("image/") ? "image" : "video"};
         delete settings.images["payment-art"];
-        delete settings.images["hero-art-media"];
         await saveSettings(true);
         applyPaymentArtworkSettings();
         closeMenu();
