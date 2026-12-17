@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09111e"><meta name="description" content="European Satfeed private member hub">
 <link rel="manifest" href="/hub/manifest.webmanifest"><link rel="icon" href="/favicon.ico">
-<link rel="stylesheet" href="/hub/hub.css?v=20261216-9">
+<link rel="stylesheet" href="/hub/hub.css?v=20261217-10">
 <title>European Satfeed — Member Hub</title>
 </head>
 <body>
@@ -19,6 +19,11 @@
 <section id="memberView" hidden>
  <aside class="app-sidebar" aria-label="App navigation"><div class="sidebar-kicker">DISCOVER</div><a class="side-link active" href="#" data-view="library"><span class="side-icon">▦</span>Home</a><a class="side-link" href="#" data-view="spaces"><span class="side-icon">◈</span>Collections</a><a class="side-link" href="#" data-view="community"><span class="side-icon">✦</span>Community</a><a class="side-link" href="#" data-view="members"><span class="side-icon">◎</span>Members</a><a class="side-link" href="#" data-view="requests"><span class="side-icon">↗</span>Downloads</a><a class="side-link" id="profileNavLink" href="#" data-view="profile"><span class="side-icon">◉</span>My profile</a><a class="side-link" id="ownerNavLink" href="#" data-view="owner" hidden><span class="side-icon">✦</span>Owner studio</a><div class="sidebar-spacer"></div><div class="sidebar-foot">EUROPEAN SATFEED<br>PREMIUM MEMBERS</div></aside>
  <div class="welcome" id="welcomeBanner"><img id="profileBanner" class="welcome-banner" alt="" hidden><div><p class="eyebrow">WELCOME TO YOUR PRIVATE SPACE</p><h1 id="welcomeTitle">WELCOME BACK.</h1><p class="muted" id="welcomeText">Your football library is ready.</p></div></div>
+
+ <section id="hubGiveaway" class="hub-giveaway panel" aria-live="polite">
+  <div class="hub-giveaway-copy"><p class="eyebrow">🎄 CHRISTMAS SPECIAL · 2026</p><h2>CHRISTMAS GIVEAWAY</h2><p id="hubGiveawayStatus">16 participants · countdown unlocked</p><a href="/#giveaway" class="text-link">VIEW PARTICIPANTS & DETAILS ↗</a></div>
+  <div class="hub-giveaway-count"><strong id="hubGiveawayCount">16 / 15</strong><span>PARTICIPANTS</span><div class="hub-giveaway-timer" id="hubGiveawayTimer">DRAW · 25 DEC · 00:00 PARIS</div></div>
+ </section>
  <section class="profile-strip panel"><img id="avatarPreview" class="avatar" alt="Profile avatar" src="https://ui-avatars.com/api/?name=ES&background=14243a&color=ffffff"><div class="profile-meta"><strong id="profileNickname">Member</strong><span id="memberBadge" class="badge">PENDING</span><small id="memberSince"></small></div><button id="editProfileBtn" class="btn ghost">EDIT PROFILE</button></section>
  <div id="pendingNotice" class="panel notice-panel" hidden><h2>ACCOUNT WAITING FOR ACCESS</h2><p>Your account has been created. The owner will assign your member status before you can enter the library.</p><a href="https://telegram.me/Njr_edit_10" target="_blank" rel="noopener" class="text-link">CONTACT ON TELEGRAM ↗</a></div>
  <div id="bannedNotice" class="panel notice-panel danger-panel" hidden><h2>ACCESS SUSPENDED</h2><p>Your account is banned from the application. Contact the owner on Telegram if you want to request a review.</p><a href="https://telegram.me/Njr_edit_10" target="_blank" rel="noopener" class="text-link">CONTACT THE OWNER ↗</a></div>
@@ -41,5 +46,5 @@
 </section>
 </main>
 <footer><span>EUROPEAN SATFEED PREMIUM</span><span>PRIVATE FOOTBALL LIBRARY</span></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/hub/hub.js?v=16"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/hub/hub.js?v=17"></script><script src="/hub/giveaway-hub.js?v=1"></script>
 </body></html>
