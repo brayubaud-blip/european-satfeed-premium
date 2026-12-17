@@ -119,3 +119,10 @@ main{width:100%;max-width:none;padding-left:clamp(22px,3vw,54px);padding-right:c
 @media(min-width:1500px){#memberView{grid-template-columns:270px minmax(0,1fr);gap:30px}.rail-track{grid-auto-columns:minmax(230px,20%)}}
 @media(max-width:1100px){#memberView{grid-template-columns:215px minmax(0,1fr);gap:18px}}
 @media(max-width:680px){#memberView{display:flex;width:100%;gap:14px}main{padding-left:14px;padding-right:14px}}
+
+
+/* Christmas giveaway panel in the private member hub */
+.hub-giveaway{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:0 0 18px;padding:22px 26px;border:1px solid rgba(220,184,99,.3);background:linear-gradient(115deg,rgba(16,60,45,.96),rgba(17,72,54,.88) 58%,rgba(19,43,47,.95));box-shadow:0 16px 38px rgba(0,0,0,.14)}
+.hub-giveaway .eyebrow{color:#e8c978;margin:0 0 7px}.hub-giveaway h2{margin:0;color:#fff;font-size:clamp(20px,2.4vw,28px);letter-spacing:.04em}.hub-giveaway p:not(.eyebrow){margin:7px 0;color:rgba(255,255,255,.72);font-size:12px}.hub-giveaway .text-link{color:#f0d58f;font-size:10px;font-weight:800;letter-spacing:.08em}
+.hub-giveaway-count{min-width:170px;text-align:right}.hub-giveaway-count>strong{display:block;color:#f0d58f;font-size:28px;font-weight:900;font-variant-numeric:tabular-nums}.hub-giveaway-count>span{display:block;color:rgba(255,255,255,.65);font-size:9px;letter-spacing:.14em}.hub-giveaway-timer{margin-top:9px;color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em}
+@media(max-width:600px){.hub-giveaway{align-items:flex-start;flex-direction:column;padding:18px}.hub-giveaway-count{text-align:left}.hub-giveaway-count>strong{font-size:24px}}
