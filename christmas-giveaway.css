@@ -80,3 +80,27 @@ body.esp-christmas-mode:before{
   .esp-christmas-mode h1:after,
   .esp-christmas-mode h2:after { animation: none !important; }
 }
+
+
+/* Christmas giveaway winner reveal */
+#giveawayResult{position:relative;overflow:hidden;min-height:118px}
+.esp-gift-reveal{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px 12px;color:#f8e7b5}
+.esp-gift-emoji{font-size:64px;line-height:1.15;filter:drop-shadow(0 8px 18px #0005);transform-origin:50% 80%}
+.esp-gift-reveal>strong{font:900 13px "Barlow Condensed",sans-serif;letter-spacing:2px}
+.esp-gift-reveal>small{font-size:10px;color:#ffffffa8}
+.esp-gift-reveal.is-shaking .esp-gift-emoji{animation:esp-gift-shake .48s ease-in-out}
+.esp-gift-reveal.is-opening .esp-gift-emoji{animation:esp-gift-open .95s cubic-bezier(.2,.8,.2,1) forwards}
+.esp-gift-open{display:block;margin:4px auto 8px;padding:12px 25px;border:1px solid #f4d98d;border-radius:999px;background:linear-gradient(135deg,#f7df9d,#d7ad52);color:#163d2d;font:900 11px "DM Sans",sans-serif;letter-spacing:1.5px;cursor:pointer;box-shadow:0 6px 22px #e6c46f35;transition:transform .2s,filter .2s}
+.esp-gift-open:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.esp-gift-open:disabled{opacity:.7;cursor:default}
+#giveawayResult.is-revealed{animation:esp-winner-arrive .9s cubic-bezier(.16,1,.3,1) both}
+#giveawayResult .giveaway-winner-label{display:block;margin:8px 0;color:#f5d987;font:900 11px "DM Sans",sans-serif;letter-spacing:3px}
+#giveawayResult .giveaway-winner-name{display:block;color:#fff;font:900 clamp(28px,6vw,42px) "Barlow Condensed",sans-serif;letter-spacing:1px;text-shadow:0 0 24px #f4d98d75;overflow-wrap:anywhere}
+#giveawayResult .giveaway-winner-date{display:block;margin-top:8px;color:#ffffffa8;font-size:9px;letter-spacing:1px}
+.esp-gift-confetti{position:absolute;z-index:3;top:-12px;left:var(--x);width:7px;height:13px;border-radius:2px;background:#f3d37e;pointer-events:none;animation:esp-confetti-fall 2.4s var(--delay) ease-out forwards}
+.esp-gift-confetti:nth-of-type(3n){background:#e95b65}.esp-gift-confetti:nth-of-type(3n + 1){background:#5dbd85}
+@keyframes esp-gift-shake{0%,100%{transform:rotate(0) scale(1)}15%{transform:rotate(-13deg) scale(1.08)}30%{transform:rotate(12deg) scale(1.1)}45%{transform:rotate(-10deg)}60%{transform:rotate(9deg)}75%{transform:rotate(-5deg)}}
+@keyframes esp-gift-open{0%{transform:scale(1) rotate(0);filter:brightness(1)}45%{transform:scale(1.45) rotate(-8deg);filter:brightness(2)}100%{transform:scale(.05) rotate(25deg);opacity:0;filter:brightness(3)}}
+@keyframes esp-winner-arrive{0%{opacity:0;transform:scale(.72);filter:blur(8px)}65%{opacity:1;transform:scale(1.06);filter:blur(0)}100%{transform:scale(1)}}
+@keyframes esp-confetti-fall{0%{transform:translate3d(0,-10px,0) rotate(0);opacity:1}100%{transform:translate3d(0,170px,0) rotate(var(--spin));opacity:0}}
+@media(prefers-reduced-motion:reduce){.esp-gift-reveal.is-shaking .esp-gift-emoji,.esp-gift-reveal.is-opening .esp-gift-emoji,#giveawayResult.is-revealed,.esp-gift-confetti{animation:none!important}}
