@@ -111,10 +111,24 @@
     rafId=requestAnimationFrame(animateRunners);
   }
 
+  const isFrench=()=>document.documentElement.lang==="fr";
+  function updateMusicLabels(){
+    const panel=$("espChristmasSoundPanel");
+    if(!panel)return;
+    const heading=panel.querySelector(".esp-spotify-heading > span");
+    if(heading)heading.textContent=isFrench()?"🎄 PLAYLIST DE NOËL":"🎄 CHRISTMAS PLAYLIST";
+    if(playlistButton)playlistButton.textContent=playlistOpen?(isFrench()?"MASQUER LA PLAYLIST −":"HIDE PLAYLIST −"):(isFrench()?"OUVRIR LA PLAYLIST ＋":"OPEN PLAYLIST ＋");
+    const volume=panel.querySelector(":scope > .esp-spotify-volume-hint");
+    if(volume)volume.innerHTML=(isFrench()?"VOLUME : UTILISE LES COMMANDES DE TON APPAREIL · ":"VOLUME: USE DEVICE CONTROLS · ")+'<a href="https://open.spotify.com/playlist/7l4sdtYsHVypensTVz8rb3" target="_blank" rel="noopener">'+(isFrench()?"OUVRIR SPOTIFY ↗":"OPEN SPOTIFY ↗")+'</a>';
+    const error=panel.querySelector("#espSpotifyFrameWrap .esp-spotify-volume-hint");
+    if(error)error.textContent=isFrench()?"Lecteur Spotify indisponible. Ouvre directement la playlist.":"Spotify player unavailable. Open the playlist directly instead.";
+    updateSpotifyControl();
+  }
+
   function updateSpotifyControl(){
     if(!spotifyControlButton)return;
-    spotifyControlButton.textContent=spotifyPaused?"RESUME":"PAUSE";
-    spotifyControlButton.setAttribute("aria-label",spotifyPaused?"Resume playlist playback":"Pause playlist playback");
+    spotifyControlButton.textContent=spotifyPaused?(isFrench()?"REPRENDRE":"RESUME"):(isFrench()?"PAUSE":"PAUSE");
+    spotifyControlButton.setAttribute("aria-label",spotifyPaused?(isFrench()?"Reprendre la lecture de la playlist":"Resume playlist playback"):(isFrench()?"Mettre la playlist en pause":"Pause playlist playback"));
   }
 
   function loadSpotifyIframeApi(){
@@ -161,7 +175,7 @@
       wrap.dataset.loading="false";
       const hint=document.createElement("small");
       hint.className="esp-spotify-volume-hint";
-      hint.textContent="Spotify player unavailable. Open the playlist directly instead.";
+      hint.textContent=isFrench()?"Lecteur Spotify indisponible. Ouvre directement la playlist.":"Spotify player unavailable. Open the playlist directly instead.";
       if(!wrap.querySelector(".esp-spotify-volume-hint"))wrap.append(hint);
       console.warn("[Spotify playlist]",error);
     }
@@ -172,9 +186,10 @@
     const panel=document.createElement("section");
     panel.id="espChristmasSoundPanel";
     panel.className="esp-spotify-panel";
-    panel.innerHTML='<div class="esp-spotify-heading"><span>🎄 CHRISTMAS PLAYLIST</span><div class="esp-spotify-actions"><button type="button" id="espSpotifySilence" hidden disabled>PAUSE</button><button type="button" id="espSpotifyToggle" aria-expanded="false">OPEN PLAYLIST ＋</button></div></div><div class="esp-spotify-frame-wrap" id="espSpotifyFrameWrap" hidden></div><small class="esp-spotify-volume-hint">VOLUME: USE DEVICE CONTROLS · <a href="https://open.spotify.com/playlist/7l4sdtYsHVypensTVz8rb3" target="_blank" rel="noopener">OPEN SPOTIFY ↗</a></small>';
+    panel.innerHTML='<div class="esp-spotify-heading"><span></span><div class="esp-spotify-actions"><button type="button" id="espSpotifySilence" hidden disabled>PAUSE</button><button type="button" id="espSpotifyToggle" aria-expanded="false"></button></div></div><div class="esp-spotify-frame-wrap" id="espSpotifyFrameWrap" hidden></div><small class="esp-spotify-volume-hint"></small>';
     document.body.append(panel);
     playlistButton=$("espSpotifyToggle");
+    updateMusicLabels();
     spotifyControlButton=$("espSpotifySilence");
     spotifyControlButton.addEventListener("click",()=>{
       if(!spotifyController)return;
@@ -187,7 +202,7 @@
       const wrap=$("espSpotifyFrameWrap");
       if(playlistOpen&&!spotifyController)mountSpotifyPlayer(wrap);
       wrap.hidden=!playlistOpen;
-      playlistButton.textContent=playlistOpen?"HIDE PLAYLIST −":"OPEN PLAYLIST ＋";
+      playlistButton.textContent=playlistOpen?(isFrench()?"MASQUER LA PLAYLIST −":"HIDE PLAYLIST −"):(isFrench()?"OUVRIR LA PLAYLIST ＋":"OPEN PLAYLIST ＋");
       playlistButton.setAttribute("aria-expanded",String(playlistOpen));
       panel.classList.toggle("is-open",playlistOpen);
     });
@@ -221,6 +236,9 @@
     effects={...effects,...(e.detail?.effects||{})};
     apply();
   });
+
+  const languageObserver=new MutationObserver(updateMusicLabels);
+  languageObserver.observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 
   function init(){
     apply();
