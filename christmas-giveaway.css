@@ -104,3 +104,5 @@ body.esp-christmas-mode:before{
 @keyframes esp-winner-arrive{0%{opacity:0;transform:scale(.72);filter:blur(8px)}65%{opacity:1;transform:scale(1.06);filter:blur(0)}100%{transform:scale(1)}}
 @keyframes esp-confetti-fall{0%{transform:translate3d(0,-10px,0) rotate(0);opacity:1}100%{transform:translate3d(0,170px,0) rotate(var(--spin));opacity:0}}
 @media(prefers-reduced-motion:reduce){.esp-gift-reveal.is-shaking .esp-gift-emoji,.esp-gift-reveal.is-opening .esp-gift-emoji,#giveawayResult.is-revealed,.esp-gift-confetti{animation:none!important}}
+
+.esp-participant-total{display:flex;align-items:baseline;gap:10px;margin:18px 0 14px;padding:12px 16px;width:max-content;max-width:100%;border:1px solid rgba(16,60,45,.18);border-radius:12px;background:#fff;color:#103c2d;box-shadow:0 8px 24px #103c2d12}.esp-participant-total strong{font:900 34px/1 "Barlow Condensed",sans-serif;color:#103c2d;font-variant-numeric:tabular-nums}.esp-participant-total span{font:900 10px "DM Sans",sans-serif;letter-spacing:1.6px;color:#527263}
