@@ -230,7 +230,7 @@
       openGiftLeft:"OUVRIR LE CADEAU · {n} RESTANT(S)",
       revealing:"RÉVÉLATION…",
       drawDate:"25 DÉCEMBRE 2026",
-      homeNav:"Accueil", telegramLink:"TELEGRAM", closeLabel:"FERMER", openMenuLabel:"Ouvrir le menu", closeMenuLabel:"Fermer le menu"
+      homeNav:"Accueil", telegramLink:"TELEGRAM", closeLabel:"FERMER", openMenuLabel:"Ouvrir le menu", closeMenuLabel:"Fermer le menu", brandHomeLabel:"Accueil European Satfeed Premium", footerTagline:"BIBLIOTHÈQUE DE FOOTBALL PREMIUM", footerInfoLabel:"Informations sur le site European Satfeed", dropNumber:"NOUVEAUTÉ / 001"
     },
     en: {
       topline:"FOOTBALL CONTENT. BUILT FOR EDITORS.", navArchive:"Archive", navLatest:"Latest drops",
@@ -309,7 +309,7 @@
       participantsLabel:"✧ PARTICIPANTS", visitorsTotal:"VISITORS TOTAL", onlineNow:"ONLINE NOW",
       footballFootage:"FOOTBALL FOOTAGE", madeForEditors:"MADE FOR EDITORS",
       compsFoldersClips:"COMPS / FOLDERS / CLIPS", homeNav:"Home", telegramLink:"TELEGRAM",
-      closeLabel:"CLOSE", openMenuLabel:"Open menu", closeMenuLabel:"Close menu",
+      closeLabel:"CLOSE", openMenuLabel:"Open menu", closeMenuLabel:"Close menu", brandHomeLabel:"European Satfeed Premium home", footerTagline:"PREMIUM FOOTBALL LIBRARY", footerInfoLabel:"European Satfeed site information", dropNumber:"DROP / 001",
       participantsEmpty:"Participants will appear here.",
       participantsNeeded:"more participant(s) needed to unlock the countdown",
       waitingForParticipants:"WAITING FOR 15 PARTICIPANTS",
