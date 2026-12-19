@@ -111,24 +111,25 @@
     rafId=requestAnimationFrame(animateRunners);
   }
 
-  const isFrench=()=>document.documentElement.lang==="fr";
+  const uiLanguage=()=>document.documentElement.lang;
+  const uiText=(fr,en,zh)=>uiLanguage()==="fr"?fr:(uiLanguage()==="zh"?zh:en);
   function updateMusicLabels(){
     const panel=$("espChristmasSoundPanel");
     if(!panel)return;
     const heading=panel.querySelector(".esp-spotify-heading > span");
-    if(heading)heading.textContent=isFrench()?"🎄 PLAYLIST DE NOËL":"🎄 CHRISTMAS PLAYLIST";
-    if(playlistButton)playlistButton.textContent=playlistOpen?(isFrench()?"MASQUER LA PLAYLIST −":"HIDE PLAYLIST −"):(isFrench()?"OUVRIR LA PLAYLIST ＋":"OPEN PLAYLIST ＋");
+    if(heading)heading.textContent=uiText("🎄 PLAYLIST DE NOËL","🎄 CHRISTMAS PLAYLIST","🎄 圣诞播放列表");
+    if(playlistButton)playlistButton.textContent=playlistOpen?uiText("MASQUER LA PLAYLIST −","HIDE PLAYLIST −","隐藏播放列表 −"):uiText("OUVRIR LA PLAYLIST ＋","OPEN PLAYLIST ＋","打开播放列表 ＋");
     const volume=panel.querySelector(":scope > .esp-spotify-volume-hint");
-    if(volume)volume.innerHTML=(isFrench()?"VOLUME : UTILISE LES COMMANDES DE TON APPAREIL · ":"VOLUME: USE DEVICE CONTROLS · ")+'<a href="https://open.spotify.com/playlist/7l4sdtYsHVypensTVz8rb3" target="_blank" rel="noopener">'+(isFrench()?"OUVRIR SPOTIFY ↗":"OPEN SPOTIFY ↗")+'</a>';
+    if(volume)volume.innerHTML=uiText("VOLUME : UTILISE LES COMMANDES DE TON APPAREIL · ","VOLUME: USE DEVICE CONTROLS · ","音量：请使用设备音量控制 · ")+'<a href="https://open.spotify.com/playlist/7l4sdtYsHVypensTVz8rb3" target="_blank" rel="noopener">'+uiText("OUVRIR SPOTIFY ↗","OPEN SPOTIFY ↗","打开 Spotify ↗")+'</a>';
     const error=panel.querySelector("#espSpotifyFrameWrap .esp-spotify-volume-hint");
-    if(error)error.textContent=isFrench()?"Lecteur Spotify indisponible. Ouvre directement la playlist.":"Spotify player unavailable. Open the playlist directly instead.";
+    if(error)error.textContent=uiText("Lecteur Spotify indisponible. Ouvre directement la playlist.","Spotify player unavailable. Open the playlist directly instead.","Spotify 播放器暂不可用，请直接打开播放列表。");
     updateSpotifyControl();
   }
 
   function updateSpotifyControl(){
     if(!spotifyControlButton)return;
-    spotifyControlButton.textContent=spotifyPaused?(isFrench()?"REPRENDRE":"RESUME"):(isFrench()?"PAUSE":"PAUSE");
-    spotifyControlButton.setAttribute("aria-label",spotifyPaused?(isFrench()?"Reprendre la lecture de la playlist":"Resume playlist playback"):(isFrench()?"Mettre la playlist en pause":"Pause playlist playback"));
+    spotifyControlButton.textContent=spotifyPaused?uiText("REPRENDRE","RESUME","继续播放"):uiText("PAUSE","PAUSE","暂停");
+    spotifyControlButton.setAttribute("aria-label",spotifyPaused?uiText("Reprendre la lecture de la playlist","Resume playlist playback","继续播放列表") : uiText("Mettre la playlist en pause","Pause playlist playback","暂停播放列表"));
   }
 
   function loadSpotifyIframeApi(){
@@ -175,7 +176,7 @@
       wrap.dataset.loading="false";
       const hint=document.createElement("small");
       hint.className="esp-spotify-volume-hint";
-      hint.textContent=isFrench()?"Lecteur Spotify indisponible. Ouvre directement la playlist.":"Spotify player unavailable. Open the playlist directly instead.";
+      hint.textContent=uiText("Lecteur Spotify indisponible. Ouvre directement la playlist.","Spotify player unavailable. Open the playlist directly instead.","Spotify 播放器暂不可用，请直接打开播放列表。");
       if(!wrap.querySelector(".esp-spotify-volume-hint"))wrap.append(hint);
       console.warn("[Spotify playlist]",error);
     }
