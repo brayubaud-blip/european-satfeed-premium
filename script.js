@@ -702,18 +702,20 @@
       if (!Number.isFinite(timestamp)) return "";
       const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
       const lang = document.documentElement.lang || "en";
-      if (lang === "fr") {
-        if (minutes < 1) return "À l’instant";
-        if (minutes < 60) return "Il y a " + minutes + " min";
-        const hours = Math.floor(minutes / 60);
-        if (hours < 24) return "Il y a " + hours + (hours > 1 ? " h" : " h");
-        return "Il y a 1 jour";
-      }
-      if (minutes < 1) return "Just now";
-      if (minutes < 60) return minutes + " min ago";
       const hours = Math.floor(minutes / 60);
-      if (hours < 24) return hours + (hours === 1 ? " hour ago" : " hours ago");
-      return "1 day ago";
+      const labels = {
+        fr: { now:"À l’instant", min:n=>"Il y a "+n+" min", hour:n=>"Il y a "+n+" h", day:"Il y a 1 jour" },
+        en: { now:"Just now", min:n=>n+" min ago", hour:n=>n+(n===1?" hour ago":" hours ago"), day:"1 day ago" },
+        es: { now:"Ahora mismo", min:n=>"Hace "+n+" min", hour:n=>"Hace "+n+" h", day:"Hace 1 día" },
+        uk: { now:"Щойно", min:n=>n+" хв тому", hour:n=>n+" год тому", day:"1 день тому" },
+        zh: { now:"刚刚", min:n=>n+" 分钟前", hour:n=>n+" 小时前", day:"1 天前" },
+        ar: { now:"الآن", min:n=>"قبل "+n+" دقيقة", hour:n=>"قبل "+n+" ساعة", day:"قبل يوم واحد" }
+      };
+      const words=labels[lang]||labels.en;
+      if(minutes<1)return words.now;
+      if(minutes<60)return words.min(minutes);
+      if(hours<24)return words.hour(hours);
+      return words.day;
     };
 
     const showPurchaseNotification = (purchase) => {
@@ -746,12 +748,17 @@
       const lang = document.documentElement.lang || "en";
       const title = toast.querySelector(".esp-sale-toast__copy strong");
       const time = toast.querySelector(".esp-sale-toast__copy small");
-      title.textContent = lang === "fr"
-        ? "Quelqu’un a acheté European Satfeed Premium"
-        : "Someone purchased European Satfeed Premium";
+      title.textContent = ({
+        fr:"Quelqu’un a acheté European Satfeed Premium",
+        en:"Someone purchased European Satfeed Premium",
+        es:"Alguien ha comprado European Satfeed Premium",
+        uk:"Хтось придбав European Satfeed Premium",
+        zh:"有人购买了 European Satfeed Premium",
+        ar:"اشترى شخص ما European Satfeed Premium"
+      })[lang] || "Someone purchased European Satfeed Premium";
       time.textContent = formatElapsed(purchase.purchased_at);
       const close = toast.querySelector(".esp-sale-toast__close");
-      close.setAttribute("aria-label", lang === "fr" ? "Fermer la notification" : "Close notification");
+      close.setAttribute("aria-label", ({fr:"Fermer la notification",en:"Close notification",es:"Cerrar notificación",uk:"Закрити сповіщення",zh:"关闭通知",ar:"إغلاق الإشعار"})[lang] || "Close notification");
 
       toast.classList.remove("is-visible");
       requestAnimationFrame(() => toast.classList.add("is-visible"));
