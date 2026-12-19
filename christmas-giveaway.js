@@ -6,6 +6,7 @@
   const DRAW_AT = new Date("2026-12-24T23:00:00Z");
   const $ = (id) => document.getElementById(id);
   let count = 0, busy = false, winnerShown = false;
+  const tr = (key, fallback) => window.ESP_T ? window.ESP_T(key) : fallback;
   async function get(path) {
     const response = await fetch(API + path, {
       headers: { apikey: KEY, Authorization: "Bearer " + KEY, Accept: "application/json" },
@@ -40,7 +41,7 @@
       if (!clean.length) {
         const empty = document.createElement("p");
         empty.className = "esp-no-entries";
-        empty.textContent = "Participants will appear here.";
+        empty.textContent = tr("participantsEmpty", "Participants will appear here.");
         list.append(empty);
       }
     }
@@ -50,10 +51,10 @@
       const strong = threshold.querySelector("strong");
       const small = threshold.querySelector("small");
       if (strong) strong.textContent = count + " / 15 PARTICIPANTS";
-      if (small) small.textContent = Math.max(0, 15-count) + " more participant" + (15-count === 1 ? "" : "s") + " needed to unlock the countdown";
+      if (small) small.textContent = Math.max(0, 15-count) + " " + tr("participantsNeeded", "more participant(s) needed to unlock the countdown");
     }
     if (countdown) countdown.hidden = !unlocked || winnerShown;
-    if (status && !winnerShown) status.textContent = unlocked ? "COUNTDOWN UNLOCKED" : "WAITING FOR 15";
+    if (status && !winnerShown) status.textContent = unlocked ? tr("countdownUnlocked", "COUNTDOWN UNLOCKED") : tr("waitingForParticipants", "WAITING FOR 15");
     updateCountdown();
   }
   function updateCountdown() {
@@ -72,7 +73,7 @@
     });
     if (left === 0) {
       const caption = box.querySelector(".esp-countdown-caption");
-      if (caption) caption.textContent = "DRAW MOMENT REACHED · SELECTING WINNER";
+      if (caption) caption.textContent = tr("drawMomentReached", "DRAW MOMENT REACHED · SELECTING WINNER");
     }
   }
   function playVictorySound() {
@@ -99,13 +100,13 @@
   function showWinner(box, draw, animate) {
     const label = document.createElement("span");
     label.className = "giveaway-winner-label";
-    label.textContent = "🎄 THE WINNER";
+    label.textContent = tr("winnerLabel", "🎄 THE WINNER");
     const name = document.createElement("strong");
     name.className = "giveaway-winner-name";
     name.textContent = draw.winner_name;
     const date = document.createElement("small");
     date.className = "giveaway-winner-date";
-    date.textContent = draw.drawn_at ? new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", dateStyle: "long", timeStyle: "short" }).format(new Date(draw.drawn_at)) + " · PARIS" : "25 DECEMBER 2026";
+    date.textContent = draw.drawn_at ? new Intl.DateTimeFormat(document.documentElement.lang || "en-GB", { timeZone: "Europe/Paris", dateStyle: "long", timeStyle: "short" }).format(new Date(draw.drawn_at)) + " · PARIS" : tr("drawDate", "25 DECEMBER 2026");
     box.replaceChildren(label, name, date);
     box.classList.add("is-revealed");
     box.hidden = false;
@@ -128,7 +129,7 @@
     const status = $("giveawayStatus");
     const countdown = $("espChristmasCountdown");
     if (countdown) countdown.hidden = true;
-    if (status) status.textContent = "WINNER ANNOUNCED";
+    if (status) status.textContent = tr("winnerAnnounced", "WINNER ANNOUNCED");
     if (!box) return;
     const seenKey = "esp-giveaway-reveal-" + DRAW_ID;
     let alreadySeen = false;
@@ -139,19 +140,19 @@
     }
     const gift = document.createElement("div");
     gift.className = "esp-gift-reveal";
-    gift.innerHTML = '<div class="esp-gift-emoji" aria-hidden="true">🎁</div><strong>YOUR CHRISTMAS GIFT</strong><small>Three clicks. One winner.</small>';
+    gift.innerHTML = '<div class="esp-gift-emoji" aria-hidden="true">🎁</div><strong>'+tr("giftTitle","YOUR CHRISTMAS GIFT")+'</strong><small>'+tr("giftClicks","Three clicks. One winner.")+'</small>';
     const button = document.createElement("button");
     button.type = "button";
     button.className = "esp-gift-open";
     let clicks = 0;
-    button.textContent = "OPEN THE GIFT";
+    button.textContent = tr("openGift", "OPEN THE GIFT");
     button.addEventListener("click", () => {
       if (button.disabled) return;
       clicks++;
       gift.classList.remove("is-shaking");
       void gift.offsetWidth;
       gift.classList.add("is-shaking");
-      button.textContent = clicks < 3 ? "OPEN THE GIFT · " + (3 - clicks) + " LEFT" : "REVEALING…";
+      button.textContent = clicks < 3 ? tr("openGiftLeft", "OPEN THE GIFT · {n} LEFT").replace("{n}", String(3-clicks)) : tr("revealing", "REVEALING…");
       if (clicks >= 3) {
         button.disabled = true;
         gift.classList.add("is-opening");
