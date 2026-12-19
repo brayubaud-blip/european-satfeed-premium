@@ -216,7 +216,20 @@
       giveawayMilestone:"OBJECTIF DU GIVEAWAY",
       giveawayCopy:"Le tirage de Noël aura lieu le 25 décembre à 00 h 00 (heure de Paris). Le compte à rebours est activé dès que le minimum de 15 participants est atteint.",
       goGiveaway:"VOIR LE GIVEAWAY ↓",
-      buyerFeedback:"AVIS D'ACHETEUR"
+      buyerFeedback:"AVIS D'ACHETEUR",
+      participantsEmpty:"Les participants apparaîtront ici.",
+      participantsNeeded:"participant(s) supplémentaire(s) nécessaire(s) pour débloquer le compte à rebours",
+      countdownUnlocked:"COMPTE À REBOURS DÉBLOQUÉ",
+      waitingForParticipants:"EN ATTENTE DE 15 PARTICIPANTS",
+      drawMomentReached:"LE TIRAGE COMMENCE · SÉLECTION DU GAGNANT",
+      winnerAnnounced:"GAGNANT ANNONCÉ",
+      winnerLabel:"🎄 LE GAGNANT",
+      giftTitle:"TON CADEAU DE NOËL",
+      giftClicks:"Trois clics. Un gagnant.",
+      openGift:"OUVRIR LE CADEAU",
+      openGiftLeft:"OUVRIR LE CADEAU · {n} RESTANT(S)",
+      revealing:"RÉVÉLATION…",
+      drawDate:"25 DÉCEMBRE 2026"
     },
     en: {
       topline:"FOOTBALL CONTENT. BUILT FOR EDITORS.", navArchive:"Archive", navLatest:"Latest drops",
@@ -770,6 +783,7 @@
       ?? uiTranslations.en[key]
       ?? key;
   }
+  window.ESP_T = t;
 
   function updateTranslations() {
     document.querySelectorAll("[data-i18n]").forEach(element => {
