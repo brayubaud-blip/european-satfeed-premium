@@ -137,3 +137,39 @@ main{width:100%;max-width:none;padding-left:clamp(22px,3vw,54px);padding-right:c
   background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
   color:transparent!important;font-size:0!important;overflow:hidden!important;
 }
+
+/* European Satfeed community interface — Discord / Telegram inspired */
+:root{--bg:#0b1524;--panel:#111f32;--panel2:#172b43;--line:#29425e;--text:#f4f7fb;--muted:#9aabc0;--accent:#eaff00;--rail:232px}
+body{background:radial-gradient(ellipse at 70% -20%,#19385b 0,transparent 48%),#0b1524!important;color:var(--text)!important}
+.topbar{background:#0b1728f5!important;border-bottom:1px solid #28415d!important;backdrop-filter:blur(18px)}
+#memberView{gap:18px!important;grid-template-columns:68px minmax(0,1fr)!important;max-width:1700px!important}
+.app-sidebar{grid-column:1!important;grid-row:1/span 30!important;top:82px!important;width:68px!important;min-height:calc(100vh - 100px)!important;height:calc(100vh - 100px)!important;padding:14px 8px!important;background:#101e31!important;border:1px solid #2a4563!important;border-radius:20px!important;align-items:center!important;box-shadow:0 18px 50px #0003}
+.sidebar-kicker,.sidebar-foot{display:none!important}
+.side-link{width:48px!important;height:48px!important;justify-content:center!important;padding:0!important;gap:0!important;border-radius:15px!important;color:#a8bad0!important;font-size:0!important;position:relative!important;transition:.18s ease}
+.side-link:hover,.side-link.active{background:#24405e!important;color:#eaff00!important}
+.side-link.active:before{position:absolute!important;left:-9px!important;top:12px!important;height:24px!important;width:4px!important;border-radius:0 5px 5px 0!important;margin:0!important;background:#eaff00!important}
+.side-icon{font-size:21px!important;width:auto!important;color:inherit!important}
+#welcomeBanner,.profile-strip,#pendingNotice,#bannedNotice,#activeContent,#profileEditor,#ownerPanel,#hubGiveaway,#communityPanel,#membersPanel{grid-column:2!important;min-width:0!important}
+.welcome{background:linear-gradient(115deg,#183653,#10243a 60%,#152c47)!important;border:1px solid #34516e!important;border-radius:22px!important;box-shadow:0 18px 48px #0002!important;min-height:190px!important;margin-bottom:16px!important}
+.welcome h1{font-size:clamp(34px,4vw,58px)!important;letter-spacing:-.055em!important}
+.profile-strip,.panel{background:#111f32!important;border:1px solid #2a4561!important;border-radius:18px!important;box-shadow:0 12px 32px #0002!important}
+#hubGiveaway{background:linear-gradient(110deg,#142c45,#102137)!important;border:1px solid #365573!important;border-radius:18px!important}
+#hubGiveaway .hub-giveaway-count>strong{color:#eaff00!important}
+.section-title h2{color:#f5f8fc!important;font-size:clamp(24px,3vw,34px)!important}
+.content-grid{gap:16px!important}
+.content-card,.library-card,.space-card{background:#14263c!important;border:1px solid #2b4866!important;border-radius:16px!important;overflow:hidden!important;transition:transform .2s,border-color .2s,box-shadow .2s!important}
+.content-card:hover,.library-card:hover,.space-card:hover{transform:translateY(-4px)!important;border-color:#eaff00!important;box-shadow:0 16px 36px #0004!important}
+.community-layout{display:grid!important;grid-template-columns:210px minmax(0,1fr)!important;gap:12px!important;background:#101e31!important;border:1px solid #2b4662!important;border-radius:18px!important;padding:12px!important;min-height:560px!important}
+.chat-channels{background:#0c1929!important;border:1px solid #263f5a!important;border-radius:14px!important;padding:10px!important}
+.chat-window{background:#14263c!important;border:1px solid #2b4662!important;border-radius:14px!important;overflow:hidden!important}
+.chat-header{border-bottom:1px solid #2a4561!important;padding:16px!important}
+.chat-messages{background:linear-gradient(#14263c,#102137)!important;padding:18px!important;min-height:350px!important}
+.chat-composer{background:#0d1b2c!important;border-top:1px solid #2a4561!important;padding:12px!important}
+.chat-composer textarea{background:#172d46!important;border:1px solid #365573!important;border-radius:12px!important}
+.side-link:focus-visible,button:focus-visible{outline:2px solid #eaff00!important;outline-offset:3px}
+input,textarea,select{background:#0c1929!important;border-color:#304b68!important;border-radius:10px!important;color:#f4f7fb!important}
+.btn.primary{background:#eaff00!important;color:#102238!important;border-color:#eaff00!important}
+.btn.ghost,.admin-tab,.tab{background:#172b43!important;border-color:#304b68!important;color:#d8e2ee!important}
+.tab.active,.admin-tab.active{background:#eaff00!important;color:#102238!important}
+.badge{background:#1b3652!important;border-color:#46627e!important;color:#eaff00!important}
+@media(max-width:800px){#memberView{grid-template-columns:1fr!important;gap:12px!important}.app-sidebar{position:sticky!important;top:68px!important;grid-row:auto!important;grid-column:1!important;width:100%!important;height:auto!important;min-height:0!important;flex-direction:row!important;justify-content:space-around!important;z-index:20!important}.side-link{width:42px!important;height:42px!important}.welcome,#hubGiveaway,.profile-strip,#activeContent,#communityPanel,#membersPanel,#profileEditor,#ownerPanel{grid-column:1!important}.community-layout{grid-template-columns:1fr!important}.chat-channels{display:flex!important;overflow-x:auto!important;gap:6px!important}.chat-window{min-height:420px!important}}
