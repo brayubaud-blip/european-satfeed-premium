@@ -38,7 +38,7 @@
 <body class="esp-christmas-mode">
 
   <header class="header">
-    <a class="brand" href="#home" aria-label="European Satfeed Premium home">
+    <a class="brand" href="#home" aria-label="European Satfeed Premium home" data-i18n-aria-label="brandHomeLabel">
       <span class="brand-mark" aria-label="Logo"></span>
       <span class="brand-name">EUROPEAN<br><b>SATFEED PREMIUM</b></span>
     </a>
@@ -60,17 +60,17 @@
       </div>
       <div class="language-picker">
         <button class="lang-picker-trigger" id="langToggle" type="button"
-          aria-label="Choose language" aria-haspopup="true" aria-expanded="false"
+          aria-label="Choose language" data-i18n-aria-label="chooseLanguage" aria-haspopup="true" aria-expanded="false"
           aria-controls="languageMenu">
           <span class="language-globe" aria-hidden="true">◎</span>
           <span id="currentLanguageLabel">EN</span>
           <span class="language-chevron" aria-hidden="true">⌄</span>
         </button>
-        <div class="language-menu" id="languageMenu" hidden role="group" aria-label="Choose language"></div>
+        <div class="language-menu" id="languageMenu" hidden role="group" aria-label="Choose language" data-i18n-aria-label="chooseLanguage"></div>
       </div>
 
 
-      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" data-i18n-aria-label="openMenuLabel" aria-expanded="false" aria-controls="nav">
         ☰
       </button>
     </div>
@@ -165,7 +165,7 @@
         </div>
 
         <div class="drop-bar">
-          <span class="drop-number">DROP / 001</span>
+          <span class="drop-number" data-i18n="dropNumber">DROP / 001</span>
           <span data-i18n="dropText">NEW CONTENT. SAME PASSION.</span>
 
           <span class="drop-status">
@@ -389,8 +389,8 @@
 
   <!-- FOOTER -->
   <footer class="footer">
-    <div class="satfeed-statusbar" aria-label="European Satfeed site information">
-      <div class="satfeed-status-brand"><span class="satfeed-status-dot" aria-hidden="true"></span><div><strong>EUROPEAN SATFEED</strong><small>PREMIUM FOOTBALL LIBRARY</small></div></div>
+    <div class="satfeed-statusbar" aria-label="European Satfeed site information" data-i18n-aria-label="footerInfoLabel">
+      <div class="satfeed-status-brand"><span class="satfeed-status-dot" aria-hidden="true"></span><div><strong>EUROPEAN SATFEED</strong><small data-i18n="footerTagline">PREMIUM FOOTBALL LIBRARY</small></div></div>
       <div class="satfeed-status-stat"><strong id="footerTotalVisitorCount" aria-live="polite">—</strong><span data-i18n="visitorsTotal">VISITORS TOTAL</span></div>
       <div class="satfeed-status-stat satfeed-status-online"><strong id="footerOnlineCount" aria-live="polite">—</strong><span data-i18n="onlineNow">ONLINE NOW</span></div>
       <div class="satfeed-status-detail"><strong>50 FPS</strong><span data-i18n="footballFootage">FOOTBALL FOOTAGE</span></div>
@@ -404,7 +404,7 @@
     <div class="footer-links">
       <a href="https://t.me/EUROPEAN_PREM_TEASER"
          target="_blank" rel="noopener">
-        TELEGRAM ↗
+        <span data-i18n="telegramLink">TELEGRAM</span> ↗
       </a>
 
       <a href="https://payhip.com/b/3JOBR"
