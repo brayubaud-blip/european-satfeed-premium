@@ -45,5 +45,36 @@
 </section>
 </main>
 <footer><span>EUROPEAN SATFEED PREMIUM</span><span>PRIVATE FOOTBALL LIBRARY</span></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/hub/hub.js?v=20"></script>
+<script>
+(function(){
+  const sources=[
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+    "https://unpkg.com/@supabase/supabase-js@2"
+  ];
+  function load(index){
+    if(index>=sources.length){
+      const message=document.getElementById("authMessage");
+      if(message)message.textContent="The sign-in service could not load. Check your connection, then refresh this page.";
+      const submit=document.getElementById("authSubmit");
+      if(submit){submit.disabled=true;submit.textContent="SERVICE UNAVAILABLE";}
+      return;
+    }
+    const script=document.createElement("script");
+    script.src=sources[index];
+    script.onload=function(){
+      if(!window.supabase||!window.supabase.createClient){load(index+1);return;}
+      const app=document.createElement("script");
+      app.src="/hub/hub.js?v=21";
+      app.onerror=function(){
+        const message=document.getElementById("authMessage");
+        if(message)message.textContent="The app could not start. Refresh the page and try again.";
+      };
+      document.body.appendChild(app);
+    };
+    script.onerror=function(){load(index+1);};
+    document.head.appendChild(script);
+  }
+  load(0);
+})();
+</script>
 </body></html>
