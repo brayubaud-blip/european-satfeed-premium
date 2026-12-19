@@ -1,7 +1,15 @@
-/* European Satfeed Premium — clean editorial finish */
-.header .brand-mark,.footer .brand-mark,.topbar .brand-mark{display:none!important}.header .brand{gap:0!important}.header .brand-name{font-size:10px!important;letter-spacing:2.2px!important}
+/* Site finishing pass: no placeholder badge, no oversized white giveaway number */
+.header .brand-mark,.footer .brand-mark,.topbar .brand-mark{display:none!important;width:0!important;min-width:0!important;height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+.header .brand{gap:0!important}.header .brand-name{font-size:11px!important;letter-spacing:2px!important;line-height:1.15!important}
 .esp-participant-total{display:none!important}
-.giveaway-shell .giveaway-copy,.giveaway-shell .giveaway-card{border-radius:3px 18px 3px 18px!important}
-.giveaway-shell .giveaway-card,.giveaway-shell .giveaway-copy{background:linear-gradient(145deg,#102b45,#0a1c30)!important;border:1px solid #29445d!important;box-shadow:0 20px 60px #0003!important}
-.giveaway-shell .giveaway-participants-head{border-bottom:1px solid #ffffff20!important}.giveaway-shell .giveaway-participants-head span{font-size:10px!important;letter-spacing:1.4px!important}
-.giveaway-shell .giveaway-participant-list{max-height:210px!important;overflow:auto!important}.giveaway-shell .giveaway-participant{padding:9px 12px!important;background:transparent!important;border-bottom:1px solid #ffffff12!important}
+.esp-christmas-card .giveaway-participants-head strong{font-size:0!important;line-height:0!important;color:transparent!important}
+.esp-christmas-card .giveaway-participants-head strong:after{content:"";display:none!important}
+.esp-christmas-card .giveaway-participants-head{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;padding:12px 0!important;border-bottom:1px solid #ffffff20!important}
+.esp-christmas-card .giveaway-participants-head span{font-size:10px!important;letter-spacing:1.5px!important;color:#b9c8d4!important}
+.esp-christmas-card .giveaway-participant-list{max-height:210px!important;overflow:auto!important}
+.esp-christmas-card .giveaway-participant{padding:9px 12px!important;background:transparent!important;border-bottom:1px solid #ffffff12!important}
+.esp-christmas-card .giveaway-footer{display:flex!important;justify-content:flex-end!important;padding-top:12px!important;border-top:1px solid #ffffff16!important}
+.esp-christmas-card #giveawayCountFooter{font-size:10px!important;font-weight:500!important;letter-spacing:.5px!important;color:#91a5b6!important}
+.esp-christmas-card .giveaway-card-top strong{font-size:9px!important;letter-spacing:1.2px!important}
+.esp-christmas-card{background:linear-gradient(145deg,#102b45,#0a1c30)!important;border:1px solid #29445d!important;box-shadow:0 20px 60px #0003!important;border-radius:4px 18px 4px 18px!important}
+.esp-christmas-giveaway .giveaway-copy{background:linear-gradient(145deg,#102b45,#0a1c30)!important;border:1px solid #29445d!important;border-radius:4px 18px 4px 18px!important}
