@@ -19,13 +19,15 @@
     const list = $("giveawayParticipantList");
     const countNode = $("giveawayCount");
     const footer = $("giveawayCountFooter");
+    const visibleTotal = $("giveawayVisibleTotal");
     const threshold = $("espChristmasThreshold");
     const countdown = $("espChristmasCountdown");
     const status = $("giveawayStatus");
     const clean = (Array.isArray(entries) ? entries : []).filter(x => String(x.name || "").trim());
     count = clean.length;
     if (countNode) countNode.textContent = String(count);
-    if (footer) footer.textContent = count + " / 15 participants";
+    if (visibleTotal) visibleTotal.textContent = String(count);
+    if (footer) footer.textContent = count + " participants";
     if (list) {
       list.replaceChildren();
       clean.forEach((entry, i) => {
@@ -50,7 +52,7 @@
       threshold.hidden = unlocked;
       const strong = threshold.querySelector("strong");
       const small = threshold.querySelector("small");
-      if (strong) strong.textContent = count + " / 15 PARTICIPANTS";
+      if (strong) strong.textContent = count + " PARTICIPANTS";
       if (small) small.textContent = Math.max(0, 15-count) + " " + tr("participantsNeeded", "more participant(s) needed to unlock the countdown");
     }
     if (countdown) countdown.hidden = !unlocked || winnerShown;
