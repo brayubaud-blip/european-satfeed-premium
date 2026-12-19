@@ -180,9 +180,7 @@
       buyersSoFar:"ACHETEURS AU TOTAL", nextDropTitle:"PREMIER OBJECTIF ATTEINT",
       unlockMessage:"20 acheteurs atteints ! Les 6 comps gratuits sont débloqués pour le teaser public. Prochain objectif : 35 acheteurs — prochaine récompense annoncée bientôt.",
       joinTeaser:"SUIVRE LE TEASER PUBLIC ↗",
-      visitorsToday:"VISITEURS AUJ."
-    },
-
+      visitorsToday:"VISITEURS AUJ.",
       homeWelcome:"BIENVENUE CHEZ",
       homeDescription:"Rejoins European Satfeed Premium : des comps en 50 FPS, des dossiers de haute qualité issus de championnats du monde entier, des clips récents et bien plus. Tout est facile à retrouver dans un espace Telegram privé.",
       homeBenefit1:"Comps de football en 50 FPS",
