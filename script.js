@@ -229,7 +229,8 @@
       openGift:"OUVRIR LE CADEAU",
       openGiftLeft:"OUVRIR LE CADEAU · {n} RESTANT(S)",
       revealing:"RÉVÉLATION…",
-      drawDate:"25 DÉCEMBRE 2026"
+      drawDate:"25 DÉCEMBRE 2026",
+      homeNav:"Accueil", telegramLink:"TELEGRAM", closeLabel:"FERMER", openMenuLabel:"Ouvrir le menu", closeMenuLabel:"Fermer le menu"
     },
     en: {
       topline:"FOOTBALL CONTENT. BUILT FOR EDITORS.", navArchive:"Archive", navLatest:"Latest drops",
@@ -1672,7 +1673,7 @@
     if (!menuToggle || !nav) return;
     nav.classList.toggle("open", open);
     menuToggle.setAttribute("aria-expanded", String(open));
-    menuToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    menuToggle.setAttribute("aria-label", open ? t("closeMenuLabel") : t("openMenuLabel"));
     menuToggle.textContent = open ? "×" : "☰";
   }
 
