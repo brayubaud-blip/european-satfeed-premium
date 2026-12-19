@@ -122,7 +122,7 @@
     }
   }
   function renderWinner(draw) {
-    if (!draw || !draw.winner_name) return;
+    if (!draw || !draw.winner_name || Date.now() < DRAW_AT.getTime()) return;
     winnerShown = true;
     const box = $("giveawayResult");
     const status = $("giveawayStatus");
@@ -133,7 +133,7 @@
     const seenKey = "esp-giveaway-reveal-" + DRAW_ID;
     let alreadySeen = false;
     try { alreadySeen = localStorage.getItem(seenKey) === "1"; } catch (_) {}
-    if (alreadySeen || Date.now() < DRAW_AT.getTime()) {
+    if (alreadySeen) {
       showWinner(box, draw, false);
       return;
     }
