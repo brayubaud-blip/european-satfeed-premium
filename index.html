@@ -299,7 +299,11 @@
           cards.forEach((card, index) => {
             card.hidden = !expanded && index >= 4;
           });
-          button.textContent = expanded ? "CLOSE" : "SHOW MORE";
+          const label = button.querySelector("[data-i18n]");
+          if (label) {
+            label.dataset.i18n = expanded ? "closeLabel" : "showMore";
+            label.textContent = window.ESP_T ? window.ESP_T(label.dataset.i18n) : (expanded ? "CLOSE" : "SHOW MORE");
+          }
           if (!expanded) section.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       })();
@@ -428,7 +432,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="catalogue.js"></script>
   <script src="catalogue-failsafe.js?v=20261203-1"></script>
-  <script src="script.js?v=20261219-4"></script>
+  <script src="script.js?v=20261219-5"></script>
   
   <script src="visual-editor.js?v=20261216-25"></script>
   <script src="christmas-giveaway.js?v=20261219-2"></script>
