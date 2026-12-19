@@ -1,0 +1,7 @@
+/* European Satfeed Premium — clean editorial finish */
+.header .brand-mark,.footer .brand-mark,.topbar .brand-mark{display:none!important}.header .brand{gap:0!important}.header .brand-name{font-size:10px!important;letter-spacing:2.2px!important}
+.esp-participant-total{display:none!important}
+.giveaway-shell .giveaway-copy,.giveaway-shell .giveaway-card{border-radius:3px 18px 3px 18px!important}
+.giveaway-shell .giveaway-card,.giveaway-shell .giveaway-copy{background:linear-gradient(145deg,#102b45,#0a1c30)!important;border:1px solid #29445d!important;box-shadow:0 20px 60px #0003!important}
+.giveaway-shell .giveaway-participants-head{border-bottom:1px solid #ffffff20!important}.giveaway-shell .giveaway-participants-head span{font-size:10px!important;letter-spacing:1.4px!important}
+.giveaway-shell .giveaway-participant-list{max-height:210px!important;overflow:auto!important}.giveaway-shell .giveaway-participant{padding:9px 12px!important;background:transparent!important;border-bottom:1px solid #ffffff12!important}
