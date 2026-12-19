@@ -75,6 +75,52 @@
       if (caption) caption.textContent = "DRAW MOMENT REACHED · SELECTING WINNER";
     }
   }
+  function playVictorySound() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((frequency, index) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + index * 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + index * 0.16 + 0.035);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + index * 0.16 + 0.42);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + index * 0.16);
+        osc.stop(ctx.currentTime + index * 0.16 + 0.44);
+      });
+      window.setTimeout(() => ctx.close(), 1800);
+    } catch (error) { console.warn("[Giveaway sound]", error); }
+  }
+  function showWinner(box, draw, animate) {
+    const label = document.createElement("span");
+    label.className = "giveaway-winner-label";
+    label.textContent = "🎄 THE WINNER";
+    const name = document.createElement("strong");
+    name.className = "giveaway-winner-name";
+    name.textContent = draw.winner_name;
+    const date = document.createElement("small");
+    date.className = "giveaway-winner-date";
+    date.textContent = draw.drawn_at ? new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", dateStyle: "long", timeStyle: "short" }).format(new Date(draw.drawn_at)) + " · PARIS" : "25 DECEMBER 2026";
+    box.replaceChildren(label, name, date);
+    box.classList.add("is-revealed");
+    box.hidden = false;
+    if (animate) {
+      playVictorySound();
+      for (let i = 0; i < 34; i++) {
+        const piece = document.createElement("i");
+        piece.className = "esp-gift-confetti";
+        piece.style.setProperty("--x", (Math.random() * 100) + "%");
+        piece.style.setProperty("--delay", (Math.random() * 0.55) + "s");
+        piece.style.setProperty("--spin", (Math.random() * 720 - 360) + "deg");
+        box.append(piece);
+      }
+    }
+  }
   function renderWinner(draw) {
     if (!draw || !draw.winner_name) return;
     winnerShown = true;
@@ -84,16 +130,38 @@
     if (countdown) countdown.hidden = true;
     if (status) status.textContent = "WINNER ANNOUNCED";
     if (!box) return;
-    const label = document.createElement("span");
-    label.className = "giveaway-winner-label";
-    label.textContent = "🎄 WINNER";
-    const name = document.createElement("strong");
-    name.className = "giveaway-winner-name";
-    name.textContent = draw.winner_name;
-    const date = document.createElement("small");
-    date.className = "giveaway-winner-date";
-    date.textContent = draw.drawn_at ? new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", dateStyle: "long", timeStyle: "short" }).format(new Date(draw.drawn_at)) + " · PARIS" : "25 DECEMBER 2026";
-    box.replaceChildren(label, name, date);
+    const seenKey = "esp-giveaway-reveal-" + DRAW_ID;
+    let alreadySeen = false;
+    try { alreadySeen = localStorage.getItem(seenKey) === "1"; } catch (_) {}
+    if (alreadySeen || Date.now() < DRAW_AT.getTime()) {
+      showWinner(box, draw, false);
+      return;
+    }
+    const gift = document.createElement("div");
+    gift.className = "esp-gift-reveal";
+    gift.innerHTML = '<div class="esp-gift-emoji" aria-hidden="true">🎁</div><strong>YOUR CHRISTMAS GIFT</strong><small>Three clicks. One winner.</small>';
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "esp-gift-open";
+    let clicks = 0;
+    button.textContent = "OPEN THE GIFT";
+    button.addEventListener("click", () => {
+      if (button.disabled) return;
+      clicks++;
+      gift.classList.remove("is-shaking");
+      void gift.offsetWidth;
+      gift.classList.add("is-shaking");
+      button.textContent = clicks < 3 ? "OPEN THE GIFT · " + (3 - clicks) + " LEFT" : "REVEALING…";
+      if (clicks >= 3) {
+        button.disabled = true;
+        gift.classList.add("is-opening");
+        window.setTimeout(() => {
+          try { localStorage.setItem(seenKey, "1"); } catch (_) {}
+          showWinner(box, draw, true);
+        }, 1050);
+      }
+    });
+    box.replaceChildren(gift, button);
     box.hidden = false;
   }
   async function refresh() {
