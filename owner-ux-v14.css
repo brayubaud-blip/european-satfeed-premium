@@ -246,3 +246,17 @@ body.esp-editing .esp-payment-art.is-empty .esp-payment-art-add{position:static}
   .hero.esp-home-hero-v12{height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
   .esp-home-showcase .esp-home-art{width:100%!important;height:auto!important;aspect-ratio:3/4!important}
 }
+
+
+/* Premium access is always visible in the desktop and mobile navigation. */
+#nav .nav-premium-cta{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 15px;border:1px solid #eaff00;border-radius:3px;
+  background:#eaff00;color:#080b12!important;font-weight:900;
+  letter-spacing:1px;box-shadow:0 5px 22px #eaff0026;
+  transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+}
+#nav .nav-premium-cta:hover{transform:translateY(-2px);box-shadow:0 8px 26px #eaff0040;background:#f4ff4a}
+@media(max-width:900px){
+  #nav .nav-premium-cta{width:100%;margin-top:8px;padding:14px 16px}
+}
