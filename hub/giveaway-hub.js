@@ -12,8 +12,8 @@
         fetch(API+"/site_giveaway_draws?select=winner_name,drawn_at&id=eq.giveaway-2026-12-25&limit=1",{headers,cache:"no-store"}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()})
       ]);
       const count=pair[0].filter(x=>String(x.name||"").trim()).length;
-      if($("hubGiveawayCount"))$("hubGiveawayCount").textContent=count+" / 15";
-      if($("hubGiveawayStatus"))$("hubGiveawayStatus").textContent=count>=15?"COUNTDOWN UNLOCKED · "+count+" PARTICIPANTS":"WAITING FOR 15 · "+count+" PARTICIPANTS";
+      if($("hubGiveawayCount"))$("hubGiveawayCount").textContent=String(count);
+      if($("hubGiveawayStatus"))$("hubGiveawayStatus").textContent=count>=15?"COUNTDOWN UNLOCKED":"WAITING FOR 15 MORE PARTICIPANTS";
       const draw=pair[1][0];
       if(draw&&draw.winner_name){
         if($("hubGiveawayTimer"))$("hubGiveawayTimer").textContent="WINNER · "+draw.winner_name;
