@@ -35,3 +35,15 @@ main{max-width:1700px!important;padding:38px clamp(22px,5vw,84px) 90px!important
 .editor-wide{grid-column:1/-1!important}.profile-editor-footer{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:18px!important;margin-top:24px!important;padding-top:20px!important;border-top:1px solid #29465b!important}
 .profile-editor-footer .btn{padding:14px 22px!important;background:var(--hub-gold)!important;color:#142a3b!important;border:0!important}.profile-editor-footer .notice{margin:0!important;min-height:16px!important}
 @media(max-width:760px){main{padding:20px 14px 60px!important}.side-link{padding:0 12px!important;font-size:10px!important}.welcome{min-height:185px!important;padding:25px!important}.rail-track{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.content-card-body{padding:11px!important}.community-layout{grid-template-columns:1fr!important}.profile-editor-head{padding:23px 20px 18px!important}#profileForm{padding:19px 20px 22px!important}.profile-editor-identity,.profile-editor-fields{grid-template-columns:1fr!important}.editor-wide{grid-column:auto!important}.profile-editor-footer{align-items:stretch!important;flex-direction:column-reverse!important}.profile-editor-footer .btn{width:100%!important}}
+
+/* Final component-level cleanup */
+.topbar .brand-mark{display:none!important;width:0!important;min-width:0!important;height:0!important;border:0!important;background:none!important}
+.topbar .brand{gap:0!important}
+#profileEditor[hidden]{display:none!important}
+.profile-editor-shell{display:block!important}
+.profile-editor-shell[hidden]{display:none!important}
+.app-sidebar{display:flex!important;flex-direction:row!important;position:relative!important;top:auto!important;width:100%!important;height:auto!important;min-height:0!important;overflow-x:auto!important;white-space:nowrap!important}
+.side-link{display:inline-flex!important;flex-direction:row!important;flex:0 0 auto!important;justify-content:center!important;align-items:center!important;width:auto!important;min-width:max-content!important;height:42px!important;padding:0 16px!important}
+.side-icon{display:none!important}
+.profile-strip .avatar{border-radius:50%!important}
+@media(max-width:760px){.app-sidebar{flex-wrap:nowrap!important}.side-link{min-width:max-content!important;padding:0 12px!important}}
