@@ -6,7 +6,7 @@
 <link rel="manifest" href="/hub/manifest.webmanifest"><link rel="icon" href="/satfeed-logo.svg?v=3">
 <link rel="stylesheet" href="/hub/hub.css?v=20261219-7">
 <link rel="stylesheet" href="/hub/community-redesign.css?v=3">
-<link rel="stylesheet" href="/hub/experience-v2.css?v=2">
+<link rel="stylesheet" href="/hub/experience-v2.css?v=3">
 <title>European Satfeed — Member Hub</title>
 <style>.welcome:after,.welcome:before{content:none!important;display:none!important}.welcome-mark{display:none!important}</style>
 </head>
@@ -64,7 +64,7 @@
     script.onload=function(){
       if(!window.supabase||!window.supabase.createClient){load(index+1);return;}
       const app=document.createElement("script");
-      app.src="/hub/hub.js?v=21";
+      app.src="/hub/hub.js?v=22";
       app.onerror=function(){
         const message=document.getElementById("authMessage");
         if(message)message.textContent="The app could not start. Refresh the page and try again.";
