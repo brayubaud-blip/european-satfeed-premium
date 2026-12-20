@@ -47,3 +47,11 @@ main{max-width:1700px!important;padding:38px clamp(22px,5vw,84px) 90px!important
 .side-icon{display:none!important}
 .profile-strip .avatar{border-radius:50%!important}
 @media(max-width:760px){.app-sidebar{flex-wrap:nowrap!important}.side-link{min-width:max-content!important;padding:0 12px!important}}
+
+
+/* Profile editor belongs in the app flow, not a blocking modal */
+#profileEditor:not([hidden]){position:relative!important;inset:auto!important;transform:none!important;width:100%!important;max-width:none!important;max-height:none!important;overflow:visible!important;margin:0 0 28px!important;padding:0!important;grid-column:2!important;background:#0d263b!important;border:1px solid #47657a!important;border-radius:4px 18px 4px 18px!important;box-shadow:none!important}
+#profileEditor:not([hidden]):before{display:none!important}
+.profile-editor-head{padding:24px 28px 20px!important}
+#profileForm{padding:22px 28px 26px!important}
+@media(max-width:760px){#profileEditor:not([hidden]){grid-column:1!important}.profile-editor-head{padding:20px!important}#profileForm{padding:18px 20px 22px!important}}
