@@ -97,6 +97,18 @@
       // Large frosted winter window with crossbars, deep frame and snowy exterior.
       const windowGroup=new THREE.Group();windowGroup.position.set(-2.25,2.55,-3.02);scene.add(windowGroup);
       const windowFrame=mat(0x3b2724,.7), snowGlass=new THREE.MeshBasicMaterial({color:0x9db9ca,transparent:true,opacity:.7});
+      // A real-looking winter view beyond the glass (blue dusk, snow and pine silhouettes).
+      const winterSky=new THREE.Mesh(new THREE.PlaneGeometry(2.88,2.02),new THREE.MeshBasicMaterial({color:0x789db5}));
+      winterSky.position.z=-.11;windowGroup.add(winterSky);
+      for(let i=0;i<7;i++){
+        const px=-1.28+i*.42, height=.42+(i%3)*.18;
+        const pine=new THREE.Mesh(new THREE.ConeGeometry(.22,height,7),new THREE.MeshBasicMaterial({color:i%2?0x23483f:0x315c50}));
+        pine.position.set(px,-.83+height*.48,-.075);windowGroup.add(pine);
+        const snowCap=new THREE.Mesh(new THREE.ConeGeometry(.13,height*.55,7),new THREE.MeshBasicMaterial({color:0xe9f2f4}));
+        snowCap.position.set(px,-.69+height*.54,-.055);windowGroup.add(snowCap);
+      }
+      const snowGround=new THREE.Mesh(new THREE.BoxGeometry(2.9,.2,.04),new THREE.MeshBasicMaterial({color:0xe8f0f2}));
+      snowGround.position.set(0,-.98,-.035);windowGroup.add(snowGround);
       const winBack=new THREE.Mesh(new THREE.PlaneGeometry(2.9,2.05),snowGlass);windowGroup.add(winBack);
       for(const x of [-1.52,1.52]){
         const jamb=new THREE.Mesh(new THREE.BoxGeometry(.14,2.28,.2),windowFrame);jamb.position.x=x;windowGroup.add(jamb);
@@ -153,6 +165,47 @@
       }
       // Side table and small winter decorations.
       const table=new THREE.Mesh(new THREE.CylinderGeometry(.58,.64,.14,32),darkWood);table.position.set(2.18,.55,-1.35);scene.add(table);
+      // A ceramic mug of hot chocolate, saucer, handle and gently curling steam.
+      const mug=new THREE.Group();mug.position.set(2.18,.64,-1.35);scene.add(mug);
+      const ceramic=new THREE.MeshPhysicalMaterial({color:0xf0e3d0,roughness:.2,clearcoat:.9});
+      const mugBody=new THREE.Mesh(new THREE.CylinderGeometry(.155,.12,.27,32),ceramic);mugBody.position.y=.135;mug.add(mugBody);
+      const cocoa=new THREE.Mesh(new THREE.CircleGeometry(.145,32),mat(0x4a2418,.28));cocoa.rotation.x=-Math.PI/2;cocoa.position.y=.273;mug.add(cocoa);
+      const handle=new THREE.Mesh(new THREE.TorusGeometry(.105,.035,12,28,Math.PI*1.35),ceramic);
+      handle.position.set(.145,.15,0);handle.rotation.z=-Math.PI/2;mug.add(handle);
+      const saucer=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.025,40),ceramic);saucer.position.y=.015;mug.add(saucer);
+      const steamMat=new THREE.MeshBasicMaterial({color:0xfff0d7,transparent:true,opacity:.32,depthWrite:false});
+      const steam=[];
+      for(let i=0;i<3;i++){
+        const points=[];
+        for(let j=0;j<=12;j++){const v=j/12;points.push(new THREE.Vector3(Math.sin(v*4+i*1.7)*(.025+v*.025),.3+v*.43,Math.cos(v*3+i)*.018));}
+        const curve=new THREE.CatmullRomCurve3(points);
+        const plume=new THREE.Mesh(new THREE.TubeGeometry(curve,20,.009,5,false),steamMat.clone());
+        plume.position.x=(i-1)*.045;mug.add(plume);steam.push(plume);
+      }
+      // A framed winter landscape and a small wreath finish the back wall.
+      const picture=new THREE.Group();picture.position.set(.45,2.72,-3.02);scene.add(picture);
+      const frame=new THREE.Mesh(new THREE.BoxGeometry(1.05,.78,.12),darkWood);picture.add(frame);
+      const pictureArt=new THREE.Mesh(new THREE.PlaneGeometry(.91,.64),new THREE.MeshBasicMaterial({color:0x6d9bb0}));
+      pictureArt.position.z=.067;picture.add(pictureArt);
+      const pictureSnow=new THREE.Mesh(new THREE.PlaneGeometry(.91,.2),new THREE.MeshBasicMaterial({color:0xe7eff0}));
+      pictureSnow.position.set(0,-.2,.073);picture.add(pictureSnow);
+      const wreath=new THREE.Group();wreath.position.set(-4.75,3.05,-3.0);scene.add(wreath);
+      const wreathRing=new THREE.Mesh(new THREE.TorusGeometry(.34,.075,12,40),mat(0x1d583d,.85));wreath.add(wreathRing);
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4;
+        const berry=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),red);
+        berry.position.set(Math.cos(a)*.34,Math.sin(a)*.34,.04);wreath.add(berry);
+      }
+      const wreathBow=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,10,24),brightGold);
+      wreathBow.position.set(0,-.4,.05);wreathBow.scale.set(1,.55,1);wreath.add(wreathBow);
+      // Side walls and skirting close the room into a proper interior shell.
+      const sideWallMat=mat(0x4a3029,.95);
+      for(const side of [-1,1]){
+        const sideWall=new THREE.Mesh(new THREE.BoxGeometry(.16,4.08,8.1),sideWallMat);
+        sideWall.position.set(side*6.38,1.96,-.05);scene.add(sideWall);
+        const skirting=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,8.05),darkWood);
+        skirting.position.set(side*6.27,.04,-.05);scene.add(skirting);
+      }
       const tableLeg=new THREE.Mesh(new THREE.CylinderGeometry(.1,.13,.55,16),darkWood);tableLeg.position.set(2.18,.27,-1.35);scene.add(tableLeg);
       const tableTrim=new THREE.Mesh(new THREE.TorusGeometry(.56,.035,10,40),gold);tableTrim.rotation.x=Math.PI/2;tableTrim.position.set(2.18,.63,-1.35);scene.add(tableTrim);
       for(let i=0;i<3;i++){
@@ -292,6 +345,17 @@
         if(!sceneRoot.isConnected){cancelAnimationFrame(raf);ro.disconnect();sceneRoot.removeEventListener("click",onShake,true);sceneRoot.removeEventListener("esp:draw-reveal",onReveal);renderer.dispose();return;}
         const t=(now-clockStart)/1000;
         const ms=t*1000;
+        // Quiet environmental motion keeps the room alive while the draw is idle.
+        fire.scale.y=.94+Math.sin(now*.012)*.09;
+        fire.rotation.z=Math.sin(now*.008)*.025;
+        fireGlow.intensity=43+Math.sin(now*.009)*7+Math.sin(now*.021)*2;
+        treeLight.intensity=12+Math.sin(now*.004)*2.2;
+        steam.forEach((plume,i)=>{
+          const phase=(now/1450+i/3)%1;
+          plume.position.y=.3+phase*.08;
+          plume.scale.set(1,.72+phase*.6,1);
+          plume.material.opacity=.24*(1-phase);
+        });
         // A slow, full axial turn: the jar reveals its cylindrical depth instead of rocking side to side.
         if(ms<8500){
           const p=Math.min(1,ms/8500);
