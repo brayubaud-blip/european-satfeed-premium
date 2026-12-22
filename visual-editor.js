@@ -258,6 +258,17 @@
     }
     .esp-list-item strong {display:block;font-size:13px}
     .esp-muted {font-size:11px;color:#9ba7b8;margin-top:5px}
+    .esp-feedback-admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+    .esp-feedback-stat{padding:18px;border:1px solid #294b68;background:#10243a;border-radius:8px}
+    .esp-feedback-stat strong{display:block;font-size:28px;color:#e8c879;margin-bottom:5px}
+    .esp-feedback-stat span{font-size:11px;color:#aab8c8;letter-spacing:.7px}
+    .esp-feedback-row{display:flex;align-items:center;gap:12px;margin:10px 0}
+    .esp-feedback-row .esp-feedback-bar{height:8px;flex:1;background:#26384d;border-radius:20px;overflow:hidden}
+    .esp-feedback-row .esp-feedback-bar i{display:block;height:100%;background:#e8c879;border-radius:20px}
+    .esp-feedback-review{padding:14px 0;border-bottom:1px solid #30445a}
+    .esp-feedback-review:last-child{border-bottom:0}
+    .esp-feedback-review-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#e8c879;font-weight:800}
+    .esp-feedback-review p{white-space:pre-wrap;overflow-wrap:anywhere;color:#d4deea;margin:9px 0 0}
     #esp-menu .esp-help {margin:6px 0 13px;color:#93a2b5;font-size:11px;line-height:1.55}
     #esp-menu .esp-media-preview {
       display:grid;place-items:center;min-height:76px;max-height:185px;overflow:hidden;
@@ -470,6 +481,7 @@
         <button data-tab="site">ÉDITER LE SITE</button>
         <button data-tab="appearance">APPARENCE</button>
         <button data-tab="christmas">NOËL & SONS</button>
+        <button data-tab="giveaway">GIVEAWAY · AVIS</button>
       </nav>
 
       <section id="esp-tab-catalogue">
@@ -601,6 +613,14 @@
           <label><input id="esp-christmas-garlands-enabled" type="checkbox" checked style="width:auto;margin-right:8px">Guirlandes animées autour des covers</label>
           <label><input id="esp-christmas-hats-enabled" type="checkbox" checked style="width:auto;margin-right:8px">Chapeaux de Noël sur les titres</label>
         </div>
+      </section>
+
+      <section id="esp-tab-giveaway" hidden>
+        <div class="esp-page-head"><div><h3>AVIS DE L’ANIMATION DE NOËL</h3><p class="esp-muted">Retours privés envoyés après le tirage. Seul le propriétaire peut consulter ces données.</p></div><div class="esp-page-actions"><button class="esp-btn primary" type="button" id="esp-feedback-refresh">ACTUALISER LES AVIS</button></div></div>
+        <p class="esp-muted" id="esp-feedback-admin-status" aria-live="polite">Chargement des statistiques…</p>
+        <div id="esp-feedback-stats" class="esp-feedback-admin-stats"></div>
+        <div class="esp-panel"><h3>RÉPARTITION DES NOTES</h3><div id="esp-feedback-distribution"></div></div>
+        <div class="esp-panel"><h3>TOUS LES COMMENTAIRES & NOTES INDIVIDUELS</h3><div id="esp-feedback-reviews"></div></div>
       </section>
 
     </div>
@@ -2683,6 +2703,43 @@
   }
 
 
+  async function loadDrawFeedback() {
+    const status = $("#esp-feedback-admin-status");
+    const statsBox = $("#esp-feedback-stats");
+    const distributionBox = $("#esp-feedback-distribution");
+    const reviewsBox = $("#esp-feedback-reviews");
+    if (!status || !statsBox || !distributionBox || !reviewsBox) return;
+    status.textContent = "Vérification de l’appareil propriétaire…";
+    statsBox.innerHTML = ""; distributionBox.innerHTML = ""; reviewsBox.innerHTML = "";
+    try {
+      if (!(await checkOwner())) throw new Error("Accès propriétaire refusé.");
+      const privateKey = await getLocalDeviceKey();
+      if (!privateKey) throw new Error("Clé de cet appareil introuvable. Reconnecte-toi depuis ton PC OWNER.");
+      const challengeResult = await db.functions.invoke("christmas-draw-feedback",{body:{action:"owner-challenge"}});
+      if (challengeResult.error) throw challengeResult.error;
+      const challenge = challengeResult.data;
+      if (challenge && challenge.error) throw new Error(challenge.error);
+      const messageToSign = "draw-feedback|" + OWNER_UID + "|" + challenge.challenge_id + "|" + challenge.nonce;
+      const signature = bytesToBase64(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},privateKey,new TextEncoder().encode(messageToSign)));
+      const listResult = await db.functions.invoke("christmas-draw-feedback",{body:{action:"owner-list",challenge_id:challenge.challenge_id,nonce:challenge.nonce,signature}});
+      if (listResult.error) throw listResult.error;
+      const data = listResult.data;
+      if (data && data.error) throw new Error(data.error);
+      const reviews = Array.isArray(data.reviews) ? data.reviews : [];
+      const summary = data.stats || {count:reviews.length,average:0,percentage:0,distribution:[]};
+      const cards = [[String(summary.percentage||0)+"%","NOTE GLOBALE"],[Number(summary.average||0).toFixed(2)+"/5","MOYENNE DES ÉTOILES"],[String(summary.count||0),"AVIS REÇUS"]];
+      statsBox.innerHTML = cards.map(function(card){return '<div class="esp-feedback-stat"><strong>'+escapeHTML(card[0])+'</strong><span>'+escapeHTML(card[1])+'</span></div>';}).join("");
+      const distribution = Array.isArray(summary.distribution) ? summary.distribution : [];
+      distributionBox.innerHTML = distribution.map(function(item){var count=Number(item.count)||0;var percent=summary.count?Math.round(count/summary.count*100):0;return '<div class="esp-feedback-row"><strong>'+Number(item.star)+' ★</strong><div class="esp-feedback-bar"><i style="width:'+percent+'%"></i></div><span>'+count+'</span></div>';}).join("") || '<p class="esp-muted">Aucune note pour le moment.</p>';
+      reviewsBox.innerHTML = reviews.length ? reviews.map(function(item){
+        var date=item.created_at?new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(item.created_at)):"";
+        var rating=Math.max(0,Math.min(5,Number(item.rating)||0));
+        var stars="★".repeat(rating)+"☆".repeat(5-rating);
+        return '<article class="esp-feedback-review"><div class="esp-feedback-review-head"><span>'+stars+'</span><time>'+escapeHTML(date)+'</time></div><p>'+escapeHTML(item.comment||"Aucun commentaire écrit.")+'</p></article>';
+      }).join("") : '<p class="esp-muted">Aucun avis reçu pour le moment.</p>';
+      status.textContent = "Données privées chargées · appareil OWNER vérifié.";
+    } catch (error) { status.textContent = "Impossible de charger les avis : " + (error.message || "Erreur inconnue"); }
+  }
   function switchTab(tab) {
     currentTab = tab;
 
@@ -2690,7 +2747,7 @@
       button.classList.toggle("active", button.dataset.tab === tab);
     });
 
-    ["catalogue", "hidden", "site", "appearance", "christmas"].forEach(name => {
+    ["catalogue", "hidden", "site", "appearance", "christmas", "giveaway"].forEach(name => {
       const section = $(`#esp-tab-${name}`);
       if (section) section.hidden = name !== tab;
     });
@@ -2838,8 +2895,12 @@
   $("#esp-filter").addEventListener("change", renderAdminCatalogue);
 
   document.querySelectorAll(".esp-admin-tabs button").forEach(button => {
-    button.addEventListener("click", () => switchTab(button.dataset.tab));
+    button.addEventListener("click", () => {
+      switchTab(button.dataset.tab);
+      if (button.dataset.tab === "giveaway") loadDrawFeedback();
+    });
   });
+  $("#esp-feedback-refresh").addEventListener("click", loadDrawFeedback);
 
   $("#esp-toggle-edit").onclick = () => {
     editing = !editing;
