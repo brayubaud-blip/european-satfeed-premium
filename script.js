@@ -1492,7 +1492,7 @@
     }
 
     const premiumAside = document.querySelector(".premium-aside");
-    const premium = visual.premiumStamp || {};
+    const premium = { ...(visual.premiumStamp || {}), imageUrl: visual.premiumStamp?.imageUrl || visual.logoUrl || "" };
     if (premiumAside && Object.keys(premium).length) {
       if (!premium.enabled) {
         premiumAside.classList.remove("esp-premium-round");
