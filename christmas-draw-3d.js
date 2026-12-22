@@ -134,24 +134,33 @@
       const boxShadow = new THREE.Mesh(new THREE.CircleGeometry(1.35,48),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.24}));
       boxShadow.rotation.x=-Math.PI/2; boxShadow.position.set(0,.012,0); gift.add(boxShadow);
 
-      // Crumpled paper stays a 3D ball until the third shake, then becomes the gold ticket.
-      const crumpleGeo = new THREE.IcosahedronGeometry(.22,3);
-      const crumplePos = crumpleGeo.attributes.position;
-      for(let i=0;i<crumplePos.count;i++){
-        const v=new THREE.Vector3().fromBufferAttribute(crumplePos,i);
-        const fold=1+.18*Math.sin(v.x*31+v.y*17)*Math.cos(v.z*24);
-        crumplePos.setXYZ(i,v.x*fold,v.y*(.72+.12*Math.sin(v.z*29)),v.z*fold);
+      // A single mesh morphs from a crumpled paper ball into a flat golden ticket.
+      const cols=24, rows=12, vertices=(cols+1)*(rows+1);
+      const positions=new Float32Array(vertices*3), flatPositions=new Float32Array(vertices*3), uvs=new Float32Array(vertices*2);
+      const indices=[];
+      for(let y=0;y<=rows;y++) for(let x=0;x<=cols;x++){
+        const u=x/cols,v=y/rows,phi=(v-.5)*Math.PI,theta=u*Math.PI*2;
+        const fold=1+.14*Math.sin(theta*7+phi*11)*Math.cos(theta*13-phi*5);
+        const k=(y*(cols+1)+x),p=k*3,uv=k*2;
+        positions[p]=Math.sin(phi)*Math.cos(theta)*.23*fold;
+        positions[p+1]=Math.sin(phi)*Math.sin(theta)*.23*fold;
+        positions[p+2]=Math.cos(phi)*.23*fold;
+        flatPositions[p]=(u-.5)*1.75;flatPositions[p+1]=(v-.5)*.88;flatPositions[p+2]=.018*Math.sin(u*Math.PI*2)*Math.sin(v*Math.PI);
+        uvs[uv]=u;uvs[uv+1]=v;
+        if(x<cols&&y<rows){const a=k,b=k+1,d=k+cols+1,e=d+1;indices.push(a,b,d,b,e,d);}
       }
-      crumpleGeo.computeVertexNormals();
-      const paper = new THREE.Mesh(crumpleGeo,paperMat);
-      paper.position.set(1.48,1.15,.85); paper.visible=false; scene.add(paper);
-      const ticketCanvas=document.createElement("canvas"); ticketCanvas.width=1024; ticketCanvas.height=512;
+      const morphGeometry=new THREE.BufferGeometry();
+      morphGeometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
+      morphGeometry.setAttribute("uv",new THREE.BufferAttribute(uvs,2));
+      morphGeometry.setIndex(indices);morphGeometry.computeVertexNormals();
+      morphGeometry.userData.flatPositions=flatPositions;
+      const paper=new THREE.Mesh(morphGeometry,paperMat);
+      paper.position.set(1.48,1.15,.85);paper.visible=false;scene.add(paper);
+      const ticketCanvas=document.createElement("canvas");ticketCanvas.width=1024;ticketCanvas.height=512;
       const ticketCtx=ticketCanvas.getContext("2d");
-      const ticketTexture=new THREE.CanvasTexture(ticketCanvas); ticketTexture.colorSpace=THREE.SRGBColorSpace;
+      const ticketTexture=new THREE.CanvasTexture(ticketCanvas);ticketTexture.colorSpace=THREE.SRGBColorSpace;
       const ticketMat=new THREE.MeshStandardMaterial({map:ticketTexture,metalness:.68,roughness:.27,side:THREE.DoubleSide});
-      const ticket=new THREE.Mesh(new THREE.PlaneGeometry(1.75,.88,12,4),ticketMat);
-      ticket.visible=false; ticket.position.set(1.48,1.15,1.2); scene.add(ticket);
-      const drawTicket=(winner)=>{
+      const drawTicket=winner=>{
         const g=ticketCtx.createLinearGradient(0,0,1024,512);
         g.addColorStop(0,"#8b5a16");g.addColorStop(.28,"#f7d77c");g.addColorStop(.55,"#c18a2e");g.addColorStop(.8,"#ffe7a0");g.addColorStop(1,"#8a5b18");
         ticketCtx.fillStyle=g;ticketCtx.fillRect(0,0,1024,512);
@@ -164,7 +173,6 @@
         ticketCtx.font="28px Georgia";ticketCtx.fillText("ONE DRAW · ONE WINNER · 2026",512,390);
         ticketTexture.needsUpdate=true;
       };
-
       const clockStart = performance.now();
       let shakeCount=0, opening=false, closedAt=0, shakeStarted=0;
       const duration=17000;
@@ -186,32 +194,25 @@
       const onReveal = e => {
         const winner=e.detail?.winnerName||"WINNER";
         drawTicket(winner);
-        opening=true; closedAt=performance.now();
-        paper.visible=true; paper.position.set(1.48,1.15,.85);
+        opening=true;closedAt=performance.now();
+        paper.visible=true;
         const start=performance.now();
-        const revealFrame=now=>{
+        const from=paper.geometry.attributes.position.array.slice();
+        const to=paper.geometry.userData.flatPositions;
+        let switched=false;
+        const unfold=now=>{
           if(!sceneRoot.isConnected)return;
-          const p=Math.min(1,(now-start)/1050),q=ease(p);
-          paper.position.set(1.48-q*.12,1.15+q*.5,.85+q*2.3);
-          paper.scale.setScalar(1+q*2.1);
-          paper.rotation.set(q*2.4,q*3.2,q*4.8);
-          if(p>=1){
-            paper.visible=false;ticket.visible=true;
-            ticket.position.set(1.36,1.6,3.2);ticket.scale.setScalar(.12);
-            ticket.rotation.set(-.35,0,.25);
-            const ticketStart=performance.now();
-            const unfold=stamp=>{
-              if(!sceneRoot.isConnected)return;
-              const u=Math.min(1,(stamp-ticketStart)/1350),v=ease(u);
-              ticket.scale.set(1.28*v,1.28*v,1);
-              ticket.position.set(1.36-v*.25,1.6+v*.08,3.2+v*.2);
-              ticket.rotation.set(-.35*(1-v),0,.25*(1-v));
-              if(u<1)requestAnimationFrame(unfold);
-            };
-            requestAnimationFrame(unfold);
-          } else requestAnimationFrame(revealFrame);
+          const p=Math.min(1,(now-start)/1650),q=ease(p);
+          const attr=paper.geometry.attributes.position;
+          for(let i=0;i<attr.array.length;i++)attr.array[i]=from[i]+(to[i]-from[i])*q;
+          attr.needsUpdate=true;paper.geometry.computeVertexNormals();
+          paper.position.set(1.48-q*1.48,1.15+q*.22,.85+q*2.35);
+          paper.scale.setScalar(.9+q*.48);
+          paper.rotation.set(q*2.1,(1-q)*3.1,(1-q)*4.4);
+          if(!switched&&p>.48){paper.material=ticketMat;switched=true;}
+          if(p<1)requestAnimationFrame(unfold);
         };
-        requestAnimationFrame(revealFrame);
+        requestAnimationFrame(unfold);
       };
       sceneRoot.addEventListener("esp:draw-reveal",onReveal);
 
