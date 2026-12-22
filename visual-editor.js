@@ -209,11 +209,9 @@
     .esp-context-action:hover {background:#eaff00;color:#080b12}
     body.esp-editing .esp-context-action.is-visible {display:block}
     #esp-archive-actions {position:absolute;top:26px;right:26px;display:flex;gap:8px;z-index:25}
-    #esp-giveaway-admin-draw {top:26px;right:26px}
     @media(max-width:650px) {
       #esp-archive-actions {top:18px;right:14px;flex-direction:column;align-items:flex-end}
       .esp-context-action {min-height:40px;padding:9px 11px;font-size:9px}
-      #esp-giveaway-admin-draw {top:18px;right:14px}
     }
     .esp-owner-entry {
       display:inline-flex;align-items:center;justify-content:center;gap:7px;
