@@ -59,6 +59,7 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.setClearColor(0x000000, 0);
       renderer.domElement.className = "esp-webgl-canvas";
+      Object.assign(renderer.domElement.style,{position:"absolute",inset:"0",width:"100%",height:"100%",zIndex:"6",pointerEvents:"none"});
       roomFrame.append(renderer.domElement);
       stage.classList.add("esp-webgl-ready");
       roomFrame.classList.add("esp-webgl-room-ready");
@@ -211,7 +212,7 @@
       // Sofa moved to the left side, beside (not in front of) the tree, facing the TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
       const sofa=new THREE.Group();// Sofa slid away from the tree to the opposite side of the coffee table, facing the table.
-      sofa.position.set(-.9,.04,1.35);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
+      sofa.position.set(3.65,.04,-.6);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
       const seat=new THREE.Mesh(new THREE.BoxGeometry(2.75,.48,.88),sofaMat);seat.position.y=.5;sofa.add(seat);
       const back=new THREE.Mesh(new THREE.BoxGeometry(2.75,1.2,.3),sofaMat);back.position.set(0,1.22,-.34);sofa.add(back);
       for(const x of [-1.3,1.3]){
@@ -576,16 +577,16 @@
         // Each click gives the 3D gift its own weighted shake, rebound and lift.
         if(shakeCount>0){
           const shakeAge=(now-shakeStarted)/1000;
-          const strength=[.18,.25,.34][Math.min(shakeCount-1,2)];
-          const fade=Math.max(0,1-shakeAge/1.2);
-          const wave=Math.sin(shakeAge*39);
+          const strength=[.28,.42,.62][Math.min(shakeCount-1,2)];
+          const fade=Math.max(0,1-shakeAge/1.05);
+          const wave=Math.sin(shakeAge*42);
           gift.rotation.z=wave*strength*fade;
           gift.rotation.x=Math.sin(shakeAge*31)*strength*.32*fade;
           gift.rotation.y=Math.sin(shakeAge*23)*strength*.2*fade;
           gift.position.x=1.48+wave*strength*.2*fade;
-          gift.position.y=Math.abs(wave)*strength*.5*fade;
+          gift.position.y=Math.abs(wave)*strength*.72*fade;
           gift.position.z=Math.sin(shakeAge*35)*strength*.12*fade;
-          if(shakeAge>=1.2){
+          if(shakeAge>=1.05){
             gift.rotation.set(0,0,0);
             gift.position.set(1.48,0,0);
           }
