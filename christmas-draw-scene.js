@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   const SEEN_KEY = "esp-giveaway-reveal-giveaway-2026-12-25";
-  const $ = (id, root = document) => root.getElementById(id);
+  const $ = (id, root = document) => root === document ? document.getElementById(id) : root.querySelector("#" + id);
 
   function compact(draw) {
     const box = $("giveawayResult");
