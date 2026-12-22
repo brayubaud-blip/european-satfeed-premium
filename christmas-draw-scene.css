@@ -228,3 +228,18 @@
 
 /* Keep the winner celebration visibly alive even when the OS requests reduced motion. */
 @media (prefers-reduced-motion: reduce){#esp-draw-scene.stage-revealed .esp-firework{animation-duration:1.35s!important;animation-iteration-count:infinite!important;}}
+
+/* Christmas draw refinements: keep the interior in frame and the reveal unobstructed. */
+#esp-draw-scene .esp-draw-backdrop{backdrop-filter:none!important;background:radial-gradient(ellipse at 50% 45%,rgba(7,22,17,.42),rgba(1,5,5,.68))!important}
+#esp-draw-scene .esp-draw-reveal{background:transparent!important;backdrop-filter:none!important;pointer-events:none;justify-content:flex-start;padding:clamp(24px,5vh,58px) 18px 18px}
+#esp-draw-scene .esp-reveal-kicker{font-size:clamp(10px,1vw,14px);letter-spacing:3px}
+#esp-draw-scene .esp-reveal-title{font-size:clamp(28px,5vw,62px);margin-top:8px}
+#esp-draw-scene .esp-reveal-name{font-size:clamp(36px,6.5vw,82px);margin:10px 0 8px;filter:none!important;text-shadow:0 3px 14px #000,0 0 24px #ffd36b}
+#esp-draw-scene .esp-reveal-sub{font-size:9px;text-shadow:0 2px 8px #000}
+#esp-draw-scene .esp-close-button{pointer-events:auto;margin-top:12px;min-width:120px;padding:9px 18px}
+#esp-draw-scene .esp-audio-control{position:absolute;z-index:40;right:clamp(10px,2vw,24px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:9px 7px;border:1px solid #e8c87966;border-radius:22px;background:#120f0dcc;box-shadow:0 8px 26px #0008;backdrop-filter:blur(8px)}
+#esp-draw-scene .esp-audio-control button{width:34px;height:34px;border:1px solid #e8c87988;border-radius:50%;background:#34251a;color:#ffe4a0;font-size:19px;cursor:pointer}
+#esp-draw-scene .esp-audio-control button.is-playing{background:#a8792b;color:#fff}
+#esp-draw-scene .esp-audio-volume{display:flex;flex-direction:column;align-items:center;gap:5px;color:#f5dfaa;font-size:8px;letter-spacing:1px}
+#esp-draw-scene .esp-audio-volume input{width:72px;accent-color:#e4bd67;transform:rotate(-90deg);margin:28px 0}
+@media(max-width:640px){#esp-draw-scene .esp-audio-control{right:7px;top:auto;bottom:12%;transform:none;padding:6px}#esp-draw-scene .esp-audio-volume input{width:58px}}
