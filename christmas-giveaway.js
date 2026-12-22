@@ -149,7 +149,8 @@
       let draw = Array.isArray(draws) ? draws[0] : null;
 
       if (Date.now() >= DRAW_AT.getTime() && count >= 15 && !draw?.winner_name) {
-        await triggerDraw();
+        const attempt = await triggerDraw();
+        if (attempt?.status === "not_due" || attempt?.status === "not_enough_participants") drawRequested = false;
         const latest = await get("/site_giveaway_draws?select=id,winner_name,drawn_at,scheduled_at&id=eq." + encodeURIComponent(DRAW_ID) + "&limit=1");
         draw = Array.isArray(latest) ? latest[0] : null;
       }
