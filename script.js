@@ -1435,6 +1435,13 @@
         image.alt = "European Satfeed Premium";
         image.className = "site-logo";
         headerLogo.append(image);
+        headerLogo.classList.add("has-official-logo");
+        const favicon = document.querySelector('link[rel="icon"]');
+        if (favicon) favicon.href = visual.logoUrl;
+        const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+        if (appleIcon) appleIcon.href = visual.logoUrl;
+      } else {
+        headerLogo.classList.remove("has-official-logo");
       }
     }
 
