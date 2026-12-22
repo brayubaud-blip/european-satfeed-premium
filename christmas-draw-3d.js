@@ -47,8 +47,8 @@
       const scene = new THREE.Scene();
       // Frame the complete living room (not only the jar and gift in the foreground).
       const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
-      camera.position.set(0, 2.75, 13.2);
-      camera.lookAt(0, 2.15, -.7);
+      camera.position.set(0, 1.35, 13.2);
+      camera.lookAt(0, 2.25, -.7);
 
       const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true, powerPreference:"high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
