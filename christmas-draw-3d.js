@@ -26,9 +26,9 @@
       const THREE = await loadThree();
       if (!stage.isConnected) return;
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
-      camera.position.set(0, 1.05, 8.6);
-      camera.lookAt(0, .35, 0);
+      const camera = new THREE.PerspectiveCamera(46, 1, .1, 100);
+      camera.position.set(0, 1.8, 9.5);
+      camera.lookAt(0, 1.05, -.55);
 
       const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true, powerPreference:"high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
@@ -105,10 +105,12 @@
 
       const slips=[];
       for(let i=0;i<20;i++){
-        const card = new THREE.Mesh(new THREE.PlaneGeometry(.42,.2),paperMat.clone());
-        card.material.map=makePaperTexture(THREE,["NJR","GOAT","SATFEED","PREMIUM"][i%4]);
+                const foldedGeometry=new THREE.IcosahedronGeometry(.105,1);
+        const foldedMaterial=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,["NJR","GOAT","SATFEED","PREMIUM"][i%4]),roughness:.92});
+        const card=new THREE.Mesh(foldedGeometry,foldedMaterial);
+        card.scale.set(1,.72,.9);
         card.position.set(Math.sin(i*2.4)*.43,.34+(i%5)*.31,Math.cos(i*1.7)*.4);
-        card.rotation.set((i%3)*.18, i*.7, (i%5-2)*.18);
+        card.rotation.set((i%3)*.8,i*.7,(i%5-2)*.55);
         jar.add(card); slips.push(card);
       }
 
