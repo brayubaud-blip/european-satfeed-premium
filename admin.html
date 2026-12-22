@@ -148,7 +148,7 @@
             <div class="field"><label>Nom du logo (facultatif)</label><input id="logoText" placeholder="EUROPEAN SATFEED PREMIUM"></div>
             <div class="field"><label>Couleur principale</label><input id="accentColor" type="color" value="#eaff00"></div>
             <div class="field"><label>Couleur de fond</label><input id="backgroundColor" type="color" value="#080b12"></div>
-            <div class="field"><label>Image du logo (URL)</label><input id="logoUrl" type="url" placeholder="Colle ici le lien de ton image jaune"></div>
+            <div class="field"><label>Logo officiel — importer depuis ton appareil</label><input id="logoFile" type="file" accept="image/*"><small class="help">Le même visuel sera utilisé dans l’en-tête et le favicon.</small><img id="logoFilePreview" class="cover" alt="Aperçu du logo" hidden></div>
             <div class="field"><label>URL de l'image de fond</label><input id="backgroundUrl" type="url" placeholder="https://..."></div>
           </div>
         </div>
@@ -191,7 +191,7 @@
             </div>
             <label>Image de couverture</label>
             <input id="coverFile" type="file" accept="image/*">
-            <label>Ou URL de couverture existante</label>
+            <label>URL de média (facultatif)</label>
             <input id="coverUrl" type="url" placeholder="https://...">
 
             <div class="preview" style="margin-top:12px">
@@ -212,7 +212,7 @@
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Cover</th><th>Titre</th><th>Catégorie</th><th>Statut</th><th>Position</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Cover</th><th>Titre</th><th>Catégorie</th><th>Statut</th><th>Position</th><th>Actions rapides</th></tr></thead>
               <tbody id="catalogueRows"><tr><td colspan="6">Chargement…</td></tr></tbody>
             </table>
           </div>
