@@ -13,7 +13,7 @@
 #esp-draw-scene .esp-room-window:before{width:7px;top:0;bottom:0;left:50%}
 #esp-draw-scene .esp-room-window:after{height:7px;left:0;right:0;top:52%}
 #esp-draw-scene .esp-window-snow{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.8px),radial-gradient(#fff 1px,transparent 1.8px);background-size:27px 31px,43px 39px;background-position:4px 2px,19px 14px;animation:esp-window-snow 8s linear infinite}
-#esp-draw-scene .esp-njr-mark{position:absolute;top:5%;left:50%;transform:translateX(-50%);text-align:center;z-index:122;white-space:nowrap;text-shadow:0 2px 18px #f4cf77a8}
+#esp-draw-scene .esp-njr-mark{position:absolute;top:5%;left:50%;transform:translateX(-50%);text-align:center;z-index:12;white-space:nowrap;text-shadow:0 2px 18px #f4cf77a8}
 #esp-draw-scene .esp-njr-mark span{display:block;color:#f5d47f;font-size:clamp(25px,4vw,47px);line-height:1;filter:drop-shadow(0 0 13px #e6bd67)}
 #esp-draw-scene .esp-njr-mark strong{display:block;margin-top:3px;color:#f5d47f;font:900 clamp(22px,3.8vw,48px)/.95 "Barlow Condensed",Impact,sans-serif;letter-spacing:clamp(4px,.8vw,10px);background:linear-gradient(180deg,#fff1bf,#d7a947 52%,#fff0bd);-webkit-background-clip:text;background-clip:text;color:transparent}
 #esp-draw-scene .esp-njr-mark small{display:block;margin-top:8px;color:#f5e8c2a8;font-size:9px;letter-spacing:4px}
