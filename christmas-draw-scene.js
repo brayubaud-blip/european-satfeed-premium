@@ -294,10 +294,7 @@
         { opacity: 1, transform: "translate(125px,-5px) rotate(260deg) scale(1)", offset: .62 },
         { opacity: 1, transform: "translate(205px,72px) rotate(360deg) scale(1)" }
       ], { duration: 4500, easing: "cubic-bezier(.22,.65,.25,1)", fill: "forwards" });
-      giftLid.animate([
-        { transform: "translateY(0) rotateX(0deg)" },
-        { transform: "translateY(-28px) rotateX(48deg)" }
-      ], { duration: 700, easing: "ease-out", fill: "forwards" });
+      // Keep the lid shut while the selected paper enters through the small hole.
     }, 9800);
 
     window.setTimeout(() => {
@@ -310,11 +307,7 @@
         { transform: "translateY(-12px) scale(1.045)" },
         { transform: "translateY(0) scale(1)" }
       ], { duration: 650, easing: "ease-out" });
-      giftLid.animate([
-        { transform: "translateY(-28px) rotateX(48deg)" },
-        { transform: "translateY(0) rotateX(0deg)" }
-      ], { duration: 1050, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
-      scene.classList.add("stage-box-closed");
+      // No preliminary lid open/close: shake #3 owns the single reveal opening.
       sound("shake");
     }, 14500);
 
@@ -373,6 +366,8 @@
       sound("shake");
 
       if (shakes >= 3) {
+        if (scene.dataset.ticketRevealStarted === "1") return;
+        scene.dataset.ticketRevealStarted = "1";
         revealed = true;
         button.disabled = true;
         scene.classList.remove("stage-ready");
@@ -383,11 +378,15 @@
             { transform: "scale(.96) translateY(2px)" },
             { transform: "scale(1.04)" }
           ], { duration: 850, easing: "cubic-bezier(.2,.8,.2,1)" });
-          if (typeof giftLid.animate === "function") giftLid.animate([
-            { transform: "translateY(0) rotateX(0deg)" },
-            { transform: "translateY(-45px) rotateX(95deg)" },
-            { transform: "translateY(-78px) translateX(18px) rotateX(128deg)" }
-          ], { duration: 1150, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
+          if (typeof giftLid.animate === "function") {
+            // Cancel stale animations and open the lid exactly once on shake #3.
+            giftLid.getAnimations().forEach(animation => animation.cancel());
+            giftLid.animate([
+              { transform: "translateY(0) rotateX(0deg)" },
+              { transform: "translateY(-45px) rotateX(95deg)" },
+              { transform: "translateY(-78px) translateX(18px) rotateX(128deg)" }
+            ], { duration: 1150, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
+          }
         } catch (openingAnimationError) {
           console.warn("[Christmas draw] Opening animation fallback:", openingAnimationError);
           gift.classList.add("is-opening");
