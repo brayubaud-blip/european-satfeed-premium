@@ -111,12 +111,7 @@
       const rugBorder=new THREE.Mesh(new THREE.BoxGeometry(6.35,.012,2.85),brightGold);
       rugBorder.position.set(0,-.014,.1);scene.add(rugBorder);
       // Ceiling edge and exposed beams frame the room instead of a floating backdrop.
-      const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(13,8),mat(0x382723,.95));
-      ceiling.rotation.x=Math.PI/2;ceiling.position.set(0,4.08,-.1);scene.add(ceiling);
-      for(let x=-5.5;x<=5.5;x+=2.75){
-        const beam=new THREE.Mesh(new THREE.BoxGeometry(.16,.18,7.8),darkWood);
-        beam.position.set(x,3.98,-.1);scene.add(beam);
-      }
+      // Open-top camera framing: no ceiling plane or roof beams should enter the shot.
       // Large frosted winter window with crossbars, deep frame and snowy exterior.
       const windowGroup=new THREE.Group();windowGroup.position.set(-2.25,2.55,-3.02);scene.add(windowGroup);
       const windowFrame=mat(0x3b2724,.7), snowGlass=new THREE.MeshBasicMaterial({color:0x9db9ca,transparent:true,opacity:.7});
@@ -207,9 +202,9 @@
         const pillow=new THREE.Mesh(new THREE.BoxGeometry(.65,.55,.18),cushionMat);pillow.position.set(x,1.08,-.12);pillow.rotation.z=x<0?-.12:.12;sofa.add(pillow);
       }
       // Side table and small winter decorations.
-      const table=new THREE.Mesh(new THREE.CylinderGeometry(.58,.64,.14,32),darkWood);table.position.set(2.18,.55,-1.35);scene.add(table);
+      const table=new THREE.Mesh(new THREE.CylinderGeometry(.72,.78,.14,40),darkWood);table.position.set(.15,.43,-.78);scene.add(table);
       // A ceramic mug of hot chocolate, saucer, handle and gently curling steam.
-      const mug=new THREE.Group();mug.position.set(2.18,.64,-1.35);scene.add(mug);
+      const mug=new THREE.Group();mug.position.set(.15,.51,-.78);scene.add(mug);
       const ceramic=new THREE.MeshPhysicalMaterial({color:0xf0e3d0,roughness:.2,clearcoat:.9});
       const mugBody=new THREE.Mesh(new THREE.CylinderGeometry(.155,.12,.27,32),ceramic);mugBody.position.y=.135;mug.add(mugBody);
       const cocoa=new THREE.Mesh(new THREE.CircleGeometry(.145,32),mat(0x4a2418,.28));cocoa.rotation.x=-Math.PI/2;cocoa.position.y=.273;mug.add(cocoa);
@@ -232,6 +227,50 @@
       pictureArt.position.z=.067;picture.add(pictureArt);
       const pictureSnow=new THREE.Mesh(new THREE.PlaneGeometry(.91,.2),new THREE.MeshBasicMaterial({color:0xe7eff0}));
       pictureSnow.position.set(0,-.2,.073);picture.add(pictureSnow);
+      // Football wall gallery: Zidane x Ronaldinho artwork with the NJR GOAT signature.
+      const posterCanvas=document.createElement("canvas");posterCanvas.width=900;posterCanvas.height=620;
+      const pc=posterCanvas.getContext("2d");
+      const pg=pc.createLinearGradient(0,0,900,620);pg.addColorStop(0,"#102d2c");pg.addColorStop(.55,"#23463c");pg.addColorStop(1,"#101b1b");
+      pc.fillStyle=pg;pc.fillRect(0,0,900,620);
+      pc.strokeStyle="#e4bd68";pc.lineWidth=16;pc.strokeRect(18,18,864,584);
+      pc.fillStyle="rgba(226,190,112,.14)";pc.beginPath();pc.arc(250,250,155,0,Math.PI*2);pc.fill();pc.beginPath();pc.arc(650,250,155,0,Math.PI*2);pc.fill();
+      pc.fillStyle="#e9d8b0";pc.font="900 64px Arial";pc.textAlign="center";pc.fillText("ZIDANE  ×  RONALDINHO",450,95);
+      pc.fillStyle="#d8ae5d";pc.font="900 36px Arial";pc.fillText("LEGENDS NEVER FADE",450,555);
+      pc.fillStyle="#f5e8c8";pc.font="900 48px Arial";pc.fillText("NJR GOAT",450,485);
+      for(const cx of [250,650]){
+        pc.fillStyle="#e5c27b";pc.beginPath();pc.arc(cx,215,58,0,Math.PI*2);pc.fill();
+        pc.fillStyle="#172a27";pc.beginPath();pc.ellipse(cx,390,112,132,0,0,Math.PI*2);pc.fill();
+        pc.fillStyle="#e8d4a9";pc.fillRect(cx-95,365,190,18);
+      }
+      const posterTexture=new THREE.CanvasTexture(posterCanvas);posterTexture.colorSpace=THREE.SRGBColorSpace;
+      const footballPoster=new THREE.Group();footballPoster.position.set(1.85,2.55,-3.02);scene.add(footballPoster);
+      const posterFrame=new THREE.Mesh(new THREE.BoxGeometry(1.72,1.22,.13),gold);footballPoster.add(posterFrame);
+      const posterArt=new THREE.Mesh(new THREE.PlaneGeometry(1.58,1.08),new THREE.MeshBasicMaterial({map:posterTexture}));
+      posterArt.position.z=.071;footballPoster.add(posterArt);
+
+      // Small brand plaque and a deliberately subtle hidden BUY PREM easter egg.
+      const makePlaque=(label,w,h)=>{
+        const canvas=document.createElement("canvas");canvas.width=640;canvas.height=220;
+        const ctx=canvas.getContext("2d");ctx.fillStyle="#17231f";ctx.fillRect(0,0,640,220);
+        ctx.strokeStyle="#d8ae5d";ctx.lineWidth=12;ctx.strokeRect(9,9,622,202);
+        ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#f3d58c";
+        ctx.font="900 66px Arial";ctx.fillText(label,320,112);
+        const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+        const group=new THREE.Group();const backing=new THREE.Mesh(new THREE.BoxGeometry(w,h,.09),darkWood);group.add(backing);
+        const art=new THREE.Mesh(new THREE.PlaneGeometry(w-.08,h-.08),new THREE.MeshBasicMaterial({map:tex}));art.position.z=.05;group.add(art);return group;
+      };
+      const brandPlaque=makePlaque("NJR GOAT",1.02,.34);brandPlaque.position.set(-.05,3.35,-3.02);scene.add(brandPlaque);
+      const hiddenPlaque=makePlaque("BUY PREM",.76,.25);hiddenPlaque.position.set(2.85,3.38,-3.02);scene.add(hiddenPlaque);
+
+      // Wall-mounted television on the right-hand side, angled toward the seating area.
+      const tv=new THREE.Group();tv.position.set(6.23,2.02,-.82);tv.rotation.y=-Math.PI/2;scene.add(tv);
+      const tvBody=new THREE.Mesh(new THREE.BoxGeometry(2.02,1.24,.14),mat(0x111619,.35));tv.add(tvBody);
+      const tvScreen=new THREE.Mesh(new THREE.PlaneGeometry(1.88,1.08),new THREE.MeshBasicMaterial({color:0x142a36}));
+      tvScreen.position.z=.078;tv.add(tvScreen);
+      const tvGlow=new THREE.Mesh(new THREE.PlaneGeometry(1.72,.92),new THREE.MeshBasicMaterial({color:0x244b59}));
+      tvGlow.position.set(0,0,.081);tv.add(tvGlow);
+      const tvStand=new THREE.Mesh(new THREE.BoxGeometry(.5,.08,.28),darkWood);tvStand.position.set(0,-.68,-.02);tv.add(tvStand);
+
       const wreath=new THREE.Group();wreath.position.set(-4.75,3.05,-3.0);scene.add(wreath);
       const wreathRing=new THREE.Mesh(new THREE.TorusGeometry(.34,.075,12,40),mat(0x1d583d,.85));wreath.add(wreathRing);
       for(let i=0;i<8;i++){
@@ -249,8 +288,8 @@
         const skirting=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,8.05),darkWood);
         skirting.position.set(side*6.27,.04,-.05);scene.add(skirting);
       }
-      const tableLeg=new THREE.Mesh(new THREE.CylinderGeometry(.1,.13,.55,16),darkWood);tableLeg.position.set(2.18,.27,-1.35);scene.add(tableLeg);
-      const tableTrim=new THREE.Mesh(new THREE.TorusGeometry(.56,.035,10,40),gold);tableTrim.rotation.x=Math.PI/2;tableTrim.position.set(2.18,.63,-1.35);scene.add(tableTrim);
+      const tableLeg=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.42,18),darkWood);tableLeg.position.set(.15,.22,-.78);scene.add(tableLeg);
+      const tableTrim=new THREE.Mesh(new THREE.TorusGeometry(.7,.035,10,48),gold);tableTrim.rotation.x=Math.PI/2;tableTrim.position.set(.15,.5,-.78);scene.add(tableTrim);
       for(let i=0;i<3;i++){
         const present=new THREE.Mesh(new THREE.BoxGeometry(.58,.46,.5),i%2?red:gold);
         present.position.set(-4.45+i*.58,.23,-1.25);scene.add(present);
@@ -371,12 +410,12 @@
       const ro = new ResizeObserver(resize); ro.observe(roomFrame);
 
       const onShake = e => {
-        if(!e.target.closest("#espShakeButton")) return;
-        shakeCount++;
+        const requested=Number(e.detail?.count)||shakeCount+1;
+        shakeCount=Math.max(shakeCount,Math.min(3,requested));
         shakeStarted=performance.now();
         if(shakeCount>=3){opening=true;closedAt=shakeStarted;}
       };
-      sceneRoot.addEventListener("click",onShake,true);
+      sceneRoot.addEventListener("esp:draw-shake",onShake);
       const onReveal = e => {
         const winner=e.detail?.winnerName||"WINNER";
         drawTicket(winner);
@@ -404,7 +443,7 @@
 
       let raf=0;
       const render=now=>{
-        if(!sceneRoot.isConnected){cancelAnimationFrame(raf);ro.disconnect();sceneRoot.removeEventListener("click",onShake,true);sceneRoot.removeEventListener("esp:draw-reveal",onReveal);renderer.dispose();return;}
+        if(!sceneRoot.isConnected){cancelAnimationFrame(raf);ro.disconnect();sceneRoot.removeEventListener("esp:draw-shake",onShake);sceneRoot.removeEventListener("esp:draw-reveal",onReveal);renderer.dispose();return;}
         const t=(now-clockStart)/1000;
         const ms=t*1000;
         // Quiet environmental motion keeps the room alive while the draw is idle.
@@ -462,7 +501,9 @@
           }
           const start=selectedSlipStart||new THREE.Vector3(-1.45,1.1,.1);
           paper.visible=true;
-          paper.position.set(start.x+(1.48-start.x)*q,start.y+(1.15-start.y)*q+Math.sin(p*Math.PI)*.78,start.z+(.85-start.z)*q+Math.sin(p*Math.PI)*.28);
+          const targetX=1.48,targetY=.88,targetZ=.08;
+          paper.position.set(start.x+(targetX-start.x)*q,start.y+(targetY-start.y)*q+Math.sin(p*Math.PI)*.72,start.z+(targetZ-start.z)*q+Math.sin(p*Math.PI)*.22);
+          paper.scale.setScalar(.9-.58*q);
           paper.rotation.set(p*5.2,p*8.4,p*6.4);
           const op=Math.min(1,(ms-9800)/850);
           lidPivot.rotation.x=-1.48*ease(op);
