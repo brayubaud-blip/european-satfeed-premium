@@ -323,7 +323,12 @@
       const body = new THREE.Mesh(new THREE.BoxGeometry(1.72,1.35,1.5),red);
       body.position.y=.72; gift.add(body);
       const frontFace = new THREE.Mesh(new THREE.BoxGeometry(.27,1.37,.025),brightGold); frontFace.position.set(0,.72,.765); gift.add(frontFace);
-      const sideRibbon = new THREE.Mesh(new THREE.BoxGeometry(1.74,1.37,.025),gold); sideRibbon.rotation.y=Math.PI/2; sideRibbon.position.set(.875,.72,0); gift.add(sideRibbon);
+      const sideRibbon = new THREE.Mesh(new THREE.BoxGeometry(.025,1.37,.27),gold); sideRibbon.position.set(.875,.72,0); gift.add(sideRibbon);
+      // Fine gold corner piping makes the box read as one finished, solid object.
+      for(const x of [-.84,.84]) for(const z of [-.73,.73]){
+        const edge=new THREE.Mesh(new THREE.BoxGeometry(.035,1.34,.035),brightGold);edge.position.set(x,.72,z);gift.add(edge);
+      }
+      const lowerTrim=new THREE.Mesh(new THREE.BoxGeometry(1.7,.045,1.48),gold);lowerTrim.position.set(0,.075,0);gift.add(lowerTrim);
       const lidPivot = new THREE.Group(); lidPivot.position.set(0,1.43,-.73); gift.add(lidPivot);
       const lidBox = new THREE.Mesh(new THREE.BoxGeometry(1.88,.25,1.62),red); lidBox.position.set(0,.02,.78); lidPivot.add(lidBox);
       const lidRibbon = new THREE.Mesh(new THREE.BoxGeometry(.28,.27,1.65),brightGold); lidRibbon.position.set(0,.02,.78); lidPivot.add(lidRibbon);
