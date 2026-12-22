@@ -227,27 +227,8 @@
       pictureArt.position.z=.067;picture.add(pictureArt);
       const pictureSnow=new THREE.Mesh(new THREE.PlaneGeometry(.91,.2),new THREE.MeshBasicMaterial({color:0xe7eff0}));
       pictureSnow.position.set(0,-.2,.073);picture.add(pictureSnow);
-      // A clean emblem-only wall plaque: gold crown + NJR GOAT lockup, no extra wording.
-      const logoCanvas=document.createElement("canvas");logoCanvas.width=900;logoCanvas.height=620;
-      const lc=logoCanvas.getContext("2d");
-      const lg=lc.createLinearGradient(0,0,900,620);lg.addColorStop(0,"#101a1d");lg.addColorStop(1,"#30241a");
-      lc.fillStyle=lg;lc.fillRect(0,0,900,620);
-      lc.strokeStyle="#cda85c";lc.lineWidth=15;lc.strokeRect(18,18,864,584);
-      lc.save();lc.translate(450,235);lc.fillStyle="#e9c66e";lc.strokeStyle="#f8dfa0";lc.lineWidth=8;
-      lc.beginPath();lc.moveTo(-190,55);lc.lineTo(-155,-95);lc.lineTo(-55,-5);lc.lineTo(0,-150);lc.lineTo(55,-5);lc.lineTo(155,-95);lc.lineTo(190,55);lc.closePath();lc.fill();lc.stroke();
-      lc.fillRect(-190,65,380,34);lc.fillRect(-150,112,300,18);
-      lc.restore();
-      lc.textAlign="center";lc.textBaseline="middle";lc.fillStyle="#f4d98f";
-      lc.font="900 112px Arial";lc.fillText("NJR GOAT",450,455);
-      const posterTexture=new THREE.CanvasTexture(logoCanvas);posterTexture.colorSpace=THREE.SRGBColorSpace;
-      // Keep the original NJR GOAT crown plaque high on the visible back wall.
-      // It faces the room directly and sits above/right of the fireplace, never behind a wall.
-      const footballPoster=new THREE.Group();footballPoster.position.set(5.05,3.05,-2.92);scene.add(footballPoster);
-      const posterFrame=new THREE.Mesh(new THREE.BoxGeometry(1.95,1.52,.13),gold);footballPoster.add(posterFrame);
-      const posterArt=new THREE.Mesh(new THREE.PlaneGeometry(1.81,1.38),new THREE.MeshBasicMaterial({map:posterTexture}));posterArt.position.z=.071;footballPoster.add(posterArt);
-
-      // No placeholder BUY PREM sign: the actual Zidane/Ronaldinho Premium artwork
-      // is not present in the repository, so leave that wall clean instead of inventing a frame.
+      // Keep the original NJR GOAT title in its existing top-of-room position.
+      // No extra plaque or BUY PREM placeholder is added to the 3D wall.
 
       // Wall-mounted television on the right-hand side, angled toward the seating area.
       const tv=new THREE.Group();tv.position.set(6.23,2.02,-.82);tv.rotation.y=-Math.PI/2;scene.add(tv);
