@@ -897,7 +897,8 @@ function bindEvents() {
     if (deleteButton) deleteCatalogueItem(deleteButton.dataset.delete);
   });
 
-  $("coverFile").addEventListener("change", previewCover);\n  $("logoFile")?.addEventListener("change", () => { const f=$("logoFile").files[0]; const p=$("logoFilePreview"); if(!f||!p)return; const reader=new FileReader(); reader.onload=()=>{p.src=reader.result;p.hidden=false;}; reader.readAsDataURL(f); });
+  $("coverFile").addEventListener("change", previewCover);
+  $("logoFile")?.addEventListener("change", () => { const f=$("logoFile").files[0]; const p=$("logoFilePreview"); if(!f||!p)return; const reader=new FileReader(); reader.onload=()=>{p.src=reader.result;p.hidden=false;}; reader.readAsDataURL(f); });
   $("coverUrl").addEventListener("input", previewCover);
 }
 
