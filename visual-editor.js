@@ -237,7 +237,7 @@
   login.id = "esp-login";
   login.innerHTML = `
     <div class="esp-window">
-      <h2>ES+ OWNER ACCESS</h2>
+      <h2>EUROPEAN SATFEED — OWNER</h2>
       <p>Connexion réservée au propriétaire du site.</p>
       <form id="esp-login-form">
         <label>Adresse e-mail</label>
@@ -2514,10 +2514,14 @@
       }
 
       login.classList.remove("open");
-      editing = false;
-      document.body.classList.remove("esp-editing");
-      editControls.style.display = "none";
-      await openAdmin();
+      await loadCatalogueAdmin();
+      await loadSettings();
+      editing = true;
+      document.body.classList.add("esp-editing");
+      prepareEditableElements();
+      editControls.style.display = "flex";
+      updateContextualActions();
+      message("Mode propriétaire activé. Clique directement sur un élément du site pour le modifier.");
     } catch (error) {
       output.textContent = error.message;
     }
@@ -2770,29 +2774,7 @@
   // Raccourci téléphone : appuyer cinq fois sur le logo ES+.
   const brand = $(".brand");
 
-  // Bouton OWNER visible : ouvre la connexion propriétaire, sans raccourci clavier.
-  const ownerEntry = document.createElement("button");
-  ownerEntry.type = "button";
-  ownerEntry.className = "esp-owner-entry";
-  ownerEntry.setAttribute("aria-label", "Ouvrir l'administration propriétaire");
-  ownerEntry.innerHTML = '<span aria-hidden="true">♛</span><span>OWNER</span>';
-  const headerActions = $(".header-actions");
-  if (headerActions) headerActions.prepend(ownerEntry);
-  else if (brand?.parentElement) brand.parentElement.append(ownerEntry);
-
-  ownerEntry.addEventListener("click", async event => {
-    event.preventDefault();
-    event.stopPropagation();
-    ownerEntry.disabled = true;
-    try {
-      if (await checkOwner()) await openAdmin();
-      else showLogin();
-    } catch (error) {
-      message("Impossible d'ouvrir l'administration : " + error.message);
-    } finally {
-      ownerEntry.disabled = false;
-    }
-  });
+  // Accès propriétaire discret : double-clic ou cinq clics sur le logo / nom du site.
 
 
   if (brand) {
