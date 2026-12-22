@@ -98,7 +98,7 @@
       paper.position.set(-1.45,2.4,.15); paper.visible=false; scene.add(paper);
 
       const clockStart = performance.now();
-      let shakeCount=0, opening=false, closedAt=0;
+      let shakeCount=0, opening=false, closedAt=0, shakeStarted=0;
       const duration=11600;
       const ease=t=>t*t*(3-2*t);
       const resize=()=>{
@@ -111,7 +111,8 @@
       const onShake = e => {
         if(!e.target.closest("#espShakeButton")) return;
         shakeCount++;
-        if(shakeCount>=3) opening=true;
+        shakeStarted=performance.now();
+        if(shakeCount>=3){opening=true;closedAt=shakeStarted;}
       };
       sceneRoot.addEventListener("click",onShake,true);
 
@@ -151,10 +152,10 @@
         }
         // Three distinct physical shakes, each with a little rebound.
         if(shakeCount>0 && !opening){
-          const pulse=(t*8)% (Math.PI*2);
-          const amp=[.10,.15,.2][Math.min(shakeCount-1,2)];
-          gift.rotation.z=Math.sin(pulse)*amp;
-          gift.position.y=Math.abs(Math.sin(pulse))*amp*.42;
+          const shakeAge=(now-shakeStarted)/1000;
+          const amp=[.10,.15,.2][Math.min(shakeCount-1,2)]*Math.max(0,1-shakeAge/.82);
+          gift.rotation.z=Math.sin(shakeAge*34)*amp;
+          gift.position.y=Math.abs(Math.sin(shakeAge*34))*amp*.42;
         }
         if(opening){
           const p=Math.min(1,(now-(closedAt||now))/1150);
