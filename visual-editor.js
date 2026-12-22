@@ -850,6 +850,12 @@
         logoImage.className = "esp-custom-logo";
         logoImage.style.cssText = "display:block;width:auto;max-width:110px;max-height:54px;object-fit:contain";
         element.replaceChildren(logoImage);
+        if (element.matches(".brand-mark")) {
+          const favicon = document.querySelector('link[rel="icon"]');
+          const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+          if (favicon) favicon.href = url;
+          if (appleIcon) appleIcon.href = url;
+        }
       }
     });
     applyHeroStampSettings();
@@ -2308,6 +2314,12 @@
         img.className = "esp-custom-logo";
         img.style.cssText = "display:block;width:auto;max-width:110px;max-height:54px;object-fit:contain";
         element.replaceChildren(img);
+        if (element.matches(".brand-mark")) {
+          const favicon = document.querySelector('link[rel="icon"]');
+          const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+          if (favicon) favicon.href = url;
+          if (appleIcon) appleIcon.href = url;
+        }
         await saveSettings(true);
         closeMenu();
         message("Logo remplacé et enregistré.");
