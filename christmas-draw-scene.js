@@ -53,8 +53,15 @@
     const style = document.createElement("style");
     style.id = "esp-feedback-styles";
     style.textContent = `
-      .esp-feedback-screen{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:22px;background:rgba(5,9,15,.97);color:#f7f8fb;overflow:auto}
-      .esp-feedback-screen[hidden]{display:none}
+      .esp-feedback-screen{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:22px;background:rgba(5,9,15,.985);color:#f7f8fb;overflow:auto}
+      .esp-feedback-screen[hidden]{display:none!important}
+      #esp-draw-scene.feedback-active .esp-feedback-screen{display:grid!important;visibility:visible!important;opacity:1!important}
+      .esp-snowfall-layer{position:absolute;inset:0;z-index:36;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .55s ease}
+      .esp-snowfall-layer.is-active{opacity:1}
+      .esp-snowflake{position:absolute;top:-12px;left:0;line-height:1;color:rgba(255,255,255,.78);font-family:Arial,sans-serif;font-size:var(--snow-size);opacity:.7;animation:esp-snowfall var(--snow-duration) linear var(--snow-delay) infinite;animation-play-state:paused;will-change:transform}
+      .esp-snowflake::before{content:"❄";text-shadow:none}
+      .esp-snowfall-layer.is-active .esp-snowflake{animation-play-state:running}
+      @keyframes esp-snowfall{0%{transform:translate3d(0,-5vh,0) rotate(0deg);opacity:0}12%{opacity:.68}100%{transform:translate3d(var(--snow-drift),112vh,0) rotate(300deg);opacity:.18}}
       .esp-feedback-card{width:min(560px,100%);padding:clamp(22px,4vw,42px);border:1px solid rgba(220,190,115,.48);background:linear-gradient(145deg,#172536,#0b1420);box-shadow:0 24px 80px #0009;text-align:center}
       .esp-feedback-kicker{font-size:10px;letter-spacing:3px;color:#e5c77e;font-weight:800}
       .esp-feedback-card h2{margin:14px 0 8px;font:700 clamp(24px,4vw,36px)/1.1 Georgia,serif;letter-spacing:1px}
@@ -111,6 +118,23 @@
     ensureFeedbackStyles();
     document.body.append(scene);
 
+    // Lightweight DOM snow, independent from WebGL; it begins at the ticket-front cue.
+    const snowLayer = document.createElement("div");
+    snowLayer.className = "esp-snowfall-layer";
+    snowLayer.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 64; i++) {
+      const flake = document.createElement("i");
+      flake.className = "esp-snowflake";
+      flake.style.left = (Math.random() * 100) + "%";
+      flake.style.setProperty("--snow-size", (5 + Math.random() * 4) + "px");
+      flake.style.setProperty("--snow-duration", (7 + Math.random() * 6) + "s");
+      flake.style.setProperty("--snow-delay", (-Math.random() * 12) + "s");
+      flake.style.setProperty("--snow-drift", ((Math.random() - .5) * 90) + "px");
+      snowLayer.append(flake);
+    }
+    scene.append(snowLayer);
+    scene.addEventListener("esp:draw-ticket-front", () => snowLayer.classList.add("is-active"), { once: true });
+
     const christmasAudio = $("espChristmasAudio", scene);
     const audioToggle = $("espAudioToggle", scene);
     const audioVolume = $("espAudioVolume", scene);
@@ -164,9 +188,11 @@
     }));
     $("espDrawClose", scene).addEventListener("click", () => {
       christmasAudio.pause();
+      scene.classList.add("feedback-active");
       $("espDrawReveal",scene).style.display="none";
       feedbackScreen.hidden=false;
-      feedbackScreen.querySelector("textarea").focus({preventScroll:true});
+      feedbackScreen.setAttribute("aria-hidden", "false");
+      requestAnimationFrame(() => feedbackScreen.querySelector("textarea").focus({preventScroll:true}));
     });
     feedbackSubmit.addEventListener("click", async () => {
       if(!selectedRating || feedbackSubmit.disabled)return;
@@ -219,15 +245,7 @@
 
     const winnerPaper = $("espWinnerPaper", scene);
     winnerPaper.setAttribute("aria-label", "Selected participant paper");
-    const room = scene.querySelector(".esp-draw-room");
-    for (let i = 0; i < 24; i++) {
-      const spark = document.createElement("i");
-      spark.className = "esp-ambient-spark";
-      spark.style.left = (5 + Math.random() * 90) + "%";
-      spark.style.bottom = (5 + Math.random() * 35) + "%";
-      spark.style.animationDelay = (-Math.random() * 5) + "s";
-      room.append(spark);
-    }
+    // Oversized ambient sparkles removed; only subtle snowfall remains.
 
     // Start with a genuinely closed gift. All important movements below use
     // WAAPI so reduced-motion rules cannot silently erase the interaction.
@@ -389,18 +407,8 @@
               scene.classList.add("stage-name-revealed");
             }, 1250);
           }, 11200);
-          for (let i = 0; i < 90; i++) {
-            const firework = document.createElement("i");
-            firework.className = "esp-firework";
-            firework.style.setProperty("--x", (5 + Math.random() * 90) + "%");
-            firework.style.setProperty("--y", (8 + Math.random() * 65) + "%");
-            firework.style.setProperty("--delay", (Math.random() * .9) + "s");
-            firework.style.setProperty("--duration", (1.05 + Math.random() * .9) + "s");
-            firework.style.setProperty("--dx", ((Math.random() - .5) * 210) + "px");
-            firework.style.setProperty("--dy", ((Math.random() - .5) * 190) + "px");
-            firework.style.setProperty("--spin", ((Math.random() - .5) * 150) + "deg");
-            scene.querySelector(".esp-draw-reveal").append(firework);
-          }
+          // No fireworks or oversized glowing particles.
+
           if (!draw.preview) { try { localStorage.setItem(SEEN_KEY, "1"); } catch (_) {} }
           onReveal(draw);
         }, 1250);
