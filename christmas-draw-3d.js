@@ -81,20 +81,20 @@
       const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
       const roomMat=mat(0x56372e,.92), panelMat=mat(0x704638,.86), trimMat=mat(0x9b6b48,.72);
       const floorMat=mat(0x69432f,.78), darkWood=mat(0x3c2925,.88), rugMat=mat(0x7b2027,.96);
-      const wall=new THREE.Mesh(new THREE.PlaneGeometry(13,8),roomMat);
+      const wall=new THREE.Mesh(new THREE.BoxGeometry(13,8,.34),roomMat);
       wall.position.set(0,2.1,-3.3);scene.add(wall);
       // Tongue-and-groove wall panels and timber framing make this read as a house interior.
       for(let x=-5.7;x<=5.7;x+=.62){
         const strip=new THREE.Mesh(new THREE.BoxGeometry(.035,4.25,.075),panelMat);
-        strip.position.set(x,1.95,-3.18);scene.add(strip);
+        strip.position.set(x,1.95,-3.08);scene.add(strip);
       }
       for(const y of [.05,3.98]){
         const beam=new THREE.Mesh(new THREE.BoxGeometry(12.5,.16,.18),darkWood);
-        beam.position.set(0,y,-3.05);scene.add(beam);
+        beam.position.set(0,y,-2.94);scene.add(beam);
       }
       for(const x of [-5.95,5.95]){
         const post=new THREE.Mesh(new THREE.BoxGeometry(.2,4.1,.2),darkWood);
-        post.position.set(x,1.98,-3.02);scene.add(post);
+        post.position.set(x,1.98,-2.92);scene.add(post);
       }
       // Wooden floorboards with visible seams, plus a foreground rug.
       const floor=new THREE.Mesh(new THREE.PlaneGeometry(13,9),floorMat);
@@ -111,8 +111,34 @@
       rug.position.set(0,-.035,.1);scene.add(rug);
       const rugBorder=new THREE.Mesh(new THREE.BoxGeometry(6.35,.012,2.85),brightGold);
       rugBorder.position.set(0,-.014,.1);scene.add(rugBorder);
-      // Ceiling edge and exposed beams frame the room instead of a floating backdrop.
-      // Open-top camera framing: no ceiling plane or roof beams should enter the shot.
+      // A proper chalet roof closes the room overhead. Its underside has timber
+      // panels, a ridge beam and exposed rafters, all visible from inside the room.
+      const roofWood=mat(0x4b3026,.9), roofBoard=mat(0x79513a,.88), roofTrim=mat(0x2d201d,.92);
+      const roofAngle=.225, roofDepth=8.65;
+      for(const side of [-1,1]){
+        const roofPanel=new THREE.Mesh(new THREE.BoxGeometry(6.75,.2,roofDepth),roofWood);
+        roofPanel.position.set(side*3.12,4.48,-.05);
+        roofPanel.rotation.z=side===-1?roofAngle:-roofAngle;
+        roofPanel.material.side=THREE.DoubleSide;scene.add(roofPanel);
+        for(let z=-3.85;z<=3.86;z+=1.28){
+          const rafter=new THREE.Mesh(new THREE.BoxGeometry(6.72,.24,.2),roofTrim);
+          rafter.position.set(side*3.12,4.48,z);
+          rafter.rotation.z=side===-1?roofAngle:-roofAngle;scene.add(rafter);
+        }
+        for(let i=0;i<9;i++){
+          const x=side*(.42+i*.36),y=5.13-Math.abs(x)*.225;
+          const board=new THREE.Mesh(new THREE.BoxGeometry(.035,.025,8.35),roofBoard);
+          board.position.set(x,y,-.04);scene.add(board);
+        }
+      }
+      const ridge=new THREE.Mesh(new THREE.BoxGeometry(.34,.38,8.85),roofTrim);
+      ridge.position.set(0,5.16,-.05);scene.add(ridge);
+      const backGableShape=new THREE.Shape();
+      backGableShape.moveTo(-6.35,3.72);backGableShape.lineTo(0,5.2);backGableShape.lineTo(6.35,3.72);backGableShape.closePath();
+      const backGable=new THREE.Mesh(new THREE.ShapeGeometry(backGableShape),roofWood);
+      backGable.position.set(0,0,-3.0);backGable.material.side=THREE.DoubleSide;scene.add(backGable);
+      const gableTrim=new THREE.Mesh(new THREE.BoxGeometry(12.9,.16,.2),roofTrim);
+      gableTrim.position.set(0,3.78,-2.95);scene.add(gableTrim);
       // Large frosted winter window with crossbars, deep frame and snowy exterior.
       const windowGroup=new THREE.Group();windowGroup.position.set(-2.25,2.55,-3.02);scene.add(windowGroup);
       const windowFrame=mat(0x3b2724,.7), snowGlass=new THREE.MeshBasicMaterial({color:0x9db9ca,transparent:true,opacity:.7});
@@ -208,6 +234,20 @@
         bulb.position.set(Math.cos(a)*radius,y,Math.sin(a)*radius*.62);
         treeGarland.add(bulb);revealBulbs.push(bulb);
       }
+      const baubles=[];
+      const baubleMats=[0xb7192c,0xd9ad4e,0x174c3b,0xe8e0cb].map(color=>new THREE.MeshPhysicalMaterial({color,metalness:.58,roughness:.2,clearcoat:1}));
+      for(let i=0;i<18;i++){
+        const a=i*2.399,y=.48+(i%6)*.37,radius=.88-y*.2;
+        const ornament=new THREE.Group();
+        ornament.position.set(Math.cos(a)*radius,y,Math.sin(a)*radius*.62);
+        const ball=new THREE.Mesh(new THREE.SphereGeometry(.105,18,14),baubleMats[i%baubleMats.length]);
+        ornament.add(ball);
+        const cap=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.055,10),brightGold);
+        cap.position.y=.105;ornament.add(cap);
+        const hook=new THREE.Mesh(new THREE.TorusGeometry(.045,.009,7,16,Math.PI),brightGold);
+        hook.position.y=.15;ornament.add(hook);
+        tree.add(ornament);baubles.push({ornament,phase:i*.83,baseY:y});
+      }
       const treeLight=new THREE.PointLight(0xffc879,14,6);treeLight.position.set(-4.55,1.6,-1.45);scene.add(treeLight);
       // Sofa belongs against the LEFT wall, opposite the fireplace. Its open/front side faces +X toward the coffee table and TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
@@ -243,10 +283,18 @@
       // A framed winter landscape and a small wreath finish the back wall.
       const picture=new THREE.Group();picture.position.set(.45,2.72,-3.02);scene.add(picture);
       const frame=new THREE.Mesh(new THREE.BoxGeometry(1.05,.78,.12),darkWood);picture.add(frame);
-      const pictureArt=new THREE.Mesh(new THREE.PlaneGeometry(.91,.64),new THREE.MeshBasicMaterial({color:0x6d9bb0}));
+      const artCanvas=document.createElement("canvas");artCanvas.width=512;artCanvas.height=360;
+      const art=artCanvas.getContext("2d");
+      const sky=art.createLinearGradient(0,0,0,360);sky.addColorStop(0,"#263f58");sky.addColorStop(.58,"#8daeb9");sky.addColorStop(1,"#e7e5d8");
+      art.fillStyle=sky;art.fillRect(0,0,512,360);
+      art.fillStyle="#304c50";art.beginPath();art.moveTo(0,235);art.lineTo(105,92);art.lineTo(205,235);art.lineTo(310,75);art.lineTo(512,245);art.lineTo(512,360);art.lineTo(0,360);art.fill();
+      art.fillStyle="#e9eee9";art.beginPath();art.moveTo(45,180);art.lineTo(105,92);art.lineTo(164,180);art.lineTo(125,162);art.lineTo(105,177);art.lineTo(84,157);art.closePath();art.fill();
+      art.beginPath();art.moveTo(242,164);art.lineTo(310,75);art.lineTo(386,184);art.lineTo(335,160);art.lineTo(310,177);art.lineTo(282,151);art.closePath();art.fill();
+      art.fillStyle="#f1eee3";art.fillRect(0,255,512,105);
+      for(let i=0;i<11;i++){const x=i*53+12,h=48+(i%4)*19;art.fillStyle=i%2?"#183e38":"#245044";art.beginPath();art.moveTo(x,270-h);art.lineTo(x-23,270);art.lineTo(x+23,270);art.fill();art.fillStyle="#f0f1e9";art.beginPath();art.moveTo(x,270-h);art.lineTo(x-11,270-h*.42);art.lineTo(x+11,270-h*.42);art.fill();}
+      const artTexture=new THREE.CanvasTexture(artCanvas);artTexture.colorSpace=THREE.SRGBColorSpace;
+      const pictureArt=new THREE.Mesh(new THREE.PlaneGeometry(.91,.64),new THREE.MeshBasicMaterial({map:artTexture}));
       pictureArt.position.z=.067;picture.add(pictureArt);
-      const pictureSnow=new THREE.Mesh(new THREE.PlaneGeometry(.91,.2),new THREE.MeshBasicMaterial({color:0xe7eff0}));
-      pictureSnow.position.set(0,-.2,.073);picture.add(pictureSnow);
       // Keep the original NJR GOAT title in its existing top-of-room position.
       // No extra plaque or BUY PREM placeholder is added to the 3D wall.
 
@@ -507,6 +555,13 @@
         revealBulbs.forEach((bulb,i)=>{
           bulb.material.emissiveIntensity=celebrating?1.8+Math.max(0,Math.sin(now*.012+i*.83))*2.8:.22+Math.max(0,Math.sin(now*.003+i*.7))*.18;
           bulb.scale.setScalar(celebrating?1.18+Math.max(0,Math.sin(now*.014+i))*0.48:1);
+        });
+        // Baubles gently sway and catch the firelight even before the winner is revealed.
+        baubles.forEach(({ornament,phase,baseY})=>{
+          ornament.rotation.z=Math.sin(now*.00115+phase)*.11;
+          ornament.rotation.x=Math.cos(now*.0009+phase)*.075;
+          ornament.position.y=baseY+Math.sin(now*.00135+phase)*.025;
+          ornament.scale.setScalar(1+Math.sin(now*.002+phase)*.035);
         });
         if(celebrating){
           confettiPieces.forEach(({mesh,speed,drift,spin,phase})=>{
