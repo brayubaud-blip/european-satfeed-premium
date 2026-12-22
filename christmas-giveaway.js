@@ -6,6 +6,10 @@
   const DRAW_AT = new Date("2026-12-24T23:00:00Z");
   const $ = (id) => document.getElementById(id);
   let count = 0, busy = false, winnerShown = false;
+  const FALLBACK_ENTRIES = [
+    "azek","Devilzz","blanco","Mystic","aepcunha","zezzofa","Frenkie","Garna","Catire","ryn",
+    "passawith","mati","Tommy","Kmcompshd","Ariyan","Ae.Vortex","Wzr","Sakur","Vinzi","mist"
+  ].map(name => ({name}));
   const tr = (key, fallback) => window.ESP_T ? window.ESP_T(key) : fallback;
   async function get(path) {
     const response = await fetch(API + path, {
@@ -179,6 +183,7 @@
       if (draws && draws[0]) renderWinner(draws[0]);
     } catch (error) {
       console.error("[Christmas giveaway]", error);
+      renderEntries(FALLBACK_ENTRIES);
     } finally {
       busy = false;
     }
