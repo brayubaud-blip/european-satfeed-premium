@@ -47,8 +47,8 @@
       const scene = new THREE.Scene();
       // Frame the complete living room (not only the jar and gift in the foreground).
       const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
-      camera.position.set(0, 4.15, 12.5);
-      camera.lookAt(0, 1.95, -.65);
+      camera.position.set(0, 2.75, 13.2);
+      camera.lookAt(0, 2.15, -.7);
 
       const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true, powerPreference:"high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
@@ -446,7 +446,7 @@
         ticketCtx.textAlign="center";ticketCtx.fillStyle="#54300d";
         ticketCtx.font="bold 42px Georgia";ticketCtx.fillText("EUROPEAN SATFEED PREMIUM",512,118);
         ticketCtx.font="bold 34px Georgia";ticketCtx.fillText("CHRISTMAS WINNER",512,190);
-        ticketCtx.font="bold 88px Georgia";ticketCtx.fillText(String(winner||"WINNER").slice(0,22),512,315);
+        ticketCtx.font="bold 76px Georgia";ticketCtx.fillText("GOLDEN TICKET",512,300);
         ticketCtx.font="28px Georgia";ticketCtx.fillText("ONE DRAW · ONE WINNER · 2026",512,390);
         ticketTexture.needsUpdate=true;
       };
@@ -465,19 +465,6 @@
         piece.visible=false;confettiGroup.add(piece);
         confettiPieces.push({mesh:piece,speed:.018+Math.random()*.025,drift:(Math.random()-.5)*.012,spin:(Math.random()-.5)*.08,phase:Math.random()*Math.PI*2});
       }
-      const announceWinner=()=>{
-        try{
-          if("speechSynthesis" in window){
-            window.speechSynthesis.cancel();
-            const line=new SpeechSynthesisUtterance("Congratulations!");
-            line.lang="en-US";line.rate=.88;line.pitch=1.04;line.volume=1;
-            const voices=window.speechSynthesis.getVoices();
-            const voice=voices.find(v=>/^en-US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
-            if(voice)line.voice=voice;
-            window.speechSynthesis.speak(line);
-          }
-        }catch(error){console.warn("[Satfeed 3D draw] Winner voice unavailable.",error);}
-      };
       const duration=17000;
       const ease=t=>t*t*(3-2*t);
       const resize=()=>{
@@ -509,8 +496,8 @@
             piece.mesh.position.set((Math.random()-.5)*11,2+Math.random()*7,-.5-Math.random()*3);
             piece.mesh.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
           });
-          announceWinner();
-        },1750);
+
+        },6100);
         paper.visible=true;
         const start=performance.now();
         const from=paper.geometry.attributes.position.array.slice();
@@ -518,13 +505,13 @@
         let switched=false;
         const unfold=now=>{
           if(!sceneRoot.isConnected)return;
-          const p=Math.min(1,(now-start)/1650),q=ease(p);
+          const p=Math.min(1,(now-start)/1900),q=ease(p);
           const attr=paper.geometry.attributes.position;
           for(let i=0;i<attr.array.length;i++)attr.array[i]=from[i]+(to[i]-from[i])*q;
           attr.needsUpdate=true;paper.geometry.computeVertexNormals();
           paper.position.set(1.48-q*1.48,1.15+q*.22,.85+q*2.35);
-          paper.scale.setScalar(.9+q*.48);
-          paper.rotation.set(q*2.1,(1-q)*3.1,(1-q)*4.4);
+          paper.scale.setScalar(.9+q*.62);
+          paper.rotation.set((1-q)*.18,(1-q)*.12,(1-q)*.08);
           if(!switched&&p>.48){paper.material=ticketMat;switched=true;}
           if(p<1)requestAnimationFrame(unfold);
         };
