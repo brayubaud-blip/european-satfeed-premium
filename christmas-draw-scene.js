@@ -307,7 +307,7 @@
               $("espRevealName", scene).textContent = draw.winner_name;
               scene.classList.add("stage-name-revealed");
             }, 1250);
-          }, 8200);
+          }, 11200);
           for (let i = 0; i < 90; i++) {
             const firework = document.createElement("i");
             firework.className = "esp-firework";
