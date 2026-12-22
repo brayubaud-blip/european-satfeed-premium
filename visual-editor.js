@@ -69,6 +69,7 @@
   let settings = { texts: {}, styles: {}, links: {} };
   let currentTab = "catalogue";
   let editingItemId = null;
+  let sessionStartUndoDepth = 0;
 
   const css = document.createElement("style");
   css.textContent = `
@@ -267,6 +268,53 @@
       #esp-login .esp-window {padding:20px;max-height:calc(100dvh - 24px);overflow:auto}
       #esp-login input {min-height:46px;font-size:16px}
       #esp-login .esp-btn {width:100%;min-height:46px;margin-top:7px}
+    }
+  `;
+  css.textContent += `
+    /* Owner mode: compact, calm blue workspace instead of repeated yellow panels. */
+    #esp-login .esp-window,#esp-admin,#esp-menu {border-color:#5b86aa}
+    #esp-login .esp-window {background:#10243a}
+    #esp-login h2,#esp-admin .esp-admin-head h2,#esp-admin .esp-admin-tabs button.active,
+    #esp-menu h3 {color:#c8e5fb}
+    #esp-admin {background:#081726;color:#e8f2fa}
+    #esp-admin .esp-panel,#esp-menu {background:#10243a;border-color:#294b68}
+    #esp-admin .esp-admin-tabs button,#esp-admin .esp-btn,#esp-menu .esp-btn {
+      background:#18334d;color:#e8f2fa;border-color:#456b8a;border-radius:8px;
+    }
+    #esp-admin .esp-btn.primary,#esp-menu .esp-btn.primary,
+    #esp-admin .esp-admin-tabs button.active {
+      background:#b9daf3;color:#092039;border-color:#b9daf3;
+    }
+    #esp-admin .esp-btn.danger {color:#ffb6bd;border-color:#a95d68}
+    #esp-admin input,#esp-admin textarea,#esp-admin select,
+    #esp-menu input,#esp-menu textarea,#esp-menu select {
+      background:#091b2c;border-color:#355875;border-radius:7px;
+    }
+    #esp-edit-controls {
+      top:12px!important;left:50%!important;right:auto!important;bottom:auto!important;
+      transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px);
+      padding:8px;background:rgba(8,23,38,.96);border:1px solid #456b8a;
+      border-radius:12px;box-shadow:0 12px 35px #0008;backdrop-filter:blur(14px);
+      gap:6px!important;z-index:1000020!important;
+    }
+    #esp-edit-controls button {
+      background:#18334d!important;color:#e8f2fa!important;border:1px solid #456b8a!important;
+      border-radius:8px!important;box-shadow:none!important;padding:10px 12px!important;
+      font-size:10px!important;
+    }
+    #esp-edit-controls button:hover {background:#294f70!important;color:#fff!important}
+    #esp-edit-controls #esp-finish-edit-control {
+      background:#b9daf3!important;color:#092039!important;border-color:#b9daf3!important;
+    }
+    #esp-edit-controls #esp-exit-owner-control {border-color:#a95d68!important;color:#ffbdc3!important}
+    body.esp-editing .premium-aside,body.esp-editing [data-esp-editable="true"],
+    body.esp-editing .archive-card {outline-color:rgba(137,190,228,.72)!important}
+    .esp-context-action {background:#102b43f2!important;color:#d9edfc!important;border-color:#6f9fc5!important}
+    .esp-context-action:hover {background:#b9daf3!important;color:#092039!important}
+    @media(max-width:650px) {
+      #esp-edit-controls {left:8px!important;right:8px!important;top:8px!important;transform:none;
+        width:auto;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));}
+      #esp-edit-controls button {min-width:0;padding:10px 5px!important;font-size:9px!important}
     }
   `;
   document.head.append(css);
@@ -473,8 +521,20 @@
   const resetEditControl = document.createElement("button");
   resetEditControl.id = "esp-reset-edit-control";
   resetEditControl.type = "button";
-  resetEditControl.textContent = "RÉINITIALISER";
-  editControls.append(undoControl, backgroundControl, saveEditControl, resetEditControl, finishEditControl);
+  resetEditControl.textContent = "ANNULER LA SESSION";
+  const addCoverControl = document.createElement("button");
+  addCoverControl.id = "esp-add-cover-control";
+  addCoverControl.type = "button";
+  addCoverControl.textContent = "+ COVER";
+  const addVideoControl = document.createElement("button");
+  addVideoControl.id = "esp-add-video-control";
+  addVideoControl.type = "button";
+  addVideoControl.textContent = "+ VIDÉO";
+  const exitOwnerControl = document.createElement("button");
+  exitOwnerControl.id = "esp-exit-owner-control";
+  exitOwnerControl.type = "button";
+  exitOwnerControl.textContent = "QUITTER OWNER";
+  editControls.append(addCoverControl, addVideoControl, undoControl, saveEditControl, resetEditControl, finishEditControl, exitOwnerControl);
   document.body.append(editControls);
 
   const archiveSection = $("#archive");
@@ -2840,6 +2900,7 @@
   async function startDirectEditing() {
     await loadCatalogueAdmin();
     await loadSettings();
+    sessionStartUndoDepth = Array.isArray(settings.undoStack) ? settings.undoStack.length : 0;
     editing = true;
     document.body.classList.add("esp-editing");
     prepareEditableElements();
@@ -2940,7 +3001,7 @@
       updateContextualActions();
       closeMenu();
 
-      message("Modifications enregistrées. Le site public sera mis à jour après rechargement.");
+      message("Modifications enregistrées. Tu peux quitter le mode OWNER.");
     } catch (error) {
       message("La sauvegarde a échoué : " + error.message + ". Le mode édition reste ouvert.");
     } finally {
@@ -2950,6 +3011,46 @@
       }
     }
   }
+
+  addCoverControl.addEventListener("click", async () => {
+    try {
+      if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
+      await loadCatalogueAdmin();
+      await loadSettings();
+      openCoverEditor(null);
+    } catch (error) { message("Ajout de cover impossible : " + error.message); }
+  });
+  addVideoControl.addEventListener("click", async () => {
+    try {
+      if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
+      await loadCatalogueAdmin();
+      await loadSettings();
+      openCoverEditor(null, { forceCategory: "edits", videoOnly: true });
+    } catch (error) { message("Ajout de vidéo impossible : " + error.message); }
+  });
+  exitOwnerControl.addEventListener("click", async () => {
+    const accepted = window.confirm("Quitter le mode OWNER et fermer ta session sur cet appareil ?");
+    if (!accepted) return;
+    await db.auth.signOut();
+    owner = false; editing = false;
+    document.body.classList.remove("esp-editing");
+    editControls.style.display = "none";
+    toolbar.style.display = "none";
+    closeMenu();
+    message("Session OWNER fermée.");
+  });
+  resetEditControl.addEventListener("click", async () => {
+    if (!owner || !editing) return;
+    const accepted = window.confirm("Annuler toutes les modifications faites depuis l'ouverture de cette session OWNER ? Les changements précédents resteront conservés.");
+    if (!accepted) return;
+    let guard = 0;
+    while ((settings.undoStack?.length || 0) > sessionStartUndoDepth && guard++ < 60) {
+      const before = settings.undoStack.length;
+      await undoLastChange();
+      if ((settings.undoStack?.length || 0) >= before) break;
+    }
+    message("Retour à l'état du début de cette session terminé.");
+  });
 
   saveEditControl.addEventListener("click", async () => {
     saveEditControl.disabled = true;
