@@ -296,6 +296,17 @@ function fillVisualForm() {
 }
 
 async function saveVisual() {
+  const logoFile = $("logoFile")?.files?.[0];
+  let uploadedLogo = $("logoUrl").value.trim();
+  if (logoFile) {
+    try {
+      message("visualStatus", "Envoi du logo…");
+      uploadedLogo = await uploadCover(logoFile);
+    } catch (error) {
+      message("visualStatus", error.message || "Impossible d’envoyer le logo.", "error");
+      return;
+    }
+  }
   const visual = {
     siteName: $("siteName").value.trim(),
     logoText: $("logoText").value.trim(),
@@ -648,8 +659,8 @@ function editCatalogueItem(id) {
 async function uploadCover(file) {
   if (!file) return null;
 
-  if (!file.type.startsWith("image/")) {
-    throw new Error("Le fichier sélectionné doit être une image.");
+  if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+    throw new Error("Choisis une image ou une vidéo MP4 / WebM.");
   }
 
   const extension = (file.name.split(".").pop() || "jpg")
