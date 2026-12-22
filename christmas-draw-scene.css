@@ -105,7 +105,7 @@
  #esp-draw-scene .esp-draw-controls{bottom:4%}
  #esp-draw-scene .esp-scene-footer{bottom:1%;font-size:6px;letter-spacing:1.5px}
 }
-@media(prefers-reduced-motion:reduce){#esp-draw-scene *,#esp-draw-scene *:before,#esp-draw-scene *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* La scène de tirage conserve ses animations cinématiques, même si Windows réduit les animations globales. */
 
 #esp-draw-scene.stage-spin .esp-name-slip{animation-duration:.58s;animation-timing-function:ease-in-out}
 #esp-draw-scene.stage-spin .esp-jar{animation:esp-jar-tumble 1.15s ease-in-out infinite alternate}
@@ -121,3 +121,8 @@
 
 /* Private preview marker: only rendered by the owner-triggered fake draw. */
 #esp-draw-scene.is-preview::before{content:"PRIVATE PREVIEW · FAKE WINNER";position:fixed;z-index:1000005;top:14px;left:50%;transform:translateX(-50%);padding:9px 16px;border:1px solid #eaff00;border-radius:999px;background:#071321ed;color:#eaff00;font:900 10px/1.2 Arial,sans-serif;letter-spacing:.14em;box-shadow:0 6px 24px #0008;pointer-events:none}
+
+#esp-draw-scene.stage-spin .esp-gift{animation:esp-gift-anticipation 1.4s ease-in-out infinite alternate}
+#esp-draw-scene.stage-paper .esp-gift{animation:esp-gift-paper-arrive .8s ease-out both}
+@keyframes esp-gift-anticipation{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-7px) rotate(1deg)}}
+@keyframes esp-gift-paper-arrive{0%{transform:translateY(-5px) scale(1)}55%{transform:translateY(-15px) scale(1.05)}100%{transform:translateY(0) scale(1)}}
