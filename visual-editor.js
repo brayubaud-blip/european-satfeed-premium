@@ -1008,7 +1008,7 @@
     if (!owner) throw new Error("Accès propriétaire requis.");
     settings.undoStack ||= [];
     settings.undoStack.push({ label, snapshot: cloneEditorState(), meta });
-    settings.undoStack = settings.undoStack.slice(-25);
+    settings.undoStack = settings.undoStack.slice(-100);
     await saveSettings(true);
   }
 
