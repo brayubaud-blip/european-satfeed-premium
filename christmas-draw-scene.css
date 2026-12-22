@@ -2,7 +2,7 @@
 #esp-draw-scene{position:fixed;inset:0;z-index:2000000;display:grid;place-items:center;padding:clamp(8px,2vw,24px);opacity:0;visibility:hidden;transition:opacity .8s ease,visibility .8s ease;color:#fff;font-family:"DM Sans",Arial,sans-serif}
 #esp-draw-scene.is-visible{opacity:1;visibility:visible}
 #esp-draw-scene *{box-sizing:border-box}
-#esp-draw-scene .esp-draw-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(7,22,17,.72),rgba(1,5,5,.9));backdrop-filter:blur(9px) brightness(.42)}
+#esp-draw-scene .esp-draw-backdrop{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(7,22,17,.48),rgba(1,5,5,.76));backdrop-filter:none!important;filter:none!important}
 #esp-draw-scene .esp-draw-room{position:relative;isolation:isolate;width:min(1440px,100%);height:min(900px,94dvh);min-height:570px;overflow:hidden;border:1px solid rgba(238,202,125,.52);border-radius:20px;background:linear-gradient(180deg,#172b27 0%,#26372d 62%,#171d19 63%,#090f0d 100%);box-shadow:0 30px 110px #000d,0 0 70px #d5a84a26;transform:translateY(22px) scale(.97);transition:transform 1s cubic-bezier(.16,1,.3,1)}
 #esp-draw-scene.is-visible .esp-draw-room{transform:translateY(0) scale(1)}
 #esp-draw-scene .esp-room-wall{position:absolute;inset:0 0 36%;background:radial-gradient(ellipse at 50% 15%,#395247 0,#233b32 43%,#15251f 100%)}
@@ -88,7 +88,7 @@
 @keyframes esp-gift-shake-three{0%,100%{transform:rotate(0) scale(1)}15%{transform:translate(-20px,-12px) rotate(-16deg) scale(1.07)}32%{transform:translate(20px,-8px) rotate(15deg)}50%{transform:translate(-16px,-15px) rotate(-12deg)}68%{transform:translate(14px,-5px) rotate(10deg)}85%{transform:translate(-8px,-8px) rotate(-6deg)}}
 @keyframes esp-gift-lid-open{0%{transform:translateY(0) rotateX(0)}45%{transform:translateY(-48px) rotateX(95deg)}100%{transform:translateY(-72px) rotateX(125deg) translateX(16px)}}
 @keyframes esp-gift-pop{0%,100%{transform:scale(1)}40%{transform:scale(1.18)}70%{transform:scale(.94)}}
-@keyframes esp-name-reveal{0%{opacity:0;transform:scale(.35) translateY(35px);filter:blur(14px)}70%{opacity:1;transform:scale(1.08);filter:blur(0)}100%{transform:scale(1)}}
+@keyframes esp-name-reveal{0%{opacity:0;transform:scale(.72) translateY(24px);filter:none}70%{opacity:1;transform:scale(1.04);filter:none}100%{transform:scale(1);filter:none}}
 @keyframes esp-firework{0%{transform:translate(0,0) rotate(0) scale(.05);opacity:0}12%{opacity:1}55%{opacity:1;transform:translate(calc(var(--dx,25px)*.55),calc(var(--dy,-80px)*.55)) rotate(var(--spin,60deg)) scale(1.25)}100%{transform:translate(var(--dx,25px),var(--dy,-80px)) rotate(calc(var(--spin,60deg)*1.5)) scale(0);opacity:0}}
 @keyframes esp-spark-rise{0%{transform:translateY(40px);opacity:0}30%{opacity:1}100%{transform:translateY(-260px);opacity:0}}
 @media(max-width:700px){
@@ -231,7 +231,10 @@
 
 /* Christmas draw refinements: keep the interior in frame and the reveal unobstructed. */
 #esp-draw-scene .esp-draw-backdrop{backdrop-filter:none!important;background:radial-gradient(ellipse at 50% 45%,rgba(7,22,17,.42),rgba(1,5,5,.68))!important}
-#esp-draw-scene .esp-draw-reveal{background:transparent!important;backdrop-filter:none!important;pointer-events:none;justify-content:flex-start;padding:clamp(24px,5vh,58px) 18px 18px}
+#esp-draw-scene .esp-draw-reveal{background:transparent!important;backdrop-filter:none!important;filter:none!important;pointer-events:none;justify-content:flex-start;padding:clamp(24px,5vh,58px) 18px 18px}
+#esp-draw-scene .esp-reveal-name{filter:none!important;text-shadow:0 3px 14px #000,0 0 24px #ffd36b}
+#esp-draw-scene .esp-audio-control button:disabled{opacity:.35;cursor:not-allowed}
+#esp-draw-scene .esp-audio-control button.is-muted{opacity:.6}
 #esp-draw-scene .esp-reveal-kicker{font-size:clamp(10px,1vw,14px);letter-spacing:3px}
 #esp-draw-scene .esp-reveal-title{font-size:clamp(28px,5vw,62px);margin-top:8px}
 #esp-draw-scene .esp-reveal-name{font-size:clamp(36px,6.5vw,82px);margin:10px 0 8px;filter:none!important;text-shadow:0 3px 14px #000,0 0 24px #ffd36b}
