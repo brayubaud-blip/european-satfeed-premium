@@ -59,6 +59,11 @@
     scene.classList.toggle("is-preview", !!draw.preview);
     scene.innerHTML = `
       <div class="esp-draw-backdrop"></div>
+      <div class="esp-audio-control" aria-label="Christmas music controls">
+        <audio id="espChristmasAudio" src="christmas-music.mp3" preload="none" loop></audio>
+        <button type="button" id="espAudioToggle" aria-label="Play or pause Christmas music" title="Christmas music">♫</button>
+        <label class="esp-audio-volume" for="espAudioVolume"><span>VOL</span><input id="espAudioVolume" type="range" min="0" max="0.5" step="0.01" value="0.16" aria-label="Music volume"></label>
+      </div>
       <div class="esp-draw-room">
         <div class="esp-room-wall"></div><div class="esp-room-floor"></div>
         <div class="esp-room-window"><div class="esp-window-snow"></div></div>
@@ -76,6 +81,20 @@
       </div>`;
     document.body.append(scene);
 
+    const christmasAudio = $("espChristmasAudio", scene);
+    const audioToggle = $("espAudioToggle", scene);
+    const audioVolume = $("espAudioVolume", scene);
+    christmasAudio.volume = Number(audioVolume.value);
+    audioToggle.addEventListener("click", async () => {
+      if (christmasAudio.paused) {
+        try { await christmasAudio.play(); audioToggle.classList.add("is-playing"); }
+        catch (error) { console.warn("[Christmas music] Add christmas-music.mp3 to the site root.", error); }
+      } else {
+        christmasAudio.pause(); audioToggle.classList.remove("is-playing");
+      }
+    });
+    audioVolume.addEventListener("input", () => { christmasAudio.volume = Number(audioVolume.value); });
+    $("espDrawClose", scene).addEventListener("click", () => { christmasAudio.pause(); });
     const jar = $("espDrawJar", scene);
     const gift = $("espDrawGift", scene);
     const jarLid = scene.querySelector(".esp-jar-lid");
@@ -258,13 +277,13 @@
             if (!scene.isConnected) return;
             scene.classList.add("stage-revealed");
             sound("reveal");
-            // Reveal the winner's name only after the title has had its moment.
+            // The ticket stays fully readable before the winner title appears.
             window.setTimeout(() => {
               if (!scene.isConnected) return;
               $("espRevealName", scene).textContent = draw.winner_name;
               scene.classList.add("stage-name-revealed");
-            }, 850);
-          }, 1950);
+            }, 1250);
+          }, 5200);
           for (let i = 0; i < 90; i++) {
             const firework = document.createElement("i");
             firework.className = "esp-firework";
