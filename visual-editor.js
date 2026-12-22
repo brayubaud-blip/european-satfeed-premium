@@ -820,7 +820,8 @@
 
     owner = data?.user?.id === OWNER_UID;
     if (owner) owner = await verifyThisDevice();
-    document.documentElement.toggleAttribute("data-esp-owner", owner);
+    if (owner) document.documentElement.setAttribute("data-esp-owner", "true");
+    else document.documentElement.removeAttribute("data-esp-owner");
     if (!owner) {
       admin.classList.remove("open");
       toolbar.style.display = "none";
