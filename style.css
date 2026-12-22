@@ -3221,6 +3221,11 @@ details p{
     linear-gradient(180deg,rgba(5,8,14,.02) 35%,rgba(5,8,14,.72) 100%),
     linear-gradient(90deg,rgba(234,255,0,.04),transparent 35%,transparent 65%,rgba(30,90,255,.05));
 }
+.cover.video-cover:before,
+.cover.video-cover:after{
+  display:none!important;
+  content:none!important;
+}
 .card-tag{
   z-index:3;
   box-shadow:0 8px 22px rgba(0,0,0,.22);
