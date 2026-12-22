@@ -177,8 +177,8 @@
       sound("shake");
     }, 14500);
 
-    // Make SHAKE IT clickable as soon as the scene is created; the 17-second staging delay made it look dead.
-    scene.classList.add("stage-ready");
+    // Reveal the control only when the gift has finished its entrance and is fully closed.
+    scene.classList.remove("stage-ready");
 
     const button = $("espShakeButton", scene);
     const hint = $("espShakeHint", scene);
@@ -190,8 +190,14 @@
       [{ transform: "translate(0) rotate(0) scale(1)" },{ transform: "translate(-21px,-13px) rotate(-16deg) scale(1.07)" },{ transform: "translate(20px,-8px) rotate(15deg)" },{ transform: "translate(-16px,-12px) rotate(-12deg)" },{ transform: "translate(13px,-4px) rotate(9deg)" },{ transform: "translate(0) rotate(0) scale(1)" }]
     ];
     // Capture the interaction at the scene level so decorative layers or other page handlers cannot swallow it.
-    button.disabled = false;
-    button.removeAttribute("disabled");
+    button.disabled = true;
+    button.setAttribute("disabled", "disabled");
+    window.setTimeout(() => {
+      if (!scene.isConnected || revealed) return;
+      button.disabled = false;
+      button.removeAttribute("disabled");
+      scene.classList.add("stage-ready");
+    }, 14500);
     // Capture at document level and hit-test the visible button, even if a decorative layer sits above it.
     document.addEventListener("click", event => {
       const rect = button.getBoundingClientRect();
