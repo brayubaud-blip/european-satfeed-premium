@@ -30,6 +30,9 @@
     const visibleTotal = $("giveawayVisibleTotal");
     const list = $("giveawayParticipantList");
     const threshold = $("espChristmasThreshold");
+    const totalLabel = $("espChristmasTotalLabel");
+    const lockLabel = $("espChristmasLockLabel");
+    const description = $("christmasDescription");
     const countdown = $("espChristmasCountdown");
     const status = $("giveawayStatus");
 
@@ -58,17 +61,14 @@
     }
 
     const unlocked = count >= 15;
-    if (threshold) {
-      threshold.hidden = unlocked;
-      const strong = threshold.querySelector("strong");
-      const small = threshold.querySelector("small");
-      if (strong) strong.textContent = count + " PARTICIPANTS";
-      if (small) small.textContent = Math.max(0, 15 - count) + " " + tr("participantsNeeded", "more participant(s) needed to unlock the countdown");
-    }
+    if (threshold) threshold.hidden = false;
+    if (totalLabel) totalLabel.textContent = count + " PARTICIPANT" + (count === 1 ? "" : "S") + " REGISTERED";
+    if (lockLabel) lockLabel.textContent = unlocked
+      ? "DRAW LOCKED · 25 DECEMBER · 00:00 PARIS TIME"
+      : Math.max(0, 15 - count) + " MORE NEEDED TO UNLOCK THE DRAW";
+    if (description) description.textContent = "One lucky editor will win free European Satfeed Premium. The draw is scheduled for 25 December at 00:00 (Paris time). " + count + " participants are currently registered.";
     if (countdown) countdown.hidden = !unlocked || winnerShown;
-    if (status && !winnerShown) status.textContent = unlocked
-      ? (Date.now() >= DRAW_AT.getTime() ? "DRAW MOMENT REACHED" : tr("countdownUnlocked", "COUNTDOWN UNLOCKED"))
-      : tr("waitingForParticipants", "WAITING FOR 15");
+    if (status && !winnerShown) status.textContent = count + " PARTICIPANT" + (count === 1 ? "" : "S") + " · " + (unlocked ? "DRAW LOCKED FOR 25 DEC · 00:00" : "15 NEEDED TO UNLOCK");
     updateCountdown();
   }
 
