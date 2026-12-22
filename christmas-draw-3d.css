@@ -1,0 +1,10 @@
+/* Real WebGL stage for the Christmas draw. Falls back to the existing CSS scene if WebGL/CDN is unavailable. */
+#esp-draw-scene .esp-draw-stage.esp-webgl-ready{display:block;position:absolute;isolation:isolate}
+#esp-draw-scene .esp-draw-stage.esp-webgl-ready>.esp-jar-wrap,
+#esp-draw-scene .esp-draw-stage.esp-webgl-ready>.esp-winner-paper,
+#esp-draw-scene .esp-draw-stage.esp-webgl-ready>.esp-gift-wrap{visibility:hidden;pointer-events:none}
+#esp-draw-scene .esp-webgl-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:9;pointer-events:none}
+#esp-draw-scene .esp-draw-stage.esp-webgl-ready{filter:drop-shadow(0 22px 24px rgba(0,0,0,.24))}
+@media(max-width:700px){
+ #esp-draw-scene .esp-draw-stage.esp-webgl-ready{height:48%;bottom:13%}
+}
