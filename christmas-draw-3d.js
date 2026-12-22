@@ -436,13 +436,18 @@
         const winner=e.detail?.winnerName||"WINNER";
         drawTicket(winner);
         opening=true;closedAt=performance.now();
-        celebrationStart=closedAt;
-        confettiPieces.forEach((piece,i)=>{
-          piece.mesh.visible=true;
-          piece.mesh.position.set((Math.random()-.5)*11,2+Math.random()*7,-.5-Math.random()*3);
-          piece.mesh.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
-        });
-        announceWinner();
+        celebrationStart=0;
+        // Let the ticket finish unfolding before the room erupts into the celebration.
+        window.setTimeout(()=>{
+          if(!sceneRoot.isConnected)return;
+          celebrationStart=performance.now();
+          confettiPieces.forEach(piece=>{
+            piece.mesh.visible=true;
+            piece.mesh.position.set((Math.random()-.5)*11,2+Math.random()*7,-.5-Math.random()*3);
+            piece.mesh.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
+          });
+          announceWinner();
+        },1750);
         paper.visible=true;
         const start=performance.now();
         const from=paper.geometry.attributes.position.array.slice();
