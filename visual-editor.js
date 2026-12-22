@@ -41,7 +41,7 @@
       loader.async = true;
       loader.onload = () => {
         const retry = document.createElement("script");
-        retry.src = "visual-editor.js?v=20261222-16";
+        retry.src = "visual-editor.js?v=20261222-18";
         document.body.append(retry);
       };
       loader.onerror = () => loadSupabase(index + 1);
@@ -621,6 +621,7 @@
     const addCover = $("#esp-page-add-cover");
     const addVideo = $("#esp-page-add-video");
     const giveawayButton = $("#esp-giveaway-admin-draw");
+    const giveawayPreview = $("#esp-giveaway-preview");
     const isActive = !!owner && !!editing && !admin.classList.contains("open");
 
     if (addCover) addCover.classList.toggle("is-visible", isActive);
@@ -629,6 +630,7 @@
       addVideo.classList.toggle("is-visible", isActive && isEdits);
     }
     if (giveawayButton) giveawayButton.classList.toggle("is-visible", isActive);
+    if (giveawayPreview) giveawayPreview.classList.toggle("is-visible", isActive);
     const publicDraw = $("#giveawayDraw");
     if (publicDraw) publicDraw.style.display = "none";
   }
@@ -703,13 +705,36 @@
   }
 
   async function checkOwner() {
-    // Vérifie l'identité auprès d'Auth, plutôt que de faire confiance au seul
-    // objet de session conservé dans le stockage local du navigateur.
+    // Récupère d'abord la session locale : getUser() seul peut renvoyer
+    // "Auth session missing" lorsque le navigateur n'a plus de session.
+    const { data: sessionData, error: sessionError } = await db.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData?.session) {
+      owner = false;
+      admin.classList.remove("open");
+      toolbar.style.display = "none";
+      editing = false;
+      document.body.classList.remove("esp-editing");
+      editControls.style.display = "none";
+      return false;
+    }
+
     const { data, error } = await db.auth.getUser();
-    if (error) throw error;
+    if (error) {
+      if (/auth session missing|session missing/i.test(error.message || "")) {
+        await db.auth.signOut({ scope: "local" }).catch(() => {});
+        owner = false;
+        admin.classList.remove("open");
+        toolbar.style.display = "none";
+        editing = false;
+        document.body.classList.remove("esp-editing");
+        editControls.style.display = "none";
+        return false;
+      }
+      throw error;
+    }
 
     owner = data?.user?.id === OWNER_UID;
-
     if (!owner) {
       admin.classList.remove("open");
       toolbar.style.display = "none";
@@ -717,7 +742,6 @@
       document.body.classList.remove("esp-editing");
       editControls.style.display = "none";
     }
-
     return owner;
   }
 
@@ -3063,13 +3087,29 @@
       switchTab("catalogue");
     } catch (error) { message("Catalogue indisponible : " + error.message); }
   });
-  previewDrawControl.addEventListener("click", async () => {
-    if (!(await checkOwner()) || !editing) return;
+  function openPrivateDrawPreview() {
     if (!window.ESPChristmasDrawScene?.preview) {
       message("Le module d’aperçu du tirage n’est pas chargé. Recharge la page.");
       return;
     }
     window.ESPChristmasDrawScene.preview();
+  }
+  previewDrawControl.addEventListener("click", async () => {
+    if (!(await checkOwner()) || !editing) return;
+    openPrivateDrawPreview();
+  });
+  const giveawayPreviewButton = document.createElement("button");
+  giveawayPreviewButton.id = "esp-giveaway-preview";
+  giveawayPreviewButton.className = "esp-context-action";
+  giveawayPreviewButton.type = "button";
+  giveawayPreviewButton.textContent = "APERÇU PRIVÉ";
+  giveawayPreviewButton.title = "Tester le tirage avec un faux gagnant, sans toucher au vrai giveaway";
+  if (giveawaySection) giveawaySection.append(giveawayPreviewButton);
+  giveawayPreviewButton.addEventListener("click", async event => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!(await checkOwner()) || !editing) return;
+    openPrivateDrawPreview();
   });
 
   exitOwnerControl.addEventListener("click", async () => {
