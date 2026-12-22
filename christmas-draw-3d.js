@@ -614,8 +614,7 @@
           paper.scale.setScalar(.9);paper.material.opacity=Math.max(0,1-second);
           paper.rotation.set(p*4.2,p*6.4,p*5.2);
           if(p>.97)paper.visible=false;
-          const op=Math.min(1,(ms-9800)/850);
-          lidPivot.rotation.x=-1.48*ease(op);
+          // The gift stays closed while the paper enters through its small top hole.
         } else if(ms>=14500 && !opening){
           paper.visible=false;
           lidPivot.rotation.x=0;
