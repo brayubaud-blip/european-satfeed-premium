@@ -210,7 +210,8 @@
       const treeLight=new THREE.PointLight(0xffc879,14,6);treeLight.position.set(-4.55,1.6,-1.45);scene.add(treeLight);
       // Sofa moved to the left side, beside (not in front of) the tree, facing the TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
-      const sofa=new THREE.Group();sofa.position.set(-4.55,.04,.12);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
+      const sofa=new THREE.Group();// Sofa slid away from the tree to the opposite side of the coffee table, facing the table.
+      sofa.position.set(-.9,.04,1.35);sofa.rotation.y=-Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
       const seat=new THREE.Mesh(new THREE.BoxGeometry(2.75,.48,.88),sofaMat);seat.position.y=.5;sofa.add(seat);
       const back=new THREE.Mesh(new THREE.BoxGeometry(2.75,1.2,.3),sofaMat);back.position.set(0,1.22,-.34);sofa.add(back);
       for(const x of [-1.3,1.3]){
@@ -428,6 +429,7 @@
       const onShake = e => {
         const requested=Number(e.detail?.count)||shakeCount+1;
         shakeCount=Math.max(shakeCount,Math.min(3,requested));
+        // Restart a strong, visible physical impulse for every button press.
         shakeStarted=performance.now();
         if(shakeCount>=3){opening=true;closedAt=shakeStarted;}
       };
@@ -566,12 +568,19 @@
         // Each click gives the 3D gift its own weighted shake, rebound and lift.
         if(shakeCount>0){
           const shakeAge=(now-shakeStarted)/1000;
-          const amp=[.10,.15,.22][Math.min(shakeCount-1,2)]*Math.max(0,1-shakeAge/.9);
-          const wave=Math.sin(shakeAge*34);
-          gift.rotation.z=wave*amp;
-          gift.rotation.x=Math.sin(shakeAge*27)*amp*.24;
-          gift.position.y=Math.abs(wave)*amp*.34;
-          if(shakeAge>=.9){gift.rotation.z=0;gift.rotation.x=0;gift.position.y=0;}
+          const strength=[.18,.25,.34][Math.min(shakeCount-1,2)];
+          const fade=Math.max(0,1-shakeAge/1.2);
+          const wave=Math.sin(shakeAge*39);
+          gift.rotation.z=wave*strength*fade;
+          gift.rotation.x=Math.sin(shakeAge*31)*strength*.32*fade;
+          gift.rotation.y=Math.sin(shakeAge*23)*strength*.2*fade;
+          gift.position.x=1.48+wave*strength*.2*fade;
+          gift.position.y=Math.abs(wave)*strength*.5*fade;
+          gift.position.z=Math.sin(shakeAge*35)*strength*.12*fade;
+          if(shakeAge>=1.2){
+            gift.rotation.set(0,0,0);
+            gift.position.set(1.48,0,0);
+          }
         }
         if(opening){
           const p=Math.min(1,Math.max(0,(now-(closedAt||now)-500)/1150));
