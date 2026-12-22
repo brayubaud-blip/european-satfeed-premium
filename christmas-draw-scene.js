@@ -219,17 +219,22 @@
         revealed = true;
         button.disabled = true;
         scene.classList.remove("stage-ready");
-        gift.animate([
-          { transform: "scale(1)" },
-          { transform: "scale(1.12) translateY(-12px)" },
-          { transform: "scale(.96) translateY(2px)" },
-          { transform: "scale(1.04)" }
-        ], { duration: 850, easing: "cubic-bezier(.2,.8,.2,1)" });
-        giftLid.animate([
-          { transform: "translateY(0) rotateX(0deg)" },
-          { transform: "translateY(-45px) rotateX(95deg)" },
-          { transform: "translateY(-78px) translateX(18px) rotateX(128deg)" }
-        ], { duration: 1150, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
+        try {
+          if (typeof gift.animate === "function") gift.animate([
+            { transform: "scale(1)" },
+            { transform: "scale(1.12) translateY(-12px)" },
+            { transform: "scale(.96) translateY(2px)" },
+            { transform: "scale(1.04)" }
+          ], { duration: 850, easing: "cubic-bezier(.2,.8,.2,1)" });
+          if (typeof giftLid.animate === "function") giftLid.animate([
+            { transform: "translateY(0) rotateX(0deg)" },
+            { transform: "translateY(-45px) rotateX(95deg)" },
+            { transform: "translateY(-78px) translateX(18px) rotateX(128deg)" }
+          ], { duration: 1150, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
+        } catch (openingAnimationError) {
+          console.warn("[Christmas draw] Opening animation fallback:", openingAnimationError);
+          gift.classList.add("is-opening");
+        }
         window.setTimeout(() => {
           $("espRevealName", scene).textContent = draw.winner_name;
           scene.dispatchEvent(new CustomEvent("esp:draw-reveal",{detail:{winnerName:draw.winner_name}}));
