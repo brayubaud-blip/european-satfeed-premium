@@ -224,3 +224,7 @@
   content:"";position:absolute;left:8%;right:8%;bottom:-5px;height:18px;
   border-radius:50%;background:rgba(0,0,0,.48);filter:blur(10px);z-index:-1;
 }
+
+
+/* Keep the winner celebration visibly alive even when the OS requests reduced motion. */
+@media (prefers-reduced-motion: reduce){#esp-draw-scene.stage-revealed .esp-firework{animation-duration:1.35s!important;animation-iteration-count:infinite!important;}}
