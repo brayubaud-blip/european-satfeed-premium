@@ -329,6 +329,18 @@
       const gift = new THREE.Group(); gift.position.set(1.48,0,0); scene.add(gift);
       const body = new THREE.Mesh(new THREE.BoxGeometry(1.72,1.35,1.5),red);
       body.position.y=.72; gift.add(body);
+      // A small dark entry opening on the lid-facing top of the gift.
+      const entryHole = new THREE.Mesh(
+        new THREE.CylinderGeometry(.235,.235,.018,48),
+        new THREE.MeshStandardMaterial({color:0x050506,roughness:1})
+      );
+      entryHole.position.set(0,1.405,0); gift.add(entryHole);
+      const entryRim = new THREE.Mesh(
+        new THREE.TorusGeometry(.235,.022,12,48),
+        brightGold
+      );
+      entryRim.rotation.x=Math.PI/2;
+      entryRim.position.set(0,1.416,0); gift.add(entryRim);
       const frontFace = new THREE.Mesh(new THREE.BoxGeometry(.27,1.37,.025),brightGold); frontFace.position.set(0,.72,.765); gift.add(frontFace);
       const sideRibbon = new THREE.Mesh(new THREE.BoxGeometry(.025,1.37,.27),gold); sideRibbon.position.set(.875,.72,0); gift.add(sideRibbon);
       // Fine gold corner piping makes the box read as one finished, solid object.
@@ -370,7 +382,7 @@
       morphGeometry.setAttribute("uv",new THREE.BufferAttribute(uvs,2));
       morphGeometry.setIndex(indices);morphGeometry.computeVertexNormals();
       morphGeometry.userData.flatPositions=flatPositions;
-      const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide});
+      const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false});
       const paper=new THREE.Mesh(morphGeometry,selectedPaperMat);
       paper.position.set(1.48,1.15,.85);paper.visible=false;scene.add(paper);
       const ticketCanvas=document.createElement("canvas");ticketCanvas.width=1024;ticketCanvas.height=512;
@@ -564,7 +576,7 @@
           const midY=start.y+(entryY-start.y)*first+Math.sin(first*Math.PI)*.5;
           const midZ=start.z+(entryZ-start.z)*first;
           paper.position.set(midX+(targetX-midX)*second,midY+(targetY-midY)*second,midZ+(targetZ-midZ)*second);
-          paper.scale.setScalar(.9-.86*q);
+          paper.scale.setScalar(.9);paper.material.opacity=Math.max(0,1-second);
           paper.rotation.set(p*4.2,p*6.4,p*5.2);
           if(p>.97)paper.visible=false;
           const op=Math.min(1,(ms-9800)/850);
