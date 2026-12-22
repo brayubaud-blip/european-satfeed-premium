@@ -242,7 +242,6 @@
     { id:"old", icon:"old", fr:"ANCIEN", en:"OLD", es:"CLÁSICO", uk:"АРХІВ", zh:"经典", ar:"قديم" },
     { id:"edits", icon:"edits", fr:"EDITS", en:"EDITS", es:"EDITS", uk:"ЕДІТИ", zh:"剪辑", ar:"تعديلات" },
     { id:"runs", icon:"collections", fr:"RUNS", en:"RUNS", es:"RUNS", uk:"РАНИ", zh:"跑动", ar:"جري" },
-    { id:"collections", icon:"collections", fr:"COLLECTIONS", en:"COLLECTIONS", es:"COLECCIONES", uk:"КОЛЕКЦІЇ", zh:"收藏", ar:"مجموعات" },
   ];
 
   const translations = {
@@ -940,6 +939,7 @@
       .trim().toLowerCase();
 
     if (category === "clips") return "edits";
+    if (category === "collections") return "runs";
     if (category === "national") return "national teams";
     return category;
   }
@@ -1387,7 +1387,7 @@
         categoryName === "comps" ? "COMPS" :
         categoryName === "edits" ? "EDITS" :
         categoryName === "old" ? "OLD" :
-        categoryName === "collections" ? "COLLECTIONS" :
+        categoryName === "runs" ? "RUNS" :
         categoryName.toUpperCase();
       meta.innerHTML = '<span>' + categoryLabel + '</span>' +
         (season ? '<span>' + String(season).toUpperCase() + '</span>' : '<span>50 FPS</span>');
