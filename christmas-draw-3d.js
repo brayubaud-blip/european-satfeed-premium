@@ -33,9 +33,10 @@
       const THREE = await loadThree();
       if (!stage.isConnected) return;
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(46, 1, .1, 100);
-      camera.position.set(0, 1.8, 9.5);
-      camera.lookAt(0, 1.05, -.55);
+      // Frame the complete living room (not only the jar and gift in the foreground).
+      const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
+      camera.position.set(0, 4.15, 12.5);
+      camera.lookAt(0, 1.95, -.65);
 
       const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true, powerPreference:"high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
@@ -434,9 +435,11 @@
         raf=requestAnimationFrame(render);
       };
       stage.dataset.webglMounted="ready";
+      sceneRoot.dataset.webgl3d="ready";
       raf=requestAnimationFrame(render);
     } catch(err) {
       stage.dataset.webglMounted="fallback";
+      sceneRoot.dataset.webgl3d="failed";
       roomFrame.classList.remove("esp-webgl-room-ready");
       console.error("[Satfeed 3D draw] WebGL scene failed; retaining CSS fallback.",err);
     }
