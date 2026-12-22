@@ -188,19 +188,32 @@
       [{ transform: "translate(0) rotate(0) scale(1)" },{ transform: "translate(-17px,-10px) rotate(-12deg) scale(1.04)" },{ transform: "translate(15px,-5px) rotate(11deg)" },{ transform: "translate(-11px,-9px) rotate(-8deg)" },{ transform: "translate(0) rotate(0) scale(1)" }],
       [{ transform: "translate(0) rotate(0) scale(1)" },{ transform: "translate(-21px,-13px) rotate(-16deg) scale(1.07)" },{ transform: "translate(20px,-8px) rotate(15deg)" },{ transform: "translate(-16px,-12px) rotate(-12deg)" },{ transform: "translate(13px,-4px) rotate(9deg)" },{ transform: "translate(0) rotate(0) scale(1)" }]
     ];
-    button.addEventListener("click", () => {
-      if (revealed || button.disabled) return;
+    button.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (revealed || button.disabled || shakes >= 3) return;
       shakes++;
-      scene.dispatchEvent(new CustomEvent("esp:draw-shake",{detail:{count:shakes}}));
       const thisShake = Math.min(shakes - 1, 2);
-      gift.animate(shakeFrames[thisShake], {
-        duration: [620, 760, 920][thisShake],
-        easing: "cubic-bezier(.3,.8,.3,1)"
-      });
-      sound("shake");
       const left = Math.max(0, 3 - shakes);
+
+      // Update the actual draw state first: the interaction must never depend on
+      // Web Animations support to count a shake or trigger the reveal.
       button.textContent = left ? "SHAKE IT! · " + left : "OPENING…";
       hint.textContent = left ? "KEEP GOING · " + left + " SHAKE" + (left === 1 ? "" : "S") + " LEFT" : "THE MOMENT HAS ARRIVED";
+      scene.dataset.shakes = String(shakes);
+      scene.dispatchEvent(new CustomEvent("esp:draw-shake",{detail:{count:shakes}}));
+
+      try {
+        if (typeof gift.animate === "function") gift.animate(shakeFrames[thisShake], {
+          duration: [620, 760, 920][thisShake],
+          easing: "cubic-bezier(.3,.8,.3,1)"
+        });
+        else gift.classList.add("is-shaking");
+      } catch (animationError) {
+        gift.classList.add("is-shaking");
+        console.warn("[Christmas draw] Gift shake animation fallback:", animationError);
+      }
+      sound("shake");
 
       if (shakes >= 3) {
         revealed = true;
