@@ -216,6 +216,7 @@
         ], { duration: 1150, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
         window.setTimeout(() => {
           $("espRevealName", scene).textContent = draw.winner_name;
+          scene.dispatchEvent(new CustomEvent("esp:draw-reveal",{detail:{winnerName:draw.winner_name}}));
           scene.classList.add("stage-revealed");
           sound("reveal");
           for (let i = 0; i < 90; i++) {
