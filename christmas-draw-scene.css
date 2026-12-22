@@ -126,3 +126,24 @@
 #esp-draw-scene.stage-paper .esp-gift{animation:esp-gift-paper-arrive .8s ease-out both}
 @keyframes esp-gift-anticipation{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-7px) rotate(1deg)}}
 @keyframes esp-gift-paper-arrive{0%{transform:translateY(-5px) scale(1)}55%{transform:translateY(-15px) scale(1.05)}100%{transform:translateY(0) scale(1)}}
+
+
+/* Stronger, unmistakable movement during the opening sequence. */
+#esp-draw-scene.stage-spin .esp-jar{
+  animation:esp-jar-tumble-bold .72s cubic-bezier(.45,.05,.55,.95) infinite alternate;
+  transform-origin:50% 88%;
+}
+#esp-draw-scene.stage-spin .esp-gift{
+  animation:esp-gift-anticipation-bold .85s ease-in-out infinite alternate;
+  transform-origin:50% 100%;
+}
+@keyframes esp-jar-tumble-bold{
+  0%{transform:rotate(-13deg) translate(-7px,5px) scale(.98)}
+  50%{transform:rotate(12deg) translate(8px,-13px) scale(1.035)}
+  100%{transform:rotate(-9deg) translate(-5px,3px) scale(1)}
+}
+@keyframes esp-gift-anticipation-bold{
+  0%{transform:translate(-5px,0) rotate(-3deg) scale(1)}
+  50%{transform:translate(6px,-15px) rotate(3deg) scale(1.045)}
+  100%{transform:translate(-3px,-4px) rotate(-2deg) scale(1.015)}
+}
