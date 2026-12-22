@@ -252,18 +252,29 @@
           gift.classList.add("is-opening");
         }
         window.setTimeout(() => {
-          $("espRevealName", scene).textContent = draw.winner_name;
+          // Let the golden ticket fly out, approach the camera and unfold first.
           scene.dispatchEvent(new CustomEvent("esp:draw-reveal",{detail:{winnerName:draw.winner_name}}));
-          scene.classList.add("stage-revealed");
-          sound("reveal");
+          window.setTimeout(() => {
+            if (!scene.isConnected) return;
+            scene.classList.add("stage-revealed");
+            sound("reveal");
+            // Reveal the winner's name only after the title has had its moment.
+            window.setTimeout(() => {
+              if (!scene.isConnected) return;
+              $("espRevealName", scene).textContent = draw.winner_name;
+              scene.classList.add("stage-name-revealed");
+            }, 850);
+          }, 1950);
           for (let i = 0; i < 90; i++) {
             const firework = document.createElement("i");
             firework.className = "esp-firework";
             firework.style.setProperty("--x", (5 + Math.random() * 90) + "%");
             firework.style.setProperty("--y", (8 + Math.random() * 65) + "%");
-            firework.style.setProperty("--delay", (Math.random() * 1.2) + "s");
-            firework.style.setProperty("--dx", ((Math.random() - .5) * 150) + "px");
-            firework.style.setProperty("--dy", ((Math.random() - .5) * 150) + "px");
+            firework.style.setProperty("--delay", (Math.random() * .9) + "s");
+            firework.style.setProperty("--duration", (1.05 + Math.random() * .9) + "s");
+            firework.style.setProperty("--dx", ((Math.random() - .5) * 210) + "px");
+            firework.style.setProperty("--dy", ((Math.random() - .5) * 190) + "px");
+            firework.style.setProperty("--spin", ((Math.random() - .5) * 150) + "deg");
             scene.querySelector(".esp-draw-reveal").append(firework);
           }
           if (!draw.preview) { try { localStorage.setItem(SEEN_KEY, "1"); } catch (_) {} }
