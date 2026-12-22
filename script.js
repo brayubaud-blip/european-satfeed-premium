@@ -29,7 +29,7 @@
   document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
   let activeFilter = "all";
   window.ESP_ACTIVE_CATALOGUE_FILTER = activeFilter;
-  const CATALOGUE_PAGE_SIZE = 24;
+  const CATALOGUE_PAGE_SIZE = 4;
   let cardsLimit = CATALOGUE_PAGE_SIZE;
   let catalogueExpanded = false;
   let catalogueItems = [];
@@ -70,6 +70,7 @@
   const EDIT_REACTION_SESSION_KEY = "esp-public-edit-reaction-session";
   let editReactionSession = "";
   let editReactionCounts = new Map();
+  let myEditReactions = new Map();
 
   function getEditReactionSession() {
     if (editReactionSession) return editReactionSession;
@@ -90,17 +91,21 @@
     if (!ids.length) return;
     try {
       const url = new URL(SUPABASE_URL + "/rest/v1/site_edit_reactions");
-      url.searchParams.set("select", "content_id,reaction");
+      url.searchParams.set("select", "content_id,reaction,session_key");
       url.searchParams.set("content_id", "in.(" + ids.join(",") + ")");
       const response = await fetch(url, {headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY},cache:"no-store"});
       if (!response.ok) return;
       const rows = await response.json();
       const counts = new Map();
+      const mine = new Map();
+      const session = getEditReactionSession();
       rows.forEach(row => {
         const key = String(row.content_id) + "|" + row.reaction;
         counts.set(key, (counts.get(key) || 0) + 1);
+        if (row.session_key === session) mine.set(String(row.content_id), row.reaction);
       });
       editReactionCounts = counts;
+      myEditReactions = mine;
       document.querySelectorAll(".edit-reactions[data-content-id]").forEach(host => {
         const item = catalogueItems.find(entry => String(entry.id) === host.dataset.contentId);
         if (item) renderEditReactionBar(item, host);
@@ -110,17 +115,50 @@
     }
   }
 
+  async function changeEditReaction(item, host, emoji) {
+    const id = String(item.id);
+    const session = getEditReactionSession();
+    const current = myEditReactions.get(id);
+    const url = new URL(SUPABASE_URL + "/rest/v1/site_edit_reactions");
+    url.searchParams.set("content_id", "eq." + id);
+    url.searchParams.set("session_key", "eq." + session);
+    const headers = {apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json","x-esp-session-key":session,Prefer:"return=minimal"};
+    let response;
+    if (current === emoji) {
+      response = await fetch(url, {method:"DELETE",headers});
+    } else if (current) {
+      response = await fetch(url, {method:"PATCH",headers,body:JSON.stringify({reaction:emoji})});
+    } else {
+      response = await fetch(SUPABASE_URL + "/rest/v1/site_edit_reactions", {method:"POST",headers,body:JSON.stringify({content_id:id,session_key:session,reaction:emoji})});
+    }
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    await loadEditReactionCounts();
+    renderEditReactionBar(item, host);
+  }
+
   function renderEditReactionBar(item, host) {
     host.replaceChildren();
     const id = String(item.id);
+    const mine = myEditReactions.get(id);
     EDIT_REACTION_OPTIONS.forEach(emoji => {
       const count = editReactionCounts.get(id + "|" + emoji) || 0;
       if (!count) return;
-      const pill = document.createElement("span");
-      pill.className = "edit-reaction-count";
+      const pill = document.createElement(mine === emoji ? "button" : "span");
+      pill.className = "edit-reaction-count" + (mine === emoji ? " is-active" : "");
       pill.textContent = emoji + " " + count;
+      if (mine === emoji) {
+        pill.type = "button";
+        pill.title = "Retirer ma réaction";
+        pill.setAttribute("aria-label", "Retirer ma réaction " + emoji);
+        pill.addEventListener("click", async event => {
+          event.preventDefault(); event.stopPropagation(); pill.disabled = true;
+          try { await changeEditReaction(item, host, emoji); }
+          catch (error) { pill.disabled = false; console.warn("Unable to remove public edit reaction:", error); }
+        });
+      }
       host.append(pill);
     });
+    if (mine) return;
     const add = document.createElement("button");
     add.type = "button";
     add.className = "edit-reaction-add";
@@ -128,40 +166,19 @@
     add.setAttribute("aria-label", "Ajouter une réaction");
     add.title = "Ajouter une réaction";
     add.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
+      event.preventDefault(); event.stopPropagation();
       let picker = host.querySelector(".edit-reaction-picker");
       if (picker) { picker.remove(); return; }
       picker = document.createElement("div");
       picker.className = "edit-reaction-picker";
       EDIT_REACTION_OPTIONS.forEach(emoji => {
         const choice = document.createElement("button");
-        choice.type = "button";
-        choice.textContent = emoji;
+        choice.type = "button"; choice.textContent = emoji;
         choice.setAttribute("aria-label", "Réagir " + emoji);
         choice.addEventListener("click", async pickEvent => {
-          pickEvent.preventDefault();
-          pickEvent.stopPropagation();
-          choice.disabled = true;
-          try {
-            const response = await fetch(SUPABASE_URL + "/rest/v1/site_edit_reactions", {
-              method:"POST",
-              headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
-              body:JSON.stringify({content_id:id,session_key:getEditReactionSession(),reaction:emoji})
-            });
-            if (response.ok) {
-              editReactionCounts.set(id + "|" + emoji, (editReactionCounts.get(id + "|" + emoji) || 0) + 1);
-              renderEditReactionBar(item, host);
-            } else if (response.status === 409) {
-              choice.disabled = false;
-              picker.remove();
-            } else {
-              throw new Error("HTTP " + response.status);
-            }
-          } catch (error) {
-            choice.disabled = false;
-            console.warn("Unable to save public edit reaction:", error);
-          }
+          pickEvent.preventDefault(); pickEvent.stopPropagation(); choice.disabled = true;
+          try { await changeEditReaction(item, host, emoji); }
+          catch (error) { choice.disabled = false; console.warn("Unable to save public edit reaction:", error); }
         });
         picker.append(choice);
       });
