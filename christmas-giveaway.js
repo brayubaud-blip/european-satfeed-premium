@@ -38,7 +38,7 @@
 
     if (countNode) countNode.textContent = String(count);
     if (visibleTotal) visibleTotal.textContent = String(count);
-    if (footer) footer.textContent = "CURRENT PARTICIPANTS · " + count;
+    if (footer) footer.textContent = "LIVE PARTICIPANT LIST";
 
     if (list) {
       list.replaceChildren();
@@ -62,13 +62,13 @@
 
     const unlocked = count >= 15;
     if (threshold) threshold.hidden = false;
-    if (totalLabel) totalLabel.textContent = count + " PARTICIPANT" + (count === 1 ? "" : "S") + " REGISTERED";
+    if (totalLabel) totalLabel.textContent = "THE DRAW IS LOCKED";
     if (lockLabel) lockLabel.textContent = unlocked
-      ? "DRAW LOCKED · 25 DECEMBER · 00:00 PARIS TIME"
+      ? "25 DECEMBER · 00:00 PARIS TIME"
       : Math.max(0, 15 - count) + " MORE NEEDED TO UNLOCK THE DRAW";
-    if (description) description.textContent = "One lucky editor will win free European Satfeed Premium. The draw is scheduled for 25 December at 00:00 (Paris time). " + count + " participants are currently registered.";
+    if (description) description.textContent = "One lucky editor will win free European Satfeed Premium. The winner will be revealed on 25 December at midnight, Paris time.";
     if (countdown) countdown.hidden = !unlocked || winnerShown;
-    if (status && !winnerShown) status.textContent = count + " PARTICIPANT" + (count === 1 ? "" : "S") + " · " + (unlocked ? "DRAW LOCKED FOR 25 DEC · 00:00" : "15 NEEDED TO UNLOCK");
+    if (status && !winnerShown) status.textContent = unlocked ? "DRAW LOCKED · 25 DEC · 00:00" : "15 PARTICIPANTS NEEDED";
     updateCountdown();
   }
 
