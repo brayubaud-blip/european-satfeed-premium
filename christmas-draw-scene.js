@@ -191,6 +191,7 @@
     button.addEventListener("click", () => {
       if (revealed || button.disabled) return;
       shakes++;
+      scene.dispatchEvent(new CustomEvent("esp:draw-shake",{detail:{count:shakes}}));
       const thisShake = Math.min(shakes - 1, 2);
       gift.animate(shakeFrames[thisShake], {
         duration: [620, 760, 920][thisShake],
