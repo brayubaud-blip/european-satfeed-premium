@@ -211,7 +211,7 @@
       // Sofa moved to the left side, beside (not in front of) the tree, facing the TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
       const sofa=new THREE.Group();// Sofa slid away from the tree to the opposite side of the coffee table, facing the table.
-      sofa.position.set(-.9,.04,1.35);sofa.rotation.y=-Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
+      sofa.position.set(-.9,.04,1.35);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
       const seat=new THREE.Mesh(new THREE.BoxGeometry(2.75,.48,.88),sofaMat);seat.position.y=.5;sofa.add(seat);
       const back=new THREE.Mesh(new THREE.BoxGeometry(2.75,1.2,.3),sofaMat);back.position.set(0,1.22,-.34);sofa.add(back);
       for(const x of [-1.3,1.3]){
@@ -474,6 +474,14 @@
       let raf=0;
       const render=now=>{
         if(!sceneRoot.isConnected){cancelAnimationFrame(raf);ro.disconnect();sceneRoot.removeEventListener("esp:draw-shake",onShake);sceneRoot.removeEventListener("esp:draw-reveal",onReveal);renderer.dispose();return;}
+        // The 3D module loads asynchronously. Read the DOM shake counter every frame as
+        // a safety net so clicks made before Three.js finishes mounting are never lost.
+        const requestedShakeCount=Math.min(3,Number(sceneRoot.dataset.shakes)||0);
+        if(requestedShakeCount>shakeCount){
+          shakeCount=requestedShakeCount;
+          shakeStarted=now;
+          if(shakeCount>=3){opening=true;closedAt=now;}
+        }
         const t=(now-clockStart)/1000;
         const ms=t*1000;
         // Quiet environmental motion keeps the room alive while the draw is idle.
