@@ -218,7 +218,8 @@
       const treeBulbs=[];
       for(let i=0;i<28;i++){
         const a=i*2.399,y=.3+(i%9)*.27,rad=.84-y*.19;
-        const bulbMat=new THREE.MeshStandardMaterial({color:[0xffd16a,0xd92c3c,0x6bb8ff,0xf5e7d0][i%4],emissive:[0x7a3d08,0x5b0712,0x092b64,0x54442d][i%4],emissiveIntensity:.65});
+        const bulbColors=[0xffd16a,0xff2638,0x268cff,0xffefb5,0x35d879,0xff72c6];
+        const bulbMat=new THREE.MeshStandardMaterial({color:bulbColors[i%bulbColors.length],emissive:bulbColors[i%bulbColors.length],emissiveIntensity:.9,toneMapped:false});
         const bulb=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),bulbMat);
         bulb.position.set(Math.cos(a)*rad,y,Math.sin(a)*rad*.58);tree.add(bulb);
         treeBulbs.push({bulb,phase:i*.91});
@@ -302,20 +303,7 @@
       const artTexture=new THREE.CanvasTexture(artCanvas);artTexture.colorSpace=THREE.SRGBColorSpace;
       const pictureArt=new THREE.Mesh(new THREE.PlaneGeometry(.91,.64),new THREE.MeshBasicMaterial({map:artTexture}));
       pictureArt.position.z=.067;picture.add(pictureArt);
-      // A large, permanent NJR GOAT plaque sits high on the back wall,
-      // safely below the raised roofline and fully inside the camera frame.
-      const njrPlaque=new THREE.Group();njrPlaque.position.set(.45,4.02,-3.015);scene.add(njrPlaque);
-      const plaqueBack=new THREE.Mesh(new THREE.BoxGeometry(3.65,.88,.18),darkWood);njrPlaque.add(plaqueBack);
-      const plaqueTrim=new THREE.Mesh(new THREE.BoxGeometry(3.48,.72,.035),brightGold);plaqueTrim.position.z=.105;njrPlaque.add(plaqueTrim);
-      const plaqueFace=new THREE.Mesh(new THREE.BoxGeometry(3.39,.63,.035),mat(0x24352b,.72));plaqueFace.position.z=.128;njrPlaque.add(plaqueFace);
-      const plaqueCanvas=document.createElement("canvas");plaqueCanvas.width=1024;plaqueCanvas.height=220;
-      const plaqueCtx=plaqueCanvas.getContext("2d");
-      plaqueCtx.fillStyle="#24352b";plaqueCtx.fillRect(0,0,1024,220);
-      plaqueCtx.textAlign="center";plaqueCtx.shadowColor="#f8d77d";plaqueCtx.shadowBlur=18;
-      plaqueCtx.fillStyle="#f5d783";plaqueCtx.font="bold 118px Georgia";plaqueCtx.fillText("♛  NJR GOAT  ♛",512,145);
-      const plaqueTexture=new THREE.CanvasTexture(plaqueCanvas);plaqueTexture.colorSpace=THREE.SRGBColorSpace;
-      const plaqueText=new THREE.Mesh(new THREE.PlaneGeometry(3.3,.61),new THREE.MeshBasicMaterial({map:plaqueTexture,transparent:false}));
-      plaqueText.position.z=.151;njrPlaque.add(plaqueText);
+      // The original NJR GOAT wall branding remains; no duplicate plaque is added.
 
       // Wall-mounted television on the right-hand side, angled toward the seating area.
       const tv=new THREE.Group();tv.position.set(6.23,2.02,-.82);tv.rotation.y=-Math.PI/2;scene.add(tv);
