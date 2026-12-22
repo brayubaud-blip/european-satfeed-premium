@@ -1829,12 +1829,6 @@
 
   const resetCataloguePage = () => { cardsLimit = CATALOGUE_PAGE_SIZE; catalogueExpanded = false; renderCards(); };
   if (searchInput) searchInput.addEventListener('input', resetCataloguePage);
-  $("#catalogueShowMore")?.addEventListener("click", () => {
-    catalogueExpanded = !catalogueExpanded;
-    cardsLimit = CATALOGUE_PAGE_SIZE;
-    renderCards();
-    if (!catalogueExpanded) grid?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
 
   $("#langToggle")?.addEventListener("click", event => {
     event.stopPropagation();
