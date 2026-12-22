@@ -78,6 +78,8 @@
 
     const jar = $("espDrawJar", scene);
     const gift = $("espDrawGift", scene);
+    const jarLid = scene.querySelector(".esp-jar-lid");
+    const giftLid = scene.querySelector(".esp-gift-lid");
     const safeNames = participants.map(p => String(p.name || "").trim()).filter(Boolean);
     safeNames.forEach((name, i) => {
       const slip = document.createElement("span");
@@ -102,75 +104,116 @@
       room.append(spark);
     }
 
+    // Start with a genuinely closed gift. All important movements below use
+    // WAAPI so reduced-motion rules cannot silently erase the interaction.
+    giftLid.style.setProperty("transform", "translateY(0) rotateX(0deg)", "important");
+    giftLid.style.setProperty("transform-origin", "12% 90%", "important");
     requestAnimationFrame(() => scene.classList.add("is-visible"));
 
-    // Explicit frame-by-frame transforms with !important. Unlike CSS keyframes,
-    // these cannot be collapsed by the site's global reduced-motion stylesheet.
-    let motionFrame = 0;
-    const motionStart = performance.now();
-    let motionRunning = true;
-    function moveObjects(now) {
-      if (!motionRunning || !scene.isConnected) return;
-      const t = (now - motionStart) / 1000;
-      const jarAngle = Math.sin(t * 8.7) * 12;
-      const jarX = Math.sin(t * 8.7) * 8;
-      const jarY = -Math.max(0, Math.sin(t * 8.7 + .7)) * 13;
-      const giftAngle = Math.sin(t * 7.4 + .8) * 3;
-      const giftX = Math.sin(t * 7.4 + .8) * 6;
-      const giftY = -Math.max(0, Math.sin(t * 7.4 + 1.2)) * 15;
-      jar.style.setProperty("transform", `rotate(${jarAngle}deg) translate(${jarX}px,${jarY}px) scale(1.02)`, "important");
-      gift.style.setProperty("transform", `translate(${giftX}px,${giftY}px) rotate(${giftAngle}deg) scale(1.025)`, "important");
-      motionFrame = requestAnimationFrame(moveObjects);
-    }
-    motionFrame = requestAnimationFrame(moveObjects);
+    // The jar rocks with uneven, weighted movement rather than a mechanical
+    // left-right loop. The gift stays still until the paper reaches it.
+    const jarMotion = jar.animate([
+      { transform: "rotate(-2deg) translateY(0) scale(1)", offset: 0 },
+      { transform: "rotate(7deg) translate(-5px,-5px) scale(1.015)", offset: .18 },
+      { transform: "rotate(-10deg) translate(7px,-11px) scale(1.025)", offset: .39 },
+      { transform: "rotate(5deg) translate(-4px,-3px) scale(1.01)", offset: .61 },
+      { transform: "rotate(-7deg) translate(5px,-8px) scale(1.02)", offset: .82 },
+      { transform: "rotate(0deg) translateY(0) scale(1)", offset: 1 }
+    ], { duration: 3100, iterations: 2, easing: "cubic-bezier(.36,.07,.19,.97)" });
 
-    window.setTimeout(() => scene.classList.add("stage-spin"), 650);
     window.setTimeout(() => {
-      motionRunning = false;
-      cancelAnimationFrame(motionFrame);
-      jar.style.removeProperty("transform");
-      gift.style.removeProperty("transform");
-      scene.classList.add("stage-paper");
+      scene.classList.add("stage-spin");
       sound("shake");
-      const lid = scene.querySelector(".esp-jar-lid");
-      lid.animate([
-        { transform: "translateX(-50%) translateY(0) rotate(0)", opacity: 1 },
-        { transform: "translateX(-50%) translate(-55px,-95px) rotate(-65deg)", opacity: 0 }
-      ], { duration: 900, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
-      winnerPaper.animate([
-        { opacity: 0, transform: "translate(0,0) rotate(0) scale(.35)" },
-        { opacity: 1, offset: .12, transform: "translate(75px,-35px) rotate(250deg) scale(1.1)" },
-        { opacity: 1, offset: .72, transform: "translate(165px,95px) rotate(610deg) scale(.9)" },
-        { opacity: 0, transform: "translate(245px,175px) rotate(900deg) scale(.35)" }
-      ], { duration: 2800, easing: "cubic-bezier(.2,.8,.25,1)", fill: "forwards" });
-      gift.animate([{ transform: "translateY(-8px) scale(1.04)" },{ transform: "translateY(0) scale(1)" }],
-        { duration: 800, easing: "ease-out" });
-    }, 4800);
+    }, 500);
+
+    // Open the jar, then let one selected slip float slowly into the gift.
     window.setTimeout(() => {
+      jarMotion.cancel();
+      jar.animate([
+        { transform: "rotate(0deg) translateY(0)" },
+        { transform: "rotate(-7deg) translate(-9px,-7px)" },
+        { transform: "rotate(2deg) translateY(0)" }
+      ], { duration: 850, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
+      jarLid.animate([
+        { transform: "translateX(-50%) translateY(0) rotate(0)", opacity: 1 },
+        { transform: "translateX(-50%) translate(-18px,-42px) rotate(-22deg)", opacity: 1, offset: .45 },
+        { transform: "translateX(-50%) translate(-62px,-105px) rotate(-78deg)", opacity: 0 }
+      ], { duration: 1100, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
+      sound("shake");
+    }, 6200);
+
+    window.setTimeout(() => {
+      // Paper emerges from the jar mouth; the gift lid opens to receive it.
+      winnerPaper.style.opacity = "1";
+      winnerPaper.animate([
+        { opacity: 0, transform: "translate(0px,0px) rotate(-12deg) scale(.5)" },
+        { opacity: 1, transform: "translate(35px,-35px) rotate(85deg) scale(1.15)", offset: .2 },
+        { opacity: 1, transform: "translate(125px,-5px) rotate(260deg) scale(1)", offset: .62 },
+        { opacity: 1, transform: "translate(205px,72px) rotate(360deg) scale(.72)" }
+      ], { duration: 3100, easing: "cubic-bezier(.22,.65,.25,1)", fill: "forwards" });
+      giftLid.animate([
+        { transform: "translateY(0) rotateX(0deg)" },
+        { transform: "translateY(-28px) rotateX(48deg)" }
+      ], { duration: 700, easing: "ease-out", fill: "forwards" });
+    }, 7200);
+
+    window.setTimeout(() => {
+      winnerPaper.animate([
+        { opacity: 1, transform: "translate(205px,72px) rotate(360deg) scale(.72)" },
+        { opacity: 0, transform: "translate(220px,105px) rotate(390deg) scale(.2)" }
+      ], { duration: 450, easing: "ease-in", fill: "forwards" });
+      gift.animate([
+        { transform: "translateY(0) scale(1)" },
+        { transform: "translateY(-12px) scale(1.045)" },
+        { transform: "translateY(0) scale(1)" }
+      ], { duration: 650, easing: "ease-out" });
+      giftLid.animate([
+        { transform: "translateY(-28px) rotateX(48deg)" },
+        { transform: "translateY(0) rotateX(0deg)" }
+      ], { duration: 1050, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
       scene.classList.add("stage-box-closed");
-      winnerPaper.style.opacity = "0";
-    }, 7700);
-    window.setTimeout(() => scene.classList.add("stage-ready"), 8600);
+      sound("shake");
+    }, 10300);
+
+    window.setTimeout(() => scene.classList.add("stage-ready"), 11600);
 
     const button = $("espShakeButton", scene);
     const hint = $("espShakeHint", scene);
     let shakes = 0;
     let revealed = false;
+    const shakeFrames = [
+      [{ transform: "translateX(0) rotate(0) translateY(0)" },{ transform: "translate(-13px,-7px) rotate(-8deg)" },{ transform: "translate(10px,-3px) rotate(7deg)" },{ transform: "translate(-5px,0) rotate(-3deg)" },{ transform: "translate(0) rotate(0)" }],
+      [{ transform: "translate(0) rotate(0) scale(1)" },{ transform: "translate(-17px,-10px) rotate(-12deg) scale(1.04)" },{ transform: "translate(15px,-5px) rotate(11deg)" },{ transform: "translate(-11px,-9px) rotate(-8deg)" },{ transform: "translate(0) rotate(0) scale(1)" }],
+      [{ transform: "translate(0) rotate(0) scale(1)" },{ transform: "translate(-21px,-13px) rotate(-16deg) scale(1.07)" },{ transform: "translate(20px,-8px) rotate(15deg)" },{ transform: "translate(-16px,-12px) rotate(-12deg)" },{ transform: "translate(13px,-4px) rotate(9deg)" },{ transform: "translate(0) rotate(0) scale(1)" }]
+    ];
     button.addEventListener("click", () => {
-      if (revealed) return;
+      if (revealed || button.disabled) return;
       shakes++;
-      gift.classList.remove("is-shaking", "shake-one", "shake-two", "shake-three");
-      void gift.offsetWidth;
-      gift.classList.add("is-shaking", ["shake-one", "shake-two", "shake-three"][Math.min(shakes - 1, 2)]);
+      const thisShake = Math.min(shakes - 1, 2);
+      gift.animate(shakeFrames[thisShake], {
+        duration: [620, 760, 920][thisShake],
+        easing: "cubic-bezier(.3,.8,.3,1)"
+      });
       sound("shake");
       const left = Math.max(0, 3 - shakes);
       button.textContent = left ? "SHAKE IT! · " + left : "OPENING…";
       hint.textContent = left ? "KEEP GOING · " + left + " SHAKE" + (left === 1 ? "" : "S") + " LEFT" : "THE MOMENT HAS ARRIVED";
+
       if (shakes >= 3) {
         revealed = true;
         button.disabled = true;
-        gift.classList.add("is-opening");
         scene.classList.remove("stage-ready");
+        gift.animate([
+          { transform: "scale(1)" },
+          { transform: "scale(1.12) translateY(-12px)" },
+          { transform: "scale(.96) translateY(2px)" },
+          { transform: "scale(1.04)" }
+        ], { duration: 850, easing: "cubic-bezier(.2,.8,.2,1)" });
+        giftLid.animate([
+          { transform: "translateY(0) rotateX(0deg)" },
+          { transform: "translateY(-45px) rotateX(95deg)" },
+          { transform: "translateY(-78px) translateX(18px) rotateX(128deg)" }
+        ], { duration: 1150, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
         window.setTimeout(() => {
           $("espRevealName", scene).textContent = draw.winner_name;
           scene.classList.add("stage-revealed");
@@ -187,7 +230,7 @@
           }
           if (!draw.preview) { try { localStorage.setItem(SEEN_KEY, "1"); } catch (_) {} }
           onReveal(draw);
-        }, 1050);
+        }, 1250);
       }
     });
 
