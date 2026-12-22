@@ -8,3 +8,14 @@
 @media(max-width:700px){
  #esp-draw-scene .esp-draw-stage.esp-webgl-ready{height:48%;bottom:13%}
 }
+
+
+/* The WebGL renderer belongs to the whole living-room frame, not the small jar/gift stage. */
+#esp-draw-scene .esp-draw-room>.esp-webgl-canvas{
+  position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none;
+}
+#esp-draw-scene .esp-draw-room.esp-webgl-room-ready>.esp-room-wall,
+#esp-draw-scene .esp-draw-room.esp-webgl-room-ready>.esp-room-floor,
+#esp-draw-scene .esp-draw-room.esp-webgl-room-ready>.esp-room-window,
+#esp-draw-scene .esp-draw-room.esp-webgl-room-ready>.esp-fireplace,
+#esp-draw-scene .esp-draw-room.esp-webgl-room-ready>.esp-tree{visibility:hidden}
