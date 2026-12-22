@@ -468,14 +468,15 @@
       let celebrationStart=0;
       const confettiGroup=new THREE.Group();scene.add(confettiGroup);
       const confettiPieces=[];
-      const confettiMats=[0xffd66e,0xffefb5,0xc99535,0xf5f0e5,0x9d1526].map(color=>new THREE.MeshStandardMaterial({color,metalness:.55,roughness:.28,side:THREE.DoubleSide}));
-      for(let i=0;i<150;i++){
-        const geo=i%3===0?new THREE.TetrahedronGeometry(.045,0):new THREE.PlaneGeometry(.055,.095);
+      const confettiMats=[0xffffff,0xf4f7ff,0xe5edf5].map(color=>new THREE.MeshBasicMaterial({color,transparent:true,opacity:.62,depthWrite:false}));
+      for(let i=0;i<115;i++){
+        const radius=.012+Math.random()*.012;
+        const geo=new THREE.SphereGeometry(radius,6,5);
         const piece=new THREE.Mesh(geo,confettiMats[i%confettiMats.length]);
         piece.position.set((Math.random()-.5)*11,3.5+Math.random()*3.5,1.1+Math.random()*1.8);
         piece.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
         piece.visible=false;confettiGroup.add(piece);
-        confettiPieces.push({mesh:piece,speed:.018+Math.random()*.025,drift:(Math.random()-.5)*.012,spin:(Math.random()-.5)*.08,phase:Math.random()*Math.PI*2,delay:Math.random()*5.5});
+        confettiPieces.push({mesh:piece,speed:.008+Math.random()*.008,drift:(Math.random()-.5)*.004,spin:(Math.random()-.5)*.018,phase:Math.random()*Math.PI*2,delay:Math.random()*1.8});
       }
       const duration=17000;
       const ease=t=>t*t*(3-2*t);
@@ -494,23 +495,21 @@
         if(shakeCount>=3){opening=true;closedAt=shakeStarted;}
       };
       sceneRoot.addEventListener("esp:draw-shake",onShake);
+      const onTicketFront = () => {
+        celebrationStart=performance.now();
+        confettiPieces.forEach(piece=>{
+          piece.mesh.visible=false;
+          piece.startAt=celebrationStart+piece.delay*1000;
+          piece.mesh.position.set((Math.random()-.5)*10.5,6.8+Math.random()*1.5,1.1+Math.random()*1.8);
+          piece.mesh.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
+        });
+      };
+      sceneRoot.addEventListener("esp:draw-ticket-front",onTicketFront);
       const onReveal = e => {
         const winner=e.detail?.winnerName||"WINNER";
         drawTicket(winner);
         opening=true;closedAt=performance.now();
         celebrationStart=0;
-        // Let the ticket finish unfolding before the room erupts into the celebration.
-        window.setTimeout(()=>{
-          if(!sceneRoot.isConnected)return;
-          celebrationStart=performance.now();
-          confettiPieces.forEach(piece=>{
-            piece.mesh.visible=false;
-            piece.startAt=celebrationStart+piece.delay*1000;
-            piece.mesh.position.set((Math.random()-.5)*11,6.5+Math.random()*2,1.1+Math.random()*1.8);
-            piece.mesh.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
-          });
-
-        },12100);
         paper.visible=true;
         const start=performance.now();
         const from=paper.geometry.attributes.position.array.slice();
@@ -534,7 +533,7 @@
 
       let raf=0;
       const render=now=>{
-        if(!sceneRoot.isConnected){cancelAnimationFrame(raf);ro.disconnect();sceneRoot.removeEventListener("esp:draw-shake",onShake);sceneRoot.removeEventListener("esp:draw-reveal",onReveal);renderer.dispose();return;}
+        if(!sceneRoot.isConnected){cancelAnimationFrame(raf);ro.disconnect();sceneRoot.removeEventListener("esp:draw-shake",onShake);sceneRoot.removeEventListener("esp:draw-reveal",onReveal);sceneRoot.removeEventListener("esp:draw-ticket-front",onTicketFront);renderer.dispose();return;}
         const frameDelta=lastRenderTime?Math.min(2.5,(now-lastRenderTime)/16.667):1;
         lastRenderTime=now;
         // The 3D module loads asynchronously. Read the DOM shake counter every frame as
