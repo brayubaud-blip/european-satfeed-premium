@@ -189,6 +189,24 @@
         const bulb=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),new THREE.MeshStandardMaterial({color:[0xffd16a,0xd92c3c,0x6bb8ff,0xf5e7d0][i%4],emissive:[0x7a3d08,0x5b0712,0x092b64,0x54442d][i%4],emissiveIntensity:.65}));
         bulb.position.set(Math.cos(a)*rad,y,Math.sin(a)*rad*.58);tree.add(bulb);
       }
+      // A warm spiral garland wraps the tree; each LED can sparkle independently at the reveal.
+      const treeGarland=new THREE.Group();tree.add(treeGarland);
+      const garlandPoints=[];
+      for(let i=0;i<96;i++){
+        const p=i/95, y=.28+p*2.35, a=p*Math.PI*9.5, radius=.91-(y-.28)*.24;
+        garlandPoints.push(new THREE.Vector3(Math.cos(a)*radius,y,Math.sin(a)*radius*.62));
+      }
+      const garlandCurve=new THREE.CatmullRomCurve3(garlandPoints);
+      const garlandWire=new THREE.Mesh(new THREE.TubeGeometry(garlandCurve,180,.018,6,false),new THREE.MeshStandardMaterial({color:0x1b5b3b,roughness:.72}));
+      treeGarland.add(garlandWire);
+      const revealBulbs=[];
+      for(let i=0;i<42;i++){
+        const p=i/41, y=.3+p*2.3, a=p*Math.PI*9.5, radius=.91-(y-.28)*.24;
+        const bulbMat=new THREE.MeshStandardMaterial({color:0xffe6a0,emissive:0xffb52e,emissiveIntensity:.28,roughness:.2});
+        const bulb=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),bulbMat);
+        bulb.position.set(Math.cos(a)*radius,y,Math.sin(a)*radius*.62);
+        treeGarland.add(bulb);revealBulbs.push(bulb);
+      }
       const treeLight=new THREE.PointLight(0xffc879,14,6);treeLight.position.set(-4.55,1.6,-1.45);scene.add(treeLight);
       // Sofa moved to the left side, beside (not in front of) the tree, facing the TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
@@ -373,6 +391,31 @@
       scene.traverse(object=>{if(object.isMesh&&!object.material?.transparent){object.castShadow=true;object.receiveShadow=true;}});
       const clockStart = performance.now();
       let shakeCount=0, opening=false, closedAt=0, shakeStarted=0;
+      let celebrationStart=0;
+      const confettiGroup=new THREE.Group();scene.add(confettiGroup);
+      const confettiPieces=[];
+      const confettiMats=[0xffd66e,0xffefb5,0xc99535,0xf5f0e5,0x9d1526].map(color=>new THREE.MeshStandardMaterial({color,metalness:.55,roughness:.28,side:THREE.DoubleSide}));
+      for(let i=0;i<150;i++){
+        const geo=i%3===0?new THREE.TetrahedronGeometry(.045,0):new THREE.PlaneGeometry(.055,.095);
+        const piece=new THREE.Mesh(geo,confettiMats[i%confettiMats.length]);
+        piece.position.set((Math.random()-.5)*11,2+Math.random()*7,-.5-Math.random()*3);
+        piece.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
+        piece.visible=false;confettiGroup.add(piece);
+        confettiPieces.push({mesh:piece,speed:.018+Math.random()*.025,drift:(Math.random()-.5)*.012,spin:(Math.random()-.5)*.08,phase:Math.random()*Math.PI*2});
+      }
+      const announceWinner=()=>{
+        try{
+          if("speechSynthesis" in window){
+            window.speechSynthesis.cancel();
+            const line=new SpeechSynthesisUtterance("Congratulations!");
+            line.lang="en-US";line.rate=.88;line.pitch=1.04;line.volume=1;
+            const voices=window.speechSynthesis.getVoices();
+            const voice=voices.find(v=>/^en-US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
+            if(voice)line.voice=voice;
+            window.speechSynthesis.speak(line);
+          }
+        }catch(error){console.warn("[Satfeed 3D draw] Winner voice unavailable.",error);}
+      };
       const duration=17000;
       const ease=t=>t*t*(3-2*t);
       const resize=()=>{
@@ -393,6 +436,13 @@
         const winner=e.detail?.winnerName||"WINNER";
         drawTicket(winner);
         opening=true;closedAt=performance.now();
+        celebrationStart=closedAt;
+        confettiPieces.forEach((piece,i)=>{
+          piece.mesh.visible=true;
+          piece.mesh.position.set((Math.random()-.5)*11,2+Math.random()*7,-.5-Math.random()*3);
+          piece.mesh.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
+        });
+        announceWinner();
         paper.visible=true;
         const start=performance.now();
         const from=paper.geometry.attributes.position.array.slice();
@@ -423,7 +473,23 @@
         fire.scale.y=.94+Math.sin(now*.012)*.09;
         fire.rotation.z=Math.sin(now*.008)*.025;
         fireGlow.intensity=43+Math.sin(now*.009)*7+Math.sin(now*.021)*2;
-        treeLight.intensity=12+Math.sin(now*.004)*2.2;
+        const celebrationAge=celebrationStart?Math.max(0,(now-celebrationStart)/1000):0;
+        const celebrating=celebrationAge>0&&celebrationAge<10;
+        treeLight.intensity=celebrating?24+Math.sin(now*.025)*12:12+Math.sin(now*.004)*2.2;
+        revealBulbs.forEach((bulb,i)=>{
+          bulb.material.emissiveIntensity=celebrating?1.8+Math.max(0,Math.sin(now*.012+i*.83))*2.8:.22+Math.max(0,Math.sin(now*.003+i*.7))*.18;
+          bulb.scale.setScalar(celebrating?1.18+Math.max(0,Math.sin(now*.014+i))*0.48:1);
+        });
+        if(celebrating){
+          confettiPieces.forEach(({mesh,speed,drift,spin,phase})=>{
+            mesh.position.y-=speed*(1+Math.min(1,celebrationAge/3));
+            mesh.position.x+=drift+Math.sin(now*.0018+phase)*.004;
+            mesh.rotation.x+=spin;mesh.rotation.y+=spin*.72;mesh.rotation.z+=spin*1.3;
+            if(mesh.position.y<-.35){mesh.position.y=5.5+Math.random()*3;mesh.position.x=(Math.random()-.5)*11;}
+          });
+        }else if(celebrationAge>=10){
+          confettiPieces.forEach(({mesh})=>mesh.visible=false);
+        }
         steam.forEach((plume,i)=>{
           const phase=(now/1450+i/3)%1;
           plume.position.y=.3+phase*.08;
