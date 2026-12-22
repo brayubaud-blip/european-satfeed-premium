@@ -119,7 +119,7 @@
       { transform: "rotate(5deg) translate(-4px,-3px) scale(1.01)", offset: .61 },
       { transform: "rotate(-7deg) translate(5px,-8px) scale(1.02)", offset: .82 },
       { transform: "rotate(0deg) translateY(0) scale(1)", offset: 1 }
-    ], { duration: 3100, iterations: 2, easing: "cubic-bezier(.36,.07,.19,.97)" });
+    ], { duration: 4250, iterations: 2, easing: "cubic-bezier(.36,.07,.19,.97)" });
 
     window.setTimeout(() => {
       scene.classList.add("stage-spin");
@@ -140,7 +140,7 @@
         { transform: "translateX(-50%) translate(-62px,-105px) rotate(-78deg)", opacity: 0 }
       ], { duration: 1100, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
       sound("shake");
-    }, 6200);
+    }, 8500);
 
     window.setTimeout(() => {
       // Paper emerges from the jar mouth; the gift lid opens to receive it.
@@ -150,12 +150,12 @@
         { opacity: 1, transform: "translate(35px,-35px) rotate(85deg) scale(1.15)", offset: .2 },
         { opacity: 1, transform: "translate(125px,-5px) rotate(260deg) scale(1)", offset: .62 },
         { opacity: 1, transform: "translate(205px,72px) rotate(360deg) scale(.72)" }
-      ], { duration: 3100, easing: "cubic-bezier(.22,.65,.25,1)", fill: "forwards" });
+      ], { duration: 4500, easing: "cubic-bezier(.22,.65,.25,1)", fill: "forwards" });
       giftLid.animate([
         { transform: "translateY(0) rotateX(0deg)" },
         { transform: "translateY(-28px) rotateX(48deg)" }
       ], { duration: 700, easing: "ease-out", fill: "forwards" });
-    }, 7200);
+    }, 9800);
 
     window.setTimeout(() => {
       winnerPaper.animate([
@@ -173,9 +173,9 @@
       ], { duration: 1050, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
       scene.classList.add("stage-box-closed");
       sound("shake");
-    }, 10300);
+    }, 14500);
 
-    window.setTimeout(() => scene.classList.add("stage-ready"), 11600);
+    window.setTimeout(() => scene.classList.add("stage-ready"), 17000);
 
     const button = $("espShakeButton", scene);
     const hint = $("espShakeHint", scene);
