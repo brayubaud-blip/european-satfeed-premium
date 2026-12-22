@@ -133,7 +133,8 @@
       snowLayer.append(flake);
     }
     scene.append(snowLayer);
-    scene.addEventListener("esp:draw-ticket-front", () => snowLayer.classList.add("is-active"), { once: true });
+    // Continuous snowfall from the moment the room appears.
+    requestAnimationFrame(() => snowLayer.classList.add("is-active"));
 
     const christmasAudio = $("espChristmasAudio", scene);
     const audioToggle = $("espAudioToggle", scene);
@@ -332,15 +333,10 @@
       button.removeAttribute("disabled");
       scene.classList.add("stage-ready");
     }, 14500);
-    // Capture at document level and hit-test the visible button, even if a decorative layer sits above it.
-    document.addEventListener("click", event => {
-      const rect = button.getBoundingClientRect();
-      const hitButton = event.target === button || button.contains(event.target) ||
-        (event.clientX >= rect.left && event.clientX <= rect.right &&
-         event.clientY >= rect.top && event.clientY <= rect.bottom);
-      if (!hitButton || !scene.isConnected) return;
+    // Listen only to SHAKE IT so CONTINUE can never be intercepted.
+    button.addEventListener("click", event => {
       event.preventDefault();
-      event.stopPropagation();
+      if (!scene.isConnected) return;
       if (revealed || button.disabled || shakes >= 3) return;
       shakes++;
       const thisShake = Math.min(shakes - 1, 2);
@@ -412,7 +408,7 @@
           onReveal(draw);
         }, 1250);
       }
-    }, true);
+    });
 
   }
 
