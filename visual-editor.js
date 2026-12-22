@@ -2545,28 +2545,33 @@
     event.preventDefault();
 
     const output = $("#esp-login-message");
-    output.textContent = "Connexion…";
-
-    const { error } = await db.auth.signInWithPassword({
-      email: $("#esp-email").value.trim(),
-      password: $("#esp-password").value
-    });
-
-    if (error) {
-      output.textContent = error.message;
-      return;
-    }
+    const submit = $("#esp-login-form").querySelector('[type="submit"]');
+    output.textContent = "Connexion sécurisée…";
+    if (submit) { submit.disabled = true; submit.textContent = "CONNEXION…"; }
 
     try {
-      if (!(await checkOwner())) {
+      const { data, error } = await db.auth.signInWithPassword({
+        email: $("#esp-email").value.trim(),
+        password: $("#esp-password").value
+      });
+
+      if (error) throw error;
+      if (!data?.session?.user?.id) throw new Error("Connexion établie, mais aucune session propriétaire n'a été créée.");
+
+      if (!isOwnerSession(data.session)) {
         await db.auth.signOut();
-        throw new Error("Ce compte n'est pas autorisé.");
+        throw new Error("Ce compte n'est pas le compte OWNER autorisé. Connecte-toi avec l'adresse propriétaire habituelle.");
       }
 
+      owner = true;
       login.classList.remove("open");
       await startDirectEditing();
+      output.textContent = "";
     } catch (error) {
-      output.textContent = error.message;
+      console.error("[Satfeed Owner login]", error);
+      output.textContent = error.message || "Connexion impossible. Réessaie.";
+    } finally {
+      if (submit) { submit.disabled = false; submit.textContent = "LOGIN"; }
     }
   });
 
