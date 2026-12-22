@@ -2526,14 +2526,7 @@
       }
 
       login.classList.remove("open");
-      await loadCatalogueAdmin();
-      await loadSettings();
-      editing = true;
-      document.body.classList.add("esp-editing");
-      prepareEditableElements();
-      editControls.style.display = "flex";
-      updateContextualActions();
-      message("Mode propriétaire activé. Clique directement sur un élément du site pour le modifier.");
+      await startDirectEditing();
     } catch (error) {
       output.textContent = error.message;
     }
@@ -2783,6 +2776,17 @@
     }
   }, true);
 
+  async function startDirectEditing() {
+    await loadCatalogueAdmin();
+    await loadSettings();
+    editing = true;
+    document.body.classList.add("esp-editing");
+    prepareEditableElements();
+    editControls.style.display = "flex";
+    updateContextualActions();
+    message("Mode propriétaire activé. Clique directement sur un élément du site pour le modifier.");
+  }
+
   // Raccourci téléphone : appuyer cinq fois sur le logo ES+.
   const brand = $(".brand");
 
@@ -2794,7 +2798,7 @@
       event.preventDefault();
       event.stopPropagation();
       try {
-        if (await checkOwner()) await openAdmin();
+        if (await checkOwner()) await startDirectEditing();
         else showLogin();
       } catch (error) { message(error.message); }
     });
@@ -2815,7 +2819,7 @@
         event.preventDefault();
 
         checkOwner().then(authorized => {
-          if (authorized) openAdmin();
+          if (authorized) startDirectEditing();
           else showLogin();
         }).catch(error => message(error.message));
       }
