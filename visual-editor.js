@@ -41,7 +41,7 @@
       loader.async = true;
       loader.onload = () => {
         const retry = document.createElement("script");
-        retry.src = "visual-editor.js?v=20261222-8";
+        retry.src = "visual-editor.js?v=20261222-11";
         document.body.append(retry);
       };
       loader.onerror = () => loadSupabase(index + 1);
@@ -590,6 +590,21 @@
   function getText(value, lang = "fr") {
     if (typeof value === "string") return value;
     return value?.[lang] || value?.fr || value?.en || "";
+  }
+
+  // Détection des médias vidéo : utilisée par les aperçus et les formulaires
+  // du catalogue. Les URLs signées peuvent contenir des paramètres après l'extension.
+  function isVideoUrl(value) {
+    const url = String(value || "").trim();
+    if (!url) return false;
+    return /\.(?:mp4|webm|mov|m4v|ogv)(?:$|[?#])/i.test(url);
+  }
+
+  function isVideoFile(file) {
+    if (!file) return false;
+    const type = String(file.type || "").toLowerCase();
+    if (type.startsWith("video/")) return true;
+    return /\.(?:mp4|webm|mov|m4v|ogv)$/i.test(String(file.name || ""));
   }
 
   function isOwnerSession(session) {
