@@ -127,11 +127,13 @@
     if (current === emoji) {
       response = await fetch(url, {method:"DELETE",headers});
     } else if (current) {
-      response = await fetch(url, {method:"PATCH",headers,body:JSON.stringify({reaction:emoji})});
+      response = await fetch(url, {method:"DELETE",headers});
+      if (!response.ok) throw new Error("Suppression impossible (HTTP " + response.status + ")");
+      response = await fetch(SUPABASE_URL + "/rest/v1/site_edit_reactions", {method:"POST",headers,body:JSON.stringify({content_id:id,session_key:session,reaction:emoji})});
     } else {
       response = await fetch(SUPABASE_URL + "/rest/v1/site_edit_reactions", {method:"POST",headers,body:JSON.stringify({content_id:id,session_key:session,reaction:emoji})});
     }
-    if (!response.ok) throw new Error("HTTP " + response.status);
+    if (!response.ok) throw new Error("Enregistrement impossible (HTTP " + response.status + ")");
     await loadEditReactionCounts();
     renderEditReactionBar(item, host);
   }
@@ -153,12 +155,11 @@
         pill.addEventListener("click", async event => {
           event.preventDefault(); event.stopPropagation(); pill.disabled = true;
           try { await changeEditReaction(item, host, emoji); }
-          catch (error) { pill.disabled = false; console.warn("Unable to remove public edit reaction:", error); }
+          catch (error) { pill.disabled = false; console.warn("Unable to remove public edit reaction:", error); window.alert("Impossible de retirer la réaction : " + error.message); }
         });
       }
       host.append(pill);
     });
-    if (mine) return;
     const add = document.createElement("button");
     add.type = "button";
     add.className = "edit-reaction-add";
@@ -178,7 +179,7 @@
         choice.addEventListener("click", async pickEvent => {
           pickEvent.preventDefault(); pickEvent.stopPropagation(); choice.disabled = true;
           try { await changeEditReaction(item, host, emoji); }
-          catch (error) { choice.disabled = false; console.warn("Unable to save public edit reaction:", error); }
+          catch (error) { choice.disabled = false; console.warn("Unable to save public edit reaction:", error); window.alert("Impossible d’enregistrer la réaction : " + error.message); }
         });
         picker.append(choice);
       });
