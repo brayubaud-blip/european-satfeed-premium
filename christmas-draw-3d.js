@@ -46,9 +46,9 @@
       if (!stage.isConnected) return;
       const scene = new THREE.Scene();
       // Frame the complete living room (not only the jar and gift in the foreground).
-      const camera = new THREE.PerspectiveCamera(34, 1, .1, 100);
-      camera.position.set(0, 1.35, 13.2);
-      camera.lookAt(0, 2.25, -.7);
+      const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
+      camera.position.set(0, 1.8, 13.2);
+      camera.lookAt(0, 2.35, -.7);
 
       const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true, powerPreference:"high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
@@ -114,31 +114,35 @@
       // A proper chalet roof closes the room overhead. Its underside has timber
       // panels, a ridge beam and exposed rafters, all visible from inside the room.
       const roofWood=mat(0x4b3026,.9), roofBoard=mat(0x79513a,.88), roofTrim=mat(0x2d201d,.92);
-      const roofAngle=.225, roofDepth=8.65;
+      const roofAngle=.225, roofDepth=11.6;
       for(const side of [-1,1]){
-        const roofPanel=new THREE.Mesh(new THREE.BoxGeometry(6.75,.2,roofDepth),roofWood);
-        roofPanel.position.set(side*3.12,4.48,-.05);
+        const roofPanel=new THREE.Mesh(new THREE.BoxGeometry(6.75,.24,roofDepth),roofWood);
+        roofPanel.position.set(side*3.12,4.78,-.05);
         roofPanel.rotation.z=side===-1?roofAngle:-roofAngle;
         roofPanel.material.side=THREE.DoubleSide;scene.add(roofPanel);
-        for(let z=-3.85;z<=3.86;z+=1.28){
-          const rafter=new THREE.Mesh(new THREE.BoxGeometry(6.72,.24,.2),roofTrim);
-          rafter.position.set(side*3.12,4.48,z);
+        for(let z=-5.15;z<=5.12;z+=1.28){
+          const rafter=new THREE.Mesh(new THREE.BoxGeometry(6.72,.26,.2),roofTrim);
+          rafter.position.set(side*3.12,4.78,z);
           rafter.rotation.z=side===-1?roofAngle:-roofAngle;scene.add(rafter);
         }
         for(let i=0;i<9;i++){
-          const x=side*(.42+i*.36),y=5.13-Math.abs(x)*.225;
-          const board=new THREE.Mesh(new THREE.BoxGeometry(.035,.025,8.35),roofBoard);
+          const x=side*(.42+i*.36),y=5.43-Math.abs(x)*.225;
+          const board=new THREE.Mesh(new THREE.BoxGeometry(.035,.025,11.3),roofBoard);
           board.position.set(x,y,-.04);scene.add(board);
         }
       }
-      const ridge=new THREE.Mesh(new THREE.BoxGeometry(.34,.38,8.85),roofTrim);
-      ridge.position.set(0,5.16,-.05);scene.add(ridge);
+      const ridge=new THREE.Mesh(new THREE.BoxGeometry(.38,.42,11.8),roofTrim);
+      ridge.position.set(0,5.48,-.05);scene.add(ridge);
       const backGableShape=new THREE.Shape();
-      backGableShape.moveTo(-6.35,3.72);backGableShape.lineTo(0,5.2);backGableShape.lineTo(6.35,3.72);backGableShape.closePath();
+      backGableShape.moveTo(-6.35,4.02);backGableShape.lineTo(0,5.55);backGableShape.lineTo(6.35,4.02);backGableShape.closePath();
       const backGable=new THREE.Mesh(new THREE.ShapeGeometry(backGableShape),roofWood);
       backGable.position.set(0,0,-3.0);backGable.material.side=THREE.DoubleSide;scene.add(backGable);
+      const frontGable=new THREE.Mesh(new THREE.ShapeGeometry(backGableShape),roofWood);
+      frontGable.position.set(0,0,5.66);frontGable.material.side=THREE.DoubleSide;scene.add(frontGable);
       const gableTrim=new THREE.Mesh(new THREE.BoxGeometry(12.9,.16,.2),roofTrim);
-      gableTrim.position.set(0,3.78,-2.95);scene.add(gableTrim);
+      gableTrim.position.set(0,4.08,-2.95);scene.add(gableTrim);
+      const frontGableTrim=new THREE.Mesh(new THREE.BoxGeometry(12.9,.16,.2),roofTrim);
+      frontGableTrim.position.set(0,4.08,5.58);scene.add(frontGableTrim);
       // Large frosted winter window with crossbars, deep frame and snowy exterior.
       const windowGroup=new THREE.Group();windowGroup.position.set(-2.25,2.55,-3.02);scene.add(windowGroup);
       const windowFrame=mat(0x3b2724,.7), snowGlass=new THREE.MeshBasicMaterial({color:0x9db9ca,transparent:true,opacity:.7});
@@ -211,10 +215,13 @@
       }
       const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.14,.2,.55,12),darkWood);trunk.position.y=.25;tree.add(trunk);
       const star=new THREE.Mesh(new THREE.OctahedronGeometry(.2),brightGold);star.position.y=2.75;tree.add(star);
+      const treeBulbs=[];
       for(let i=0;i<28;i++){
         const a=i*2.399,y=.3+(i%9)*.27,rad=.84-y*.19;
-        const bulb=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),new THREE.MeshStandardMaterial({color:[0xffd16a,0xd92c3c,0x6bb8ff,0xf5e7d0][i%4],emissive:[0x7a3d08,0x5b0712,0x092b64,0x54442d][i%4],emissiveIntensity:.65}));
+        const bulbMat=new THREE.MeshStandardMaterial({color:[0xffd16a,0xd92c3c,0x6bb8ff,0xf5e7d0][i%4],emissive:[0x7a3d08,0x5b0712,0x092b64,0x54442d][i%4],emissiveIntensity:.65});
+        const bulb=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),bulbMat);
         bulb.position.set(Math.cos(a)*rad,y,Math.sin(a)*rad*.58);tree.add(bulb);
+        treeBulbs.push({bulb,phase:i*.91});
       }
       // A warm spiral garland wraps the tree; each LED can sparkle independently at the reveal.
       const treeGarland=new THREE.Group();tree.add(treeGarland);
@@ -452,6 +459,7 @@
       };
       scene.traverse(object=>{if(object.isMesh&&!object.material?.transparent){object.castShadow=true;object.receiveShadow=true;}});
       const clockStart = performance.now();
+      let lastRenderTime=0;
       let shakeCount=0, opening=false, closedAt=0, shakeStarted=0;
       let celebrationStart=0;
       const confettiGroup=new THREE.Group();scene.add(confettiGroup);
@@ -460,7 +468,7 @@
       for(let i=0;i<150;i++){
         const geo=i%3===0?new THREE.TetrahedronGeometry(.045,0):new THREE.PlaneGeometry(.055,.095);
         const piece=new THREE.Mesh(geo,confettiMats[i%confettiMats.length]);
-        piece.position.set((Math.random()-.5)*11,2+Math.random()*7,-.5-Math.random()*3);
+        piece.position.set((Math.random()-.5)*11,3.5+Math.random()*3.5,1.1+Math.random()*1.8);
         piece.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
         piece.visible=false;confettiGroup.add(piece);
         confettiPieces.push({mesh:piece,speed:.018+Math.random()*.025,drift:(Math.random()-.5)*.012,spin:(Math.random()-.5)*.08,phase:Math.random()*Math.PI*2});
@@ -493,11 +501,11 @@
           celebrationStart=performance.now();
           confettiPieces.forEach(piece=>{
             piece.mesh.visible=true;
-            piece.mesh.position.set((Math.random()-.5)*11,2+Math.random()*7,-.5-Math.random()*3);
+            piece.mesh.position.set((Math.random()-.5)*11,3.5+Math.random()*3.5,1.1+Math.random()*1.8);
             piece.mesh.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
           });
 
-        },6100);
+        },9100);
         paper.visible=true;
         const start=performance.now();
         const from=paper.geometry.attributes.position.array.slice();
@@ -522,6 +530,8 @@
       let raf=0;
       const render=now=>{
         if(!sceneRoot.isConnected){cancelAnimationFrame(raf);ro.disconnect();sceneRoot.removeEventListener("esp:draw-shake",onShake);sceneRoot.removeEventListener("esp:draw-reveal",onReveal);renderer.dispose();return;}
+        const frameDelta=lastRenderTime?Math.min(2.5,(now-lastRenderTime)/16.667):1;
+        lastRenderTime=now;
         // The 3D module loads asynchronously. Read the DOM shake counter every frame as
         // a safety net so clicks made before Three.js finishes mounting are never lost.
         const requestedShakeCount=Math.min(3,Number(sceneRoot.dataset.shakes)||0);
@@ -537,11 +547,17 @@
         fire.rotation.z=Math.sin(now*.008)*.025;
         fireGlow.intensity=43+Math.sin(now*.009)*7+Math.sin(now*.021)*2;
         const celebrationAge=celebrationStart?Math.max(0,(now-celebrationStart)/1000):0;
-        const celebrating=celebrationAge>0&&celebrationAge<10;
-        treeLight.intensity=celebrating?24+Math.sin(now*.025)*12:12+Math.sin(now*.004)*2.2;
+        const celebrating=celebrationAge>0&&celebrationAge<18;
+        treeLight.intensity=celebrating?25+Math.sin(now*.025)*15:13+Math.sin(now*.004)*3;
+        treeBulbs.forEach(({bulb,phase})=>{
+          const pulse=.5+.5*Math.sin(now*.006+phase);
+          bulb.material.emissiveIntensity=.35+pulse*1.45+(celebrating?pulse*1.1:0);
+          bulb.scale.setScalar(.88+pulse*.38);
+        });
         revealBulbs.forEach((bulb,i)=>{
-          bulb.material.emissiveIntensity=celebrating?1.8+Math.max(0,Math.sin(now*.012+i*.83))*2.8:.22+Math.max(0,Math.sin(now*.003+i*.7))*.18;
-          bulb.scale.setScalar(celebrating?1.18+Math.max(0,Math.sin(now*.014+i))*0.48:1);
+          const pulse=.5+.5*Math.sin(now*.0065+i*.83);
+          bulb.material.emissiveIntensity=.42+pulse*1.55+(celebrating?pulse*1.7:0);
+          bulb.scale.setScalar(.88+pulse*.38+(celebrating?pulse*.2:0));
         });
         // Baubles gently sway and catch the firelight even before the winner is revealed.
         baubles.forEach(({ornament,phase,baseY})=>{
@@ -552,10 +568,10 @@
         });
         if(celebrating){
           confettiPieces.forEach(({mesh,speed,drift,spin,phase})=>{
-            mesh.position.y-=speed*(1+Math.min(1,celebrationAge/3));
-            mesh.position.x+=drift+Math.sin(now*.0018+phase)*.004;
-            mesh.rotation.x+=spin;mesh.rotation.y+=spin*.72;mesh.rotation.z+=spin*1.3;
-            if(mesh.position.y<-.35){mesh.position.y=5.5+Math.random()*3;mesh.position.x=(Math.random()-.5)*11;}
+            mesh.position.y-=speed*frameDelta*(1+Math.min(1,celebrationAge/3));
+            mesh.position.x+=(drift+Math.sin(now*.0018+phase)*.012)*frameDelta;
+            mesh.rotation.x+=spin*frameDelta;mesh.rotation.y+=spin*.72*frameDelta;mesh.rotation.z+=spin*1.3*frameDelta;
+            if(mesh.position.y<-.35){mesh.position.y=6+Math.random()*2.5;mesh.position.x=(Math.random()-.5)*11;mesh.position.z=1.1+Math.random()*1.8;}
           });
         }else if(celebrationAge>=10){
           confettiPieces.forEach(({mesh})=>mesh.visible=false);
