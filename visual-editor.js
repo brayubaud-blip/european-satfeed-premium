@@ -41,7 +41,7 @@
       loader.async = true;
       loader.onload = () => {
         const retry = document.createElement("script");
-        retry.src = "visual-editor.js?v=20261222-21";
+        retry.src = "visual-editor.js?v=20261222-25";
         document.body.append(retry);
       };
       loader.onerror = () => loadSupabase(index + 1);
@@ -2642,6 +2642,7 @@
       }
 
       owner = true;
+      document.documentElement.setAttribute("data-esp-owner", "true");
       login.classList.remove("open");
       await startDirectEditing();
       output.textContent = "";
@@ -3149,6 +3150,7 @@
 
   db.auth.onAuthStateChange((_event, session) => {
     owner = isOwnerSession(session);
+    document.documentElement.toggleAttribute("data-esp-owner", owner);
 
     if (!owner) {
       admin.classList.remove("open");
