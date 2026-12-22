@@ -41,7 +41,7 @@
       loader.async = true;
       loader.onload = () => {
         const retry = document.createElement("script");
-        retry.src = "visual-editor.js?v=20261222-25";
+        retry.src = "visual-editor.js?v=20261222-27";
         document.body.append(retry);
       };
       loader.onerror = () => loadSupabase(index + 1);
