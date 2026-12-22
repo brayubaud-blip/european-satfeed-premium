@@ -66,7 +66,7 @@
     return isFavorite ? t("favorited") : t("favorite");
   }
 
-  const EDIT_REACTION_OPTIONS = ["❤️","🔥","😂","🐐","👏","😍"];
+  const EDIT_REACTION_OPTIONS = ["❤️","🔥","🐐","👏","😍"];
   const EDIT_REACTION_SESSION_KEY = "esp-public-edit-reaction-session";
   let editReactionSession = "";
   let editReactionCounts = new Map();
