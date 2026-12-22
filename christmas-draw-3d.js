@@ -202,9 +202,9 @@
         const pillow=new THREE.Mesh(new THREE.BoxGeometry(.65,.55,.18),cushionMat);pillow.position.set(x,1.08,-.12);pillow.rotation.z=x<0?-.12:.12;sofa.add(pillow);
       }
       // Side table and small winter decorations.
-      const table=new THREE.Mesh(new THREE.CylinderGeometry(.72,.78,.14,40),darkWood);table.position.set(-2.95,.43,1.35);scene.add(table);
+      const table=new THREE.Mesh(new THREE.CylinderGeometry(.72,.78,.14,40),darkWood);table.position.set(-2.7,.43,1.35);scene.add(table);
       // A ceramic mug of hot chocolate, saucer, handle and gently curling steam.
-      const mug=new THREE.Group();mug.position.set(-2.95,.51,1.35);scene.add(mug);
+      const mug=new THREE.Group();mug.position.set(-2.7,.51,1.35);scene.add(mug);
       const ceramic=new THREE.MeshPhysicalMaterial({color:0xf0e3d0,roughness:.2,clearcoat:.9});
       const mugBody=new THREE.Mesh(new THREE.CylinderGeometry(.155,.12,.27,32),ceramic);mugBody.position.y=.135;mug.add(mugBody);
       const cocoa=new THREE.Mesh(new THREE.CircleGeometry(.145,32),mat(0x4a2418,.28));cocoa.rotation.x=-Math.PI/2;cocoa.position.y=.273;mug.add(cocoa);
@@ -281,8 +281,8 @@
         const skirting=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,8.05),darkWood);
         skirting.position.set(side*6.27,.04,-.05);scene.add(skirting);
       }
-      const tableLeg=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.42,18),darkWood);tableLeg.position.set(-2.95,.22,1.35);scene.add(tableLeg);
-      const tableTrim=new THREE.Mesh(new THREE.TorusGeometry(.7,.035,10,48),gold);tableTrim.rotation.x=Math.PI/2;tableTrim.position.set(-2.95,.5,1.35);scene.add(tableTrim);
+      const tableLeg=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.42,18),darkWood);tableLeg.position.set(-2.7,.22,1.35);scene.add(tableLeg);
+      const tableTrim=new THREE.Mesh(new THREE.TorusGeometry(.7,.035,10,48),gold);tableTrim.rotation.x=Math.PI/2;tableTrim.position.set(-2.7,.5,1.35);scene.add(tableTrim);
       for(let i=0;i<3;i++){
         const present=new THREE.Mesh(new THREE.BoxGeometry(.58,.46,.5),i%2?red:gold);
         present.position.set(-4.45+i*.58,.23,-1.25);scene.add(present);
