@@ -7,13 +7,51 @@
   const OWNER_UID = "1f2e7add-fe3d-4792-8c8c-9708e584b9d6";
   const BUCKET = "covers";
 
+  const $ = (selector, root = document) => root.querySelector(selector);
+
   if (!window.supabase?.createClient) {
-    console.error("Supabase JS n'est pas chargé.");
+    const headerActions = document.querySelector(".header-actions");
+    let placeholder = document.getElementById("esp-owner-entry");
+    if (!placeholder && headerActions) {
+      placeholder = document.createElement("button");
+      placeholder.id = "esp-owner-entry";
+      placeholder.type = "button";
+      placeholder.className = "esp-owner-entry";
+      placeholder.textContent = "OWNER";
+      placeholder.disabled = true;
+      placeholder.title = "Chargement du mode propriétaire…";
+      headerActions.prepend(placeholder);
+    }
+    const sources = [
+      "https://unpkg.com/@supabase/supabase-js@2",
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+    ];
+    const loadSupabase = (index) => {
+      if (index >= sources.length) {
+        if (placeholder) {
+          placeholder.disabled = false;
+          placeholder.title = "Le service de connexion est indisponible. Recharge la page.";
+          placeholder.addEventListener("click", () => window.location.reload(), { once: true });
+        }
+        console.error("Supabase JS indisponible : mode propriétaire non initialisé.");
+        return;
+      }
+      const loader = document.createElement("script");
+      loader.src = sources[index];
+      loader.async = true;
+      loader.onload = () => {
+        const retry = document.createElement("script");
+        retry.src = "visual-editor.js?v=20261222-8";
+        document.body.append(retry);
+      };
+      loader.onerror = () => loadSupabase(index + 1);
+      document.head.append(loader);
+    };
+    loadSupabase(0);
     return;
   }
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const $ = (selector, root = document) => root.querySelector(selector);
 
   const categories = [
     ["comps", "COMPS"],
@@ -2789,21 +2827,27 @@
 
   // Raccourci téléphone : appuyer cinq fois sur le logo ES+.
   const brand = $(".brand");
-  const ownerEntry = document.createElement("button");
+  const ownerEntry = document.getElementById("esp-owner-entry") || document.createElement("button");
+  ownerEntry.id = "esp-owner-entry";
   ownerEntry.type = "button";
   ownerEntry.className = "esp-owner-entry";
   ownerEntry.textContent = "OWNER";
+  ownerEntry.disabled = false;
+  ownerEntry.title = "Owner login";
   ownerEntry.setAttribute("aria-label", "Owner login");
-  ownerEntry.addEventListener("click", async event => {
-    event.preventDefault();
-    event.stopPropagation();
-    try {
-      if (await checkOwner()) await startDirectEditing();
-      else showLogin();
-    } catch (error) { message(error.message || "Owner access unavailable."); }
-  });
+  if (!ownerEntry.dataset.espBound) {
+    ownerEntry.dataset.espBound = "true";
+    ownerEntry.addEventListener("click", async event => {
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        if (await checkOwner()) await startDirectEditing();
+        else showLogin();
+      } catch (error) { message(error.message || "Owner access unavailable."); }
+    });
+  }
   const headerActions = $(".header-actions");
-  if (headerActions) headerActions.prepend(ownerEntry);
+  if (headerActions && !ownerEntry.isConnected) headerActions.prepend(ownerEntry);
 
 
   // Accès propriétaire discret : double-clic ou cinq clics sur le logo / nom du site.
