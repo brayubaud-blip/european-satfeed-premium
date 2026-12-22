@@ -209,10 +209,10 @@
         treeGarland.add(bulb);revealBulbs.push(bulb);
       }
       const treeLight=new THREE.PointLight(0xffc879,14,6);treeLight.position.set(-4.55,1.6,-1.45);scene.add(treeLight);
-      // Sofa moved to the left side, beside (not in front of) the tree, facing the TV on the right.
+      // Sofa belongs against the LEFT wall, opposite the fireplace. Its open/front side faces +X toward the coffee table and TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
-      const sofa=new THREE.Group();// Sofa slid away from the tree to the opposite side of the coffee table, facing the table.
-      sofa.position.set(3.65,.04,-.6);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
+      const sofa=new THREE.Group();
+      sofa.position.set(-5.25,.04,1.35);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
       const seat=new THREE.Mesh(new THREE.BoxGeometry(2.75,.48,.88),sofaMat);seat.position.y=.5;sofa.add(seat);
       const back=new THREE.Mesh(new THREE.BoxGeometry(2.75,1.2,.3),sofaMat);back.position.set(0,1.22,-.34);sofa.add(back);
       for(const x of [-1.3,1.3]){
