@@ -59,6 +59,7 @@
     scene.classList.toggle("is-preview", !!draw.preview);
     scene.innerHTML = `
       <div class="esp-draw-backdrop"></div>
+      
       <div class="esp-draw-room">
         <div class="esp-room-wall"></div>
         <div class="esp-room-floor"></div>
@@ -188,7 +189,7 @@
       name: "TEST PARTICIPANT " + String(i + 1).padStart(2, "0")
     }));
     play({
-      draw: { winner_name: "APERÇU — AUCUN VRAI GAGNANT", preview: true },
+      draw: { winner_name: "CACA", preview: true },
       participants: names,
       onReveal: () => {}
     });
