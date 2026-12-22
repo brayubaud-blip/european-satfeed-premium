@@ -48,6 +48,33 @@
     } catch (e) { console.warn("[Christmas draw audio]", e); }
   }
 
+  function ensureFeedbackStyles() {
+    if (document.getElementById("esp-feedback-styles")) return;
+    const style = document.createElement("style");
+    style.id = "esp-feedback-styles";
+    style.textContent = `
+      .esp-feedback-screen{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:22px;background:rgba(5,9,15,.97);color:#f7f8fb;overflow:auto}
+      .esp-feedback-screen[hidden]{display:none}
+      .esp-feedback-card{width:min(560px,100%);padding:clamp(22px,4vw,42px);border:1px solid rgba(220,190,115,.48);background:linear-gradient(145deg,#172536,#0b1420);box-shadow:0 24px 80px #0009;text-align:center}
+      .esp-feedback-kicker{font-size:10px;letter-spacing:3px;color:#e5c77e;font-weight:800}
+      .esp-feedback-card h2{margin:14px 0 8px;font:700 clamp(24px,4vw,36px)/1.1 Georgia,serif;letter-spacing:1px}
+      .esp-feedback-card p{color:#c3ccd8;font-size:14px;line-height:1.55}
+      .esp-feedback-stars{display:flex;justify-content:center;gap:8px;margin:22px 0}
+      .esp-feedback-stars button{border:0;background:transparent;color:#536174;font-size:clamp(34px,6vw,48px);cursor:pointer;padding:2px;transition:transform .15s,color .15s}
+      .esp-feedback-stars button[aria-pressed="true"],.esp-feedback-stars button.is-active{color:#f4c96b}
+      .esp-feedback-stars button:hover{transform:translateY(-3px)}
+      .esp-feedback-card label{display:block;text-align:left;color:#e7edf5;font-size:11px;font-weight:800;letter-spacing:1px;margin:12px 0 7px}
+      .esp-feedback-card label span{color:#8291a3;font-weight:500}
+      .esp-feedback-card textarea{display:block;width:100%;resize:vertical;min-height:100px;padding:13px;border:1px solid #46566a;background:#08111c;color:#fff;font:14px/1.5 Arial,sans-serif;box-sizing:border-box}
+      .esp-feedback-submit{width:100%;margin-top:14px;padding:15px;border:0;background:#e8c879;color:#17130a;font-weight:900;letter-spacing:1px;cursor:pointer}
+      .esp-feedback-submit:disabled{opacity:.42;cursor:not-allowed}
+      .esp-feedback-private{display:block;margin-top:14px;color:#8796a8;font-size:10px;line-height:1.5}
+      .esp-feedback-error{min-height:18px;margin:8px 0 0;color:#ff9e9e!important;font-size:12px!important}
+      @media(max-width:600px){.esp-feedback-screen{padding:12px}.esp-feedback-card{padding:22px 17px}}
+    `;
+    document.head.append(style);
+  }
+
   function play({ draw, participants = [], onReveal = () => {} }) {
     if (!draw?.winner_name || $("esp-draw-scene")) return;
 
@@ -78,8 +105,10 @@
         </div>
         <div class="esp-draw-controls" id="espDrawControls"><p id="espShakeHint">THE GIFT IS READY · 3 SHAKES TO OPEN</p><button type="button" class="esp-shake-button" id="espShakeButton">SHAKE IT! · 3</button></div>
         <div class="esp-draw-reveal" id="espDrawReveal"><span class="esp-reveal-kicker">♛ NJR GOAT PRESENTS</span><div class="esp-reveal-title">THE WINNER IS</div><div class="esp-reveal-name" id="espRevealName"></div><div class="esp-reveal-sub">EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026</div><button type="button" class="esp-close-button" id="espDrawClose">CONTINUE</button></div>
+      <section class="esp-feedback-screen" id="espFeedbackScreen" hidden aria-labelledby="espFeedbackTitle"><div class="esp-feedback-card"><span class="esp-feedback-kicker">EUROPEAN SATFEED PREMIUM</span><h2 id="espFeedbackTitle">HOW WAS THE ANIMATION?</h2><p>Your feedback helps us make the next experience even better.</p><div class="esp-feedback-stars" role="group" aria-label="Choose a rating"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button></div><label for="espFeedbackComment">YOUR COMMENT <span>(OPTIONAL)</span></label><textarea id="espFeedbackComment" maxlength="800" rows="4" placeholder="What did you think? What could we improve?"></textarea><p class="esp-feedback-error" id="espFeedbackError" role="alert"></p><button type="button" class="esp-feedback-submit" id="espFeedbackSubmit" disabled>SUBMIT FEEDBACK</button><small class="esp-feedback-private">Your rating and comment are private and visible only to the site owner.</small></div></section>
         <div class="esp-scene-vignette"></div><div class="esp-scene-footer">EUROPEAN SATFEED PREMIUM · ONE DRAW · ONE WINNER</div>
       </div>`;
+    ensureFeedbackStyles();
     document.body.append(scene);
 
     const christmasAudio = $("espChristmasAudio", scene);
@@ -118,7 +147,58 @@
       christmasAudio.volume = next;
       if (next > 0) { muted = false; christmasAudio.muted = false; audioMute.classList.remove("is-muted"); audioMute.setAttribute("aria-pressed","false"); audioMute.textContent = "🔇"; }
     });
-    $("espDrawClose", scene).addEventListener("click", () => { christmasAudio.pause(); });
+    const feedbackScreen = $("espFeedbackScreen",scene);
+    const feedbackStars = Array.from(feedbackScreen.querySelectorAll("[data-rating]"));
+    const feedbackSubmit = $("espFeedbackSubmit",scene);
+    const feedbackError = $("espFeedbackError",scene);
+    let selectedRating = 0;
+    feedbackStars.forEach(star => star.addEventListener("click", () => {
+      selectedRating = Number(star.dataset.rating);
+      feedbackStars.forEach(item => {
+        const active = Number(item.dataset.rating) <= selectedRating;
+        item.classList.toggle("is-active",active);
+        item.setAttribute("aria-pressed",String(Number(item.dataset.rating)===selectedRating));
+      });
+      feedbackSubmit.disabled = !selectedRating;
+      feedbackError.textContent = "";
+    }));
+    $("espDrawClose", scene).addEventListener("click", () => {
+      christmasAudio.pause();
+      $("espDrawReveal",scene).style.display="none";
+      feedbackScreen.hidden=false;
+      feedbackScreen.querySelector("textarea").focus({preventScroll:true});
+    });
+    feedbackSubmit.addEventListener("click", async () => {
+      if(!selectedRating || feedbackSubmit.disabled)return;
+      feedbackSubmit.disabled=true;
+      feedbackSubmit.textContent="SENDING…";
+      feedbackError.textContent="";
+      try {
+        if(!draw.preview){
+          let participantToken="";
+          try {
+            participantToken=localStorage.getItem("esp-draw-feedback-token")||"";
+            if(!participantToken){participantToken=crypto.randomUUID();localStorage.setItem("esp-draw-feedback-token",participantToken);}
+          } catch (_) { participantToken=crypto.randomUUID(); }
+          const response=await fetch("https://afipejmgjkigcbohsxkt.supabase.co/functions/v1/christmas-draw-feedback",{
+            method:"POST",
+            headers:{"Content-Type":"application/json","apikey":"sb_publishable_MWi4yR-uw_TfrxJJrKdS1Q_783VTF6Z"},
+            body:JSON.stringify({action:"submit",participant_token:participantToken,rating:selectedRating,comment:$("espFeedbackComment",scene).value})
+          });
+          const result=await response.json().catch(()=>({}));
+          if(!response.ok||!result.ok)throw new Error(result.error||"Could not send your feedback. Please try again.");
+        }
+        feedbackSubmit.textContent="THANK YOU!";
+        feedbackError.style.color="#a9e5bd";
+        feedbackError.textContent=draw.preview?"Preview completed — no feedback was saved.":"Thanks! Your feedback has been sent privately.";
+        window.setTimeout(()=>{scene.classList.remove("is-visible");window.setTimeout(()=>scene.remove(),850);},1100);
+      } catch(error) {
+        feedbackError.style.color="#ff9e9e";
+        feedbackError.textContent=error.message||"Sending failed. Please try again.";
+        feedbackSubmit.disabled=false;
+        feedbackSubmit.textContent="TRY AGAIN";
+      }
+    });
     const jar = $("espDrawJar", scene);
     const gift = $("espDrawGift", scene);
     const jarLid = scene.querySelector(".esp-jar-lid");
