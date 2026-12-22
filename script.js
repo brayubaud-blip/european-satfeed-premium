@@ -1333,6 +1333,7 @@
 
       cover.append(media, tag);
       if (isVideoUrl(mediaUrl)) {
+        cover.classList.add("video-cover");
         const videoLabel = document.createElement("span");
         videoLabel.className = "card-media-type";
         videoLabel.textContent = t("video");
