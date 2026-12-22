@@ -65,6 +65,110 @@
     return isFavorite ? t("favorited") : t("favorite");
   }
 
+  const EDIT_REACTION_OPTIONS = ["❤️","🔥","😂","🐐","👏","😍"];
+  const EDIT_REACTION_SESSION_KEY = "esp-public-edit-reaction-session";
+  let editReactionSession = "";
+  let editReactionCounts = new Map();
+
+  function getEditReactionSession() {
+    if (editReactionSession) return editReactionSession;
+    try {
+      editReactionSession = localStorage.getItem(EDIT_REACTION_SESSION_KEY) || "";
+      if (!editReactionSession) {
+        editReactionSession = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + "-" + Math.random().toString(36).slice(2)) + "-esp";
+        localStorage.setItem(EDIT_REACTION_SESSION_KEY, editReactionSession);
+      }
+    } catch (_) {
+      editReactionSession = "guest-" + Math.random().toString(36).slice(2) + Date.now();
+    }
+    return editReactionSession;
+  }
+
+  async function loadEditReactionCounts() {
+    const ids = catalogueItems.filter(item => normalizeCategory(item.category) === "edits").map(item => String(item.id)).filter(Boolean);
+    if (!ids.length) return;
+    try {
+      const url = new URL(SUPABASE_URL + "/rest/v1/site_edit_reactions");
+      url.searchParams.set("select", "content_id,reaction");
+      url.searchParams.set("content_id", "in.(" + ids.join(",") + ")");
+      const response = await fetch(url, {headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY},cache:"no-store"});
+      if (!response.ok) return;
+      const rows = await response.json();
+      const counts = new Map();
+      rows.forEach(row => {
+        const key = String(row.content_id) + "|" + row.reaction;
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+      editReactionCounts = counts;
+      document.querySelectorAll(".edit-reactions[data-content-id]").forEach(host => {
+        const item = catalogueItems.find(entry => String(entry.id) === host.dataset.contentId);
+        if (item) renderEditReactionBar(item, host);
+      });
+    } catch (error) {
+      console.warn("Public edit reactions unavailable:", error);
+    }
+  }
+
+  function renderEditReactionBar(item, host) {
+    host.replaceChildren();
+    const id = String(item.id);
+    EDIT_REACTION_OPTIONS.forEach(emoji => {
+      const count = editReactionCounts.get(id + "|" + emoji) || 0;
+      if (!count) return;
+      const pill = document.createElement("span");
+      pill.className = "edit-reaction-count";
+      pill.textContent = emoji + " " + count;
+      host.append(pill);
+    });
+    const add = document.createElement("button");
+    add.type = "button";
+    add.className = "edit-reaction-add";
+    add.textContent = "+";
+    add.setAttribute("aria-label", "Ajouter une réaction");
+    add.title = "Ajouter une réaction";
+    add.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      let picker = host.querySelector(".edit-reaction-picker");
+      if (picker) { picker.remove(); return; }
+      picker = document.createElement("div");
+      picker.className = "edit-reaction-picker";
+      EDIT_REACTION_OPTIONS.forEach(emoji => {
+        const choice = document.createElement("button");
+        choice.type = "button";
+        choice.textContent = emoji;
+        choice.setAttribute("aria-label", "Réagir " + emoji);
+        choice.addEventListener("click", async pickEvent => {
+          pickEvent.preventDefault();
+          pickEvent.stopPropagation();
+          choice.disabled = true;
+          try {
+            const response = await fetch(SUPABASE_URL + "/rest/v1/site_edit_reactions", {
+              method:"POST",
+              headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
+              body:JSON.stringify({content_id:id,session_key:getEditReactionSession(),reaction:emoji})
+            });
+            if (response.ok) {
+              editReactionCounts.set(id + "|" + emoji, (editReactionCounts.get(id + "|" + emoji) || 0) + 1);
+              renderEditReactionBar(item, host);
+            } else if (response.status === 409) {
+              choice.disabled = false;
+              picker.remove();
+            } else {
+              throw new Error("HTTP " + response.status);
+            }
+          } catch (error) {
+            choice.disabled = false;
+            console.warn("Unable to save public edit reaction:", error);
+          }
+        });
+        picker.append(choice);
+      });
+      host.append(picker);
+    });
+    host.append(add);
+  }
+
   function toggleFavorite(item, button) {
     const key = favoriteKey(item);
     if (favoriteIds.has(key)) favoriteIds.delete(key);
@@ -1281,6 +1385,10 @@
       const titleRow = document.createElement("div");
       titleRow.className = "catalogue-title-row";
       titleRow.append(title, favorite);
+      const reactions = document.createElement("div");
+      reactions.className = "edit-reactions";
+      reactions.dataset.contentId = String(item.id);
+      if (categoryName === "edits") renderEditReactionBar(item, reactions);
       const enlarge = document.createElement("button");
       enlarge.type = "button";
       enlarge.className = "cover-enlarge";
@@ -1293,7 +1401,8 @@
       });
       enlarge.addEventListener("keydown", event => event.stopPropagation());
       cover.append(enlarge);
-      info.append(meta, titleRow, accessNote, description);
+      if (categoryName === "edits") info.append(meta, titleRow, reactions, accessNote, description);
+      else info.append(meta, titleRow, accessNote, description);
       card.append(cover, info);
       grid.append(card);
     });
@@ -1863,7 +1972,7 @@
   renderFilters();
   // Christmas giveaway is managed by christmas-giveaway.js
 
-  loadCatalogue().catch(error => {
+  loadCatalogue().then(() => loadEditReactionCounts()).catch(error => {
     console.error(error);
     updateStatus(t("error"));
   });
