@@ -6,10 +6,6 @@
   const DRAW_AT = new Date("2026-12-24T23:00:00Z");
   const $ = (id) => document.getElementById(id);
   let count = 0, busy = false, winnerShown = false;
-  const FALLBACK_ENTRIES = [
-    "azek","Devilzz","blanco","Mystic","aepcunha","zezzofa","Frenkie","Garna","Catire","ryn",
-    "passawith","mati","Tommy","Kmcompshd","Ariyan","Ae.Vortex","Wzr","Sakur","Vinzi","mist"
-  ].map(name => ({name}));
   const tr = (key, fallback) => window.ESP_T ? window.ESP_T(key) : fallback;
   async function get(path) {
     const response = await fetch(API + path, {
@@ -31,7 +27,7 @@
     count = clean.length;
     if (countNode) countNode.textContent = String(count);
     if (visibleTotal) visibleTotal.textContent = String(count);
-    if (footer) footer.textContent = count + " participants";
+    if (footer) footer.textContent = "CURRENT PARTICIPANTS · " + count;
     if (list) {
       list.replaceChildren();
       clean.forEach((entry, i) => {
@@ -183,7 +179,14 @@
       if (draws && draws[0]) renderWinner(draws[0]);
     } catch (error) {
       console.error("[Christmas giveaway]", error);
-      renderEntries(FALLBACK_ENTRIES);
+      const countNode = $("giveawayCount");
+      const footer = $("giveawayCountFooter");
+      const list = $("giveawayParticipantList");
+      if (countNode) countNode.textContent = "—";
+      if (footer) footer.textContent = "LIVE COUNT UNAVAILABLE";
+      if (list) list.textContent = "Participant list temporarily unavailable. Please refresh shortly.";
+      const status = $("giveawayStatus");
+      if (status) status.textContent = "UPDATING PARTICIPANTS";
     } finally {
       busy = false;
     }
