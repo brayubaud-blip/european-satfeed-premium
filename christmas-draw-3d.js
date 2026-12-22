@@ -2,14 +2,26 @@
    If WebGL or the CDN is unavailable, the original scene remains as a fallback. */
 (() => {
   "use strict";
-  const CDN = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+  const THREE_CDNS = [
+    "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "https://unpkg.com/three@0.170.0/build/three.module.js",
+    "https://esm.sh/three@0.170.0?bundle"
+  ];
   let THREE_PROMISE;
   const loadThree = () => THREE_PROMISE ||= (async () => {
-    try { return await import(CDN); }
-    catch (firstError) {
-      console.warn("[Satfeed 3D draw] Primary Three.js CDN failed; trying backup CDN.", firstError);
-      return await import("https://unpkg.com/three@0.170.0/build/three.module.js");
+    let lastError;
+    for (const url of THREE_CDNS) {
+      try {
+        const THREE = await import(url);
+        if (!THREE?.WebGLRenderer || !THREE?.Scene) throw new Error("Three.js module loaded without its WebGL exports.");
+        console.info("[Satfeed 3D draw] Three.js loaded:", url);
+        return THREE;
+      } catch (error) {
+        lastError = error;
+        console.warn("[Satfeed 3D draw] Three.js source unavailable; trying next source.", url, error);
+      }
     }
+    throw lastError || new Error("All Three.js sources failed.");
   })();
 
   function makePaperTexture(THREE, label) {
