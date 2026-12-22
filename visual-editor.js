@@ -584,6 +584,13 @@
           </div>
         </div>
         <div class="esp-panel">
+          <h4>MUSIQUE DU TIRAGE ANIMÉ</h4>
+          <label>Ajouter le fichier MP3 de l’animation</label>
+          <input id="esp-christmas-draw-audio-file" type="file" accept=".mp3,audio/mpeg">
+          <p class="esp-muted" id="esp-christmas-draw-audio-status">Aucun MP3 ajouté.</p>
+          <button type="button" class="esp-btn" id="esp-christmas-draw-audio-remove">RETIRER LE MP3</button>
+          <p class="esp-muted">Les participants pourront lancer la musique, couper le son et régler le volume pendant le tirage.</p>
+          <div class="esp-divider"></div>
           <label><input id="esp-christmas-music-enabled" type="checkbox" style="width:auto;margin-right:8px">Activer la musique de Noël</label>
           <label>URL du fichier audio (MP3 / OGG)</label>
           <input id="esp-christmas-music-url" type="url" placeholder="https://.../christmas.mp3">
@@ -852,6 +859,8 @@
     settings.logos ||= {};
     settings.undoStack ||= [];
 
+    window.ESP_CHRISTMAS_DRAW_MUSIC_URL = settings.christmasDrawMusicUrl || "";
+    window.ESP_CHRISTMAS_DRAW_VOLUME = settings.christmasDrawMusicVolume ?? settings.christmasMusic?.volume ?? 0.12;
     applySettings();
     applyPaymentArtworkSettings();
   }
@@ -2700,6 +2709,7 @@
       await loadSettings();
       const cm = settings.christmasMusic || {};
       const ce = settings.christmasEffects || {};
+      $("#esp-christmas-draw-audio-status").textContent = settings.christmasDrawMusicUrl ? "MP3 du tirage ajouté ✓" : "Aucun MP3 ajouté.";
       $("#esp-christmas-music-enabled").checked = cm.enabled !== false;
       $("#esp-christmas-music-url").value = cm.url || "";
       $("#esp-christmas-music-volume").value = Math.round((cm.volume ?? 0.12) * 100);
@@ -2855,6 +2865,8 @@
       url: $("#esp-christmas-music-url").value.trim(),
       volume: Math.max(0, Math.min(35, Number($("#esp-christmas-music-volume").value || 12))) / 100
     };
+    settings.christmasDrawMusicVolume = settings.christmasMusic.volume;
+    window.ESP_CHRISTMAS_DRAW_VOLUME = settings.christmasDrawMusicVolume;
     settings.christmasEffects = {
       snow: $("#esp-christmas-snow-enabled").checked,
       garlands: $("#esp-christmas-garlands-enabled").checked,
@@ -2866,6 +2878,42 @@
       message("Ambiance de Noël enregistrée.");
     } catch (error) { message("Erreur : " + error.message); }
   };
+
+  $("#esp-christmas-draw-audio-file").addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const status = $("#esp-christmas-draw-audio-status");
+    try {
+      if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
+      if (!/\.mp3$/i.test(file.name) || (file.type && !["audio/mpeg","audio/mp3"].includes(file.type.toLowerCase()))) {
+        throw new Error("Choisis un fichier MP3.");
+      }
+      if (file.size > 25 * 1024 * 1024) throw new Error("Le MP3 dépasse la limite de 25 Mo.");
+      status.textContent = "Envoi du MP3…";
+      const path = `christmas/draw/${Date.now()}-${crypto.randomUUID()}.mp3`;
+      const { error } = await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:"audio/mpeg"});
+      if (error) throw error;
+      const publicUrl = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+      settings.christmasDrawMusicUrl = publicUrl;
+      await saveSettings(true);
+      window.ESP_CHRISTMAS_DRAW_MUSIC_URL = publicUrl;
+      status.textContent = "MP3 ajouté et enregistré ✓";
+      message("Musique du tirage ajoutée.");
+    } catch (error) {
+      status.textContent = "Échec de l’ajout : " + (error.message || "Erreur inconnue");
+      message("Ajout du MP3 impossible : " + (error.message || "Erreur inconnue"));
+    } finally { event.target.value = ""; }
+  });
+  $("#esp-christmas-draw-audio-remove").addEventListener("click", async () => {
+    try {
+      if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
+      settings.christmasDrawMusicUrl = "";
+      await saveSettings(true);
+      window.ESP_CHRISTMAS_DRAW_MUSIC_URL = "";
+      $("#esp-christmas-draw-audio-status").textContent = "Aucun MP3 ajouté.";
+      message("MP3 du tirage retiré des réglages.");
+    } catch (error) { message("Impossible de retirer le MP3 : " + error.message); }
+  });
 
   $("#esp-save-appearance").onclick = async () => {
     try {
