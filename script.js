@@ -1494,7 +1494,7 @@
     const premiumAside = document.querySelector(".premium-aside");
     const premium = { ...(visual.premiumStamp || {}), imageUrl: visual.premiumStamp?.imageUrl || visual.logoUrl || "" };
     if (premiumAside && Object.keys(premium).length) {
-      if (!premium.enabled) {
+      if (!premium.enabled && !visual.logoUrl) {
         premiumAside.classList.remove("esp-premium-round");
         premiumAside.innerHTML = '<span>EUROPEAN<br>SATFEED<br>PREMIUM</span><span data-i18n="membersOnly"></span>';
         premiumAside.removeAttribute("style");
