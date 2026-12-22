@@ -192,7 +192,7 @@
       const treeLight=new THREE.PointLight(0xffc879,14,6);treeLight.position.set(-4.55,1.6,-1.45);scene.add(treeLight);
       // Sofa moved to the left side, beside (not in front of) the tree, facing the TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
-      const sofa=new THREE.Group();sofa.position.set(-4.15,.04,.12);sofa.rotation.y=Math.PI/2;sofa.scale.set(1.12,1.05,1);scene.add(sofa);
+      const sofa=new THREE.Group();sofa.position.set(-4.55,.04,.35);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
       const seat=new THREE.Mesh(new THREE.BoxGeometry(2.75,.48,.88),sofaMat);seat.position.y=.5;sofa.add(seat);
       const back=new THREE.Mesh(new THREE.BoxGeometry(2.75,1.2,.3),sofaMat);back.position.set(0,1.22,-.34);sofa.add(back);
       for(const x of [-1.3,1.3]){
@@ -240,20 +240,14 @@
       lc.textAlign="center";lc.textBaseline="middle";lc.fillStyle="#f4d98f";
       lc.font="900 112px Arial";lc.fillText("NJR GOAT",450,455);
       const posterTexture=new THREE.CanvasTexture(logoCanvas);posterTexture.colorSpace=THREE.SRGBColorSpace;
-      const footballPoster=new THREE.Group();footballPoster.position.set(6.23,2.82,-2.55);footballPoster.rotation.y=-Math.PI/2;scene.add(footballPoster);
+      // Keep the original NJR GOAT crown plaque high on the visible back wall.
+      // It faces the room directly and sits above/right of the fireplace, never behind a wall.
+      const footballPoster=new THREE.Group();footballPoster.position.set(5.05,3.05,-2.92);scene.add(footballPoster);
       const posterFrame=new THREE.Mesh(new THREE.BoxGeometry(1.95,1.52,.13),gold);footballPoster.add(posterFrame);
       const posterArt=new THREE.Mesh(new THREE.PlaneGeometry(1.81,1.38),new THREE.MeshBasicMaterial({map:posterTexture}));posterArt.position.z=.071;footballPoster.add(posterArt);
 
-      // BUY PREM is now a separate, readable wall sign on the back wall, away from the window.
-      const buyCanvas=document.createElement("canvas");buyCanvas.width=900;buyCanvas.height=300;
-      const bc=buyCanvas.getContext("2d");bc.fillStyle="#17231f";bc.fillRect(0,0,900,300);
-      bc.strokeStyle="#d8ae5d";bc.lineWidth=14;bc.strokeRect(12,12,876,276);
-      bc.textAlign="center";bc.textBaseline="middle";bc.fillStyle="#f3d58c";
-      bc.font="900 118px Arial";bc.fillText("BUY PREM",450,150);
-      const buyTexture=new THREE.CanvasTexture(buyCanvas);buyTexture.colorSpace=THREE.SRGBColorSpace;
-      const buySign=new THREE.Group();buySign.position.set(2.35,2.55,-3.0);scene.add(buySign);
-      const buyBacking=new THREE.Mesh(new THREE.BoxGeometry(1.75,.68,.12),darkWood);buySign.add(buyBacking);
-      const buyArt=new THREE.Mesh(new THREE.PlaneGeometry(1.63,.56),new THREE.MeshBasicMaterial({map:buyTexture}));buyArt.position.z=.066;buySign.add(buyArt);
+      // No placeholder BUY PREM sign: the actual Zidane/Ronaldinho Premium artwork
+      // is not present in the repository, so leave that wall clean instead of inventing a frame.
 
       // Wall-mounted television on the right-hand side, angled toward the seating area.
       const tv=new THREE.Group();tv.position.set(6.23,2.02,-.82);tv.rotation.y=-Math.PI/2;scene.add(tv);
