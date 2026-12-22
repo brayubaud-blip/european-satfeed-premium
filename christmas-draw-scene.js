@@ -189,7 +189,11 @@
       [{ transform: "translate(0) rotate(0) scale(1)" },{ transform: "translate(-17px,-10px) rotate(-12deg) scale(1.04)" },{ transform: "translate(15px,-5px) rotate(11deg)" },{ transform: "translate(-11px,-9px) rotate(-8deg)" },{ transform: "translate(0) rotate(0) scale(1)" }],
       [{ transform: "translate(0) rotate(0) scale(1)" },{ transform: "translate(-21px,-13px) rotate(-16deg) scale(1.07)" },{ transform: "translate(20px,-8px) rotate(15deg)" },{ transform: "translate(-16px,-12px) rotate(-12deg)" },{ transform: "translate(13px,-4px) rotate(9deg)" },{ transform: "translate(0) rotate(0) scale(1)" }]
     ];
-    button.addEventListener("click", event => {
+    // Capture the interaction at the scene level so decorative layers or other page handlers cannot swallow it.
+    button.disabled = false;
+    button.removeAttribute("disabled");
+    scene.addEventListener("click", event => {
+      if (event.target !== button && !button.contains(event.target)) return;
       event.preventDefault();
       event.stopPropagation();
       if (revealed || button.disabled || shakes >= 3) return;
