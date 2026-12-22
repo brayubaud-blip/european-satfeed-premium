@@ -300,6 +300,7 @@
           window.setTimeout(() => {
             if (!scene.isConnected) return;
             scene.classList.add("stage-revealed");
+            scene.dispatchEvent(new CustomEvent("esp:draw-ticket-front"));
             sound("reveal");
             // The ticket stays fully readable before the winner title appears.
             window.setTimeout(() => {
