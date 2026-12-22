@@ -101,3 +101,9 @@
  #esp-draw-scene .esp-scene-footer{bottom:1%;font-size:6px;letter-spacing:1.5px}
 }
 @media(prefers-reduced-motion:reduce){#esp-draw-scene *,#esp-draw-scene *:before,#esp-draw-scene *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+#esp-draw-scene.stage-spin .esp-name-slip{animation-duration:.58s;animation-timing-function:ease-in-out}
+#esp-draw-scene.stage-spin .esp-jar{animation:esp-jar-tumble 1.15s ease-in-out infinite alternate}
+#esp-draw-scene.stage-spin .esp-jar-wrap{filter:drop-shadow(0 0 25px #f4d98d55)}
+#esp-draw-scene.stage-paper .esp-jar{animation-play-state:paused}
+@keyframes esp-jar-tumble{0%{transform:rotate(-5deg) translateY(0)}35%{transform:rotate(5deg) translateY(-7px)}70%{transform:rotate(-3deg) translateY(3px)}100%{transform:rotate(4deg) translateY(-4px)}}
