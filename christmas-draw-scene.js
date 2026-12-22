@@ -81,6 +81,8 @@
     const jarLid = scene.querySelector(".esp-jar-lid");
     const giftLid = scene.querySelector(".esp-gift-lid");
     const safeNames = participants.map(p => String(p.name || "").trim()).filter(Boolean);
+    scene.dataset.participants = JSON.stringify(safeNames);
+    scene.dataset.selectedWinner = String(draw.winner_name || "");
     safeNames.forEach((name, i) => {
       const slip = document.createElement("span");
       slip.className = "esp-name-slip";
