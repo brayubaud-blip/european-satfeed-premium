@@ -202,3 +202,23 @@ input,textarea,select{background:#0c1929!important;border-color:#304b68!importan
 .profile-strip{min-height:76px!important}
 #hubGiveaway .hub-giveaway-count>strong{font:900 34px Manrope,sans-serif!important}
 @media(max-width:700px){.rail-track{grid-template-columns:repeat(2,minmax(0,1fr))!important}.content-card-body{padding:10px!important}.content-card-body h3{font-size:13px!important}.card-actions .btn{font-size:8px!important;padding:9px!important}}
+
+
+/* EDITS reactions — Telegram-style compact reaction chips */
+.edit-reactions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff16}
+.edit-reaction{display:inline-flex;align-items:center;gap:5px;min-height:29px;padding:4px 9px;border:1px solid #ffffff20;border-radius:999px;background:#0b1b2c;color:#f5f8fc;font-size:12px;line-height:1;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
+.edit-reaction span{font-size:10px;color:#a9bdd1;font-weight:800}
+.edit-reaction:hover{transform:translateY(-1px);border-color:#eaff00}
+.edit-reaction.is-active{background:#eaff001c;border-color:#eaff00;color:#eaff00}
+.edit-reaction.is-active span{color:#eaff00}
+.reaction-admin-panel{padding:22px}
+.reaction-admin-add{display:flex;gap:9px;max-width:520px;margin:18px 0}
+.reaction-admin-add input{flex:1;min-width:0;font-size:22px;text-align:center}
+.reaction-admin-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 10px;color:#9aabc0;font-size:10px;letter-spacing:.08em}
+.reaction-admin-summary strong{color:#eaff00}
+.reaction-admin-list{display:flex;flex-wrap:wrap;gap:8px}
+.reaction-admin-chip{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid #365573;border-radius:12px;background:#10243a;color:#fff;cursor:pointer}
+.reaction-admin-chip span{font-size:22px}
+.reaction-admin-chip small{font-size:8px;font-weight:900;letter-spacing:.08em;color:#a8bad0}
+.reaction-admin-chip:hover{border-color:#ff7777;background:#48252d}
+@media(max-width:600px){.reaction-admin-add{flex-direction:column}.reaction-admin-add .btn{width:100%}.reaction-admin-panel{padding:15px}}
