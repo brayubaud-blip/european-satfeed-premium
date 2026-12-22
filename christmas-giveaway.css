@@ -106,3 +106,39 @@ body.esp-christmas-mode:before{
 @media(prefers-reduced-motion:reduce){.esp-gift-reveal.is-shaking .esp-gift-emoji,.esp-gift-reveal.is-opening .esp-gift-emoji,#giveawayResult.is-revealed,.esp-gift-confetti{animation:none!important}}
 
 .esp-participant-total{display:flex;align-items:baseline;gap:10px;margin:18px 0 14px;padding:12px 16px;width:max-content;max-width:100%;border:1px solid rgba(16,60,45,.18);border-radius:12px;background:#fff;color:#103c2d;box-shadow:0 8px 24px #103c2d12}.esp-participant-total strong{font:900 34px/1 "Barlow Condensed",sans-serif;color:#103c2d;font-variant-numeric:tabular-nums}.esp-participant-total span{font:900 10px "DM Sans",sans-serif;letter-spacing:1.6px;color:#527263}
+
+
+/* Readable winter palette: deep blue surfaces, no large white text panels. */
+.esp-christmas-giveaway .giveaway-card{
+  background:linear-gradient(145deg,#102b45,#163b5d 58%,#0a2138)!important;
+  border:1px solid rgba(151,194,225,.34)!important;
+}
+.esp-christmas-countdown{
+  background:rgba(12,35,57,.88)!important;
+  border:1px solid rgba(151,194,225,.35)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.2)!important;
+  color:#e7f2fb!important;
+}
+.esp-countdown-caption{color:#b9d8ef!important}
+.esp-countdown-units div{background:#1b4568!important}
+.esp-countdown-units strong{color:#d9ecfb!important}
+.esp-christmas-threshold{
+  background:rgba(12,35,57,.78)!important;
+  border:1px solid rgba(151,194,225,.32)!important;
+}
+.esp-christmas-threshold strong{color:#e7f2fb!important}
+.esp-christmas-threshold small{color:#b9d0e2!important}
+.esp-christmas-card .giveaway-card-top strong{
+  background:rgba(151,194,225,.14)!important;color:#d9ecfb!important;
+}
+.esp-christmas-giveaway .giveaway-participants-head strong{
+  background:#b9d8ef!important;color:#102b45!important;
+}
+.esp-christmas-giveaway .giveaway-participant>span{
+  background:rgba(151,194,225,.16)!important;color:#d9ecfb!important;
+}
+.esp-christmas-result{
+  border-color:rgba(151,194,225,.4)!important;
+  background:rgba(151,194,225,.1)!important;
+}
+.esp-christmas-result .giveaway-winner-label{color:#d9ecfb!important}
