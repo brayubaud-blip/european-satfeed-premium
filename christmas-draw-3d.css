@@ -1,3 +1,18 @@
+/* Keep the old CSS mock scene completely out of sight while the real WebGL room starts.
+   It is revealed only if WebGL actually fails, so the preview never flashes the old render. */
+#esp-draw-scene:not([data-webgl3d="failed"]) .esp-room-wall,
+#esp-draw-scene:not([data-webgl3d="failed"]) .esp-room-floor,
+#esp-draw-scene:not([data-webgl3d="failed"]) .esp-room-window,
+#esp-draw-scene:not([data-webgl3d="failed"]) .esp-fireplace,
+#esp-draw-scene:not([data-webgl3d="failed"]) .esp-tree,
+#esp-draw-scene:not([data-webgl3d="failed"]) .esp-njr-mark,
+#esp-draw-scene:not([data-webgl3d="failed"]) .esp-draw-stage>.esp-jar-wrap,
+#esp-draw-scene:not([data-webgl3d="failed"]) .esp-draw-stage>.esp-winner-paper,
+#esp-draw-scene:not([data-webgl3d="failed"]) .esp-draw-stage>.esp-gift-wrap,
+#esp-draw-scene:not([data-webgl3d="failed"]) .esp-ambient-spark,
+#esp-draw-scene:not([data-webgl3d="failed"]) .esp-scene-vignette,
+#esp-draw-scene:not([data-webgl3d="failed"]) .esp-scene-footer{visibility:hidden!important}
+#esp-draw-scene:not([data-webgl3d="failed"]) .esp-draw-stage{background:transparent!important;filter:none!important}
 /* Real WebGL stage for the Christmas draw. Falls back to the existing CSS scene if WebGL/CDN is unavailable. */
 #esp-draw-scene .esp-draw-stage.esp-webgl-ready{display:block;position:absolute;isolation:isolate}
 #esp-draw-scene .esp-draw-stage.esp-webgl-ready>.esp-jar-wrap,
