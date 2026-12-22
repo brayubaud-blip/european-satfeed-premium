@@ -177,7 +177,8 @@
       sound("shake");
     }, 14500);
 
-    window.setTimeout(() => scene.classList.add("stage-ready"), 17000);
+    // Make SHAKE IT clickable as soon as the scene is created; the 17-second staging delay made it look dead.
+    scene.classList.add("stage-ready");
 
     const button = $("espShakeButton", scene);
     const hint = $("espShakeHint", scene);
