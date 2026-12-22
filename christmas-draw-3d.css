@@ -5,7 +5,6 @@
 #esp-draw-scene:not([data-webgl3d="failed"]) .esp-room-window,
 #esp-draw-scene:not([data-webgl3d="failed"]) .esp-fireplace,
 #esp-draw-scene:not([data-webgl3d="failed"]) .esp-tree,
-#esp-draw-scene:not([data-webgl3d="failed"]) .esp-njr-mark,
 #esp-draw-scene:not([data-webgl3d="failed"]) .esp-draw-stage>.esp-jar-wrap,
 #esp-draw-scene:not([data-webgl3d="failed"]) .esp-draw-stage>.esp-winner-paper,
 #esp-draw-scene:not([data-webgl3d="failed"]) .esp-draw-stage>.esp-gift-wrap,
