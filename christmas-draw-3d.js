@@ -99,7 +99,7 @@
 
       const clockStart = performance.now();
       let shakeCount=0, opening=false, closedAt=0, shakeStarted=0;
-      const duration=11600;
+      const duration=17000;
       const ease=t=>t*t*(3-2*t);
       const resize=()=>{
         const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
@@ -122,8 +122,8 @@
         const t=(now-clockStart)/1000;
         const ms=t*1000;
         // A slow, full axial turn: the jar reveals its cylindrical depth instead of rocking side to side.
-        if(ms<6200){
-          const p=Math.min(1,ms/6200);
+        if(ms<8500){
+          const p=Math.min(1,ms/8500);
           jar.rotation.y=p*Math.PI*3.1;
           jar.rotation.x=.06+Math.sin(t*1.9)*.055;
           jar.rotation.z=Math.sin(t*1.25)*.025;
@@ -132,20 +132,20 @@
         } else {
           jar.rotation.y=Math.PI*3.1;
           jar.rotation.x=0; jar.rotation.z=0;
-          const lidP=Math.min(1,(ms-6200)/950);
+          const lidP=Math.min(1,(ms-8500)/1100);
           lid.position.y=2.28+ease(lidP)*.6;
           lid.rotation.z=-ease(lidP)*.95;
           lid.rotation.x=-ease(lidP)*.28;
         }
         // The selected slip floats in a curved arc into the open gift.
-        if(ms>=7200 && ms<10300){
-          const p=Math.min(1,(ms-7200)/3100), q=ease(p);
+        if(ms>=9800 && ms<14500){
+          const p=Math.min(1,(ms-9800)/4500), q=ease(p);
           paper.visible=true;
           paper.position.set(-1.45+q*2.85,2.35+Math.sin(p*Math.PI)*.8-q*.65,.18+Math.sin(p*Math.PI)*.35);
           paper.rotation.set(p*2.2,p*5.2,p*4.4);
-          const op=Math.min(1,(ms-7200)/600);
+          const op=Math.min(1,(ms-9800)/850);
           lidPivot.rotation.x=-1.48*ease(op);
-        } else if(ms>=10300 && !opening){
+        } else if(ms>=14500 && !opening){
           paper.visible=false;
           lidPivot.rotation.x=0;
           if(!closedAt) closedAt=now;
