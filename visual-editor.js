@@ -53,6 +53,95 @@
 
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+  const DEVICE_DB = "esp-owner-device-v1";
+  const DEVICE_STORE = "keys";
+  const DEVICE_KEY_ID = "owner-device-key";
+
+  function openDeviceStore() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(DEVICE_DB, 1);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains(DEVICE_STORE)) request.result.createObjectStore(DEVICE_STORE);
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+  async function getLocalDeviceKey() {
+    const store = await openDeviceStore();
+    return await new Promise((resolve, reject) => {
+      const request = store.transaction(DEVICE_STORE, "readonly").objectStore(DEVICE_STORE).get(DEVICE_KEY_ID);
+      request.onsuccess = () => { store.close(); resolve(request.result || null); };
+      request.onerror = () => { store.close(); reject(request.error); };
+    });
+  }
+  async function saveLocalDeviceKey(key) {
+    const store = await openDeviceStore();
+    return await new Promise((resolve, reject) => {
+      const request = store.transaction(DEVICE_STORE, "readwrite").objectStore(DEVICE_STORE).put(key, DEVICE_KEY_ID);
+      request.onsuccess = () => { store.close(); resolve(true); };
+      request.onerror = () => { store.close(); reject(request.error); };
+    });
+  }
+  async function ownerDeviceCall(body) {
+    const { data, error } = await db.functions.invoke("owner-device-guard", { body });
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+    return data;
+  }
+  async function ownerDeviceStatus() { return await ownerDeviceCall({ action: "status" }); }
+  function bytesToBase64(bytes) {
+    let binary = "";
+    new Uint8Array(bytes).forEach(value => { binary += String.fromCharCode(value); });
+    return btoa(binary);
+  }
+  async function proveOwnerDevice(purpose, privateKey, publicJwk = null) {
+    const challenge = await ownerDeviceCall({ action: "challenge", purpose });
+    const message = `${purpose}|${OWNER_UID}|${challenge.challenge_id}|${challenge.nonce}`;
+    const signature = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privateKey, new TextEncoder().encode(message));
+    return await ownerDeviceCall({
+      action: purpose, challenge_id: challenge.challenge_id, nonce: challenge.nonce,
+      signature: bytesToBase64(signature), ...(publicJwk ? { public_jwk: publicJwk } : {})
+    });
+  }
+  async function enrollThisDevice() {
+    const status = await ownerDeviceStatus();
+    if (status.registered) throw new Error("Un autre appareil est déjà enregistré comme appareil OWNER.");
+    const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]);
+    const publicJwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+    await proveOwnerDevice("enroll", pair.privateKey, publicJwk);
+    await saveLocalDeviceKey(pair.privateKey);
+    return true;
+  }
+  async function verifyThisDevice() {
+    const status = await ownerDeviceStatus();
+    if (!status.registered) return false;
+    const privateKey = await getLocalDeviceKey();
+    if (!privateKey) return false;
+    try { await proveOwnerDevice("verify", privateKey); return true; }
+    catch (error) { console.warn("[Satfeed Owner device]", error.message); return false; }
+  }
+  async function syncOwnerDeviceLock() {
+    try {
+      const status = await ownerDeviceStatus();
+      const localKey = await getLocalDeviceKey();
+      document.documentElement.toggleAttribute("data-esp-device-locked", !!status.registered && !localKey);
+    } catch (error) {
+      document.documentElement.setAttribute("data-esp-device-locked", "true");
+      console.warn("[Satfeed Owner device status]", error.message);
+    }
+  }
+  async function ensureOwnerDeviceAfterLogin() {
+    const status = await ownerDeviceStatus();
+    if (status.registered) {
+      if (!(await verifyThisDevice())) throw new Error("Ce navigateur n'est pas ton appareil OWNER autorisé. Le mode propriétaire reste bloqué ici.");
+      return true;
+    }
+    await enrollThisDevice();
+    return true;
+  }
+
+
   const categories = [
     ["comps", "COMPS"],
     ["folders", "FOLDERS"],
@@ -85,6 +174,7 @@
     html:not([data-esp-owner="true"]) #esp-menu {
       display:none!important;visibility:hidden!important;pointer-events:none!important;
     }
+    html[data-esp-device-locked="true"] .esp-owner-entry {display:none!important;visibility:hidden!important;pointer-events:none!important;}
     #esp-login,#esp-admin,#esp-menu {
       font-family:"DM Sans",Arial,sans-serif;
       box-sizing:border-box;
@@ -726,6 +816,7 @@
     }
 
     owner = data?.user?.id === OWNER_UID;
+    if (owner) owner = await verifyThisDevice();
     document.documentElement.toggleAttribute("data-esp-owner", owner);
     if (!owner) {
       admin.classList.remove("open");
@@ -2641,7 +2732,9 @@
         throw new Error("Ce compte n'est pas le compte OWNER autorisé. Connecte-toi avec l'adresse propriétaire habituelle.");
       }
 
+      await ensureOwnerDeviceAfterLogin();
       owner = true;
+      document.documentElement.removeAttribute("data-esp-device-locked");
       document.documentElement.setAttribute("data-esp-owner", "true");
       login.classList.remove("open");
       await startDirectEditing();
@@ -2934,7 +3027,18 @@
     ownerEntry.addEventListener("click", async event => {
       event.preventDefault();
       event.stopPropagation();
-      if (ownerEntry.disabled) return;
+      if (ownerEntry.disabled || document.documentElement.hasAttribute("data-esp-device-locked")) return;
+      try {
+        const deviceStatus = await ownerDeviceStatus();
+        const localKey = await getLocalDeviceKey();
+        if (deviceStatus.registered && !localKey) {
+          document.documentElement.setAttribute("data-esp-device-locked", "true");
+          return;
+        }
+      } catch {
+        document.documentElement.setAttribute("data-esp-device-locked", "true");
+        return;
+      }
       const previousLabel = ownerEntry.textContent;
       ownerEntry.disabled = true;
       ownerEntry.textContent = "CHECKING…";
@@ -3149,8 +3253,16 @@
   });
 
   db.auth.onAuthStateChange((_event, session) => {
-    owner = isOwnerSession(session);
-    document.documentElement.toggleAttribute("data-esp-owner", owner);
+    if (!isOwnerSession(session)) {
+      owner = false;
+      document.documentElement.removeAttribute("data-esp-owner");
+    } else {
+      checkOwner().catch(error => {
+        owner = false;
+        document.documentElement.removeAttribute("data-esp-owner");
+        console.warn("[Satfeed Owner auth state]", error.message);
+      });
+    }
 
     if (!owner) {
       admin.classList.remove("open");
@@ -3168,6 +3280,7 @@
   loadSettings().catch(error => {
     console.warn("SITE SETTINGS :", error.message);
   });
+  syncOwnerDeviceLock();
   checkOwner().catch(error => {
     console.warn("ADMIN :", error.message);
   });
