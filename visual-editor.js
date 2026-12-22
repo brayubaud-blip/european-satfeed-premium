@@ -594,21 +594,6 @@
 
   if (giveawaySection) {
     giveawaySection.style.position = "relative";
-    const giveawayButton = document.createElement("button");
-    giveawayButton.id = "esp-giveaway-admin-draw";
-    giveawayButton.className = "esp-context-action";
-    giveawayButton.type = "button";
-    giveawayButton.textContent = "TIRAGE OFFICIEL · 25/12";
-    giveawayButton.title = "Le tirage officiel sera disponible le 25 décembre à 00:00, heure de Paris";
-    giveawaySection.append(giveawayButton);
-
-    giveawayButton.addEventListener("click", async event => {
-      event.preventDefault();
-      event.stopPropagation();
-      if (!(await checkOwner()) || !editing) return;
-      await drawGiveaway();
-    });
-
     const publicDraw = $("#giveawayDraw");
     if (publicDraw) publicDraw.style.display = "none";
   }
@@ -616,7 +601,6 @@
   function updateContextualActions() {
     const addCover = $("#esp-page-add-cover");
     const addVideo = $("#esp-page-add-video");
-    const giveawayButton = $("#esp-giveaway-admin-draw");
     const giveawayPreview = $("#esp-giveaway-preview");
     const isActive = !!owner && !!editing && !admin.classList.contains("open");
 
@@ -625,7 +609,6 @@
       const isEdits = window.ESP_ACTIVE_CATALOGUE_FILTER === "edits";
       addVideo.classList.toggle("is-visible", isActive && isEdits);
     }
-    if (giveawayButton) giveawayButton.classList.toggle("is-visible", isActive);
     if (giveawayPreview) giveawayPreview.classList.toggle("is-visible", isActive);
     const publicDraw = $("#giveawayDraw");
     if (publicDraw) publicDraw.style.display = "none";
@@ -2581,48 +2564,6 @@
     };
   }
 
-  async function drawGiveaway() {
-    const DRAW_ID = "giveaway-2026-12-25";
-    const DRAW_AT = new Date("2026-12-24T23:00:00Z");
-    if (Date.now() < DRAW_AT.getTime()) {
-      message("Le tirage officiel est verrouillé jusqu’au 25 décembre à 00:00 (heure de Paris). Utilise APERÇU PRIVÉ pour tester l’animation.");
-      return;
-    }
-    try {
-      const { data: participants, error: participantsError } = await db.from("site_giveaway_entries")
-        .select("id,name,created_at")
-        .order("created_at", { ascending: true });
-      if (participantsError) throw participantsError;
-      if (!participants?.length) {
-        message("Aucun participant dans le giveaway.");
-        return;
-      }
-      const response = await fetch(SUPABASE_URL + "/functions/v1/christmas-giveaway-draw", {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: "Bearer " + SUPABASE_KEY,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ draw_id: DRAW_ID }),
-        cache: "no-store"
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || result.message || ("HTTP " + response.status));
-      const { data: draw, error: drawError } = await db.from("site_giveaway_draws")
-        .select("id,winner_name,winner_entry_id,drawn_at,scheduled_at")
-        .eq("id", DRAW_ID).single();
-      if (drawError) throw drawError;
-      if (!draw?.winner_name) throw new Error("Le service n’a pas confirmé de gagnant officiel.");
-      if (window.ESPChristmasDrawScene?.play) {
-        window.ESPChristmasDrawScene.play({ draw, participants, onReveal: () => {} });
-      } else {
-        message("Le module d’animation du tirage n’est pas chargé. Recharge la page.");
-      }
-    } catch (error) {
-      message("Tirage officiel impossible : " + (error.message || "Erreur inconnue"));
-    }
-  }
 
   function switchTab(tab) {
     currentTab = tab;
