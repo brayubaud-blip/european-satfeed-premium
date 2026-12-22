@@ -42,7 +42,9 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.25;
+      renderer.toneMappingExposure = 1.18;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.setClearColor(0x000000, 0);
       renderer.domElement.className = "esp-webgl-canvas";
       roomFrame.append(renderer.domElement);
@@ -50,7 +52,7 @@
       roomFrame.classList.add("esp-webgl-room-ready");
 
       scene.add(new THREE.HemisphereLight(0xe5f5ff,0x382116,2.1));
-      const key = new THREE.DirectionalLight(0xffe6bd,3.2); key.position.set(-3,6,5); scene.add(key);
+      const key = new THREE.DirectionalLight(0xffe6bd,3.2); key.position.set(-3,6,5); key.castShadow=true; key.shadow.mapSize.set(1536,1536); key.shadow.camera.left=-8; key.shadow.camera.right=8; key.shadow.camera.top=7; key.shadow.camera.bottom=-4; key.shadow.bias=-.00018; scene.add(key);
       const rim = new THREE.PointLight(0x9bd9ff,38,12); rim.position.set(-3,2,1); scene.add(rim);
       const warm = new THREE.PointLight(0xffbd62,32,12); warm.position.set(3,3,2); scene.add(warm);
 
@@ -261,6 +263,7 @@
       const winnerName=sceneRoot.dataset.selectedWinner||"";
       const slips=[],slipVelocities=[];
       const visualNames=participantNames.length?participantNames.slice(0,80):["SATFEED DRAW"];
+      if(participantNames.length>80&&!visualNames.some(n=>String(n).trim().toLowerCase()===winnerName.trim().toLowerCase()))visualNames[79]=winnerName;
       const seeded=(n)=>{const x=Math.sin((n+1)*127.1)*43758.5453;return x-Math.floor(x);};
       visualNames.forEach((name,i)=>{
         const geometry=new THREE.IcosahedronGeometry(.115,2);
@@ -278,7 +281,7 @@
         jar.add(ball);slips.push(ball);
         slipVelocities.push(new THREE.Vector3((seeded(i*31)-.5)*.018,(seeded(i*37)-.5)*.012,(seeded(i*41)-.5)*.018));
       });
-      const winnerIndex=participantNames.findIndex(name=>String(name).trim().toLowerCase()===winnerName.trim().toLowerCase());
+      const winnerIndex=visualNames.findIndex(name=>String(name).trim().toLowerCase()===winnerName.trim().toLowerCase());
       const selectedIndex=winnerIndex>=0?winnerIndex:0;
       const selectedSlip=slips[selectedIndex]||null;
       let selectedSlipStart=null;
@@ -343,6 +346,7 @@
         ticketCtx.font="28px Georgia";ticketCtx.fillText("ONE DRAW · ONE WINNER · 2026",512,390);
         ticketTexture.needsUpdate=true;
       };
+      scene.traverse(object=>{if(object.isMesh&&!object.material?.transparent){object.castShadow=true;object.receiveShadow=true;}});
       const clockStart = performance.now();
       let shakeCount=0, opening=false, closedAt=0, shakeStarted=0;
       const duration=17000;
