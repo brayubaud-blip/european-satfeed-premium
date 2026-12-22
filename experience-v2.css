@@ -38,3 +38,16 @@ body.esp-editing .header .brand-mark:has(.esp-custom-logo){outline:1px dashed #e
 #esp-login .esp-btn:not(.primary){border-radius:8px!important}
 #esp-edit-controls{border:1px solid #314b63!important;border-radius:12px!important;background:#102238f2!important;padding:8px!important;box-shadow:0 12px 35px #0008!important}
 #esp-edit-controls button{border-radius:8px!important;padding:10px 13px!important;font-size:10px!important}
+
+/* In owner mode, expose a neutral upload target instead of a fake ES monogram */
+body.esp-editing .header .brand-mark:not(:has(.esp-custom-logo)){
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  width:58px!important;min-width:58px!important;height:58px!important;
+  margin:0 10px 0 0!important;padding:0!important;
+  align-items:center!important;justify-content:center!important;
+  border:1px dashed #eaff00!important;border-radius:10px!important;
+  background:#102238!important;color:#eaff00!important;
+}
+body.esp-editing .header .brand-mark:not(:has(.esp-custom-logo))::after{
+  content:"+";font:400 28px "DM Sans",Arial,sans-serif!important;color:#eaff00!important;
+}
