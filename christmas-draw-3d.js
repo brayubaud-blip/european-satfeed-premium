@@ -468,15 +468,16 @@
       let celebrationStart=0;
       const confettiGroup=new THREE.Group();scene.add(confettiGroup);
       const confettiPieces=[];
-      const confettiMats=[0xffffff,0xf4f7ff,0xe5edf5].map(color=>new THREE.MeshBasicMaterial({color,transparent:true,opacity:.62,depthWrite:false}));
-      for(let i=0;i<115;i++){
-        const radius=.012+Math.random()*.012;
-        const geo=new THREE.SphereGeometry(radius,6,5);
+      const confettiMats=[0xffffff,0xf4f8ff,0xe4efff].map(color=>new THREE.MeshBasicMaterial({color,transparent:true,opacity:.82,depthWrite:false,toneMapped:false}));
+      for(let i=0;i<175;i++){
+        // Larger, clearly visible snow-glitter; positioned in front of the room geometry.
+        const radius=.026+Math.random()*.025;
+        const geo=new THREE.SphereGeometry(radius,8,7);
         const piece=new THREE.Mesh(geo,confettiMats[i%confettiMats.length]);
-        piece.position.set((Math.random()-.5)*11,3.5+Math.random()*3.5,1.1+Math.random()*1.8);
+        piece.position.set((Math.random()-.5)*12,3.8+Math.random()*4.2,4.2+Math.random()*1.5);
         piece.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
         piece.visible=false;confettiGroup.add(piece);
-        confettiPieces.push({mesh:piece,speed:.008+Math.random()*.008,drift:(Math.random()-.5)*.004,spin:(Math.random()-.5)*.018,phase:Math.random()*Math.PI*2,delay:Math.random()*1.8});
+        confettiPieces.push({mesh:piece,speed:.012+Math.random()*.012,drift:(Math.random()-.5)*.006,spin:(Math.random()-.5)*.025,phase:Math.random()*Math.PI*2,delay:Math.random()*1.1,startAt:Infinity});
       }
       const duration=17000;
       const ease=t=>t*t*(3-2*t);
@@ -500,7 +501,7 @@
         confettiPieces.forEach(piece=>{
           piece.mesh.visible=false;
           piece.startAt=celebrationStart+piece.delay*1000;
-          piece.mesh.position.set((Math.random()-.5)*10.5,6.8+Math.random()*1.5,1.1+Math.random()*1.8);
+          piece.mesh.position.set((Math.random()-.5)*11.5,7.2+Math.random()*1.8,4.2+Math.random()*1.5);
           piece.mesh.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
         });
       };
@@ -551,7 +552,7 @@
         fire.rotation.z=Math.sin(now*.008)*.025;
         fireGlow.intensity=43+Math.sin(now*.009)*7+Math.sin(now*.021)*2;
         const celebrationAge=celebrationStart?Math.max(0,(now-celebrationStart)/1000):0;
-        const celebrating=celebrationAge>0&&celebrationAge<18;
+        const celebrating=celebrationAge>0&&celebrationAge<28;
         treeLight.intensity=celebrating?25+Math.sin(now*.025)*15:13+Math.sin(now*.004)*3;
         treeBulbs.forEach(({bulb,phase})=>{
           const pulse=.5+.5*Math.sin(now*.006+phase);
@@ -577,7 +578,7 @@
             mesh.position.y-=speed*frameDelta*(1+Math.min(1,celebrationAge/3));
             mesh.position.x+=(drift+Math.sin(now*.0018+phase)*.012)*frameDelta;
             mesh.rotation.x+=spin*frameDelta;mesh.rotation.y+=spin*.72*frameDelta;mesh.rotation.z+=spin*1.3*frameDelta;
-            if(mesh.position.y<-.35){mesh.position.y=6+Math.random()*2.5;mesh.position.x=(Math.random()-.5)*11;mesh.position.z=1.1+Math.random()*1.8;}
+            if(mesh.position.y<-.35){mesh.position.y=7+Math.random()*2.5;mesh.position.x=(Math.random()-.5)*11.5;mesh.position.z=4.2+Math.random()*1.5;}
           });
         }else if(celebrationAge>=10){
           confettiPieces.forEach(({mesh})=>mesh.visible=false);
