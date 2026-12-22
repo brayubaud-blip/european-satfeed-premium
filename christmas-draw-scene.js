@@ -34,22 +34,22 @@
       notes.forEach((hz, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
+        const delay = i * (type === "shake" ? .035 : .13);
         osc.type = type === "shake" ? "triangle" : "sine";
-        osc.frequency.setValueAtTime(hz, ctx.currentTime + i * (type === "shake" ? .035 : .13));
-        gain.gain.setValueAtTime(.0001, ctx.currentTime + i * (type === "shake" ? .035 : .13));
-        gain.gain.exponentialRampToValueAtTime(type === "shake" ? .035 : .09, ctx.currentTime + i * .13 + .025);
-        gain.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + i * .13 + (type === "shake" ? .16 : .48));
+        osc.frequency.setValueAtTime(hz, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(.0001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(type === "shake" ? .035 : .09, ctx.currentTime + delay + .025);
+        gain.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + delay + (type === "shake" ? .16 : .48));
         osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * (type === "shake" ? .035 : .13));
-        osc.stop(ctx.currentTime + i * (type === "shake" ? .035 : .13) + .5);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + .5);
       });
       window.setTimeout(() => ctx.close(), 1800);
     } catch (e) { console.warn("[Christmas draw audio]", e); }
   }
 
   function play({ draw, participants = [], onReveal = () => {} }) {
-    if (!draw?.winner_name) return;
-    if ($("esp-draw-scene")) return;
+    if (!draw?.winner_name || $("esp-draw-scene")) return;
 
     const scene = document.createElement("div");
     scene.id = "esp-draw-scene";
@@ -59,46 +59,25 @@
     scene.classList.toggle("is-preview", !!draw.preview);
     scene.innerHTML = `
       <div class="esp-draw-backdrop"></div>
-      
       <div class="esp-draw-room">
-        <div class="esp-room-wall"></div>
-        <div class="esp-room-floor"></div>
+        <div class="esp-room-wall"></div><div class="esp-room-floor"></div>
         <div class="esp-room-window"><div class="esp-window-snow"></div></div>
         <div class="esp-fireplace"></div>
         <div class="esp-tree"><b>✦</b><i></i><i></i><i></i><em></em><em></em><em></em></div>
         <div class="esp-njr-mark"><span>♛</span><strong>NJR GOAT</strong><small>THE CHRISTMAS DRAW</small></div>
         <div class="esp-draw-stage">
-          <div class="esp-jar-wrap">
-            <div class="esp-jar-lid"></div>
-            <div class="esp-jar" id="espDrawJar"></div>
-            <div class="esp-jar-base"></div>
-          </div>
+          <div class="esp-jar-wrap"><div class="esp-jar-lid"></div><div class="esp-jar" id="espDrawJar"></div><div class="esp-jar-base"></div></div>
           <div class="esp-winner-paper" id="espWinnerPaper" aria-hidden="true"></div>
-          <div class="esp-gift-wrap">
-            <div class="esp-gift" id="espDrawGift">
-              <div class="esp-gift-body"></div>
-              <div class="esp-gift-lid"></div>
-              <div class="esp-gift-bow"></div>
-            </div>
-          </div>
+          <div class="esp-gift-wrap"><div class="esp-gift" id="espDrawGift"><div class="esp-gift-body"></div><div class="esp-gift-lid"></div><div class="esp-gift-bow"></div></div></div>
         </div>
-        <div class="esp-draw-controls" id="espDrawControls">
-          <p id="espShakeHint">THE GIFT IS READY · 3 SHAKES TO OPEN</p>
-          <button type="button" class="esp-shake-button" id="espShakeButton">SHAKE IT! · 3</button>
-        </div>
-        <div class="esp-draw-reveal" id="espDrawReveal">
-          <span class="esp-reveal-kicker">♛ NJR GOAT PRESENTS</span>
-          <div class="esp-reveal-title">THE WINNER IS</div>
-          <div class="esp-reveal-name" id="espRevealName"></div>
-          <div class="esp-reveal-sub">EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026</div>
-          <button type="button" class="esp-close-button" id="espDrawClose">CONTINUE</button>
-        </div>
-        <div class="esp-scene-vignette"></div>
-        <div class="esp-scene-footer">EUROPEAN SATFEED PREMIUM · ONE DRAW · ONE WINNER</div>
+        <div class="esp-draw-controls" id="espDrawControls"><p id="espShakeHint">THE GIFT IS READY · 3 SHAKES TO OPEN</p><button type="button" class="esp-shake-button" id="espShakeButton">SHAKE IT! · 3</button></div>
+        <div class="esp-draw-reveal" id="espDrawReveal"><span class="esp-reveal-kicker">♛ NJR GOAT PRESENTS</span><div class="esp-reveal-title">THE WINNER IS</div><div class="esp-reveal-name" id="espRevealName"></div><div class="esp-reveal-sub">EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026</div><button type="button" class="esp-close-button" id="espDrawClose">CONTINUE</button></div>
+        <div class="esp-scene-vignette"></div><div class="esp-scene-footer">EUROPEAN SATFEED PREMIUM · ONE DRAW · ONE WINNER</div>
       </div>`;
     document.body.append(scene);
 
     const jar = $("espDrawJar", scene);
+    const gift = $("espDrawGift", scene);
     const safeNames = participants.map(p => String(p.name || "").trim()).filter(Boolean);
     safeNames.forEach((name, i) => {
       const slip = document.createElement("span");
@@ -125,28 +104,32 @@
 
     requestAnimationFrame(() => scene.classList.add("is-visible"));
 
-    // Drive the key movements with the Web Animations API. This avoids the
-    // site's/global OS reduced-motion CSS rules collapsing CSS animations to 0ms.
-    const gift = $("espDrawGift", scene);
-    const jarMotion = jar.animate([
-      { transform: "rotate(-13deg) translate(-7px,5px) scale(.98)" },
-      { transform: "rotate(12deg) translate(8px,-13px) scale(1.035)" },
-      { transform: "rotate(-9deg) translate(-5px,3px) scale(1)" }
-    ], { duration: 720, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
-    const giftMotion = gift.animate([
-      { transform: "translate(-5px,0) rotate(-3deg) scale(1)" },
-      { transform: "translate(6px,-15px) rotate(3deg) scale(1.045)" },
-      { transform: "translate(-3px,-4px) rotate(-2deg) scale(1.015)" }
-    ], { duration: 850, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
+    // Explicit frame-by-frame transforms with !important. Unlike CSS keyframes,
+    // these cannot be collapsed by the site's global reduced-motion stylesheet.
+    let motionFrame = 0;
+    const motionStart = performance.now();
+    let motionRunning = true;
+    function moveObjects(now) {
+      if (!motionRunning || !scene.isConnected) return;
+      const t = (now - motionStart) / 1000;
+      const jarAngle = Math.sin(t * 8.7) * 12;
+      const jarX = Math.sin(t * 8.7) * 8;
+      const jarY = -Math.max(0, Math.sin(t * 8.7 + .7)) * 13;
+      const giftAngle = Math.sin(t * 7.4 + .8) * 3;
+      const giftX = Math.sin(t * 7.4 + .8) * 6;
+      const giftY = -Math.max(0, Math.sin(t * 7.4 + 1.2)) * 15;
+      jar.style.setProperty("transform", `rotate(${jarAngle}deg) translate(${jarX}px,${jarY}px) scale(1.02)`, "important");
+      gift.style.setProperty("transform", `translate(${giftX}px,${giftY}px) rotate(${giftAngle}deg) scale(1.025)`, "important");
+      motionFrame = requestAnimationFrame(moveObjects);
+    }
+    motionFrame = requestAnimationFrame(moveObjects);
 
-    // The jar and gift visibly move first; then the lid flies off and the
-    // selected paper travels to the gift before the shake button is enabled.
+    window.setTimeout(() => scene.classList.add("stage-spin"), 650);
     window.setTimeout(() => {
-      scene.classList.add("stage-spin");
-    }, 650);
-    window.setTimeout(() => {
-      jarMotion.cancel();
-      giftMotion.cancel();
+      motionRunning = false;
+      cancelAnimationFrame(motionFrame);
+      jar.style.removeProperty("transform");
+      gift.style.removeProperty("transform");
       scene.classList.add("stage-paper");
       sound("shake");
       const lid = scene.querySelector(".esp-jar-lid");
@@ -160,10 +143,8 @@
         { opacity: 1, offset: .72, transform: "translate(165px,95px) rotate(610deg) scale(.9)" },
         { opacity: 0, transform: "translate(245px,175px) rotate(900deg) scale(.35)" }
       ], { duration: 2800, easing: "cubic-bezier(.2,.8,.25,1)", fill: "forwards" });
-      gift.animate([
-        { transform: "translateY(-8px) scale(1.04)" },
-        { transform: "translateY(0) scale(1)" }
-      ], { duration: 800, easing: "ease-out" });
+      gift.animate([{ transform: "translateY(-8px) scale(1.04)" },{ transform: "translateY(0) scale(1)" }],
+        { duration: 800, easing: "ease-out" });
     }, 4800);
     window.setTimeout(() => {
       scene.classList.add("stage-box-closed");
@@ -175,7 +156,6 @@
     const hint = $("espShakeHint", scene);
     let shakes = 0;
     let revealed = false;
-
     button.addEventListener("click", () => {
       if (revealed) return;
       shakes++;
@@ -205,9 +185,7 @@
             firework.style.setProperty("--dy", ((Math.random() - .5) * 150) + "px");
             scene.querySelector(".esp-draw-reveal").append(firework);
           }
-          if (!draw.preview) {
-            try { localStorage.setItem(SEEN_KEY, "1"); } catch (_) {}
-          }
+          if (!draw.preview) { try { localStorage.setItem(SEEN_KEY, "1"); } catch (_) {} }
           onReveal(draw);
         }, 1050);
       }
@@ -220,14 +198,8 @@
   }
 
   function preview() {
-    const names = Array.from({ length: 20 }, (_, i) => ({
-      name: "TEST PARTICIPANT " + String(i + 1).padStart(2, "0")
-    }));
-    play({
-      draw: { winner_name: "CACA", preview: true },
-      participants: names,
-      onReveal: () => {}
-    });
+    const names = Array.from({ length: 20 }, (_, i) => ({ name: "TEST PARTICIPANT " + String(i + 1).padStart(2, "0") }));
+    play({ draw: { winner_name: "CACA", preview: true }, participants: names, onReveal: () => {} });
   }
 
   window.ESPChristmasDrawScene = { play, compact, preview };
