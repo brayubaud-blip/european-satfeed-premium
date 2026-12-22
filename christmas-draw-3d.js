@@ -47,8 +47,8 @@
       const scene = new THREE.Scene();
       // Frame the complete living room (not only the jar and gift in the foreground).
       const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
-      camera.position.set(0, 1.8, 13.2);
-      camera.lookAt(0, 2.35, -.7);
+      camera.position.set(0, 2.7, 13.2);
+      camera.lookAt(0, 2.65, -.7);
 
       const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true, powerPreference:"high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
@@ -117,32 +117,32 @@
       const roofAngle=.225, roofDepth=11.6;
       for(const side of [-1,1]){
         const roofPanel=new THREE.Mesh(new THREE.BoxGeometry(6.75,.24,roofDepth),roofWood);
-        roofPanel.position.set(side*3.12,4.78,-.05);
+        roofPanel.position.set(side*3.12,5.53,-.05);
         roofPanel.rotation.z=side===-1?roofAngle:-roofAngle;
         roofPanel.material.side=THREE.DoubleSide;scene.add(roofPanel);
         for(let z=-5.15;z<=5.12;z+=1.28){
           const rafter=new THREE.Mesh(new THREE.BoxGeometry(6.72,.26,.2),roofTrim);
-          rafter.position.set(side*3.12,4.78,z);
+          rafter.position.set(side*3.12,5.53,z);
           rafter.rotation.z=side===-1?roofAngle:-roofAngle;scene.add(rafter);
         }
         for(let i=0;i<9;i++){
-          const x=side*(.42+i*.36),y=5.43-Math.abs(x)*.225;
+          const x=side*(.42+i*.36),y=6.18-Math.abs(x)*.225;
           const board=new THREE.Mesh(new THREE.BoxGeometry(.035,.025,11.3),roofBoard);
           board.position.set(x,y,-.04);scene.add(board);
         }
       }
       const ridge=new THREE.Mesh(new THREE.BoxGeometry(.38,.42,11.8),roofTrim);
-      ridge.position.set(0,5.48,-.05);scene.add(ridge);
+      ridge.position.set(0,6.23,-.05);scene.add(ridge);
       const backGableShape=new THREE.Shape();
-      backGableShape.moveTo(-6.35,4.02);backGableShape.lineTo(0,5.55);backGableShape.lineTo(6.35,4.02);backGableShape.closePath();
+      backGableShape.moveTo(-6.35,4.77);backGableShape.lineTo(0,6.3);backGableShape.lineTo(6.35,4.77);backGableShape.closePath();
       const backGable=new THREE.Mesh(new THREE.ShapeGeometry(backGableShape),roofWood);
       backGable.position.set(0,0,-3.0);backGable.material.side=THREE.DoubleSide;scene.add(backGable);
       const frontGable=new THREE.Mesh(new THREE.ShapeGeometry(backGableShape),roofWood);
       frontGable.position.set(0,0,5.66);frontGable.material.side=THREE.DoubleSide;scene.add(frontGable);
       const gableTrim=new THREE.Mesh(new THREE.BoxGeometry(12.9,.16,.2),roofTrim);
-      gableTrim.position.set(0,4.08,-2.95);scene.add(gableTrim);
+      gableTrim.position.set(0,4.83,-2.95);scene.add(gableTrim);
       const frontGableTrim=new THREE.Mesh(new THREE.BoxGeometry(12.9,.16,.2),roofTrim);
-      frontGableTrim.position.set(0,4.08,5.58);scene.add(frontGableTrim);
+      frontGableTrim.position.set(0,4.83,5.58);scene.add(frontGableTrim);
       // Large frosted winter window with crossbars, deep frame and snowy exterior.
       const windowGroup=new THREE.Group();windowGroup.position.set(-2.25,2.55,-3.02);scene.add(windowGroup);
       const windowFrame=mat(0x3b2724,.7), snowGlass=new THREE.MeshBasicMaterial({color:0x9db9ca,transparent:true,opacity:.7});
@@ -259,7 +259,7 @@
       // Sofa belongs against the LEFT wall, opposite the fireplace. Its open/front side faces +X toward the coffee table and TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
       const sofa=new THREE.Group();
-      sofa.position.set(-5.25,.04,1.35);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
+      sofa.position.set(-5.25,-.28,1.35);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
       const seat=new THREE.Mesh(new THREE.BoxGeometry(2.75,.48,.88),sofaMat);seat.position.y=.5;sofa.add(seat);
       const back=new THREE.Mesh(new THREE.BoxGeometry(2.75,1.2,.3),sofaMat);back.position.set(0,1.22,-.34);sofa.add(back);
       for(const x of [-1.3,1.3]){
@@ -302,8 +302,20 @@
       const artTexture=new THREE.CanvasTexture(artCanvas);artTexture.colorSpace=THREE.SRGBColorSpace;
       const pictureArt=new THREE.Mesh(new THREE.PlaneGeometry(.91,.64),new THREE.MeshBasicMaterial({map:artTexture}));
       pictureArt.position.z=.067;picture.add(pictureArt);
-      // Keep the original NJR GOAT title in its existing top-of-room position.
-      // No extra plaque or BUY PREM placeholder is added to the 3D wall.
+      // A large, permanent NJR GOAT plaque sits high on the back wall,
+      // safely below the raised roofline and fully inside the camera frame.
+      const njrPlaque=new THREE.Group();njrPlaque.position.set(.45,4.02,-3.015);scene.add(njrPlaque);
+      const plaqueBack=new THREE.Mesh(new THREE.BoxGeometry(3.65,.88,.18),darkWood);njrPlaque.add(plaqueBack);
+      const plaqueTrim=new THREE.Mesh(new THREE.BoxGeometry(3.48,.72,.035),brightGold);plaqueTrim.position.z=.105;njrPlaque.add(plaqueTrim);
+      const plaqueFace=new THREE.Mesh(new THREE.BoxGeometry(3.39,.63,.035),mat(0x24352b,.72));plaqueFace.position.z=.128;njrPlaque.add(plaqueFace);
+      const plaqueCanvas=document.createElement("canvas");plaqueCanvas.width=1024;plaqueCanvas.height=220;
+      const plaqueCtx=plaqueCanvas.getContext("2d");
+      plaqueCtx.fillStyle="#24352b";plaqueCtx.fillRect(0,0,1024,220);
+      plaqueCtx.textAlign="center";plaqueCtx.shadowColor="#f8d77d";plaqueCtx.shadowBlur=18;
+      plaqueCtx.fillStyle="#f5d783";plaqueCtx.font="bold 118px Georgia";plaqueCtx.fillText("♛  NJR GOAT  ♛",512,145);
+      const plaqueTexture=new THREE.CanvasTexture(plaqueCanvas);plaqueTexture.colorSpace=THREE.SRGBColorSpace;
+      const plaqueText=new THREE.Mesh(new THREE.PlaneGeometry(3.3,.61),new THREE.MeshBasicMaterial({map:plaqueTexture,transparent:false}));
+      plaqueText.position.z=.151;njrPlaque.add(plaqueText);
 
       // Wall-mounted television on the right-hand side, angled toward the seating area.
       const tv=new THREE.Group();tv.position.set(6.23,2.02,-.82);tv.rotation.y=-Math.PI/2;scene.add(tv);
@@ -326,8 +338,8 @@
       // Side walls and skirting close the room into a proper interior shell.
       const sideWallMat=mat(0x4a3029,.95);
       for(const side of [-1,1]){
-        const sideWall=new THREE.Mesh(new THREE.BoxGeometry(.16,4.08,8.1),sideWallMat);
-        sideWall.position.set(side*6.38,1.96,-.05);scene.add(sideWall);
+        const sideWall=new THREE.Mesh(new THREE.BoxGeometry(.16,4.9,8.1),sideWallMat);
+        sideWall.position.set(side*6.38,2.41,-.05);scene.add(sideWall);
         const skirting=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,8.05),darkWood);
         skirting.position.set(side*6.27,.04,-.05);scene.add(skirting);
       }
@@ -452,9 +464,13 @@
         ticketCtx.strokeStyle="rgba(90,48,8,.55)";ticketCtx.lineWidth=3;ticketCtx.strokeRect(46,46,932,420);
         ticketCtx.textAlign="center";ticketCtx.fillStyle="#54300d";
         ticketCtx.font="bold 42px Georgia";ticketCtx.fillText("EUROPEAN SATFEED PREMIUM",512,118);
-        ticketCtx.font="bold 34px Georgia";ticketCtx.fillText("CHRISTMAS WINNER",512,190);
-        ticketCtx.font="bold 76px Georgia";ticketCtx.fillText("GOLDEN TICKET",512,300);
-        ticketCtx.font="28px Georgia";ticketCtx.fillText("ONE DRAW · ONE WINNER · 2026",512,390);
+        ticketCtx.font="bold 34px Georgia";ticketCtx.fillText("THE WINNER IS",512,185);
+        const winnerName=String(winner||"WINNER").trim().slice(0,48);
+        let winnerFont=86;
+        ticketCtx.font="bold "+winnerFont+"px Georgia";
+        while(ticketCtx.measureText(winnerName).width>900&&winnerFont>38){winnerFont-=2;ticketCtx.font="bold "+winnerFont+"px Georgia";}
+        ticketCtx.fillStyle="#3b2108";ticketCtx.fillText(winnerName,512,310);
+        ticketCtx.font="bold 25px Georgia";ticketCtx.fillStyle="#65431a";ticketCtx.fillText("EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026",512,395);
         ticketTexture.needsUpdate=true;
       };
       scene.traverse(object=>{if(object.isMesh&&!object.material?.transparent){object.castShadow=true;object.receiveShadow=true;}});
@@ -505,7 +521,7 @@
             piece.mesh.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
           });
 
-        },9100);
+        },12100);
         paper.visible=true;
         const start=performance.now();
         const from=paper.geometry.attributes.position.array.slice();
