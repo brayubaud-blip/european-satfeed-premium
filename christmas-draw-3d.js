@@ -219,8 +219,8 @@
       for(let i=0;i<28;i++){
         const a=i*2.399,y=.3+(i%9)*.27,rad=.84-y*.19;
         const bulbColors=[0xffd16a,0xff2638,0x268cff,0xffefb5,0x35d879,0xff72c6];
-        const bulbMat=new THREE.MeshStandardMaterial({color:bulbColors[i%bulbColors.length],emissive:bulbColors[i%bulbColors.length],emissiveIntensity:.9,toneMapped:false});
-        const bulb=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),bulbMat);
+        const bulbMat=new THREE.MeshStandardMaterial({color:bulbColors[i%bulbColors.length],emissive:bulbColors[i%bulbColors.length],emissiveIntensity:.42,toneMapped:false});
+        const bulb=new THREE.Mesh(new THREE.SphereGeometry(.028,10,8),bulbMat);
         bulb.position.set(Math.cos(a)*rad,y,Math.sin(a)*rad*.58);tree.add(bulb);
         treeBulbs.push({bulb,phase:i*.91});
       }
@@ -466,19 +466,7 @@
       let lastRenderTime=0;
       let shakeCount=0, opening=false, closedAt=0, shakeStarted=0;
       let celebrationStart=0;
-      const confettiGroup=new THREE.Group();scene.add(confettiGroup);
-      const confettiPieces=[];
-      const confettiMats=[0xffffff,0xf4f8ff,0xe4efff].map(color=>new THREE.MeshBasicMaterial({color,transparent:true,opacity:.82,depthWrite:false,toneMapped:false}));
-      for(let i=0;i<175;i++){
-        // Larger, clearly visible snow-glitter; positioned in front of the room geometry.
-        const radius=.026+Math.random()*.025;
-        const geo=new THREE.SphereGeometry(radius,8,7);
-        const piece=new THREE.Mesh(geo,confettiMats[i%confettiMats.length]);
-        piece.position.set((Math.random()-.5)*12,3.8+Math.random()*4.2,4.2+Math.random()*1.5);
-        piece.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
-        piece.visible=false;confettiGroup.add(piece);
-        confettiPieces.push({mesh:piece,speed:.012+Math.random()*.012,drift:(Math.random()-.5)*.006,spin:(Math.random()-.5)*.025,phase:Math.random()*Math.PI*2,delay:Math.random()*1.1,startAt:Infinity});
-      }
+      // Snow is handled by the DOM snowfall layer, not glowing WebGL spheres.
       const duration=17000;
       const ease=t=>t*t*(3-2*t);
       const resize=()=>{
@@ -498,12 +486,6 @@
       sceneRoot.addEventListener("esp:draw-shake",onShake);
       const onTicketFront = () => {
         celebrationStart=performance.now();
-        confettiPieces.forEach(piece=>{
-          piece.mesh.visible=false;
-          piece.startAt=celebrationStart+piece.delay*1000;
-          piece.mesh.position.set((Math.random()-.5)*11.5,7.2+Math.random()*1.8,4.2+Math.random()*1.5);
-          piece.mesh.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
-        });
       };
       sceneRoot.addEventListener("esp:draw-ticket-front",onTicketFront);
       const onReveal = e => {
@@ -556,8 +538,8 @@
         treeLight.intensity=celebrating?25+Math.sin(now*.025)*15:13+Math.sin(now*.004)*3;
         treeBulbs.forEach(({bulb,phase})=>{
           const pulse=.5+.5*Math.sin(now*.006+phase);
-          bulb.material.emissiveIntensity=.35+pulse*1.45+(celebrating?pulse*1.1:0);
-          bulb.scale.setScalar(.88+pulse*.38);
+          bulb.material.emissiveIntensity=.22+pulse*.55+(celebrating?pulse*.35:0);
+          bulb.scale.setScalar(.9+pulse*.16);
         });
         revealBulbs.forEach((bulb,i)=>{
           const pulse=.5+.5*Math.sin(now*.0065+i*.83);
@@ -571,18 +553,6 @@
           ornament.position.y=baseY+Math.sin(now*.00135+phase)*.025;
           ornament.scale.setScalar(1+Math.sin(now*.002+phase)*.035);
         });
-        if(celebrating){
-          confettiPieces.forEach(({mesh,speed,drift,spin,phase,delay,startAt})=>{
-            if(!mesh.visible&&now>=startAt)mesh.visible=true;
-            if(!mesh.visible)return;
-            mesh.position.y-=speed*frameDelta*(1+Math.min(1,celebrationAge/3));
-            mesh.position.x+=(drift+Math.sin(now*.0018+phase)*.012)*frameDelta;
-            mesh.rotation.x+=spin*frameDelta;mesh.rotation.y+=spin*.72*frameDelta;mesh.rotation.z+=spin*1.3*frameDelta;
-            if(mesh.position.y<-.35){mesh.position.y=7+Math.random()*2.5;mesh.position.x=(Math.random()-.5)*11.5;mesh.position.z=4.2+Math.random()*1.5;}
-          });
-        }else if(celebrationAge>=10){
-          confettiPieces.forEach(({mesh})=>mesh.visible=false);
-        }
         steam.forEach((plume,i)=>{
           const phase=(now/1450+i/3)%1;
           plume.position.y=.3+phase*.08;
