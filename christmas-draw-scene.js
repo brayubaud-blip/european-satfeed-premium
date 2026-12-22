@@ -68,7 +68,7 @@
         <div class="esp-draw-stage">
           <div class="esp-jar-wrap"><div class="esp-jar-lid"></div><div class="esp-jar" id="espDrawJar"></div><div class="esp-jar-base"></div></div>
           <div class="esp-winner-paper" id="espWinnerPaper" aria-hidden="true"></div>
-          <div class="esp-gift-wrap"><div class="esp-gift" id="espDrawGift"><div class="esp-gift-body"></div><div class="esp-gift-lid"></div><div class="esp-gift-bow"></div></div></div>
+          <div class="esp-gift-wrap"><div class="esp-gift" id="espDrawGift"><div class="esp-gift-body"><i class="esp-gift-hole" aria-hidden="true"></i></div><div class="esp-gift-lid"></div><div class="esp-gift-bow"></div></div></div>
         </div>
         <div class="esp-draw-controls" id="espDrawControls"><p id="espShakeHint">THE GIFT IS READY · 3 SHAKES TO OPEN</p><button type="button" class="esp-shake-button" id="espShakeButton">SHAKE IT! · 3</button></div>
         <div class="esp-draw-reveal" id="espDrawReveal"><span class="esp-reveal-kicker">♛ NJR GOAT PRESENTS</span><div class="esp-reveal-title">THE WINNER IS</div><div class="esp-reveal-name" id="espRevealName"></div><div class="esp-reveal-sub">EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026</div><button type="button" class="esp-close-button" id="espDrawClose">CONTINUE</button></div>
@@ -148,10 +148,10 @@
       // Paper emerges from the jar mouth; the gift lid opens to receive it.
       winnerPaper.style.opacity = "1";
       winnerPaper.animate([
-        { opacity: 0, transform: "translate(0px,0px) rotate(-12deg) scale(.5)" },
-        { opacity: 1, transform: "translate(35px,-35px) rotate(85deg) scale(1.15)", offset: .2 },
+        { opacity: 0, transform: "translate(0px,0px) rotate(-12deg) scale(1)" },
+        { opacity: 1, transform: "translate(35px,-35px) rotate(85deg) scale(1)", offset: .2 },
         { opacity: 1, transform: "translate(125px,-5px) rotate(260deg) scale(1)", offset: .62 },
-        { opacity: 1, transform: "translate(205px,72px) rotate(360deg) scale(.72)" }
+        { opacity: 1, transform: "translate(205px,72px) rotate(360deg) scale(1)" }
       ], { duration: 4500, easing: "cubic-bezier(.22,.65,.25,1)", fill: "forwards" });
       giftLid.animate([
         { transform: "translateY(0) rotateX(0deg)" },
@@ -162,7 +162,7 @@
     window.setTimeout(() => {
       winnerPaper.animate([
         { opacity: 1, transform: "translate(205px,72px) rotate(360deg) scale(.72)" },
-        { opacity: 0, transform: "translate(220px,105px) rotate(390deg) scale(.2)" }
+        { opacity: 0, transform: "translate(210px,82px) rotate(390deg) scale(1)" }
       ], { duration: 450, easing: "ease-in", fill: "forwards" });
       gift.animate([
         { transform: "translateY(0) scale(1)" },
@@ -192,8 +192,13 @@
     // Capture the interaction at the scene level so decorative layers or other page handlers cannot swallow it.
     button.disabled = false;
     button.removeAttribute("disabled");
-    scene.addEventListener("click", event => {
-      if (event.target !== button && !button.contains(event.target)) return;
+    // Capture at document level and hit-test the visible button, even if a decorative layer sits above it.
+    document.addEventListener("click", event => {
+      const rect = button.getBoundingClientRect();
+      const hitButton = event.target === button || button.contains(event.target) ||
+        (event.clientX >= rect.left && event.clientX <= rect.right &&
+         event.clientY >= rect.top && event.clientY <= rect.bottom);
+      if (!hitButton || !scene.isConnected) return;
       event.preventDefault();
       event.stopPropagation();
       if (revealed || button.disabled || shakes >= 3) return;
@@ -259,7 +264,7 @@
           onReveal(draw);
         }, 1250);
       }
-    });
+    }, true);
 
     $("espDrawClose", scene).addEventListener("click", () => {
       scene.classList.remove("is-visible");
