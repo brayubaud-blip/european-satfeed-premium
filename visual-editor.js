@@ -545,11 +545,7 @@
   exitOwnerControl.id = "esp-exit-owner-control";
   exitOwnerControl.type = "button";
   exitOwnerControl.textContent = "QUITTER OWNER";
-  const previewDrawControl = document.createElement("button");
-  previewDrawControl.id = "esp-preview-draw-control";
-  previewDrawControl.type = "button";
-  previewDrawControl.textContent = "APERÇU DU TIRAGE";
-  editControls.append(addCoverControl, addVideoControl, previewDrawControl, manageCatalogueControl, undoControl, saveEditControl, resetEditControl, finishEditControl, exitOwnerControl);
+  editControls.append(addCoverControl, addVideoControl, manageCatalogueControl, undoControl, saveEditControl, resetEditControl, finishEditControl, exitOwnerControl);
   document.body.append(editControls);
 
   const archiveSection = $("#archive");
@@ -602,8 +598,8 @@
     giveawayButton.id = "esp-giveaway-admin-draw";
     giveawayButton.className = "esp-context-action";
     giveawayButton.type = "button";
-    giveawayButton.textContent = "TIRAGE OFFICIEL";
-    giveawayButton.title = "Lancer le tirage officiel après le 25 décembre à 00:00, heure de Paris";
+    giveawayButton.textContent = "TIRAGE OFFICIEL · 25/12";
+    giveawayButton.title = "Le tirage officiel sera disponible le 25 décembre à 00:00, heure de Paris";
     giveawaySection.append(giveawayButton);
 
     giveawayButton.addEventListener("click", async event => {
@@ -3115,16 +3111,12 @@
       message("Impossible d’ouvrir l’aperçu : " + (error.message || "erreur inconnue"));
     }
   }
-  previewDrawControl.addEventListener("click", async () => {
-    if (!(await checkOwner()) || !editing) return;
-    openPrivateDrawPreview();
-  });
   const giveawayPreviewButton = document.createElement("button");
   giveawayPreviewButton.id = "esp-giveaway-preview";
   giveawayPreviewButton.className = "esp-context-action";
   giveawayPreviewButton.type = "button";
-  giveawayPreviewButton.textContent = "APERÇU PRIVÉ";
-  giveawayPreviewButton.title = "Tester le tirage avec un faux gagnant, sans toucher au vrai giveaway";
+  giveawayPreviewButton.textContent = "TESTER L’ANIMATION";
+  giveawayPreviewButton.title = "Prévisualiser l’animation avec le faux gagnant CACA, sans modifier le vrai tirage";
   if (giveawaySection) giveawaySection.append(giveawayPreviewButton);
   giveawayPreviewButton.addEventListener("click", async event => {
     event.preventDefault();
