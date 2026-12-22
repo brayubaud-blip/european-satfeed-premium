@@ -545,7 +545,11 @@
   exitOwnerControl.id = "esp-exit-owner-control";
   exitOwnerControl.type = "button";
   exitOwnerControl.textContent = "QUITTER OWNER";
-  editControls.append(addCoverControl, addVideoControl, manageCatalogueControl, undoControl, saveEditControl, resetEditControl, finishEditControl, exitOwnerControl);
+  const previewDrawControl = document.createElement("button");
+  previewDrawControl.id = "esp-preview-draw-control";
+  previewDrawControl.type = "button";
+  previewDrawControl.textContent = "APERÇU DU TIRAGE";
+  editControls.append(addCoverControl, addVideoControl, previewDrawControl, manageCatalogueControl, undoControl, saveEditControl, resetEditControl, finishEditControl, exitOwnerControl);
   document.body.append(editControls);
 
   const archiveSection = $("#archive");
@@ -870,7 +874,7 @@
       ${current ? (savedMedia?.type === "video" ? '<video src="' + escapeHTML(current) + '" controls muted playsinline style="display:block;width:100%;max-height:240px;margin:8px 0 14px"></video>' : '<img src="' + escapeHTML(current) + '" alt="" style="display:block;width:100%;height:auto;max-height:240px;object-fit:contain;margin:8px 0 14px;border:1px solid #39465a;border-radius:6px">') : '<div class="esp-media-preview is-empty">Aucun visuel ajouté.</div>'}
       <label>Importer une image ou une vidéo depuis ton appareil</label>
       <input type="file" id="esp-payment-art-file" accept="image/*,video/mp4,video/webm,video/quicktime,.mov">
-      <div id="esp-payment-art-preview" class="esp-media-preview is-empty">Aperçu de l’image · image conseillée : 1080 × 1440 px · vidéo MP4, WebM ou MOV (25 Mo max)</div>
+      <div id="esp-payment-art-preview" class="esp-media-preview is-empty">Aperçu de l’image · image conseillée : 1080 × 1440 px · vidéo MP4, WebM ou MOV (50 Mo max)</div>
       <button class="esp-btn primary" id="esp-payment-art-save">ENREGISTRER LE VISUEL</button>
       ${current ? '<button class="esp-btn danger" id="esp-payment-art-remove">SUPPRIMER LE VISUEL</button>' : ''}
       <button class="esp-btn" id="esp-payment-art-cancel">ANNULER</button>
@@ -1352,7 +1356,7 @@
 
       <label>${item ? "Remplacer le média" : "Image ou vidéo"}</label>
       <input type="file" id="esp-cover-file" accept="${videoOnly ? "video/mp4,video/webm,video/quicktime,video/x-m4v" : "image/*,video/mp4,video/webm,video/quicktime,video/x-m4v"}" ${item || videoOnly ? "" : "multiple"}>
-      <p class="esp-help">Les vidéos sont réservées à la catégorie EDITS. Formats conseillés : MP4 ou WebM, 25 Mo maximum. Pour plusieurs fichiers, sélectionne uniquement des images.</p>
+      <p class="esp-help">Les vidéos sont réservées à la catégorie EDITS. Formats conseillés : MP4, WebM ou MOV · maximum 50 Mo sur le stockage actuel. Pour plusieurs fichiers, sélectionne uniquement des images.</p>
       ${item ? "" : '<p id="esp-cover-file-count" class="esp-muted">Tu peux sélectionner plusieurs images : une cover sera créée pour chaque fichier.</p>'}
       <div id="esp-cover-preview" class="esp-media-preview" aria-live="polite"></div>
 
@@ -1566,8 +1570,8 @@
         message("Les vidéos sont autorisées uniquement dans la catégorie EDITS.");
         return;
       }
-      if (file && isVideoFile(file) && file.size > 25 * 1024 * 1024) {
-        message("Vidéo trop lourde : maximum 25 Mo.");
+      if (file && isVideoFile(file) && file.size > 50 * 1024 * 1024) {
+        message("Vidéo trop lourde : maximum 50 Mo.");
         return;
       }
 
@@ -1642,8 +1646,8 @@
     if (!allowedTypes.includes(fileType)) {
       throw new Error("Format vidéo non pris en charge. Utilise MP4, WebM ou MOV.");
     }
-    if (file.size > 25 * 1024 * 1024) {
-      throw new Error("Vidéo trop lourde : maximum 25 Mo. Compresse-la en MP4 si besoin.");
+    if (file.size > 50 * 1024 * 1024) {
+      throw new Error("Vidéo trop lourde : maximum 50 Mo. Compresse-la en MP4 si besoin.");
     }
 
     const path = `catalogue/videos/${Date.now()}-${crypto.randomUUID()}.${extension}`;
@@ -3059,6 +3063,15 @@
       switchTab("catalogue");
     } catch (error) { message("Catalogue indisponible : " + error.message); }
   });
+  previewDrawControl.addEventListener("click", async () => {
+    if (!(await checkOwner()) || !editing) return;
+    if (!window.ESPChristmasDrawScene?.preview) {
+      message("Le module d’aperçu du tirage n’est pas chargé. Recharge la page.");
+      return;
+    }
+    window.ESPChristmasDrawScene.preview();
+  });
+
   exitOwnerControl.addEventListener("click", async () => {
     const accepted = window.confirm("Quitter le mode OWNER et fermer ta session sur cet appareil ?");
     if (!accepted) return;
