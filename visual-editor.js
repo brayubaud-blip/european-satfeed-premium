@@ -613,16 +613,19 @@
   }
 
   async function checkOwner() {
-    const { data, error } = await db.auth.getSession();
+    // Vérifie l'identité auprès d'Auth, plutôt que de faire confiance au seul
+    // objet de session conservé dans le stockage local du navigateur.
+    const { data, error } = await db.auth.getUser();
     if (error) throw error;
 
-    owner = isOwnerSession(data.session);
+    owner = data?.user?.id === OWNER_UID;
 
     if (!owner) {
       admin.classList.remove("open");
       toolbar.style.display = "none";
       editing = false;
       document.body.classList.remove("esp-editing");
+      editControls.style.display = "none";
     }
 
     return owner;
@@ -2845,10 +2848,24 @@
     ownerEntry.addEventListener("click", async event => {
       event.preventDefault();
       event.stopPropagation();
+      if (ownerEntry.disabled) return;
+      const previousLabel = ownerEntry.textContent;
+      ownerEntry.disabled = true;
+      ownerEntry.textContent = "CHECKING…";
       try {
-        if (await checkOwner()) await startDirectEditing();
-        else showLogin();
-      } catch (error) { message(error.message || "Owner access unavailable."); }
+        if (await checkOwner()) {
+          if (!editing) await startDirectEditing();
+          else message("Mode propriétaire déjà activé.");
+        } else {
+          showLogin();
+        }
+      } catch (error) {
+        console.error("[Satfeed Owner]", error);
+        message("Impossible d'ouvrir le mode propriétaire : " + (error.message || "erreur de connexion Supabase"));
+      } finally {
+        ownerEntry.disabled = false;
+        ownerEntry.textContent = previousLabel || "OWNER";
+      }
     });
   }
   const headerActions = $(".header-actions");
