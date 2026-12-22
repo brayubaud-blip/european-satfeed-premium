@@ -109,6 +109,12 @@
       }
       const snowGround=new THREE.Mesh(new THREE.BoxGeometry(2.9,.2,.04),new THREE.MeshBasicMaterial({color:0xe8f0f2}));
       snowGround.position.set(0,-.98,-.035);windowGroup.add(snowGround);
+      const snowflakes=[];
+      for(let i=0;i<34;i++){
+        const flake=new THREE.Mesh(new THREE.SphereGeometry(.012+(i%3)*.006,7,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8}));
+        flake.position.set(-1.38+((i*37)%100)/100*2.76,-.92+((i*19)%100)/100*1.84,-.018+(i%3)*.006);
+        windowGroup.add(flake);snowflakes.push(flake);
+      }
       const winBack=new THREE.Mesh(new THREE.PlaneGeometry(2.9,2.05),snowGlass);windowGroup.add(winBack);
       for(const x of [-1.52,1.52]){
         const jamb=new THREE.Mesh(new THREE.BoxGeometry(.14,2.28,.2),windowFrame);jamb.position.x=x;windowGroup.add(jamb);
@@ -131,8 +137,22 @@
       const surround=new THREE.Mesh(new THREE.BoxGeometry(2.25,2.55,.42),stone);surround.position.y=1.28;fireplace.add(surround);
       const opening=new THREE.Mesh(new THREE.BoxGeometry(1.48,1.42,.12),soot);opening.position.set(0,.82,.24);fireplace.add(opening);
       const mantel=new THREE.Mesh(new THREE.BoxGeometry(2.55,.2,.62),darkWood);mantel.position.set(0,2.62,.02);fireplace.add(mantel);
+      // Three little stockings hanging from the mantel.
+      for(let i=0;i<3;i++){
+        const stocking=new THREE.Group();stocking.position.set(-.65+i*.65,2.28,.34);fireplace.add(stocking);
+        const sock=new THREE.Mesh(new THREE.BoxGeometry(.2,.34,.09),i===1?mat(0x1e4c3a,.85):red);
+        sock.position.y=-.12;stocking.add(sock);
+        const toe=new THREE.Mesh(new THREE.SphereGeometry(.105,12,10),i===1?mat(0x1e4c3a,.85):red);
+        toe.scale.set(1,.72,.72);toe.position.set(.07,-.27,.015);stocking.add(toe);
+        const cuff=new THREE.Mesh(new THREE.BoxGeometry(.22,.075,.11),brightGold);cuff.position.y=.065;stocking.add(cuff);
+      }
       const hearth=new THREE.Mesh(new THREE.BoxGeometry(2.7,.16,.8),stone);hearth.position.set(0,.12,.08);fireplace.add(hearth);
       const fire=new THREE.Group();fire.position.set(0,.38,.34);fireplace.add(fire);
+      const logMat=mat(0x39251d,.95);
+      for(let i=0;i<3;i++){
+        const log=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.9,12),logMat);
+        log.rotation.z=Math.PI/2;log.rotation.y=(i-1)*.18;log.position.set(0,.12+i*.07,.02+i*.035);fireplace.add(log);
+      }
       for(let i=0;i<7;i++){
         const flame=new THREE.Mesh(new THREE.ConeGeometry(.12+i*.012,.5+(i%3)*.1,12),new THREE.MeshBasicMaterial({color:i%2?0xff8125:0xffd45c}));
         flame.position.set((i-3)*.17,.23+(i%2)*.08,0);fire.add(flame);
@@ -355,6 +375,11 @@
           plume.position.y=.3+phase*.08;
           plume.scale.set(1,.72+phase*.6,1);
           plume.material.opacity=.24*(1-phase);
+        });
+        snowflakes.forEach((flake,i)=>{
+          flake.position.y-=.0015+(i%4)*.00045;
+          flake.position.x+=Math.sin(now*.0005+i)*.00035;
+          if(flake.position.y<-.98)flake.position.y=1.02;
         });
         // A slow, full axial turn: the jar reveals its cylindrical depth instead of rocking side to side.
         if(ms<8500){
