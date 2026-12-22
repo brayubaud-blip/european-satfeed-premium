@@ -106,8 +106,8 @@
 
     // Start with a genuinely closed gift. All important movements below use
     // WAAPI so reduced-motion rules cannot silently erase the interaction.
-    giftLid.style.setProperty("transform", "translateY(0) rotateX(0deg)", "important");
-    giftLid.style.setProperty("transform-origin", "12% 90%", "important");
+    giftLid.style.setProperty("transform", "translateY(0) rotateX(0deg)");
+    giftLid.style.setProperty("transform-origin", "12% 90%");
     requestAnimationFrame(() => scene.classList.add("is-visible"));
 
     // The jar rocks with uneven, weighted movement rather than a mechanical
