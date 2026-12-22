@@ -256,16 +256,34 @@
       const lidTop = new THREE.Mesh(new THREE.CylinderGeometry(.69,.73,.035,72),brightGold); lidTop.position.y=.082; lid.add(lidTop);
       const lidBand = new THREE.Mesh(new THREE.TorusGeometry(.71,.035,12,72),brightGold); lidBand.rotation.x=Math.PI/2; lidBand.position.y=-.055; lid.add(lidBand);
 
-      const slips=[];
-      for(let i=0;i<20;i++){
-                const foldedGeometry=new THREE.IcosahedronGeometry(.105,1);
-        const foldedMaterial=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,["NJR","GOAT","SATFEED","PREMIUM"][i%4]),roughness:.92});
-        const card=new THREE.Mesh(foldedGeometry,foldedMaterial);
-        card.scale.set(1,.72,.9);
-        card.position.set(Math.sin(i*2.4)*.43,.34+(i%5)*.31,Math.cos(i*1.7)*.4);
-        card.rotation.set((i%3)*.8,i*.7,(i%5-2)*.55);
-        jar.add(card); slips.push(card);
+      // Each visible crumpled ball corresponds to a real participant supplied by the official draw.
+      const participantNames=(()=>{try{return JSON.parse(sceneRoot.dataset.participants||"[]").filter(Boolean);}catch(_){return [];}})();
+      const winnerName=sceneRoot.dataset.selectedWinner||"";
+      const slips=[],slipVelocities=[];
+      const visualNames=participantNames.length?participantNames.slice(0,80):["SATFEED DRAW"];
+      const seeded=(n)=>{const x=Math.sin((n+1)*127.1)*43758.5453;return x-Math.floor(x);};
+      visualNames.forEach((name,i)=>{
+        const geometry=new THREE.IcosahedronGeometry(.115,2);
+        const attr=geometry.attributes.position;
+        for(let v=0;v<attr.count;v++){
+          const fold=.82+seeded(i*997+v*13)*.34;
+          attr.setXYZ(v,attr.getX(v)*fold,attr.getY(v)*fold,attr.getZ(v)*fold);
+        }
+        geometry.computeVertexNormals();
+        const material=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,String(name).slice(0,18)),roughness:.96,side:THREE.DoubleSide});
+        const ball=new THREE.Mesh(geometry,material);
+        ball.scale.set(.92,.78,.9);
+        ball.position.set((seeded(i*7)-.5)*.72,.24+seeded(i*11)*1.48,(seeded(i*17)-.5)*.68);
+        ball.rotation.set(seeded(i*19)*6,seeded(i*23)*6,seeded(i*29)*6);
+        jar.add(ball);slips.push(ball);
+        slipVelocities.push(new THREE.Vector3((seeded(i*31)-.5)*.018,(seeded(i*37)-.5)*.012,(seeded(i*41)-.5)*.018));
+      });
+      let selectedSlip=null;
+      if(slips.length){
+        let hash=0;for(const ch of winnerName)hash=(hash*31+ch.charCodeAt(0))>>>0;
+        selectedSlip=slips[hash%slips.length];
       }
+      let selectedSlipStart=null;
 
       // Gift: bevelled-looking physical box, separate hinged lid, raised satin ribbons and bow.
       const gift = new THREE.Group(); gift.position.set(1.48,0,0); scene.add(gift);
@@ -390,14 +408,27 @@
           flake.position.x+=Math.sin(now*.0005+i)*.00035;
           if(flake.position.y<-.98)flake.position.y=1.02;
         });
-        // A slow, full axial turn: the jar reveals its cylindrical depth instead of rocking side to side.
+        // The jar rotates while the crumpled slips tumble, collide and rebound inside the glass.
         if(ms<8500){
           const p=Math.min(1,ms/8500);
           jar.rotation.y=p*Math.PI*3.1;
-          jar.rotation.x=.06+Math.sin(t*1.9)*.055;
-          jar.rotation.z=Math.sin(t*1.25)*.025;
-          jar.position.y=.05+Math.sin(t*2.2)*.045;
-          slips.forEach((s,i)=>{s.rotation.y+=.0015*(i%2?1:-1);s.position.y+=Math.sin(t*2+i)*.0008;});
+          jar.rotation.x=.035+Math.sin(t*1.9)*.035;
+          jar.rotation.z=Math.sin(t*1.25)*.018;
+          jar.position.y=.05+Math.sin(t*2.2)*.025;
+          const dt=Math.min(.04,(now-(render.lastNow||now))/1000);render.lastNow=now;
+          slips.forEach((s,i)=>{
+            if(s===selectedSlip && ms>=9200)return;
+            const v=slipVelocities[i];
+            if(Math.random()<dt*1.8){v.x+=(Math.random()-.5)*.055;v.y+=(Math.random()-.5)*.045;v.z+=(Math.random()-.5)*.055;}
+            v.y-=.0009;
+            s.position.addScaledVector(v,dt*60);
+            const radial=Math.hypot(s.position.x,s.position.z);
+            if(radial>.57){const k=.57/radial;s.position.x*=k;s.position.z*=k;v.x*=-.72;v.z*=-.72;}
+            if(s.position.y<.18){s.position.y=.18;v.y=Math.abs(v.y)*.72+.012;}
+            if(s.position.y>1.91){s.position.y=1.91;v.y=-Math.abs(v.y)*.7;}
+            v.multiplyScalar(.992);
+            s.rotation.x+=v.z*.09+.006;s.rotation.y+=v.x*.08+.008;s.rotation.z+=v.y*.06;
+          });
         } else {
           jar.rotation.y=Math.PI*3.1;
           jar.rotation.x=0; jar.rotation.z=0;
@@ -406,12 +437,18 @@
           lid.rotation.z=-ease(lidP)*.95;
           lid.rotation.x=-ease(lidP)*.28;
         }
-        // The selected slip floats in a curved arc into the open gift.
+        // The exact preselected participant's crumpled slip leaves the jar and enters the gift.
         if(ms>=9800 && ms<14500){
-          const p=Math.min(1,(ms-9800)/4500), q=ease(p);
+          const p=Math.min(1,(ms-9800)/4500),q=ease(p);
+          if(!selectedSlipStart&&selectedSlip){
+            jar.updateMatrixWorld(true);
+            selectedSlipStart=selectedSlip.getWorldPosition(new THREE.Vector3());
+            selectedSlip.visible=false;
+          }
+          const start=selectedSlipStart||new THREE.Vector3(-1.45,1.1,.1);
           paper.visible=true;
-          paper.position.set(-1.45+q*2.85,2.35+Math.sin(p*Math.PI)*.8-q*.65,.18+Math.sin(p*Math.PI)*.35);
-          paper.rotation.set(p*2.2,p*5.2,p*4.4);
+          paper.position.set(start.x+(1.48-start.x)*q,start.y+(1.15-start.y)*q+Math.sin(p*Math.PI)*.78,start.z+(.85-start.z)*q+Math.sin(p*Math.PI)*.28);
+          paper.rotation.set(p*5.2,p*8.4,p*6.4);
           const op=Math.min(1,(ms-9800)/850);
           lidPivot.rotation.x=-1.48*ease(op);
         } else if(ms>=14500 && !opening){
