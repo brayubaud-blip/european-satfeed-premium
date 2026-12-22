@@ -52,45 +52,116 @@
       const glass = new THREE.MeshPhysicalMaterial({color:0xd8f6ec,metalness:0,roughness:.055,transmission:.94,thickness:.22,ior:1.47,transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false});
       const glassEdge = new THREE.MeshPhysicalMaterial({color:0xc9f0e2,metalness:.04,roughness:.08,transmission:.75,thickness:.12,transparent:true,opacity:.48});
       const paperMat = new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,"SATFEED DRAW"),roughness:.84,side:THREE.DoubleSide});
-      // 3D Christmas-room dressing behind the jar and gift.
-      const roomMat = new THREE.MeshStandardMaterial({color:0x241a1c,roughness:.92});
-      const floorMat = new THREE.MeshStandardMaterial({color:0x49302a,roughness:.78});
-      const wall = new THREE.Mesh(new THREE.PlaneGeometry(13,8),roomMat);
-      wall.position.set(0,2.1,-3.3); scene.add(wall);
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(13,8),floorMat);
-      floor.rotation.x=-Math.PI/2; floor.position.set(0,-.08,0); scene.add(floor);
-      const mantle = new THREE.Mesh(new THREE.BoxGeometry(1.7,.18,.42),gold);
-      mantle.position.set(-3.65,1.52,-1.7); scene.add(mantle);
-      const hearth = new THREE.Mesh(new THREE.BoxGeometry(1.42,1.18,.28),new THREE.MeshStandardMaterial({color:0x171113,roughness:.9}));
-      hearth.position.set(-3.65,.83,-1.82); scene.add(hearth);
-      const fire = new THREE.Group(); fire.position.set(-3.65,.55,-1.62); scene.add(fire);
+      // Full Winterfest-style 3D living room: architectural shell, windows, woodwork,
+      // warm fireplace, layered furniture, Christmas tree, rug and gift staging.
+      const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
+      const roomMat=mat(0x56372e,.92), panelMat=mat(0x704638,.86), trimMat=mat(0x9b6b48,.72);
+      const floorMat=mat(0x69432f,.78), darkWood=mat(0x3c2925,.88), rugMat=mat(0x7b2027,.96);
+      const wall=new THREE.Mesh(new THREE.PlaneGeometry(13,8),roomMat);
+      wall.position.set(0,2.1,-3.3);scene.add(wall);
+      // Tongue-and-groove wall panels and timber framing make this read as a house interior.
+      for(let x=-5.7;x<=5.7;x+=.62){
+        const strip=new THREE.Mesh(new THREE.BoxGeometry(.035,4.25,.075),panelMat);
+        strip.position.set(x,1.95,-3.18);scene.add(strip);
+      }
+      for(const y of [.05,3.98]){
+        const beam=new THREE.Mesh(new THREE.BoxGeometry(12.5,.16,.18),darkWood);
+        beam.position.set(0,y,-3.05);scene.add(beam);
+      }
+      for(const x of [-5.95,5.95]){
+        const post=new THREE.Mesh(new THREE.BoxGeometry(.2,4.1,.2),darkWood);
+        post.position.set(x,1.98,-3.02);scene.add(post);
+      }
+      // Wooden floorboards with visible seams, plus a foreground rug.
+      const floor=new THREE.Mesh(new THREE.PlaneGeometry(13,9),floorMat);
+      floor.rotation.x=-Math.PI/2;floor.position.set(0,-.08,-.1);scene.add(floor);
+      for(let z=-4;z<4;z+=.42){
+        const seam=new THREE.Mesh(new THREE.BoxGeometry(12.8,.012,.018),darkWood);
+        seam.position.set(0,-.065,z);scene.add(seam);
+      }
+      for(let x=-5.8;x<5.8;x+=1.25){
+        const seam=new THREE.Mesh(new THREE.BoxGeometry(.018,.012,.4),darkWood);
+        seam.position.set(x,-.064,-2.1);scene.add(seam);
+      }
+      const rug=new THREE.Mesh(new THREE.BoxGeometry(6.6,.035,3.1),rugMat);
+      rug.position.set(0,-.035,.1);scene.add(rug);
+      const rugBorder=new THREE.Mesh(new THREE.BoxGeometry(6.35,.012,2.85),brightGold);
+      rugBorder.position.set(0,-.014,.1);scene.add(rugBorder);
+      // Ceiling edge and exposed beams frame the room instead of a floating backdrop.
+      const ceiling=new THREE.Mesh(new THREE.PlaneGeometry(13,8),mat(0x382723,.95));
+      ceiling.rotation.x=Math.PI/2;ceiling.position.set(0,4.08,-.1);scene.add(ceiling);
+      for(let x=-5.5;x<=5.5;x+=2.75){
+        const beam=new THREE.Mesh(new THREE.BoxGeometry(.16,.18,7.8),darkWood);
+        beam.position.set(x,3.98,-.1);scene.add(beam);
+      }
+      // Large frosted winter window with crossbars, deep frame and snowy exterior.
+      const windowGroup=new THREE.Group();windowGroup.position.set(-2.25,2.55,-3.02);scene.add(windowGroup);
+      const windowFrame=mat(0x3b2724,.7), snowGlass=new THREE.MeshBasicMaterial({color:0x9db9ca,transparent:true,opacity:.7});
+      const winBack=new THREE.Mesh(new THREE.PlaneGeometry(2.9,2.05),snowGlass);windowGroup.add(winBack);
+      for(const x of [-1.52,1.52]){
+        const jamb=new THREE.Mesh(new THREE.BoxGeometry(.14,2.28,.2),windowFrame);jamb.position.x=x;windowGroup.add(jamb);
+      }
+      for(const y of [-1.1,1.1]){
+        const rail=new THREE.Mesh(new THREE.BoxGeometry(3.18,.14,.2),windowFrame);rail.position.y=y;windowGroup.add(rail);
+      }
+      const mullionV=new THREE.Mesh(new THREE.BoxGeometry(.09,2.08,.22),windowFrame);windowGroup.add(mullionV);
+      const mullionH=new THREE.Mesh(new THREE.BoxGeometry(3,.09,.22),windowFrame);windowGroup.add(mullionH);
+      const snowbank=new THREE.Mesh(new THREE.BoxGeometry(3.05,.17,.25),brightGold);snowbank.position.set(0,-1.05,.1);windowGroup.add(snowbank);
+      // Curtains, gathered at each side.
+      for(const x of [-1.78,1.78]){
+        const curtain=new THREE.Mesh(new THREE.BoxGeometry(.48,2.45,.12),mat(0x8d2630,.9));
+        curtain.position.set(x,-.02,.16);windowGroup.add(curtain);
+        const tie=new THREE.Mesh(new THREE.BoxGeometry(.5,.08,.15),gold);tie.position.set(x,-.35,.25);windowGroup.add(tie);
+      }
+      // Fireplace with stone surround, dark firebox, logs, layered flames and warm point light.
+      const fireplace=new THREE.Group();fireplace.position.set(3.55,.02,-2.95);scene.add(fireplace);
+      const stone=mat(0x88776c,.96), soot=mat(0x171313,.98);
+      const surround=new THREE.Mesh(new THREE.BoxGeometry(2.25,2.55,.42),stone);surround.position.y=1.28;fireplace.add(surround);
+      const opening=new THREE.Mesh(new THREE.BoxGeometry(1.48,1.42,.12),soot);opening.position.set(0,.82,.24);fireplace.add(opening);
+      const mantel=new THREE.Mesh(new THREE.BoxGeometry(2.55,.2,.62),darkWood);mantel.position.set(0,2.62,.02);fireplace.add(mantel);
+      const hearth=new THREE.Mesh(new THREE.BoxGeometry(2.7,.16,.8),stone);hearth.position.set(0,.12,.08);fireplace.add(hearth);
+      const fire=new THREE.Group();fire.position.set(0,.38,.34);fireplace.add(fire);
+      for(let i=0;i<7;i++){
+        const flame=new THREE.Mesh(new THREE.ConeGeometry(.12+i*.012,.5+(i%3)*.1,12),new THREE.MeshBasicMaterial({color:i%2?0xff8125:0xffd45c}));
+        flame.position.set((i-3)*.17,.23+(i%2)*.08,0);fire.add(flame);
+      }
+      const fireGlow=new THREE.PointLight(0xff8b38,48,7);fireGlow.position.set(3.55,1.05,-1.85);scene.add(fireGlow);
+      // Christmas tree with layered branches, star, ornaments and warm string lights.
+      const tree=new THREE.Group();tree.position.set(-4.55,0,-2.5);scene.add(tree);
       for(let i=0;i<5;i++){
-        const flame = new THREE.Mesh(new THREE.ConeGeometry(.12+i*.012,.48+i*.05,12),new THREE.MeshBasicMaterial({color:i%2?0xff8a24:0xffd05a}));
-        flame.position.set((i-2)*.13,.18+(i%2)*.08,0); fire.add(flame);
+        const tier=new THREE.Mesh(new THREE.ConeGeometry(1.02-i*.13,.92,16),mat(i%2?0x174b35:0x1d5a40,.92));
+        tier.position.y=.48+i*.48;tree.add(tier);
       }
-      const tree = new THREE.Group(); tree.position.set(3.55,0,-1.55); scene.add(tree);
-      for(let i=0;i<4;i++){
-        const tier = new THREE.Mesh(new THREE.ConeGeometry(.9-i*.16,.85,12),new THREE.MeshStandardMaterial({color:0x174c39,roughness:.82}));
-        tier.position.y=.48+i*.48; tree.add(tier);
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.14,.2,.55,12),darkWood);trunk.position.y=.25;tree.add(trunk);
+      const star=new THREE.Mesh(new THREE.OctahedronGeometry(.2),brightGold);star.position.y=2.75;tree.add(star);
+      for(let i=0;i<28;i++){
+        const a=i*2.399,y=.3+(i%9)*.27,rad=.84-y*.19;
+        const bulb=new THREE.Mesh(new THREE.SphereGeometry(.065,12,10),new THREE.MeshStandardMaterial({color:[0xffd16a,0xd92c3c,0x6bb8ff,0xf5e7d0][i%4],emissive:[0x7a3d08,0x5b0712,0x092b64,0x54442d][i%4],emissiveIntensity:.65}));
+        bulb.position.set(Math.cos(a)*rad,y,Math.sin(a)*rad*.58);tree.add(bulb);
       }
-      const star = new THREE.Mesh(new THREE.OctahedronGeometry(.18),brightGold); star.position.y=2.48; tree.add(star);
-      for(let i=0;i<13;i++){
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),new THREE.MeshBasicMaterial({color:[0xffd16a,0xd92c3c,0x6bb8ff][i%3]}));
-        const a=i*2.4, y=.35+(i%5)*.4; bulb.position.set(Math.cos(a)*(.72-y*.19),y,Math.sin(a)*(.42-y*.11)); tree.add(bulb);
+      const treeLight=new THREE.PointLight(0xffc879,14,6);treeLight.position.set(-4.55,1.6,-1.45);scene.add(treeLight);
+      // Sofa and cushions arranged as a proper seating area in the back of the room.
+      const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
+      const sofa=new THREE.Group();sofa.position.set(.1,.04,-2.48);sofa.scale.set(1.35,1.05,1);scene.add(sofa);
+      const seat=new THREE.Mesh(new THREE.BoxGeometry(2.75,.48,.88),sofaMat);seat.position.y=.5;sofa.add(seat);
+      const back=new THREE.Mesh(new THREE.BoxGeometry(2.75,1.2,.3),sofaMat);back.position.set(0,1.22,-.34);sofa.add(back);
+      for(const x of [-1.3,1.3]){
+        const arm=new THREE.Mesh(new THREE.BoxGeometry(.34,.82,.9),sofaMat);arm.position.set(x,.78,0);sofa.add(arm);
       }
+      for(const x of [-.86,.86]){
+        const pillow=new THREE.Mesh(new THREE.BoxGeometry(.65,.55,.18),cushionMat);pillow.position.set(x,1.08,-.12);pillow.rotation.z=x<0?-.12:.12;sofa.add(pillow);
+      }
+      // Side table and small winter decorations.
+      const table=new THREE.Mesh(new THREE.CylinderGeometry(.58,.64,.14,32),darkWood);table.position.set(2.18,.55,-1.35);scene.add(table);
+      const tableLeg=new THREE.Mesh(new THREE.CylinderGeometry(.1,.13,.55,16),darkWood);tableLeg.position.set(2.18,.27,-1.35);scene.add(tableLeg);
+      const tableTrim=new THREE.Mesh(new THREE.TorusGeometry(.56,.035,10,40),gold);tableTrim.rotation.x=Math.PI/2;tableTrim.position.set(2.18,.63,-1.35);scene.add(tableTrim);
       for(let i=0;i<3;i++){
-        const present = new THREE.Mesh(new THREE.BoxGeometry(.48,.4,.42),i%2?red:gold);
-        present.position.set(3.15+i*.42,.2,-1.05); scene.add(present);
+        const present=new THREE.Mesh(new THREE.BoxGeometry(.58,.46,.5),i%2?red:gold);
+        present.position.set(-4.45+i*.58,.23,-1.25);scene.add(present);
+        const ribbon=new THREE.Mesh(new THREE.BoxGeometry(.1,.48,.52),brightGold);ribbon.position.set(-4.45+i*.58,.23,-.99);scene.add(ribbon);
       }
-      const sofaMat = new THREE.MeshStandardMaterial({color:0x6b2630,roughness:.86});
-      const sofa = new THREE.Group(); sofa.position.set(0,.05,-2.35); sofa.scale.set(1.15,1,1); scene.add(sofa);
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(2.4,.42,.8),sofaMat); seat.position.y=.48; sofa.add(seat);
-      const back = new THREE.Mesh(new THREE.BoxGeometry(2.4,1.05,.28),sofaMat); back.position.set(0,1.12,-.32); sofa.add(back);
-      for(const x of [-1.12,1.12]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.3,.72,.82),sofaMat);arm.position.set(x,.76,0);sofa.add(arm);}
-      const table = new THREE.Mesh(new THREE.CylinderGeometry(.56,.62,.12,32),gold); table.position.set(1.85,.48,-1.35); scene.add(table);
-      const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,.48,16),gold); tableLeg.position.set(1.85,.23,-1.35); scene.add(tableLeg);
-
-
+      const garland=new THREE.Mesh(new THREE.TorusGeometry(1.15,.045,10,64,Math.PI),new THREE.MeshStandardMaterial({color:0x1c5738,roughness:.9}));
+      garland.position.set(3.55,3.2,-2.7);garland.rotation.z=Math.PI;scene.add(garland);
       // Jar: open glass cylinder with a thick base, rolled rim and visible paper slips.
       const jar = new THREE.Group(); jar.position.set(-1.45,.05,0); scene.add(jar);
       const jarWall = new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,2.12,72,1,true),glass);
