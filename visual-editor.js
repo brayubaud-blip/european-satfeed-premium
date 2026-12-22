@@ -41,7 +41,7 @@
       loader.async = true;
       loader.onload = () => {
         const retry = document.createElement("script");
-        retry.src = "visual-editor.js?v=20261222-14";
+        retry.src = "visual-editor.js?v=20261222-15";
         document.body.append(retry);
       };
       loader.onerror = () => loadSupabase(index + 1);
@@ -344,8 +344,8 @@
     <div class="esp-admin-inner">
       <header class="esp-admin-head">
         <div>
-          <h2>EUROPEAN SATFEED — ADMIN</h2>
-          <div class="esp-muted">Gestion complète du site</div>
+          <h2>ESPACE PROPRIÉTAIRE</h2>
+          <div class="esp-muted">Catalogue · Site · Apparence</div>
         </div>
         <div class="esp-row" style="flex:0 1 auto">
           <button class="esp-btn" id="esp-admin-close">RETOUR AU SITE</button>
@@ -530,11 +530,15 @@
   addVideoControl.id = "esp-add-video-control";
   addVideoControl.type = "button";
   addVideoControl.textContent = "+ VIDÉO";
+  const manageCatalogueControl = document.createElement("button");
+  manageCatalogueControl.id = "esp-manage-catalogue-control";
+  manageCatalogueControl.type = "button";
+  manageCatalogueControl.textContent = "GÉRER";
   const exitOwnerControl = document.createElement("button");
   exitOwnerControl.id = "esp-exit-owner-control";
   exitOwnerControl.type = "button";
   exitOwnerControl.textContent = "QUITTER OWNER";
-  editControls.append(addCoverControl, addVideoControl, undoControl, saveEditControl, resetEditControl, finishEditControl, exitOwnerControl);
+  editControls.append(addCoverControl, addVideoControl, manageCatalogueControl, undoControl, saveEditControl, resetEditControl, finishEditControl, exitOwnerControl);
   document.body.append(editControls);
 
   const archiveSection = $("#archive");
@@ -2665,9 +2669,17 @@
 
   $("#esp-admin-close").onclick = () => {
     admin.classList.remove("open");
-    editing = false;
-    document.body.classList.remove("esp-editing");
-    editControls.style.display = "none";
+    if (owner) {
+      editing = true;
+      document.body.classList.add("esp-editing");
+      prepareEditableElements();
+      editControls.style.display = "flex";
+      updateContextualActions();
+    } else {
+      editing = false;
+      document.body.classList.remove("esp-editing");
+      editControls.style.display = "none";
+    }
     toolbar.style.display = "none";
   };
 
@@ -3027,6 +3039,18 @@
       await loadSettings();
       openCoverEditor(null, { forceCategory: "edits", videoOnly: true });
     } catch (error) { message("Ajout de vidéo impossible : " + error.message); }
+  });
+  manageCatalogueControl.addEventListener("click", async () => {
+    try {
+      if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
+      await loadCatalogueAdmin();
+      await loadSettings();
+      editing = false;
+      document.body.classList.remove("esp-editing");
+      editControls.style.display = "none";
+      admin.classList.add("open");
+      switchTab("catalogue");
+    } catch (error) { message("Catalogue indisponible : " + error.message); }
   });
   exitOwnerControl.addEventListener("click", async () => {
     const accepted = window.confirm("Quitter le mode OWNER et fermer ta session sur cet appareil ?");
