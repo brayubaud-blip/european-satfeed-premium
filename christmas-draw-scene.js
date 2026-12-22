@@ -171,7 +171,6 @@
     }, 7700);
     window.setTimeout(() => scene.classList.add("stage-ready"), 8600);
 
-    const gift = $("espDrawGift", scene);
     const button = $("espShakeButton", scene);
     const hint = $("espShakeHint", scene);
     let shakes = 0;
