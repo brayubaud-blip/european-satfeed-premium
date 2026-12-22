@@ -142,3 +142,28 @@ body.esp-christmas-mode:before{
   background:rgba(151,194,225,.1)!important;
 }
 .esp-christmas-result .giveaway-winner-label{color:#d9ecfb!important}
+
+
+/* Compact participant list with an accessible show-more toggle */
+.giveaway-participants-toggle{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin:12px auto 0;
+  padding:8px 14px;
+  min-height:34px;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:999px;
+  background:rgba(255,255,255,.045);
+  color:#c7d0dc;
+  font:800 9px "DM Sans",sans-serif;
+  letter-spacing:1.2px;
+  cursor:pointer;
+  transition:background .2s ease,border-color .2s ease,color .2s ease;
+}
+.giveaway-participants-toggle:hover{
+  color:#fff;
+  border-color:rgba(234,255,0,.4);
+  background:rgba(234,255,0,.07);
+}
+.giveaway-participant[hidden]{display:none!important}
