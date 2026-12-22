@@ -407,10 +407,6 @@
       }
     }, true);
 
-    $("espDrawClose", scene).addEventListener("click", () => {
-      scene.classList.remove("is-visible");
-      window.setTimeout(() => scene.remove(), 850);
-    });
   }
 
   function preview() {
