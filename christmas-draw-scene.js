@@ -56,6 +56,7 @@
     scene.setAttribute("role", "dialog");
     scene.setAttribute("aria-modal", "true");
     scene.setAttribute("aria-label", "European Satfeed Premium Christmas giveaway draw");
+    scene.classList.toggle("is-preview", !!draw.preview);
     scene.innerHTML = `
       <div class="esp-draw-backdrop"></div>
       <div class="esp-draw-room">
@@ -168,7 +169,9 @@
             firework.style.setProperty("--dy", ((Math.random() - .5) * 150) + "px");
             scene.querySelector(".esp-draw-reveal").append(firework);
           }
-          try { localStorage.setItem(SEEN_KEY, "1"); } catch (_) {}
+          if (!draw.preview) {
+            try { localStorage.setItem(SEEN_KEY, "1"); } catch (_) {}
+          }
           onReveal(draw);
         }, 1050);
       }
@@ -180,5 +183,16 @@
     });
   }
 
-  window.ESPChristmasDrawScene = { play, compact };
+  function preview() {
+    const names = Array.from({ length: 20 }, (_, i) => ({
+      name: "TEST PARTICIPANT " + String(i + 1).padStart(2, "0")
+    }));
+    play({
+      draw: { winner_name: "APERÇU — AUCUN VRAI GAGNANT", preview: true },
+      participants: names,
+      onReveal: () => {}
+    });
+  }
+
+  window.ESPChristmasDrawScene = { play, compact, preview };
 })();
