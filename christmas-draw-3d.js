@@ -459,17 +459,20 @@
           lidPivot.rotation.x=0;
           if(!closedAt) closedAt=now;
         }
-        // Three distinct physical shakes, each with a little rebound.
-        if(shakeCount>0 && !opening){
+        // Each click gives the 3D gift its own weighted shake, rebound and lift.
+        if(shakeCount>0){
           const shakeAge=(now-shakeStarted)/1000;
-          const amp=[.10,.15,.2][Math.min(shakeCount-1,2)]*Math.max(0,1-shakeAge/.82);
-          gift.rotation.z=Math.sin(shakeAge*34)*amp;
-          gift.position.y=Math.abs(Math.sin(shakeAge*34))*amp*.42;
+          const amp=[.10,.15,.22][Math.min(shakeCount-1,2)]*Math.max(0,1-shakeAge/.9);
+          const wave=Math.sin(shakeAge*34);
+          gift.rotation.z=wave*amp;
+          gift.rotation.x=Math.sin(shakeAge*27)*amp*.24;
+          gift.position.y=Math.abs(wave)*amp*.34;
+          if(shakeAge>=.9){gift.rotation.z=0;gift.rotation.x=0;gift.position.y=0;}
         }
         if(opening){
-          const p=Math.min(1,(now-(closedAt||now))/1150);
+          const p=Math.min(1,Math.max(0,(now-(closedAt||now)-500)/1150));
           lidPivot.rotation.x=-1.55*ease(p);
-          gift.rotation.z=Math.sin(t*18)*.025*(1-p);
+          gift.rotation.z+=Math.sin(t*18)*.012*(1-p);
         }
         renderer.render(scene,camera);
         raf=requestAnimationFrame(render);
