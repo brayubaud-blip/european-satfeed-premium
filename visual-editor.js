@@ -2789,6 +2789,22 @@
 
   // Raccourci téléphone : appuyer cinq fois sur le logo ES+.
   const brand = $(".brand");
+  const ownerEntry = document.createElement("button");
+  ownerEntry.type = "button";
+  ownerEntry.className = "esp-owner-entry";
+  ownerEntry.textContent = "OWNER";
+  ownerEntry.setAttribute("aria-label", "Owner login");
+  ownerEntry.addEventListener("click", async event => {
+    event.preventDefault();
+    event.stopPropagation();
+    try {
+      if (await checkOwner()) await startDirectEditing();
+      else showLogin();
+    } catch (error) { message(error.message || "Owner access unavailable."); }
+  });
+  const headerActions = $(".header-actions");
+  if (headerActions) headerActions.prepend(ownerEntry);
+
 
   // Accès propriétaire discret : double-clic ou cinq clics sur le logo / nom du site.
 
