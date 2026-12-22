@@ -1362,8 +1362,7 @@
       <div id="esp-cover-preview" class="esp-media-preview" aria-live="polite"></div>
 
       <label>Titre (LANG)</label>
-      <div class="esp-title-row"><input id="esp-cover-title" value="${escapeHTML(titleValue)}"><button class="esp-btn" type="button" id="esp-cover-ocr">DÉTECTER</button></div>
-      <p id="esp-cover-ocr-status" class="esp-muted">Détection automatique du texte de l’image : vérifie toujours le titre avant d’enregistrer.</p>
+      <div class="esp-title-row"><input id="esp-cover-title" value="${escapeHTML(titleValue)}"></div>
 
       <label>Description (LANG)</label>
       <textarea id="esp-cover-description" rows="3">${escapeHTML(descriptionValue)}</textarea>
