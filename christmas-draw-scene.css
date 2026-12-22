@@ -13,7 +13,7 @@
 #esp-draw-scene .esp-room-window:before{width:7px;top:0;bottom:0;left:50%}
 #esp-draw-scene .esp-room-window:after{height:7px;left:0;right:0;top:52%}
 #esp-draw-scene .esp-window-snow{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.8px),radial-gradient(#fff 1px,transparent 1.8px);background-size:27px 31px,43px 39px;background-position:4px 2px,19px 14px;animation:esp-window-snow 8s linear infinite}
-#esp-draw-scene .esp-njr-mark{position:absolute;top:5%;left:50%;transform:translateX(-50%);text-align:center;z-index:2;white-space:nowrap;text-shadow:0 2px 18px #f4cf77a8}
+#esp-draw-scene .esp-njr-mark{position:absolute;top:5%;left:50%;transform:translateX(-50%);text-align:center;z-index:122;white-space:nowrap;text-shadow:0 2px 18px #f4cf77a8}
 #esp-draw-scene .esp-njr-mark span{display:block;color:#f5d47f;font-size:clamp(25px,4vw,47px);line-height:1;filter:drop-shadow(0 0 13px #e6bd67)}
 #esp-draw-scene .esp-njr-mark strong{display:block;margin-top:3px;color:#f5d47f;font:900 clamp(22px,3.8vw,48px)/.95 "Barlow Condensed",Impact,sans-serif;letter-spacing:clamp(4px,.8vw,10px);background:linear-gradient(180deg,#fff1bf,#d7a947 52%,#fff0bd);-webkit-background-clip:text;background-clip:text;color:transparent}
 #esp-draw-scene .esp-njr-mark small{display:block;margin-top:8px;color:#f5e8c2a8;font-size:9px;letter-spacing:4px}
@@ -50,10 +50,10 @@
 #esp-draw-scene .esp-gift-bow:before,#esp-draw-scene .esp-gift-bow:after{content:"";position:absolute;top:0;width:34px;height:27px;border:6px solid #f4d98d;border-radius:70% 20% 70% 20%;box-shadow:0 0 10px #f9df9c55}
 #esp-draw-scene .esp-gift-bow:before{left:0;transform:rotate(22deg)}#esp-draw-scene .esp-gift-bow:after{right:0;transform:scaleX(-1) rotate(22deg)}
 #esp-draw-scene.stage-box-closed .esp-gift-lid{animation:esp-lid-close .75s ease-out forwards}
-#esp-draw-scene .esp-draw-controls{position:absolute;z-index:40;left:50%;bottom:3.5%;transform:translateX(-50%);width:100%;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s ease}
+#esp-draw-scene .esp-draw-controls{position:absolute;z-index:120;left:50%;bottom:3.5%;transform:translateX(-50%);width:100%;text-align:center;opacity:0;pointer-events:none;transition:opacity .5s ease}
 #esp-draw-scene.stage-ready .esp-draw-controls{opacity:1;pointer-events:auto}
 #esp-draw-scene .esp-draw-controls p{margin:0 0 10px;color:#f4dfad;font-size:10px;letter-spacing:3px;text-shadow:0 2px 8px #000}
-#esp-draw-scene .esp-shake-button,#esp-draw-scene .esp-close-button{position:relative;z-index:41;pointer-events:auto;touch-action:manipulation;min-width:190px;padding:14px 27px;border:1px solid #ffe4a0;border-radius:999px;background:linear-gradient(135deg,#fff0bd,#d7a64e 55%,#a9792f);color:#30200d;font:900 13px "DM Sans",sans-serif;letter-spacing:2px;cursor:pointer;box-shadow:0 8px 28px #e7bf6248,inset 0 1px #fff9;transition:transform .2s,filter .2s}
+#esp-draw-scene .esp-shake-button,#esp-draw-scene .esp-close-button{position:relative;z-index:121;pointer-events:auto;touch-action:manipulation;min-width:190px;padding:14px 27px;border:1px solid #ffe4a0;border-radius:999px;background:linear-gradient(135deg,#fff0bd,#d7a64e 55%,#a9792f);color:#30200d;font:900 13px "DM Sans",sans-serif;letter-spacing:2px;cursor:pointer;box-shadow:0 8px 28px #e7bf6248,inset 0 1px #fff9;transition:transform .2s,filter .2s}
 #esp-draw-scene .esp-shake-button:hover,#esp-draw-scene .esp-close-button:hover{transform:translateY(-2px);filter:brightness(1.1)}
 #esp-draw-scene .esp-gift.is-shaking{animation:esp-gift-shake-3d .56s ease-in-out}
 #esp-draw-scene .esp-gift.is-opening .esp-gift-lid{animation:esp-gift-lid-open 1s cubic-bezier(.15,.8,.25,1) forwards}
