@@ -861,6 +861,8 @@
 
     window.ESP_CHRISTMAS_DRAW_MUSIC_URL = settings.christmasDrawMusicUrl || "";
     window.ESP_CHRISTMAS_DRAW_VOLUME = settings.christmasDrawMusicVolume ?? settings.christmasMusic?.volume ?? 0.12;
+    const drawAudioStatus = $("#esp-christmas-draw-audio-status");
+    if (drawAudioStatus) drawAudioStatus.textContent = settings.christmasDrawMusicUrl ? "Un MP3 est déjà enregistré pour le giveaway ✓" : "Aucun MP3 ajouté pour le moment.";
     applySettings();
     applyPaymentArtworkSettings();
   }
