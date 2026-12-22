@@ -596,12 +596,6 @@
           </div>
         </div>
         <div class="esp-panel">
-          <h4>MUSIQUE DU TIRAGE ANIMÉ</h4>
-          <label>Ajouter le fichier MP3 de l’animation</label>
-          <input id="esp-christmas-draw-audio-file" type="file" accept=".mp3,audio/mpeg">
-          <p class="esp-muted" id="esp-christmas-draw-audio-status">Aucun MP3 ajouté.</p>
-          <button type="button" class="esp-btn" id="esp-christmas-draw-audio-remove">RETIRER LE MP3</button>
-          <p class="esp-muted">Les participants pourront lancer la musique, couper le son et régler le volume pendant le tirage.</p>
           <div class="esp-divider"></div>
           <label><input id="esp-christmas-music-enabled" type="checkbox" style="width:auto;margin-right:8px">Activer la musique de Noël</label>
           <label>URL du fichier audio (MP3 / OGG)</label>
@@ -616,6 +610,14 @@
       </section>
 
       <section id="esp-tab-giveaway" hidden>
+        <div class="esp-panel esp-draw-music-panel">
+          <h3>MUSIQUE DU TIRAGE ANIMÉ</h3>
+          <p class="esp-muted">Ajoute ici le MP3 proposé aux participants pendant le tirage.</p>
+          <input id="esp-christmas-draw-audio-file" type="file" accept=".mp3,audio/mpeg" hidden>
+          <button type="button" class="esp-btn primary" id="esp-christmas-draw-audio-pick">CHOISIR UN FICHIER MP3</button>
+          <p class="esp-muted" id="esp-christmas-draw-audio-status">Aucun MP3 ajouté.</p>
+          <button type="button" class="esp-btn" id="esp-christmas-draw-audio-remove">RETIRER LE MP3</button>
+        </div>
         <div class="esp-page-head"><div><h3>AVIS DE L’ANIMATION DE NOËL</h3><p class="esp-muted">Retours privés envoyés après le tirage. Seul le propriétaire peut consulter ces données.</p></div><div class="esp-page-actions"><button class="esp-btn primary" type="button" id="esp-feedback-refresh">ACTUALISER LES AVIS</button></div></div>
         <p class="esp-muted" id="esp-feedback-admin-status" aria-live="polite">Chargement des statistiques…</p>
         <div id="esp-feedback-stats" class="esp-feedback-admin-stats"></div>
@@ -2942,6 +2944,7 @@
     } catch (error) { message("Erreur : " + error.message); }
   };
 
+  $("#esp-christmas-draw-audio-pick").addEventListener("click", () => $("#esp-christmas-draw-audio-file").click());
   $("#esp-christmas-draw-audio-file").addEventListener("change", async event => {
     const file = event.target.files?.[0];
     if (!file) return;
