@@ -41,7 +41,7 @@
       loader.async = true;
       loader.onload = () => {
         const retry = document.createElement("script");
-        retry.src = "visual-editor.js?v=20261222-15";
+        retry.src = "visual-editor.js?v=20261222-16";
         document.body.append(retry);
       };
       loader.onerror = () => loadSupabase(index + 1);
@@ -307,6 +307,13 @@
       background:#b9daf3!important;color:#092039!important;border-color:#b9daf3!important;
     }
     #esp-edit-controls #esp-exit-owner-control {border-color:#a95d68!important;color:#ffbdc3!important}
+    .esp-owner-entry {
+      background:#18334d!important;color:#d9edfc!important;border-color:#456b8a!important;
+      border-radius:8px!important;letter-spacing:.3px!important;
+    }
+    .esp-owner-entry:hover,.esp-owner-entry:focus-visible {
+      background:#b9daf3!important;color:#092039!important;border-color:#b9daf3!important;
+    }
     body.esp-editing .premium-aside,body.esp-editing [data-esp-editable="true"],
     body.esp-editing .archive-card {outline-color:rgba(137,190,228,.72)!important}
     .esp-context-action {background:#102b43f2!important;color:#d9edfc!important;border-color:#6f9fc5!important}
