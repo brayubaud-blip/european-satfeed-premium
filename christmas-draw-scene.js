@@ -60,9 +60,10 @@
     scene.innerHTML = `
       <div class="esp-draw-backdrop"></div>
       <div class="esp-audio-control" aria-label="Christmas music controls">
-        <audio id="espChristmasAudio" src="christmas-music.mp3" preload="none" loop></audio>
-        <button type="button" id="espAudioToggle" aria-label="Play or pause Christmas music" title="Christmas music">♫</button>
-        <label class="esp-audio-volume" for="espAudioVolume"><span>VOL</span><input id="espAudioVolume" type="range" min="0" max="0.5" step="0.01" value="0.16" aria-label="Music volume"></label>
+        <audio id="espChristmasAudio" preload="none" loop></audio>
+        <button type="button" id="espAudioToggle" aria-label="Play or pause Christmas music" title="Play music">♫</button>
+        <button type="button" id="espAudioMute" aria-label="Mute Christmas music" aria-pressed="false" title="Mute">🔇</button>
+        <label class="esp-audio-volume" for="espAudioVolume"><span>VOL</span><input id="espAudioVolume" type="range" min="0" max="0.5" step="0.01" value="0.12" aria-label="Music volume"></label>
       </div>
       <div class="esp-draw-room">
         <div class="esp-room-wall"></div><div class="esp-room-floor"></div>
@@ -84,16 +85,39 @@
     const christmasAudio = $("espChristmasAudio", scene);
     const audioToggle = $("espAudioToggle", scene);
     const audioVolume = $("espAudioVolume", scene);
-    christmasAudio.volume = Number(audioVolume.value);
+    const audioMute = $("espAudioMute", scene);
+    const configuredMusicUrl = window.ESP_CHRISTMAS_DRAW_MUSIC_URL || "";
+    const initialVolume = Math.max(0,Math.min(.5,Number(window.ESP_CHRISTMAS_DRAW_VOLUME ?? .12)));
+    audioVolume.value = String(initialVolume);
+    christmasAudio.volume = initialVolume;
+    if (configuredMusicUrl) christmasAudio.src = configuredMusicUrl;
+    else {
+      audioToggle.disabled = true;
+      audioToggle.title = "Le propriétaire n’a pas encore ajouté le MP3";
+    }
+    let muted = false, previousVolume = initialVolume || .12;
     audioToggle.addEventListener("click", async () => {
+      if (!configuredMusicUrl) return;
       if (christmasAudio.paused) {
         try { await christmasAudio.play(); audioToggle.classList.add("is-playing"); }
-        catch (error) { console.warn("[Christmas music] Add christmas-music.mp3 to the site root.", error); }
+        catch (error) { console.warn("[Christmas music] Lecture impossible.", error); }
       } else {
         christmasAudio.pause(); audioToggle.classList.remove("is-playing");
       }
     });
-    audioVolume.addEventListener("input", () => { christmasAudio.volume = Number(audioVolume.value); });
+    audioMute.addEventListener("click", () => {
+      muted = !muted;
+      if (muted) { previousVolume = christmasAudio.volume || Number(audioVolume.value) || .12; christmasAudio.muted = true; }
+      else { christmasAudio.muted = false; christmasAudio.volume = Number(audioVolume.value) || previousVolume; }
+      audioMute.classList.toggle("is-muted",muted);
+      audioMute.setAttribute("aria-pressed",String(muted));
+      audioMute.textContent = muted ? "🔈" : "🔇";
+    });
+    audioVolume.addEventListener("input", () => {
+      const next = Number(audioVolume.value);
+      christmasAudio.volume = next;
+      if (next > 0) { muted = false; christmasAudio.muted = false; audioMute.classList.remove("is-muted"); audioMute.setAttribute("aria-pressed","false"); audioMute.textContent = "🔇"; }
+    });
     $("espDrawClose", scene).addEventListener("click", () => { christmasAudio.pause(); });
     const jar = $("espDrawJar", scene);
     const gift = $("espDrawGift", scene);
@@ -283,7 +307,7 @@
               $("espRevealName", scene).textContent = draw.winner_name;
               scene.classList.add("stage-name-revealed");
             }, 1250);
-          }, 5200);
+          }, 8200);
           for (let i = 0; i < 90; i++) {
             const firework = document.createElement("i");
             firework.className = "esp-firework";
