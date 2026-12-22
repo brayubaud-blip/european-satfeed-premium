@@ -127,7 +127,10 @@
       const localKey = await getLocalDeviceKey();
       document.documentElement.toggleAttribute("data-esp-device-locked", !!status.registered && !localKey);
     } catch (error) {
-      document.documentElement.setAttribute("data-esp-device-locked", "true");
+      // A temporary network/function error must never permanently hide the
+      // OWNER entry on the enrolled PC. Privileged actions still verify the
+      // owner session and device signature before opening the editor.
+      document.documentElement.removeAttribute("data-esp-device-locked");
       console.warn("[Satfeed Owner device status]", error.message);
     }
   }
@@ -3035,8 +3038,11 @@
           document.documentElement.setAttribute("data-esp-device-locked", "true");
           return;
         }
-      } catch {
-        document.documentElement.setAttribute("data-esp-device-locked", "true");
+      } catch (deviceCheckError) {
+        // Keep the entry available after a transient check failure; do not
+        // grant access. checkOwner() and the device proof remain mandatory.
+        console.warn("[Satfeed Owner device check]", deviceCheckError.message);
+        message("Vérification de l’appareil indisponible. Réessaie dans un instant.");
         return;
       }
       const previousLabel = ownerEntry.textContent;
