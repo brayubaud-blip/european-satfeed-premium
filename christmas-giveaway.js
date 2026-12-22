@@ -9,7 +9,7 @@
   const DRAW_AT = new Date("2026-12-24T23:00:00Z");
   const SEEN_KEY = "esp-giveaway-reveal-" + DRAW_ID;
   const $ = (id) => document.getElementById(id);
-  let entries = [], count = 0, busy = false, winnerShown = false, drawRequested = false;
+  let entries = [], count = 0, busy = false, winnerShown = false, drawRequested = false, participantsExpanded = false;
 
   const tr = (key, fallback) => window.ESP_T ? window.ESP_T(key) : fallback;
 
@@ -45,6 +45,7 @@
       entries.forEach((entry, i) => {
         const item = document.createElement("div");
         item.className = "giveaway-participant";
+        item.hidden = !participantsExpanded && i >= 6;
         const number = document.createElement("span");
         number.textContent = String(i + 1).padStart(2, "0");
         const name = document.createElement("strong");
@@ -57,6 +58,24 @@
         empty.className = "esp-no-entries";
         empty.textContent = tr("participantsEmpty", "Participants will appear here.");
         list.append(empty);
+      }
+      let toggle = list.parentElement?.querySelector("#giveawayParticipantsToggle");
+      if (toggle) toggle.remove();
+      if (entries.length > 6) {
+        toggle = document.createElement("button");
+        toggle.id = "giveawayParticipantsToggle";
+        toggle.type = "button";
+        toggle.className = "giveaway-participants-toggle";
+        toggle.textContent = tr(participantsExpanded ? "closeLabel" : "showMore", participantsExpanded ? "CLOSE" : "SHOW MORE");
+        toggle.addEventListener("click", () => {
+          participantsExpanded = !participantsExpanded;
+          list.querySelectorAll(".giveaway-participant").forEach((item, index) => {
+            item.hidden = !participantsExpanded && index >= 6;
+          });
+          toggle.textContent = tr(participantsExpanded ? "closeLabel" : "showMore", participantsExpanded ? "CLOSE" : "SHOW MORE");
+          if (!participantsExpanded) list.scrollIntoView({behavior:"smooth",block:"nearest"});
+        });
+        list.insertAdjacentElement("afterend", toggle);
       }
     }
 
