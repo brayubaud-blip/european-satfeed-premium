@@ -124,12 +124,46 @@
     }
 
     requestAnimationFrame(() => scene.classList.add("is-visible"));
-    window.setTimeout(() => scene.classList.add("stage-spin"), 650);
-    // Le bocal tourne d'abord, puis son couvercle s'ouvre et le papier
-    // traverse la scène jusqu'au cadeau avant que le bouton apparaisse.
+
+    // Drive the key movements with the Web Animations API. This avoids the
+    // site's/global OS reduced-motion CSS rules collapsing CSS animations to 0ms.
+    const gift = $("espDrawGift", scene);
+    const jarMotion = jar.animate([
+      { transform: "rotate(-13deg) translate(-7px,5px) scale(.98)" },
+      { transform: "rotate(12deg) translate(8px,-13px) scale(1.035)" },
+      { transform: "rotate(-9deg) translate(-5px,3px) scale(1)" }
+    ], { duration: 720, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
+    const giftMotion = gift.animate([
+      { transform: "translate(-5px,0) rotate(-3deg) scale(1)" },
+      { transform: "translate(6px,-15px) rotate(3deg) scale(1.045)" },
+      { transform: "translate(-3px,-4px) rotate(-2deg) scale(1.015)" }
+    ], { duration: 850, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
+
+    // The jar and gift visibly move first; then the lid flies off and the
+    // selected paper travels to the gift before the shake button is enabled.
     window.setTimeout(() => {
+      scene.classList.add("stage-spin");
+    }, 650);
+    window.setTimeout(() => {
+      jarMotion.cancel();
+      giftMotion.cancel();
       scene.classList.add("stage-paper");
       sound("shake");
+      const lid = scene.querySelector(".esp-jar-lid");
+      lid.animate([
+        { transform: "translateX(-50%) translateY(0) rotate(0)", opacity: 1 },
+        { transform: "translateX(-50%) translate(-55px,-95px) rotate(-65deg)", opacity: 0 }
+      ], { duration: 900, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
+      winnerPaper.animate([
+        { opacity: 0, transform: "translate(0,0) rotate(0) scale(.35)" },
+        { opacity: 1, offset: .12, transform: "translate(75px,-35px) rotate(250deg) scale(1.1)" },
+        { opacity: 1, offset: .72, transform: "translate(165px,95px) rotate(610deg) scale(.9)" },
+        { opacity: 0, transform: "translate(245px,175px) rotate(900deg) scale(.35)" }
+      ], { duration: 2800, easing: "cubic-bezier(.2,.8,.25,1)", fill: "forwards" });
+      gift.animate([
+        { transform: "translateY(-8px) scale(1.04)" },
+        { transform: "translateY(0) scale(1)" }
+      ], { duration: 800, easing: "ease-out" });
     }, 4800);
     window.setTimeout(() => {
       scene.classList.add("stage-box-closed");
