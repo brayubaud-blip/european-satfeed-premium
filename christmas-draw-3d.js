@@ -52,6 +52,44 @@
       const glass = new THREE.MeshPhysicalMaterial({color:0xd8f6ec,metalness:0,roughness:.055,transmission:.94,thickness:.22,ior:1.47,transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false});
       const glassEdge = new THREE.MeshPhysicalMaterial({color:0xc9f0e2,metalness:.04,roughness:.08,transmission:.75,thickness:.12,transparent:true,opacity:.48});
       const paperMat = new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,"SATFEED DRAW"),roughness:.84,side:THREE.DoubleSide});
+      // 3D Christmas-room dressing behind the jar and gift.
+      const roomMat = new THREE.MeshStandardMaterial({color:0x241a1c,roughness:.92});
+      const floorMat = new THREE.MeshStandardMaterial({color:0x49302a,roughness:.78});
+      const wall = new THREE.Mesh(new THREE.PlaneGeometry(13,8),roomMat);
+      wall.position.set(0,2.1,-3.3); scene.add(wall);
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(13,8),floorMat);
+      floor.rotation.x=-Math.PI/2; floor.position.set(0,-.08,0); scene.add(floor);
+      const mantle = new THREE.Mesh(new THREE.BoxGeometry(1.7,.18,.42),gold);
+      mantle.position.set(-3.65,1.52,-1.7); scene.add(mantle);
+      const hearth = new THREE.Mesh(new THREE.BoxGeometry(1.42,1.18,.28),new THREE.MeshStandardMaterial({color:0x171113,roughness:.9}));
+      hearth.position.set(-3.65,.83,-1.82); scene.add(hearth);
+      const fire = new THREE.Group(); fire.position.set(-3.65,.55,-1.62); scene.add(fire);
+      for(let i=0;i<5;i++){
+        const flame = new THREE.Mesh(new THREE.ConeGeometry(.12+i*.012,.48+i*.05,12),new THREE.MeshBasicMaterial({color:i%2?0xff8a24:0xffd05a}));
+        flame.position.set((i-2)*.13,.18+(i%2)*.08,0); fire.add(flame);
+      }
+      const tree = new THREE.Group(); tree.position.set(3.55,0,-1.55); scene.add(tree);
+      for(let i=0;i<4;i++){
+        const tier = new THREE.Mesh(new THREE.ConeGeometry(.9-i*.16,.85,12),new THREE.MeshStandardMaterial({color:0x174c39,roughness:.82}));
+        tier.position.y=.48+i*.48; tree.add(tier);
+      }
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(.18),brightGold); star.position.y=2.48; tree.add(star);
+      for(let i=0;i<13;i++){
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),new THREE.MeshBasicMaterial({color:[0xffd16a,0xd92c3c,0x6bb8ff][i%3]}));
+        const a=i*2.4, y=.35+(i%5)*.4; bulb.position.set(Math.cos(a)*(.72-y*.19),y,Math.sin(a)*(.42-y*.11)); tree.add(bulb);
+      }
+      for(let i=0;i<3;i++){
+        const present = new THREE.Mesh(new THREE.BoxGeometry(.48,.4,.42),i%2?red:gold);
+        present.position.set(3.15+i*.42,.2,-1.05); scene.add(present);
+      }
+      const sofaMat = new THREE.MeshStandardMaterial({color:0x6b2630,roughness:.86});
+      const sofa = new THREE.Group(); sofa.position.set(0,.05,-2.35); sofa.scale.set(1.15,1,1); scene.add(sofa);
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(2.4,.42,.8),sofaMat); seat.position.y=.48; sofa.add(seat);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(2.4,1.05,.28),sofaMat); back.position.set(0,1.12,-.32); sofa.add(back);
+      for(const x of [-1.12,1.12]){const arm=new THREE.Mesh(new THREE.BoxGeometry(.3,.72,.82),sofaMat);arm.position.set(x,.76,0);sofa.add(arm);}
+      const table = new THREE.Mesh(new THREE.CylinderGeometry(.56,.62,.12,32),gold); table.position.set(1.85,.48,-1.35); scene.add(table);
+      const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,.48,16),gold); tableLeg.position.set(1.85,.23,-1.35); scene.add(tableLeg);
+
 
       // Jar: open glass cylinder with a thick base, rolled rim and visible paper slips.
       const jar = new THREE.Group(); jar.position.set(-1.45,.05,0); scene.add(jar);
@@ -94,8 +132,36 @@
       const boxShadow = new THREE.Mesh(new THREE.CircleGeometry(1.35,48),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.24}));
       boxShadow.rotation.x=-Math.PI/2; boxShadow.position.set(0,.012,0); gift.add(boxShadow);
 
-      const paper = new THREE.Mesh(new THREE.PlaneGeometry(.56,.28),paperMat);
-      paper.position.set(-1.45,2.4,.15); paper.visible=false; scene.add(paper);
+      // Crumpled paper stays a 3D ball until the third shake, then becomes the gold ticket.
+      const crumpleGeo = new THREE.IcosahedronGeometry(.22,3);
+      const crumplePos = crumpleGeo.attributes.position;
+      for(let i=0;i<crumplePos.count;i++){
+        const v=new THREE.Vector3().fromBufferAttribute(crumplePos,i);
+        const fold=1+.18*Math.sin(v.x*31+v.y*17)*Math.cos(v.z*24);
+        crumplePos.setXYZ(i,v.x*fold,v.y*(.72+.12*Math.sin(v.z*29)),v.z*fold);
+      }
+      crumpleGeo.computeVertexNormals();
+      const paper = new THREE.Mesh(crumpleGeo,paperMat);
+      paper.position.set(1.48,1.15,.85); paper.visible=false; scene.add(paper);
+      const ticketCanvas=document.createElement("canvas"); ticketCanvas.width=1024; ticketCanvas.height=512;
+      const ticketCtx=ticketCanvas.getContext("2d");
+      const ticketTexture=new THREE.CanvasTexture(ticketCanvas); ticketTexture.colorSpace=THREE.SRGBColorSpace;
+      const ticketMat=new THREE.MeshStandardMaterial({map:ticketTexture,metalness:.68,roughness:.27,side:THREE.DoubleSide});
+      const ticket=new THREE.Mesh(new THREE.PlaneGeometry(1.75,.88,12,4),ticketMat);
+      ticket.visible=false; ticket.position.set(1.48,1.15,1.2); scene.add(ticket);
+      const drawTicket=(winner)=>{
+        const g=ticketCtx.createLinearGradient(0,0,1024,512);
+        g.addColorStop(0,"#8b5a16");g.addColorStop(.28,"#f7d77c");g.addColorStop(.55,"#c18a2e");g.addColorStop(.8,"#ffe7a0");g.addColorStop(1,"#8a5b18");
+        ticketCtx.fillStyle=g;ticketCtx.fillRect(0,0,1024,512);
+        ticketCtx.strokeStyle="#fff0bd";ticketCtx.lineWidth=12;ticketCtx.strokeRect(24,24,976,464);
+        ticketCtx.strokeStyle="rgba(90,48,8,.55)";ticketCtx.lineWidth=3;ticketCtx.strokeRect(46,46,932,420);
+        ticketCtx.textAlign="center";ticketCtx.fillStyle="#54300d";
+        ticketCtx.font="bold 42px Georgia";ticketCtx.fillText("EUROPEAN SATFEED PREMIUM",512,118);
+        ticketCtx.font="bold 34px Georgia";ticketCtx.fillText("CHRISTMAS WINNER",512,190);
+        ticketCtx.font="bold 88px Georgia";ticketCtx.fillText(String(winner||"WINNER").slice(0,22),512,315);
+        ticketCtx.font="28px Georgia";ticketCtx.fillText("ONE DRAW · ONE WINNER · 2026",512,390);
+        ticketTexture.needsUpdate=true;
+      };
 
       const clockStart = performance.now();
       let shakeCount=0, opening=false, closedAt=0, shakeStarted=0;
@@ -115,10 +181,41 @@
         if(shakeCount>=3){opening=true;closedAt=shakeStarted;}
       };
       sceneRoot.addEventListener("click",onShake,true);
+      const onReveal = e => {
+        const winner=e.detail?.winnerName||"WINNER";
+        drawTicket(winner);
+        opening=true; closedAt=performance.now();
+        paper.visible=true; paper.position.set(1.48,1.15,.85);
+        const start=performance.now();
+        const revealFrame=now=>{
+          if(!sceneRoot.isConnected)return;
+          const p=Math.min(1,(now-start)/1050),q=ease(p);
+          paper.position.set(1.48-q*.12,1.15+q*.5,.85+q*2.3);
+          paper.scale.setScalar(1+q*2.1);
+          paper.rotation.set(q*2.4,q*3.2,q*4.8);
+          if(p>=1){
+            paper.visible=false;ticket.visible=true;
+            ticket.position.set(1.36,1.6,3.2);ticket.scale.setScalar(.12);
+            ticket.rotation.set(-.35,0,.25);
+            const ticketStart=performance.now();
+            const unfold=stamp=>{
+              if(!sceneRoot.isConnected)return;
+              const u=Math.min(1,(stamp-ticketStart)/1350),v=ease(u);
+              ticket.scale.set(1.28*v,1.28*v,1);
+              ticket.position.set(1.36-v*.25,1.6+v*.08,3.2+v*.2);
+              ticket.rotation.set(-.35*(1-v),0,.25*(1-v));
+              if(u<1)requestAnimationFrame(unfold);
+            };
+            requestAnimationFrame(unfold);
+          } else requestAnimationFrame(revealFrame);
+        };
+        requestAnimationFrame(revealFrame);
+      };
+      sceneRoot.addEventListener("esp:draw-reveal",onReveal);
 
       let raf=0;
       const render=now=>{
-        if(!sceneRoot.isConnected){cancelAnimationFrame(raf);ro.disconnect();sceneRoot.removeEventListener("click",onShake,true);renderer.dispose();return;}
+        if(!sceneRoot.isConnected){cancelAnimationFrame(raf);ro.disconnect();sceneRoot.removeEventListener("click",onShake,true);sceneRoot.removeEventListener("esp:draw-reveal",onReveal);renderer.dispose();return;}
         const t=(now-clockStart)/1000;
         const ms=t*1000;
         // A slow, full axial turn: the jar reveals its cylindrical depth instead of rocking side to side.
