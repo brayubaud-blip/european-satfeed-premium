@@ -192,7 +192,7 @@
       const treeLight=new THREE.PointLight(0xffc879,14,6);treeLight.position.set(-4.55,1.6,-1.45);scene.add(treeLight);
       // Sofa moved to the left side, beside (not in front of) the tree, facing the TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
-      const sofa=new THREE.Group();sofa.position.set(-2.75,.04,-.48);sofa.rotation.y=Math.PI/2;sofa.scale.set(1.12,1.05,1);scene.add(sofa);
+      const sofa=new THREE.Group();sofa.position.set(-4.15,.04,.12);sofa.rotation.y=Math.PI/2;sofa.scale.set(1.12,1.05,1);scene.add(sofa);
       const seat=new THREE.Mesh(new THREE.BoxGeometry(2.75,.48,.88),sofaMat);seat.position.y=.5;sofa.add(seat);
       const back=new THREE.Mesh(new THREE.BoxGeometry(2.75,1.2,.3),sofaMat);back.position.set(0,1.22,-.34);sofa.add(back);
       for(const x of [-1.3,1.3]){
@@ -202,9 +202,9 @@
         const pillow=new THREE.Mesh(new THREE.BoxGeometry(.65,.55,.18),cushionMat);pillow.position.set(x,1.08,-.12);pillow.rotation.z=x<0?-.12:.12;sofa.add(pillow);
       }
       // Side table and small winter decorations.
-      const table=new THREE.Mesh(new THREE.CylinderGeometry(.72,.78,.14,40),darkWood);table.position.set(-.62,.43,1.12);scene.add(table);
+      const table=new THREE.Mesh(new THREE.CylinderGeometry(.72,.78,.14,40),darkWood);table.position.set(-2.95,.43,1.35);scene.add(table);
       // A ceramic mug of hot chocolate, saucer, handle and gently curling steam.
-      const mug=new THREE.Group();mug.position.set(-.62,.51,1.12);scene.add(mug);
+      const mug=new THREE.Group();mug.position.set(-2.95,.51,1.35);scene.add(mug);
       const ceramic=new THREE.MeshPhysicalMaterial({color:0xf0e3d0,roughness:.2,clearcoat:.9});
       const mugBody=new THREE.Mesh(new THREE.CylinderGeometry(.155,.12,.27,32),ceramic);mugBody.position.y=.135;mug.add(mugBody);
       const cocoa=new THREE.Mesh(new THREE.CircleGeometry(.145,32),mat(0x4a2418,.28));cocoa.rotation.x=-Math.PI/2;cocoa.position.y=.273;mug.add(cocoa);
@@ -227,21 +227,33 @@
       pictureArt.position.z=.067;picture.add(pictureArt);
       const pictureSnow=new THREE.Mesh(new THREE.PlaneGeometry(.91,.2),new THREE.MeshBasicMaterial({color:0xe7eff0}));
       pictureSnow.position.set(0,-.2,.073);picture.add(pictureSnow);
-      // Wall artwork: use the actual European Satfeed logo, with a larger readable brand line.
-      const posterCanvas=document.createElement("canvas");posterCanvas.width=900;posterCanvas.height=620;
-      const pc=posterCanvas.getContext("2d");
-      const pg=pc.createLinearGradient(0,0,900,620);pg.addColorStop(0,"#0a1c2d");pg.addColorStop(.55,"#173e58");pg.addColorStop(1,"#08131f");
-      pc.fillStyle=pg;pc.fillRect(0,0,900,620);
-      pc.strokeStyle="#d8ae5d";pc.lineWidth=16;pc.strokeRect(18,18,864,584);
-      pc.textAlign="center";pc.fillStyle="#fff0c8";pc.font="900 55px Arial";pc.fillText("EUROPEAN SATFEED",450,490);
-      pc.fillStyle="#e6c477";pc.font="900 48px Arial";pc.fillText("PREMIUM",450,552);
-      const posterTexture=new THREE.CanvasTexture(posterCanvas);posterTexture.colorSpace=THREE.SRGBColorSpace;
-      const logoImage=new Image();logoImage.onload=()=>{pc.drawImage(logoImage,315,48,270,270);posterTexture.needsUpdate=true;};
-      logoImage.src="/satfeed-logo.svg";
-      const footballPoster=new THREE.Group();footballPoster.position.set(1.85,2.55,-3.02);scene.add(footballPoster);
+      // A clean emblem-only wall plaque: gold crown + NJR GOAT lockup, no extra wording.
+      const logoCanvas=document.createElement("canvas");logoCanvas.width=900;logoCanvas.height=620;
+      const lc=logoCanvas.getContext("2d");
+      const lg=lc.createLinearGradient(0,0,900,620);lg.addColorStop(0,"#101a1d");lg.addColorStop(1,"#30241a");
+      lc.fillStyle=lg;lc.fillRect(0,0,900,620);
+      lc.strokeStyle="#cda85c";lc.lineWidth=15;lc.strokeRect(18,18,864,584);
+      lc.save();lc.translate(450,235);lc.fillStyle="#e9c66e";lc.strokeStyle="#f8dfa0";lc.lineWidth=8;
+      lc.beginPath();lc.moveTo(-190,55);lc.lineTo(-155,-95);lc.lineTo(-55,-5);lc.lineTo(0,-150);lc.lineTo(55,-5);lc.lineTo(155,-95);lc.lineTo(190,55);lc.closePath();lc.fill();lc.stroke();
+      lc.fillRect(-190,65,380,34);lc.fillRect(-150,112,300,18);
+      lc.restore();
+      lc.textAlign="center";lc.textBaseline="middle";lc.fillStyle="#f4d98f";
+      lc.font="900 112px Arial";lc.fillText("NJR GOAT",450,455);
+      const posterTexture=new THREE.CanvasTexture(logoCanvas);posterTexture.colorSpace=THREE.SRGBColorSpace;
+      const footballPoster=new THREE.Group();footballPoster.position.set(6.23,2.82,-2.55);footballPoster.rotation.y=-Math.PI/2;scene.add(footballPoster);
       const posterFrame=new THREE.Mesh(new THREE.BoxGeometry(1.95,1.52,.13),gold);footballPoster.add(posterFrame);
-      const posterArt=new THREE.Mesh(new THREE.PlaneGeometry(1.81,1.38),new THREE.MeshBasicMaterial({map:posterTexture}));
-      posterArt.position.z=.071;footballPoster.add(posterArt);
+      const posterArt=new THREE.Mesh(new THREE.PlaneGeometry(1.81,1.38),new THREE.MeshBasicMaterial({map:posterTexture}));posterArt.position.z=.071;footballPoster.add(posterArt);
+
+      // BUY PREM is now a separate, readable wall sign on the back wall, away from the window.
+      const buyCanvas=document.createElement("canvas");buyCanvas.width=900;buyCanvas.height=300;
+      const bc=buyCanvas.getContext("2d");bc.fillStyle="#17231f";bc.fillRect(0,0,900,300);
+      bc.strokeStyle="#d8ae5d";bc.lineWidth=14;bc.strokeRect(12,12,876,276);
+      bc.textAlign="center";bc.textBaseline="middle";bc.fillStyle="#f3d58c";
+      bc.font="900 118px Arial";bc.fillText("BUY PREM",450,150);
+      const buyTexture=new THREE.CanvasTexture(buyCanvas);buyTexture.colorSpace=THREE.SRGBColorSpace;
+      const buySign=new THREE.Group();buySign.position.set(2.35,2.55,-3.0);scene.add(buySign);
+      const buyBacking=new THREE.Mesh(new THREE.BoxGeometry(1.75,.68,.12),darkWood);buySign.add(buyBacking);
+      const buyArt=new THREE.Mesh(new THREE.PlaneGeometry(1.63,.56),new THREE.MeshBasicMaterial({map:buyTexture}));buyArt.position.z=.066;buySign.add(buyArt);
 
       // Wall-mounted television on the right-hand side, angled toward the seating area.
       const tv=new THREE.Group();tv.position.set(6.23,2.02,-.82);tv.rotation.y=-Math.PI/2;scene.add(tv);
@@ -269,8 +281,8 @@
         const skirting=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,8.05),darkWood);
         skirting.position.set(side*6.27,.04,-.05);scene.add(skirting);
       }
-      const tableLeg=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.42,18),darkWood);tableLeg.position.set(-.62,.22,1.12);scene.add(tableLeg);
-      const tableTrim=new THREE.Mesh(new THREE.TorusGeometry(.7,.035,10,48),gold);tableTrim.rotation.x=Math.PI/2;tableTrim.position.set(-.62,.5,1.12);scene.add(tableTrim);
+      const tableLeg=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.42,18),darkWood);tableLeg.position.set(-2.95,.22,1.35);scene.add(tableLeg);
+      const tableTrim=new THREE.Mesh(new THREE.TorusGeometry(.7,.035,10,48),gold);tableTrim.rotation.x=Math.PI/2;tableTrim.position.set(-2.95,.5,1.35);scene.add(tableTrim);
       for(let i=0;i<3;i++){
         const present=new THREE.Mesh(new THREE.BoxGeometry(.58,.46,.5),i%2?red:gold);
         present.position.set(-4.45+i*.58,.23,-1.25);scene.add(present);
