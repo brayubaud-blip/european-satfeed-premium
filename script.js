@@ -1290,6 +1290,18 @@
     const moreWrap = $("#archiveMore");
     const moreButton = $("#catalogueShowMore");
     const remaining = $("#catalogueRemaining");
+    if (moreButton && !moreButton.dataset.espBound) {
+      moreButton.dataset.espBound = "true";
+      moreButton.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        catalogueExpanded = !catalogueExpanded;
+        renderCards();
+        if (!catalogueExpanded) {
+          document.getElementById("archiveGrid")?.scrollIntoView({behavior:"smooth",block:"start"});
+        }
+      });
+    }
     if (!visible.length) {
       if (moreWrap) moreWrap.hidden = true;
       updateStatus(query ? t('noResults') : t('empty'));
