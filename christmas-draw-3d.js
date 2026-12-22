@@ -190,9 +190,9 @@
         bulb.position.set(Math.cos(a)*rad,y,Math.sin(a)*rad*.58);tree.add(bulb);
       }
       const treeLight=new THREE.PointLight(0xffc879,14,6);treeLight.position.set(-4.55,1.6,-1.45);scene.add(treeLight);
-      // Sofa and cushions arranged as a proper seating area in the back of the room.
+      // Sofa moved to the left side, beside (not in front of) the tree, facing the TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
-      const sofa=new THREE.Group();sofa.position.set(.1,.04,-2.48);sofa.scale.set(1.35,1.05,1);scene.add(sofa);
+      const sofa=new THREE.Group();sofa.position.set(-2.75,.04,-.48);sofa.rotation.y=Math.PI/2;sofa.scale.set(1.12,1.05,1);scene.add(sofa);
       const seat=new THREE.Mesh(new THREE.BoxGeometry(2.75,.48,.88),sofaMat);seat.position.y=.5;sofa.add(seat);
       const back=new THREE.Mesh(new THREE.BoxGeometry(2.75,1.2,.3),sofaMat);back.position.set(0,1.22,-.34);sofa.add(back);
       for(const x of [-1.3,1.3]){
@@ -202,9 +202,9 @@
         const pillow=new THREE.Mesh(new THREE.BoxGeometry(.65,.55,.18),cushionMat);pillow.position.set(x,1.08,-.12);pillow.rotation.z=x<0?-.12:.12;sofa.add(pillow);
       }
       // Side table and small winter decorations.
-      const table=new THREE.Mesh(new THREE.CylinderGeometry(.72,.78,.14,40),darkWood);table.position.set(.15,.43,-.78);scene.add(table);
+      const table=new THREE.Mesh(new THREE.CylinderGeometry(.72,.78,.14,40),darkWood);table.position.set(-.62,.43,1.12);scene.add(table);
       // A ceramic mug of hot chocolate, saucer, handle and gently curling steam.
-      const mug=new THREE.Group();mug.position.set(.15,.51,-.78);scene.add(mug);
+      const mug=new THREE.Group();mug.position.set(-.62,.51,1.12);scene.add(mug);
       const ceramic=new THREE.MeshPhysicalMaterial({color:0xf0e3d0,roughness:.2,clearcoat:.9});
       const mugBody=new THREE.Mesh(new THREE.CylinderGeometry(.155,.12,.27,32),ceramic);mugBody.position.y=.135;mug.add(mugBody);
       const cocoa=new THREE.Mesh(new THREE.CircleGeometry(.145,32),mat(0x4a2418,.28));cocoa.rotation.x=-Math.PI/2;cocoa.position.y=.273;mug.add(cocoa);
@@ -227,40 +227,21 @@
       pictureArt.position.z=.067;picture.add(pictureArt);
       const pictureSnow=new THREE.Mesh(new THREE.PlaneGeometry(.91,.2),new THREE.MeshBasicMaterial({color:0xe7eff0}));
       pictureSnow.position.set(0,-.2,.073);picture.add(pictureSnow);
-      // Football wall gallery: Zidane x Ronaldinho artwork with the NJR GOAT signature.
+      // Wall artwork: use the actual European Satfeed logo, with a larger readable brand line.
       const posterCanvas=document.createElement("canvas");posterCanvas.width=900;posterCanvas.height=620;
       const pc=posterCanvas.getContext("2d");
-      const pg=pc.createLinearGradient(0,0,900,620);pg.addColorStop(0,"#102d2c");pg.addColorStop(.55,"#23463c");pg.addColorStop(1,"#101b1b");
+      const pg=pc.createLinearGradient(0,0,900,620);pg.addColorStop(0,"#0a1c2d");pg.addColorStop(.55,"#173e58");pg.addColorStop(1,"#08131f");
       pc.fillStyle=pg;pc.fillRect(0,0,900,620);
-      pc.strokeStyle="#e4bd68";pc.lineWidth=16;pc.strokeRect(18,18,864,584);
-      pc.fillStyle="rgba(226,190,112,.14)";pc.beginPath();pc.arc(250,250,155,0,Math.PI*2);pc.fill();pc.beginPath();pc.arc(650,250,155,0,Math.PI*2);pc.fill();
-      pc.fillStyle="#e9d8b0";pc.font="900 64px Arial";pc.textAlign="center";pc.fillText("ZIDANE  ×  RONALDINHO",450,95);
-      pc.fillStyle="#d8ae5d";pc.font="900 36px Arial";pc.fillText("LEGENDS NEVER FADE",450,555);
-      pc.fillStyle="#f5e8c8";pc.font="900 48px Arial";pc.fillText("NJR GOAT",450,485);
-      for(const cx of [250,650]){
-        pc.fillStyle="#e5c27b";pc.beginPath();pc.arc(cx,215,58,0,Math.PI*2);pc.fill();
-        pc.fillStyle="#172a27";pc.beginPath();pc.ellipse(cx,390,112,132,0,0,Math.PI*2);pc.fill();
-        pc.fillStyle="#e8d4a9";pc.fillRect(cx-95,365,190,18);
-      }
+      pc.strokeStyle="#d8ae5d";pc.lineWidth=16;pc.strokeRect(18,18,864,584);
+      pc.textAlign="center";pc.fillStyle="#fff0c8";pc.font="900 55px Arial";pc.fillText("EUROPEAN SATFEED",450,490);
+      pc.fillStyle="#e6c477";pc.font="900 48px Arial";pc.fillText("PREMIUM",450,552);
       const posterTexture=new THREE.CanvasTexture(posterCanvas);posterTexture.colorSpace=THREE.SRGBColorSpace;
+      const logoImage=new Image();logoImage.onload=()=>{pc.drawImage(logoImage,315,48,270,270);posterTexture.needsUpdate=true;};
+      logoImage.src="/satfeed-logo.svg";
       const footballPoster=new THREE.Group();footballPoster.position.set(1.85,2.55,-3.02);scene.add(footballPoster);
-      const posterFrame=new THREE.Mesh(new THREE.BoxGeometry(1.72,1.22,.13),gold);footballPoster.add(posterFrame);
-      const posterArt=new THREE.Mesh(new THREE.PlaneGeometry(1.58,1.08),new THREE.MeshBasicMaterial({map:posterTexture}));
+      const posterFrame=new THREE.Mesh(new THREE.BoxGeometry(1.95,1.52,.13),gold);footballPoster.add(posterFrame);
+      const posterArt=new THREE.Mesh(new THREE.PlaneGeometry(1.81,1.38),new THREE.MeshBasicMaterial({map:posterTexture}));
       posterArt.position.z=.071;footballPoster.add(posterArt);
-
-      // Small brand plaque and a deliberately subtle hidden BUY PREM easter egg.
-      const makePlaque=(label,w,h)=>{
-        const canvas=document.createElement("canvas");canvas.width=640;canvas.height=220;
-        const ctx=canvas.getContext("2d");ctx.fillStyle="#17231f";ctx.fillRect(0,0,640,220);
-        ctx.strokeStyle="#d8ae5d";ctx.lineWidth=12;ctx.strokeRect(9,9,622,202);
-        ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#f3d58c";
-        ctx.font="900 66px Arial";ctx.fillText(label,320,112);
-        const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
-        const group=new THREE.Group();const backing=new THREE.Mesh(new THREE.BoxGeometry(w,h,.09),darkWood);group.add(backing);
-        const art=new THREE.Mesh(new THREE.PlaneGeometry(w-.08,h-.08),new THREE.MeshBasicMaterial({map:tex}));art.position.z=.05;group.add(art);return group;
-      };
-      const brandPlaque=makePlaque("NJR GOAT",1.02,.34);brandPlaque.position.set(-.05,3.35,-3.02);scene.add(brandPlaque);
-      const hiddenPlaque=makePlaque("BUY PREM",.76,.25);hiddenPlaque.position.set(2.85,3.38,-3.02);scene.add(hiddenPlaque);
 
       // Wall-mounted television on the right-hand side, angled toward the seating area.
       const tv=new THREE.Group();tv.position.set(6.23,2.02,-.82);tv.rotation.y=-Math.PI/2;scene.add(tv);
@@ -288,8 +269,8 @@
         const skirting=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,8.05),darkWood);
         skirting.position.set(side*6.27,.04,-.05);scene.add(skirting);
       }
-      const tableLeg=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.42,18),darkWood);tableLeg.position.set(.15,.22,-.78);scene.add(tableLeg);
-      const tableTrim=new THREE.Mesh(new THREE.TorusGeometry(.7,.035,10,48),gold);tableTrim.rotation.x=Math.PI/2;tableTrim.position.set(.15,.5,-.78);scene.add(tableTrim);
+      const tableLeg=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.42,18),darkWood);tableLeg.position.set(-.62,.22,1.12);scene.add(tableLeg);
+      const tableTrim=new THREE.Mesh(new THREE.TorusGeometry(.7,.035,10,48),gold);tableTrim.rotation.x=Math.PI/2;tableTrim.position.set(-.62,.5,1.12);scene.add(tableTrim);
       for(let i=0;i<3;i++){
         const present=new THREE.Mesh(new THREE.BoxGeometry(.58,.46,.5),i%2?red:gold);
         present.position.set(-4.45+i*.58,.23,-1.25);scene.add(present);
@@ -501,10 +482,17 @@
           }
           const start=selectedSlipStart||new THREE.Vector3(-1.45,1.1,.1);
           paper.visible=true;
-          const targetX=1.48,targetY=.88,targetZ=.08;
-          paper.position.set(start.x+(targetX-start.x)*q,start.y+(targetY-start.y)*q+Math.sin(p*Math.PI)*.72,start.z+(targetZ-start.z)*q+Math.sin(p*Math.PI)*.22);
-          paper.scale.setScalar(.9-.58*q);
-          paper.rotation.set(p*5.2,p*8.4,p*6.4);
+          // Fly above the open gift first, then descend through its open top; never cut through the front wall.
+          const entryX=1.48,entryY=1.92,entryZ=-.18;
+          const targetX=1.48,targetY=.82,targetZ=-.12;
+          const first=ease(Math.min(1,p/.58)),second=ease(Math.max(0,(p-.58)/.42));
+          const midX=start.x+(entryX-start.x)*first;
+          const midY=start.y+(entryY-start.y)*first+Math.sin(first*Math.PI)*.5;
+          const midZ=start.z+(entryZ-start.z)*first;
+          paper.position.set(midX+(targetX-midX)*second,midY+(targetY-midY)*second,midZ+(targetZ-midZ)*second);
+          paper.scale.setScalar(.9-.86*q);
+          paper.rotation.set(p*4.2,p*6.4,p*5.2);
+          if(p>.97)paper.visible=false;
           const op=Math.min(1,(ms-9800)/850);
           lidPivot.rotation.x=-1.48*ease(op);
         } else if(ms>=14500 && !opening){
