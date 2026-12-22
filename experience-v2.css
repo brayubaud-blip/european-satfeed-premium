@@ -12,3 +12,8 @@
 .esp-christmas-card .giveaway-card-top strong{font-size:9px!important;letter-spacing:1.2px!important}
 .esp-christmas-card{background:linear-gradient(145deg,#102b45,#0a1c30)!important;border:1px solid #29445d!important;box-shadow:0 20px 60px #0003!important;border-radius:4px 18px 4px 18px!important}
 .esp-christmas-giveaway .giveaway-copy{background:linear-gradient(145deg,#102b45,#0a1c30)!important;border:1px solid #29445d!important;border-radius:4px 18px 4px 18px!important}
+
+/* Official uploaded artwork replaces the temporary ES mark */
+.header .brand-mark.has-official-logo{display:flex!important;visibility:visible!important;opacity:1!important;width:54px!important;min-width:54px!important;height:54px!important;margin:0 12px 0 0!important;padding:0!important;align-items:center!important;justify-content:center!important;border:0!important;background:none!important}
+.header .brand-mark.has-official-logo .site-logo{display:block!important;width:54px!important;height:54px!important;max-width:54px!important;max-height:54px!important;object-fit:contain!important;border-radius:10px!important}
+.header .brand:has(.brand-mark.has-official-logo){gap:10px!important}
