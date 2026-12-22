@@ -31,6 +31,7 @@
   window.ESP_ACTIVE_CATALOGUE_FILTER = activeFilter;
   const CATALOGUE_PAGE_SIZE = 24;
   let cardsLimit = CATALOGUE_PAGE_SIZE;
+  let catalogueExpanded = false;
   let catalogueItems = [];
   let loadingPromise = null;
   let viewerItems = [];
@@ -1277,10 +1278,15 @@
       return;
     }
 
-    const shown = visible.slice(0, cardsLimit);
-    if (moreWrap) moreWrap.hidden = visible.length <= shown.length;
-    if (moreButton) moreButton.setAttribute("aria-label", t("showMore"));
-    if (remaining) remaining.textContent = visible.length > shown.length ? "+" + (visible.length - shown.length) : "";
+    const shown = visible.slice(0, catalogueExpanded ? visible.length : CATALOGUE_PAGE_SIZE);
+    if (moreWrap) moreWrap.hidden = visible.length <= CATALOGUE_PAGE_SIZE;
+    if (moreButton) {
+      const label = moreButton.querySelector("[data-i18n='showMore']") || moreButton.querySelector("span");
+      if (label) label.textContent = catalogueExpanded ? t("closeLabel") : t("showMore");
+      moreButton.setAttribute("aria-label", catalogueExpanded ? t("closeLabel") : t("showMore"));
+      moreButton.setAttribute("aria-expanded", String(catalogueExpanded));
+    }
+    if (remaining) remaining.textContent = !catalogueExpanded && visible.length > shown.length ? "+" + (visible.length - shown.length) : "";
 
     shown.forEach((item, itemIndex) => {
       const card = document.createElement("article");
@@ -1791,11 +1797,13 @@
     if (lightbox && !lightbox.hidden) renderLightboxItem();
   }
 
-  const resetCataloguePage = () => { cardsLimit = CATALOGUE_PAGE_SIZE; renderCards(); };
+  const resetCataloguePage = () => { cardsLimit = CATALOGUE_PAGE_SIZE; catalogueExpanded = false; renderCards(); };
   if (searchInput) searchInput.addEventListener('input', resetCataloguePage);
   $("#catalogueShowMore")?.addEventListener("click", () => {
-    cardsLimit += CATALOGUE_PAGE_SIZE;
+    catalogueExpanded = !catalogueExpanded;
+    cardsLimit = CATALOGUE_PAGE_SIZE;
     renderCards();
+    if (!catalogueExpanded) grid?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   $("#langToggle")?.addEventListener("click", event => {
