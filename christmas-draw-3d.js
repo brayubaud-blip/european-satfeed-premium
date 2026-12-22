@@ -4,7 +4,13 @@
   "use strict";
   const CDN = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
   let THREE_PROMISE;
-  const loadThree = () => THREE_PROMISE ||= import(CDN);
+  const loadThree = () => THREE_PROMISE ||= (async () => {
+    try { return await import(CDN); }
+    catch (firstError) {
+      console.warn("[Satfeed 3D draw] Primary Three.js CDN failed; trying backup CDN.", firstError);
+      return await import("https://unpkg.com/three@0.170.0/build/three.module.js");
+    }
+  })();
 
   function makePaperTexture(THREE, label) {
     const canvas = document.createElement("canvas");
@@ -20,7 +26,8 @@
 
   async function mount(sceneRoot) {
     const stage = sceneRoot.querySelector(".esp-draw-stage");
-    if (!stage || stage.dataset.webglMounted) return;
+    const roomFrame = sceneRoot.querySelector(".esp-draw-room");
+    if (!stage || !roomFrame || stage.dataset.webglMounted) return;
     stage.dataset.webglMounted = "loading";
     try {
       const THREE = await loadThree();
@@ -37,8 +44,9 @@
       renderer.toneMappingExposure = 1.25;
       renderer.setClearColor(0x000000, 0);
       renderer.domElement.className = "esp-webgl-canvas";
-      stage.append(renderer.domElement);
+      roomFrame.append(renderer.domElement);
       stage.classList.add("esp-webgl-ready");
+      roomFrame.classList.add("esp-webgl-room-ready");
 
       scene.add(new THREE.HemisphereLight(0xe5f5ff,0x382116,2.1));
       const key = new THREE.DirectionalLight(0xffe6bd,3.2); key.position.set(-3,6,5); scene.add(key);
@@ -322,11 +330,11 @@
       const duration=17000;
       const ease=t=>t*t*(3-2*t);
       const resize=()=>{
-        const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
+        const w=Math.max(1,roomFrame.clientWidth),h=Math.max(1,roomFrame.clientHeight);
         renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
       };
       resize();
-      const ro = new ResizeObserver(resize); ro.observe(stage);
+      const ro = new ResizeObserver(resize); ro.observe(roomFrame);
 
       const onShake = e => {
         if(!e.target.closest("#espShakeButton")) return;
@@ -429,7 +437,8 @@
       raf=requestAnimationFrame(render);
     } catch(err) {
       stage.dataset.webglMounted="fallback";
-      console.warn("[Satfeed 3D draw] WebGL unavailable; using CSS fallback.",err);
+      roomFrame.classList.remove("esp-webgl-room-ready");
+      console.error("[Satfeed 3D draw] WebGL scene failed; retaining CSS fallback.",err);
     }
   }
 
