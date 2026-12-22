@@ -282,7 +282,7 @@ function fillVisualForm() {
   $("logoText").value = visual.logoText || "EUROPEAN SATFEED PREMIUM";
   $("accentColor").value = visual.accentColor || "#e8ff38";
   $("backgroundColor").value = visual.backgroundColor || "#080b12";
-  $("logoUrl").value = visual.logoUrl || "";
+  $("logoUrl").value = visual.logoUrl || "";\n  const logoPreview = $("logoFilePreview");\n  if (logoPreview) { logoPreview.src = visual.logoUrl || ""; logoPreview.hidden = !visual.logoUrl; }
   $("backgroundUrl").value = visual.backgroundUrl || "";
 
   $("heroTitle").value = texts.heroTitle || "";
@@ -301,7 +301,7 @@ async function saveVisual() {
     logoText: $("logoText").value.trim(),
     accentColor: $("accentColor").value,
     backgroundColor: $("backgroundColor").value,
-    logoUrl: $("logoUrl").value.trim(),
+    logoUrl: uploadedLogo,
     backgroundUrl: $("backgroundUrl").value.trim(),
     texts: {
       heroTitle: $("heroTitle").value.trim(),
@@ -544,14 +544,13 @@ function renderCatalogue() {
           }
         </td>
         <td><strong>${escapeHtml(title)}</strong></td>
-        <td>${escapeHtml(categoryLabel(item.category))}</td>
+        <td><select class="quick-category" data-category-id="${escapeHtml(item.id)}">${categories.map(c=>`<option value="${escapeHtml(c.slug)}" ${c.slug===item.category?"selected":""}>${escapeHtml(c.label)}</option>`).join("")}</select></td>
+        <td><span class="pill ${published ? "live" : "off"}">${published ? "PUBLIÉ" : "MASQUÉ"}</span></td>
+        <td><input class="quick-position" data-position-id="${escapeHtml(item.id)}" type="number" value="${Number(item.position)||0}" style="width:72px"></td>
         <td>
-          <span class="pill ${published ? "live" : "off"}">
-            ${published ? "PUBLIÉ" : "MASQUÉ"}
-          </span>
-        </td>
-        <td>
-          <button class="btn btn-small" type="button" data-edit="${escapeHtml(item.id)}">Modifier</button>
+          <button class="btn btn-small" type="button" data-rename="${escapeHtml(item.id)}">Renommer</button>
+          <button class="btn btn-small" type="button" data-edit="${escapeHtml(item.id)}">Cover / détails</button>
+          <label class="btn btn-small" style="display:inline-block">Remplacer cover<input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" data-replace-cover="${escapeHtml(item.id)}" hidden></label>
           <button class="btn btn-danger btn-small" type="button" data-delete="${escapeHtml(item.id)}">Supprimer</button>
         </td>
       </tr>
@@ -588,7 +587,7 @@ function resetCatalogueForm() {
   $("itemPosition").value = "0";
   $("itemPublished").checked = true;
   $("coverUrl").value = "";
-  $("coverFile").value = "";
+  $("coverFile").value = "";\n  if ($("logoFile")) $("logoFile").value = "";
   $("coverPreview").src = "";
   $("coverPreview").alt = "Aperçu de la couverture";
   $("catalogueFormTitle").textContent = "Ajouter un élément";
@@ -876,6 +875,20 @@ function bindEvents() {
     }
   });
 
+  $("catalogueRows").addEventListener("change", async (event) => {
+    const categorySelect=event.target.closest("[data-category-id]");
+    const positionInput=event.target.closest("[data-position-id]");
+    const replaceInput=event.target.closest("[data-replace-cover]");
+    try {
+      if(categorySelect){const {error}=await db.from("catalogue").update({category:categorySelect.value,updated_at:new Date().toISOString()}).eq("id",categorySelect.dataset.categoryId);if(error)throw error;await loadCatalogue();message("catalogueStatus","Catégorie déplacée.","success");}
+      if(positionInput){const {error}=await db.from("catalogue").update({position:Number(positionInput.value)||0,updated_at:new Date().toISOString()}).eq("id",positionInput.dataset.positionId);if(error)throw error;await loadCatalogue();message("catalogueStatus","Position mise à jour.","success");}
+      if(replaceInput?.files?.[0]){const url=await uploadCover(replaceInput.files[0]);const {error}=await db.from("catalogue").update({image_url:url,updated_at:new Date().toISOString()}).eq("id",replaceInput.dataset.replaceCover);if(error)throw error;await loadCatalogue();message("catalogueStatus","Cover remplacée.","success");}
+    } catch(error){console.error(error);message("catalogueStatus",error.message||"Action impossible.","error");await loadCatalogue();}
+  });
+  $("catalogueRows").addEventListener("click", async (event) => {
+    const rename=event.target.closest("[data-rename]");
+    if(rename){const item=catalogue.find(x=>x.id===rename.dataset.rename);if(!item)return;const current=item.title&&typeof item.title==="object"?(item.title.fr||""):(item.title||"");const next=prompt("Nouveau titre :",current);if(next===null||!next.trim())return;try{const title={fr:next.trim(),en:next.trim()};const {error}=await db.from("catalogue").update({title,updated_at:new Date().toISOString()}).eq("id",item.id);if(error)throw error;await loadCatalogue();message("catalogueStatus","Titre renommé.","success");}catch(error){message("catalogueStatus",error.message||"Renommage impossible.","error");}}
+  });
   $("catalogueRows").addEventListener("click", (event) => {
     const editButton = event.target.closest("[data-edit]");
     const deleteButton = event.target.closest("[data-delete]");
@@ -884,7 +897,7 @@ function bindEvents() {
     if (deleteButton) deleteCatalogueItem(deleteButton.dataset.delete);
   });
 
-  $("coverFile").addEventListener("change", previewCover);
+  $("coverFile").addEventListener("change", previewCover);\n  $("logoFile")?.addEventListener("change", () => { const f=$("logoFile").files[0]; const p=$("logoFilePreview"); if(!f||!p)return; const reader=new FileReader(); reader.onload=()=>{p.src=reader.result;p.hidden=false;}; reader.readAsDataURL(f); });
   $("coverUrl").addEventListener("input", previewCover);
 }
 
