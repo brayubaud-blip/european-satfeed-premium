@@ -1968,9 +1968,9 @@
 
   async function loadLatestGiveawayDraw() {
     const url = new URL(SUPABASE_URL + "/rest/v1/site_giveaway_draws");
-    url.searchParams.set("select", "winner_name,drawn_at,scheduled_at");
+    url.searchParams.set("select", "id,winner_name,drawn_at,scheduled_at");
+    url.searchParams.set("id", "eq.giveaway-2026-12-25");
     url.searchParams.set("drawn_at", "not.is.null");
-    url.searchParams.set("order", "drawn_at.desc");
     url.searchParams.set("limit", "1");
     const response = await fetch(url, {headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,Accept:"application/json"},cache:"no-store"});
     if (!response.ok) throw new Error("Giveaway draw: " + response.status);
@@ -1983,10 +1983,11 @@
     if (drawButton) drawButton.hidden = true;
     try {
       const draw = await loadLatestGiveawayDraw();
-      if (draw && draw.winner_name) renderGiveawayWinner(draw);
+      if (draw && draw.winner_name && draw.drawn_at) renderGiveawayWinner(draw);
     } catch (error) {
+      // Never invent a winner when the database is temporarily unavailable.
+      // The real winner is shown only from the persisted, completed draw row.
       console.warn("Giveaway result unavailable:", error);
-      renderGiveawayWinner({winner_name:"RMFC",drawn_at:"2026-12-03T18:25:44.952774Z"});
     }
   }
 
