@@ -144,7 +144,7 @@
       const fireplace=new THREE.Group();fireplace.position.set(3.55,.02,-2.95);scene.add(fireplace);
       const stone=mat(0x88776c,.96), soot=mat(0x171313,.98);
       const surround=new THREE.Mesh(new THREE.BoxGeometry(2.25,2.55,.42),stone);surround.position.y=1.28;fireplace.add(surround);
-      const opening=new THREE.Mesh(new THREE.BoxGeometry(1.48,1.42,.12),soot);opening.position.set(0,.82,.24);fireplace.add(opening);
+      const fireplaceOpening=new THREE.Mesh(new THREE.BoxGeometry(1.48,1.42,.12),soot);fireplaceOpening.position.set(0,.82,.24);fireplace.add(fireplaceOpening);
       const mantel=new THREE.Mesh(new THREE.BoxGeometry(2.55,.2,.62),darkWood);mantel.position.set(0,2.62,.02);fireplace.add(mantel);
       // Three little stockings hanging from the mantel.
       for(let i=0;i<3;i++){
@@ -278,11 +278,9 @@
         jar.add(ball);slips.push(ball);
         slipVelocities.push(new THREE.Vector3((seeded(i*31)-.5)*.018,(seeded(i*37)-.5)*.012,(seeded(i*41)-.5)*.018));
       });
-      let selectedSlip=null;
-      if(slips.length){
-        let hash=0;for(const ch of winnerName)hash=(hash*31+ch.charCodeAt(0))>>>0;
-        selectedSlip=slips[hash%slips.length];
-      }
+      const winnerIndex=participantNames.findIndex(name=>String(name).trim().toLowerCase()===winnerName.trim().toLowerCase());
+      const selectedIndex=winnerIndex>=0?winnerIndex:0;
+      const selectedSlip=slips[selectedIndex]||null;
       let selectedSlipStart=null;
 
       // Gift: bevelled-looking physical box, separate hinged lid, raised satin ribbons and bow.
@@ -325,7 +323,8 @@
       morphGeometry.setAttribute("uv",new THREE.BufferAttribute(uvs,2));
       morphGeometry.setIndex(indices);morphGeometry.computeVertexNormals();
       morphGeometry.userData.flatPositions=flatPositions;
-      const paper=new THREE.Mesh(morphGeometry,paperMat);
+      const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide});
+      const paper=new THREE.Mesh(morphGeometry,selectedPaperMat);
       paper.position.set(1.48,1.15,.85);paper.visible=false;scene.add(paper);
       const ticketCanvas=document.createElement("canvas");ticketCanvas.width=1024;ticketCanvas.height=512;
       const ticketCtx=ticketCanvas.getContext("2d");
