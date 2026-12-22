@@ -73,6 +73,18 @@
 
   const css = document.createElement("style");
   css.textContent = `
+    /* Fail-closed owner UI: no edit controls are rendered unless Supabase has
+       verified the exact owner account in this browser session. */
+    html:not([data-esp-owner="true"]) #esp-edit-controls,
+    html:not([data-esp-owner="true"]) #esp-page-add-cover,
+    html:not([data-esp-owner="true"]) #esp-page-add-video,
+    html:not([data-esp-owner="true"]) #esp-giveaway-preview,
+    html:not([data-esp-owner="true"]) .esp-context-action,
+    html:not([data-esp-owner="true"]) .esp-toolbar,
+    html:not([data-esp-owner="true"]) #esp-admin,
+    html:not([data-esp-owner="true"]) #esp-menu {
+      display:none!important;visibility:hidden!important;pointer-events:none!important;
+    }
     #esp-login,#esp-admin,#esp-menu {
       font-family:"DM Sans",Arial,sans-serif;
       box-sizing:border-box;
@@ -556,7 +568,7 @@
 
     const addCoverPageButton = document.createElement("button");
     addCoverPageButton.id = "esp-page-add-cover";
-    addCoverPageButton.className = "esp-context-action is-visible";
+    addCoverPageButton.className = "esp-context-action";
     addCoverPageButton.type = "button";
     addCoverPageButton.textContent = "+ COVER";
     addCoverPageButton.title = "Ajouter une cover au catalogue";
@@ -688,6 +700,7 @@
     if (sessionError) throw sessionError;
     if (!sessionData?.session) {
       owner = false;
+      document.documentElement.removeAttribute("data-esp-owner");
       admin.classList.remove("open");
       toolbar.style.display = "none";
       editing = false;
@@ -701,6 +714,7 @@
       if (/auth session missing|session missing/i.test(error.message || "")) {
         await db.auth.signOut({ scope: "local" }).catch(() => {});
         owner = false;
+        document.documentElement.removeAttribute("data-esp-owner");
         admin.classList.remove("open");
         toolbar.style.display = "none";
         editing = false;
@@ -712,6 +726,7 @@
     }
 
     owner = data?.user?.id === OWNER_UID;
+    document.documentElement.toggleAttribute("data-esp-owner", owner);
     if (!owner) {
       admin.classList.remove("open");
       toolbar.style.display = "none";
