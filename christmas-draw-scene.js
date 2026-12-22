@@ -124,16 +124,18 @@
     }
 
     requestAnimationFrame(() => scene.classList.add("is-visible"));
-    window.setTimeout(() => scene.classList.add("stage-spin"), 500);
+    window.setTimeout(() => scene.classList.add("stage-spin"), 650);
+    // Le bocal tourne d'abord, puis son couvercle s'ouvre et le papier
+    // traverse la scène jusqu'au cadeau avant que le bouton apparaisse.
     window.setTimeout(() => {
       scene.classList.add("stage-paper");
       sound("shake");
-    }, 4200);
+    }, 4800);
     window.setTimeout(() => {
       scene.classList.add("stage-box-closed");
       winnerPaper.style.opacity = "0";
-    }, 6250);
-    window.setTimeout(() => scene.classList.add("stage-ready"), 7100);
+    }, 7700);
+    window.setTimeout(() => scene.classList.add("stage-ready"), 8600);
 
     const gift = $("espDrawGift", scene);
     const button = $("espShakeButton", scene);
@@ -144,9 +146,9 @@
     button.addEventListener("click", () => {
       if (revealed) return;
       shakes++;
-      gift.classList.remove("is-shaking");
+      gift.classList.remove("is-shaking", "shake-one", "shake-two", "shake-three");
       void gift.offsetWidth;
-      gift.classList.add("is-shaking");
+      gift.classList.add("is-shaking", ["shake-one", "shake-two", "shake-three"][Math.min(shakes - 1, 2)]);
       sound("shake");
       const left = Math.max(0, 3 - shakes);
       button.textContent = left ? "SHAKE IT! · " + left : "OPENING…";
