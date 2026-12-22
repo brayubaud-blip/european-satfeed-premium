@@ -65,7 +65,7 @@
     script.onload=function(){
       if(!window.supabase||!window.supabase.createClient){load(index+1);return;}
       const app=document.createElement("script");
-      app.src="/hub/hub.js?v=26";
+      app.src="/hub/hub.js?v=27";
       app.onerror=function(){
         const message=document.getElementById("authMessage");
         if(message)message.textContent="The app could not start. Refresh the page and try again.";
