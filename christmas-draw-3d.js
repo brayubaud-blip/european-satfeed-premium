@@ -590,15 +590,17 @@
         if(shakeCount>0){
           const shakeAge=(now-shakeStarted)/1000;
           const strength=[.28,.42,.62][Math.min(shakeCount-1,2)];
-          const fade=Math.max(0,1-shakeAge/1.05);
-          const wave=Math.sin(shakeAge*42);
-          gift.rotation.z=wave*strength*fade;
-          gift.rotation.x=Math.sin(shakeAge*31)*strength*.32*fade;
-          gift.rotation.y=Math.sin(shakeAge*23)*strength*.2*fade;
-          gift.position.x=1.48+wave*strength*.2*fade;
-          gift.position.y=Math.abs(wave)*strength*.72*fade;
-          gift.position.z=Math.sin(shakeAge*35)*strength*.12*fade;
-          if(shakeAge>=1.05){
+          const fade=Math.exp(-shakeAge*2.35);
+          const wave=Math.sin(shakeAge*34);
+          const side=Math.sin(shakeAge*27+.55);
+          // A heavy present rocks on its base, slides and bounces more on each press.
+          gift.rotation.z=wave*strength*1.12*fade;
+          gift.rotation.x=Math.sin(shakeAge*25)*strength*.48*fade;
+          gift.rotation.y=side*strength*.34*fade;
+          gift.position.x=1.48+wave*strength*.34*fade;
+          gift.position.y=Math.abs(Math.sin(shakeAge*30))*strength*.42*fade;
+          gift.position.z=side*strength*.2*fade;
+          if(shakeAge>=1.65){
             gift.rotation.set(0,0,0);
             gift.position.set(1.48,0,0);
           }
