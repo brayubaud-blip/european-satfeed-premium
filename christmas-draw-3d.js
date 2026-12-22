@@ -475,7 +475,7 @@
         piece.position.set((Math.random()-.5)*11,3.5+Math.random()*3.5,1.1+Math.random()*1.8);
         piece.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
         piece.visible=false;confettiGroup.add(piece);
-        confettiPieces.push({mesh:piece,speed:.018+Math.random()*.025,drift:(Math.random()-.5)*.012,spin:(Math.random()-.5)*.08,phase:Math.random()*Math.PI*2});
+        confettiPieces.push({mesh:piece,speed:.018+Math.random()*.025,drift:(Math.random()-.5)*.012,spin:(Math.random()-.5)*.08,phase:Math.random()*Math.PI*2,delay:Math.random()*5.5});
       }
       const duration=17000;
       const ease=t=>t*t*(3-2*t);
@@ -504,8 +504,9 @@
           if(!sceneRoot.isConnected)return;
           celebrationStart=performance.now();
           confettiPieces.forEach(piece=>{
-            piece.mesh.visible=true;
-            piece.mesh.position.set((Math.random()-.5)*11,3.5+Math.random()*3.5,1.1+Math.random()*1.8);
+            piece.mesh.visible=false;
+            piece.startAt=celebrationStart+piece.delay*1000;
+            piece.mesh.position.set((Math.random()-.5)*11,6.5+Math.random()*2,1.1+Math.random()*1.8);
             piece.mesh.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
           });
 
@@ -571,7 +572,9 @@
           ornament.scale.setScalar(1+Math.sin(now*.002+phase)*.035);
         });
         if(celebrating){
-          confettiPieces.forEach(({mesh,speed,drift,spin,phase})=>{
+          confettiPieces.forEach(({mesh,speed,drift,spin,phase,delay,startAt})=>{
+            if(!mesh.visible&&now>=startAt)mesh.visible=true;
+            if(!mesh.visible)return;
             mesh.position.y-=speed*frameDelta*(1+Math.min(1,celebrationAge/3));
             mesh.position.x+=(drift+Math.sin(now*.0018+phase)*.012)*frameDelta;
             mesh.rotation.x+=spin*frameDelta;mesh.rotation.y+=spin*.72*frameDelta;mesh.rotation.z+=spin*1.3*frameDelta;
