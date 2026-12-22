@@ -2781,6 +2781,7 @@
   };
 
   document.addEventListener("click", event => {
+    if (event.target.closest("#esp-giveaway-preview")) return;
     if (!owner || !editing || admin.classList.contains("open")) return;
 
     if (event.target.closest("#esp-edit-controls")) return;
