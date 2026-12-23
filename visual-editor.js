@@ -2829,6 +2829,8 @@
     try {
       await loadCatalogueAdmin();
       await loadSettings();
+      const ronaldoStatus = $("#esp-ronaldo-status");
+      if (ronaldoStatus) ronaldoStatus.textContent = settings.christmasRonaldoModelUrl ? "Modèle enregistré : " + (settings.christmasRonaldoModelName || "Ronaldo FBX") + " ✓" : "Aucun modèle importé.";
       const cm = settings.christmasMusic || {};
       const ce = settings.christmasEffects || {};
       $("#esp-christmas-draw-audio-status").textContent = settings.christmasDrawMusicUrl ? "MP3 du tirage ajouté ✓" : "Aucun MP3 ajouté.";
