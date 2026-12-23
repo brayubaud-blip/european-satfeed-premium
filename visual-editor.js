@@ -481,6 +481,7 @@
         <button data-tab="site">ÉDITER LE SITE</button>
         <button data-tab="appearance">APPARENCE</button>
         <button data-tab="christmas">NOËL & SONS</button>
+        <button data-tab="ronaldo">RONALDO 3D</button>
         <button data-tab="giveaway">GIVEAWAY · AVIS</button>
       </nav>
 
@@ -606,6 +607,18 @@
           <label><input id="esp-christmas-snow-enabled" type="checkbox" checked style="width:auto;margin-right:8px">Flocons de neige</label>
           <label><input id="esp-christmas-garlands-enabled" type="checkbox" checked style="width:auto;margin-right:8px">Guirlandes animées autour des covers</label>
           <label><input id="esp-christmas-hats-enabled" type="checkbox" checked style="width:auto;margin-right:8px">Chapeaux de Noël sur les titres</label>
+        </div>
+      </section>
+
+      <section id="esp-tab-ronaldo" hidden>
+        <div class="esp-page-head"><div><h3>RONALDO · MODÈLE 3D</h3><p class="esp-muted">Importe le ZIP du modèle riggé. Le site extrait le FBX et les textures puis les héberge automatiquement.</p></div></div>
+        <div class="esp-panel">
+          <h3>IMPORTER LE MODÈLE</h3>
+          <p class="esp-muted">Sélectionne le ZIP téléchargé depuis Sketchfab. Les fichiers FBX et textures seront envoyés dans le stockage du site.</p>
+          <input id="esp-ronaldo-zip" type="file" accept=".zip,application/zip" hidden>
+          <button class="esp-btn primary" type="button" id="esp-ronaldo-pick">CHOISIR LE ZIP DE RONALDO</button>
+          <p class="esp-muted" id="esp-ronaldo-status" aria-live="polite">Aucun modèle importé.</p>
+          <progress id="esp-ronaldo-progress" value="0" max="100" style="display:none;width:100%;height:12px;margin-top:12px"></progress>
         </div>
       </section>
 
@@ -2705,6 +2718,54 @@
   }
 
 
+  async function loadRonaldoZip(file) {
+    const status = $("#esp-ronaldo-status");
+    const progress = $("#esp-ronaldo-progress");
+    if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
+    if (!file || !/\.zip$/i.test(file.name)) throw new Error("Sélectionne le ZIP du modèle.");
+    if (file.size > 120 * 1024 * 1024) throw new Error("Le ZIP dépasse 120 Mo.");
+    status.textContent = "Préparation de l’import…";
+    progress.hidden = false; progress.style.display = "block"; progress.value = 2;
+    if (!window.JSZip) {
+      await new Promise((resolve,reject) => {
+        const script=document.createElement("script");
+        script.src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+        script.onload=resolve; script.onerror=()=>reject(new Error("Impossible de charger le module ZIP."));
+        document.head.append(script);
+      });
+    }
+    const archive=await window.JSZip.loadAsync(file);
+    const entries=Object.values(archive.files).filter(entry=>!entry.dir && !entry.name.split("/").some(part=>part===".." || part==="."));
+    const modelEntry=entries.find(entry=>/\.fbx$/i.test(entry.name));
+    if(!modelEntry)throw new Error("Aucun fichier FBX trouvé dans le ZIP.");
+    const imageEntries=entries.filter(entry=>/\.(png|jpe?g|tga|webp|bmp)$/i.test(entry.name));
+    if(!imageEntries.length)throw new Error("Aucune texture image trouvée dans le ZIP.");
+    const base="christmas/ronaldo/"+Date.now()+"-"+crypto.randomUUID();
+    const textureUrls={};
+    const uploadList=[modelEntry,...imageEntries];
+    for(let i=0;i<uploadList.length;i++){
+      const entry=uploadList[i];
+      const blob=await entry.async("blob");
+      const filename=entry.name.split("/").pop().replace(/[^a-zA-Z0-9._-]/g,"_");
+      const path=base+"/"+filename;
+      const ext=filename.split(".").pop().toLowerCase();
+      const type=ext==="fbx"?"application/octet-stream":ext==="png"?"image/png":(ext==="jpg"||ext==="jpeg")?"image/jpeg":ext==="webp"?"image/webp":"application/octet-stream";
+      status.textContent="Envoi des fichiers… "+(i+1)+"/"+uploadList.length;
+      const {error}=await db.storage.from(BUCKET).upload(path,blob,{cacheControl:"3600",upsert:false,contentType:type});
+      if(error)throw error;
+      const url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+      if(entry===modelEntry)settings.christmasRonaldoModelUrl=url;
+      else textureUrls[filename]=url;
+      progress.value=Math.round((i+1)/uploadList.length*92);
+    }
+    settings.christmasRonaldoTextures=textureUrls;
+    settings.christmasRonaldoModelName=modelEntry.name.split("/").pop();
+    await saveSettings(true);
+    progress.value=100;
+    status.textContent="Modèle et "+imageEntries.length+" texture(s) importés ✓";
+    message("Modèle de Ronaldo importé dans le stockage du site.");
+  }
+
   async function loadDrawFeedback() {
     const status = $("#esp-feedback-admin-status");
     const statsBox = $("#esp-feedback-stats");
@@ -2749,7 +2810,7 @@
       button.classList.toggle("active", button.dataset.tab === tab);
     });
 
-    ["catalogue", "hidden", "site", "appearance", "christmas", "giveaway"].forEach(name => {
+    ["catalogue", "hidden", "site", "appearance", "christmas", "ronaldo", "giveaway"].forEach(name => {
       const section = $(`#esp-tab-${name}`);
       if (section) section.hidden = name !== tab;
     });
@@ -2943,6 +3004,16 @@
       message("Ambiance de Noël enregistrée.");
     } catch (error) { message("Erreur : " + error.message); }
   };
+
+  $("#esp-ronaldo-pick").addEventListener("click", () => $("#esp-ronaldo-zip").click());
+  $("#esp-ronaldo-zip").addEventListener("change", async event => {
+    const file=event.target.files?.[0];
+    if(!file)return;
+    const status=$("#esp-ronaldo-status");
+    try { await loadRonaldoZip(file); }
+    catch(error) { status.textContent="Import impossible : "+(error.message||"Erreur inconnue"); message("Import Ronaldo impossible : "+(error.message||"Erreur inconnue")); }
+    finally { event.target.value=""; }
+  });
 
   $("#esp-christmas-draw-audio-pick").addEventListener("click", () => $("#esp-christmas-draw-audio-file").click());
   $("#esp-christmas-draw-audio-file").addEventListener("change", async event => {
