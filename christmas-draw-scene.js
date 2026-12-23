@@ -187,13 +187,25 @@
       feedbackSubmit.disabled = !selectedRating;
       feedbackError.textContent = "";
     }));
-    $("espDrawClose", scene).addEventListener("click", () => {
+    const continueButton = $("espDrawClose", scene);
+    continueButton.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
       christmasAudio.pause();
-      scene.classList.add("feedback-active");
-      $("espDrawReveal",scene).style.display="none";
-      feedbackScreen.hidden=false;
+      const revealScreen = $("espDrawReveal", scene);
+      revealScreen.hidden = true;
+      revealScreen.style.display = "none";
+      feedbackScreen.hidden = false;
+      feedbackScreen.removeAttribute("hidden");
       feedbackScreen.setAttribute("aria-hidden", "false");
-      requestAnimationFrame(() => feedbackScreen.querySelector("textarea").focus({preventScroll:true}));
+      scene.classList.add("feedback-active");
+      feedbackScreen.style.display = "grid";
+      feedbackScreen.style.visibility = "visible";
+      feedbackScreen.style.opacity = "1";
+      requestAnimationFrame(() => {
+        const comment = feedbackScreen.querySelector("textarea");
+        if (comment) comment.focus({ preventScroll: true });
+      });
     });
     feedbackSubmit.addEventListener("click", async () => {
       if(!selectedRating || feedbackSubmit.disabled)return;
