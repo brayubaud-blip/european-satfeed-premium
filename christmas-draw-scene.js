@@ -1,7 +1,7 @@
 /* EUROPEAN SATFEED PREMIUM — CINEMATIC CHRISTMAS DRAW */
 (() => {
   "use strict";
-  const SEEN_KEY = "esp-giveaway-reveal-giveaway-2026-12-25";
+  const SEEN_KEY = "esp-giveaway-reveal-giveaway-2026-12-24";
   const $ = (id, root = document) => root === document ? document.getElementById(id) : root.querySelector("#" + id);
 
   function compact(draw) {
@@ -20,7 +20,7 @@
       ? new Intl.DateTimeFormat(document.documentElement.lang || "en-GB", {
           timeZone: "Europe/Paris", dateStyle: "long", timeStyle: "short"
         }).format(new Date(draw.drawn_at)) + " · PARIS"
-      : "25 DECEMBER 2026";
+      : "24 DECEMBER 2026 · 00:00 CET";
     wrap.append(label, name, date);
     box.replaceChildren(wrap);
   }
