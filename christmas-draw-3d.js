@@ -461,6 +461,53 @@
         ticketCtx.font="bold 25px Georgia";ticketCtx.fillStyle="#65431a";ticketCtx.fillText("EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026",512,395);
         ticketTexture.needsUpdate=true;
       };
+      // Load the owner-uploaded, rigged Ronaldo model from the public Supabase Storage bucket.
+      const ronaldoGroup=new THREE.Group();
+      ronaldoGroup.name="SatfeedCristianoRonaldo";
+      scene.add(ronaldoGroup);
+      let ronaldoMixer=null;
+      (async()=>{
+        try{
+          if(!window.supabase?.createClient)return;
+          const client=window.supabase.createClient("https://afipejmgjkigcbohsxkt.supabase.co","sb_publishable_MWi4yR-uw_TfrxJJrKdS1Q_783VTF6Z");
+          const {data,error}=await client.from("site_settings").select("content").eq("id","public").maybeSingle();
+          if(error)throw error;
+          const visual=data?.content?.visual||{};
+          const modelUrl=visual.christmasRonaldoModelUrl;
+          if(!modelUrl)return;
+          const textures=visual.christmasRonaldoTextures||{};
+          const loaderModule=await import("https://esm.sh/three@0.170.0/examples/jsm/loaders/FBXLoader.js?bundle");
+          const manager=new THREE.LoadingManager();
+          manager.setURLModifier(url=>{
+            let name="";
+            try{name=decodeURIComponent(url.split(/[\\/]/).pop().split("?")[0]);}catch(_){}
+            return textures[name]||url;
+          });
+          const loader=new loaderModule.FBXLoader(manager);
+          loader.load(modelUrl,object=>{
+            if(!sceneRoot.isConnected)return;
+            object.name="Cristiano Ronaldo · Al Nassr";
+            object.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;}});
+            const bounds=new THREE.Box3().setFromObject(object);
+            const size=bounds.getSize(new THREE.Vector3());
+            if(size.y>0){
+              const scale=1.72/size.y;
+              object.scale.setScalar(scale);
+              const scaledBounds=new THREE.Box3().setFromObject(object);
+              object.position.y-=scaledBounds.min.y;
+            }
+            object.position.x=-4.55;
+            object.position.z=1.25;
+            object.rotation.y=Math.PI/2;
+            ronaldoGroup.add(object);
+            if(object.animations?.length){
+              ronaldoMixer=new THREE.AnimationMixer(object);
+              ronaldoMixer.clipAction(object.animations[0]).play();
+            }
+            console.info("[Satfeed 3D draw] Ronaldo FBX loaded.",object.animations?.map(clip=>clip.name)||[]);
+          },undefined,error=>console.error("[Satfeed 3D draw] Ronaldo FBX loading failed.",error));
+        }catch(error){console.error("[Satfeed 3D draw] Ronaldo model unavailable.",error);}
+      })();
       scene.traverse(object=>{if(object.isMesh&&!object.material?.transparent){object.castShadow=true;object.receiveShadow=true;}});
       const clockStart = performance.now();
       let lastRenderTime=0;
@@ -519,6 +566,7 @@
       const render=now=>{
         if(!sceneRoot.isConnected){cancelAnimationFrame(raf);ro.disconnect();sceneRoot.removeEventListener("esp:draw-shake",onShake);sceneRoot.removeEventListener("esp:draw-reveal",onReveal);sceneRoot.removeEventListener("esp:draw-ticket-front",onTicketFront);renderer.dispose();return;}
         const frameDelta=lastRenderTime?Math.min(2.5,(now-lastRenderTime)/16.667):1;
+        if(ronaldoMixer)ronaldoMixer.update(Math.min(.05,frameDelta/60));
         lastRenderTime=now;
         // The 3D module loads asynchronously. Read the DOM shake counter every frame as
         // a safety net so clicks made before Three.js finishes mounting are never lost.
