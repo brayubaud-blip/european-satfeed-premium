@@ -491,7 +491,8 @@
       const onReveal = e => {
         const winner=e.detail?.winnerName||"WINNER";
         drawTicket(winner);
-        opening=true;closedAt=performance.now();
+        // The third shake already started the single lid-opening animation.
+        // Revealing the ticket must not restart the lid a second time.
         celebrationStart=0;
         paper.visible=true;
         const start=performance.now();
