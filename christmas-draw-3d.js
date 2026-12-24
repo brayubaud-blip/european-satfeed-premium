@@ -60,7 +60,7 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.setClearColor(0x080b12, 0);
       renderer.domElement.className = "esp-webgl-canvas";
-      Object.assign(renderer.domElement.style,{position:"absolute",inset:"0",width:"100%",height:"100%",zIndex:"6",pointerEvents:"none",opacity:"0",background:"#080b12",transition:"opacity .16s ease"});
+      Object.assign(renderer.domElement.style,{position:"absolute",inset:"0",width:"100%",height:"100%",zIndex:"6",pointerEvents:"none",opacity:"0",background:"transparent",transition:"opacity .16s ease"});
       roomFrame.append(renderer.domElement);
 
       scene.add(new THREE.HemisphereLight(0xe5f5ff,0x382116,2.1));
@@ -497,7 +497,7 @@
           const modelUrl=visual.christmasRonaldoModelUrl;
           if(!modelUrl)return;
           const textures=visual.christmasRonaldoTextures||{};
-          const isGlb=/\\.glb(?:$|[?#])/i.test(modelUrl);
+          const isGlb=/\.glb(?:$|[?#])/i.test(modelUrl);
           const loaderModule=await import(isGlb
             ? "https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js?bundle"
             : "https://esm.sh/three@0.170.0/examples/jsm/loaders/FBXLoader.js?bundle");
