@@ -346,6 +346,36 @@
       }
       const tableLeg=new THREE.Mesh(new THREE.CylinderGeometry(.13,.17,.42,18),darkWood);tableLeg.position.set(-2.7,.22,1.35);scene.add(tableLeg);
       const tableTrim=new THREE.Mesh(new THREE.TorusGeometry(.7,.035,10,48),gold);tableTrim.rotation.x=Math.PI/2;tableTrim.position.set(-2.7,.5,1.35);scene.add(tableTrim);
+
+      // A grounded ceramic coffee cup stays fixed on the side table for the whole scene.
+      const coffeeCup=new THREE.Group();
+      coffeeCup.position.set(-2.7,.5,1.35);
+      scene.add(coffeeCup);
+      const ceramic=new THREE.MeshStandardMaterial({color:0xe9e1d1,roughness:.24,metalness:.04});
+      const coffeeBody=new THREE.Mesh(new THREE.CylinderGeometry(.12,.145,.24,40,1,false),ceramic);
+      coffeeBody.position.y=.13;coffeeBody.castShadow=true;coffeeBody.receiveShadow=true;coffeeCup.add(coffeeBody);
+      const coffeeRim=new THREE.Mesh(new THREE.TorusGeometry(.12,.012,10,40),brightGold);
+      coffeeRim.rotation.x=Math.PI/2;coffeeRim.position.y=.255;coffeeCup.add(coffeeRim);
+      const coffeeSurface=new THREE.Mesh(new THREE.CircleGeometry(.108,40),new THREE.MeshStandardMaterial({color:0x382016,roughness:.18}));
+      coffeeSurface.rotation.x=-Math.PI/2;coffeeSurface.position.y=.254;coffeeCup.add(coffeeSurface);
+      const coffeeHandle=new THREE.Mesh(new THREE.TorusGeometry(.078,.018,12,32),ceramic);
+      coffeeHandle.position.set(.145,.145,0);coffeeCup.add(coffeeHandle);
+      const coffeeSteamGroup=new THREE.Group();
+      coffeeSteamGroup.position.set(-2.7,.5,1.35);scene.add(coffeeSteamGroup);
+      const coffeeSteam=[];
+      for(let i=0;i<3;i++){
+        const x=(i-1)*.065;
+        const curve=new THREE.CatmullRomCurve3([
+          new THREE.Vector3(x,.27,0),
+          new THREE.Vector3(x-.035,.36,.008),
+          new THREE.Vector3(x+.035,.47,0),
+          new THREE.Vector3(x-.018,.59,-.008)
+        ]);
+        const vaporMat=new THREE.MeshBasicMaterial({color:0xf5eee0,transparent:true,opacity:.22,depthWrite:false});
+        const vapor=new THREE.Mesh(new THREE.TubeGeometry(curve,18,.008,6,false),vaporMat);
+        vapor.userData.phase=i*2.1;
+        coffeeSteamGroup.add(vapor);coffeeSteam.push(vapor);
+      }
       for(let i=0;i<3;i++){
         const present=new THREE.Mesh(new THREE.BoxGeometry(.58,.46,.5),i%2?red:gold);
         present.position.set(-4.45+i*.58,.23,-1.25);scene.add(present);
@@ -647,6 +677,13 @@
         const t=(now-clockStart)/1000;
         const ms=t*1000;
         // Quiet environmental motion keeps the room alive while the draw is idle.
+        // Only the steam drifts; the ceramic cup and coffee remain completely stationary.
+        coffeeSteam.forEach(vapor=>{
+          const phase=now*.00115+vapor.userData.phase;
+          vapor.material.opacity=.12+.13*(.5+.5*Math.sin(phase));
+          vapor.position.y=Math.sin(phase)*.018;
+          vapor.position.x=Math.cos(phase*.7)*.012;
+        });
         fire.scale.y=.94+Math.sin(now*.012)*.09;
         fire.rotation.z=Math.sin(now*.008)*.025;
         fireGlow.intensity=43+Math.sin(now*.009)*7+Math.sin(now*.021)*2;
