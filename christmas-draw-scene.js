@@ -426,72 +426,9 @@
     giftLid.style.setProperty("transform-origin", "12% 90%");
     requestAnimationFrame(() => scene.classList.add("is-visible"));
 
-    // The jar rocks with uneven, weighted movement rather than a mechanical
-    // left-right loop. The gift stays still until the paper reaches it.
-    const jarMotion = jar.animate([
-      { transform: "rotate(-2deg) translateY(0) scale(1)", offset: 0 },
-      { transform: "rotate(7deg) translate(-5px,-5px) scale(1.015)", offset: .18 },
-      { transform: "rotate(-10deg) translate(7px,-11px) scale(1.025)", offset: .39 },
-      { transform: "rotate(5deg) translate(-4px,-3px) scale(1.01)", offset: .61 },
-      { transform: "rotate(-7deg) translate(5px,-8px) scale(1.02)", offset: .82 },
-      { transform: "rotate(0deg) translateY(0) scale(1)", offset: 1 }
-    ], { duration: 4250, iterations: 2, easing: "cubic-bezier(.36,.07,.19,.97)" });
-
-    // No "SHAKE IT" anticipation during the jar sequence. The jar moves on its own;
-    // the gift stays completely still until the selected paper reaches it.
-    // Open the jar, then let one selected slip float slowly into the gift.
-    window.setTimeout(() => {
-      jarMotion.cancel();
-      jar.animate([
-        { transform: "rotate(0deg) translateY(0)" },
-        { transform: "rotate(-7deg) translate(-9px,-7px)" },
-        { transform: "rotate(2deg) translateY(0)" }
-      ], { duration: 850, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
-      jarLid.animate([
-        { transform: "translateX(-50%) translateY(0) rotate(0)", opacity: 1 },
-        { transform: "translateX(-50%) translate(-18px,-42px) rotate(-22deg)", opacity: 1, offset: .45 },
-        { transform: "translateX(-50%) translate(-62px,-105px) rotate(-78deg)", opacity: 0 }
-      ], { duration: 1100, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
-    }, 8500);
-
-    window.setTimeout(() => {
-      // Paper emerges from the jar mouth; the gift lid opens to receive it.
-      // The WebGL scene owns the selected paper's real 3D path. Keep the
-      // DOM paper only as a fallback when WebGL could not mount.
-      if (scene.dataset.webgl3d !== "ready") {
-        winnerPaper.style.opacity = "1";
-        giftLid.getAnimations().forEach(animation => animation.cancel());
-        giftLid.animate([
-          { transform: "translateY(0) rotateX(0deg)" },
-          { transform: "translateY(-42px) rotateX(88deg)" }
-        ], { duration: 720, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
-        winnerPaper.animate([
-          { opacity: 0, transform: "translate(0px,0px) rotate(-12deg) scale(.72)" },
-          { opacity: 1, transform: "translate(25px,-105px) rotate(35deg) scale(.82)", offset: .24 },
-          { opacity: 1, transform: "translate(125px,-145px) rotate(175deg) scale(.78)", offset: .68 },
-          { opacity: 1, transform: "translate(205px,-92px) rotate(350deg) scale(.72)" }
-        ], { duration: 5200, easing: "cubic-bezier(.22,.65,.25,1)", fill: "forwards" });
-      }
-    }, 9800);
-
-    window.setTimeout(() => {
-      winnerPaper.animate([
-        { opacity: 1, transform: "translate(205px,72px) rotate(360deg) scale(.72)" },
-        { opacity: 0, transform: "translate(210px,82px) rotate(390deg) scale(1)" }
-      ], { duration: 450, easing: "ease-in", fill: "forwards" });
-      // Close the gift after the paper has entered. Only then may SHAKE IT appear.
-      giftLid.getAnimations().forEach(animation => animation.cancel());
-      giftLid.animate([
-        { transform: "translateY(-42px) rotateX(88deg)" },
-        { transform: "translateY(0) rotateX(0deg)" }
-      ], { duration: 700, easing: "cubic-bezier(.2,.8,.25,1)", fill: "forwards" });
-      gift.animate([
-        { transform: "translateY(0) scale(1)" },
-        { transform: "translateY(-12px) scale(1.045)" },
-        { transform: "translateY(0) scale(1)" }
-      ], { duration: 650, easing: "ease-out" });
-    }, 14500);
-
+    // The WebGL scene owns the jar, floating paper and gift animation.
+    // Do not start the old DOM animation in parallel.
+    
     // Reveal the control only when the gift has finished its entrance and is fully closed.
     scene.classList.remove("stage-ready");
 
