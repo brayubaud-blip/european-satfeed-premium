@@ -133,6 +133,27 @@
       snowLayer.append(flake);
     }
     scene.append(snowLayer);
+    const sparkleLayer = document.createElement("div");
+    sparkleLayer.className = "esp-draw-sparkles";
+    sparkleLayer.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 34; i++) {
+      const sparkle = document.createElement("i");
+      sparkle.textContent = "✦";
+      sparkle.style.left = (Math.random() * 100) + "%";
+      sparkle.style.top = (Math.random() * 100) + "%";
+      sparkle.style.setProperty("--sparkle-duration", (1.8 + Math.random() * 2.8) + "s");
+      sparkle.style.setProperty("--sparkle-delay", (-Math.random() * 4) + "s");
+      sparkleLayer.append(sparkle);
+    }
+    const sparkleStyle = document.createElement("style");
+    sparkleStyle.textContent = ".esp-draw-sparkles{position:absolute;inset:0;z-index:18;pointer-events:none;overflow:hidden}.esp-draw-sparkles i{position:absolute;color:#ffe7a0;font-style:normal;font-size:12px;text-shadow:0 0 8px #fff0a8,0 0 18px #f7c75e;opacity:0;animation:espDrawSparkle var(--sparkle-duration) ease-in-out var(--sparkle-delay) infinite}@keyframes espDrawSparkle{0%,100%{opacity:0;transform:scale(.35) rotate(0)}45%{opacity:.9;transform:scale(1.15) rotate(65deg)}}";
+    if (!document.getElementById("esp-draw-sparkle-style")) { sparkleStyle.id = "esp-draw-sparkle-style"; document.head.append(sparkleStyle); }
+    const initialDrawOptions = window.ESP_CHRISTMAS_DRAW_OPTIONS || {};
+    sparkleLayer.hidden = initialDrawOptions.sparkles === false;
+    scene.append(sparkleLayer);
+    scene.addEventListener("esp:draw-options", event => {
+      sparkleLayer.hidden = event.detail?.sparkles === false;
+    });
     // Continuous snowfall from the moment the room appears.
     requestAnimationFrame(() => snowLayer.classList.add("is-active"));
 
