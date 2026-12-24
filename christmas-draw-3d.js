@@ -259,7 +259,7 @@
       // Sofa belongs against the LEFT wall, opposite the fireplace. Its open/front side faces +X toward the coffee table and TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
       const sofa=new THREE.Group();
-      sofa.position.set(-4.25,-.28,1.35);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
+      sofa.position.set(-4.72,-.28,1.35);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
       const seat=new THREE.Mesh(new THREE.BoxGeometry(2.75,.48,.88),sofaMat);seat.position.y=.5;sofa.add(seat);
       const back=new THREE.Mesh(new THREE.BoxGeometry(2.75,1.2,.3),sofaMat);back.position.set(0,1.22,-.34);sofa.add(back);
       for(const x of [-1.3,1.3]){
@@ -865,15 +865,15 @@
           const wave=Math.sin(shakeAge*39);
           const side=Math.sin(shakeAge*31+.55);
           // A heavy present rocks on its base, slides and bounces more on each press.
-          gift.rotation.z=wave*strength*1.35*fade;
-          gift.rotation.x=Math.sin(shakeAge*29)*strength*.62*fade;
-          gift.rotation.y=side*strength*.48*fade;
-          gift.position.x=1.48+wave*strength*.48*fade;
-          gift.position.y=Math.abs(Math.sin(shakeAge*34))*strength*.52*fade;
-          gift.position.z=.42+side*strength*.28*fade;
+          gift.rotation.z=wave*strength*1.7*fade;
+          gift.rotation.x=Math.sin(shakeAge*29)*strength*.82*fade;
+          gift.rotation.y=side*strength*.68*fade;
+          gift.position.x=1.48+wave*strength*.72*fade;
+          gift.position.y=Math.abs(Math.sin(shakeAge*34))*strength*.68*fade;
+          gift.position.z=.42+side*strength*.42*fade;
           if(shakeAge>=1.65){
             gift.rotation.set(0,0,0);
-            gift.position.set(1.48,0,0);
+            gift.position.set(1.48,0,.42);
           }
         }
         if(opening){
