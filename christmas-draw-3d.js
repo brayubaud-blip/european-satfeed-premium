@@ -259,7 +259,7 @@
       // Sofa belongs against the LEFT wall, opposite the fireplace. Its open/front side faces +X toward the coffee table and TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
       const sofa=new THREE.Group();
-      sofa.position.set(-4.72,-.28,.9);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
+      sofa.position.set(-4.72,-.28,1.17);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
       const seat=new THREE.Mesh(new THREE.BoxGeometry(2.75,.48,.88),sofaMat);seat.position.y=.5;sofa.add(seat);
       const back=new THREE.Mesh(new THREE.BoxGeometry(2.75,1.2,.3),sofaMat);back.position.set(0,1.22,-.34);sofa.add(back);
       for(const x of [-1.3,1.3]){
@@ -527,7 +527,7 @@
             // Bring the full sofa and Ronaldo inward so the character stays inside the camera frame.
             object.position.x=-4.25;
             object.position.y=.49;
-            object.position.z=.9;
+            object.position.z=1.17;
             object.rotation.y=Math.PI/2;
             ronaldoGroup.add(object);
             const bones={};
