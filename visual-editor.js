@@ -3484,28 +3484,6 @@
     catch (error) { message("Sauvegarde impossible : " + error.message); }
     finally { saveEditControl.disabled = false; saveEditControl.textContent = "ENREGISTRER"; }
   });
-  resetEditControl.addEventListener("click", resetSiteToOriginal);
-  async function resetSiteToOriginal() {
-    if (!owner) return;
-    const accepted = window.confirm("Réinitialiser l’apparence du site ?\\n\\nLes textes, images, logos, couleurs et styles personnalisés seront retirés. Le catalogue et les contenus ne seront pas supprimés.");
-    if (!accepted) return;
-    try {
-      settings.texts = {};
-      settings.styles = {};
-      settings.links = {};
-      settings.images = {};
-      settings.logos = {};
-      delete settings.heroStamp;
-      delete settings.premiumStamp;
-      settings.global = {};
-      settings.undoStack = [];
-      await saveSettings(true);
-      window.location.reload();
-    } catch (error) {
-      message("Réinitialisation impossible : " + error.message);
-    }
-  }
-
   finishEditControl.addEventListener("click", finishDirectEditing);
   undoControl.addEventListener("click", event => {
     event.preventDefault();
