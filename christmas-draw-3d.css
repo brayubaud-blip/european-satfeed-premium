@@ -76,3 +76,21 @@
 #esp-draw-scene .esp-draw-room.esp-webgl-fallback>.esp-draw-reveal{
   visibility:hidden!important;opacity:0!important;pointer-events:none!important;
 }
+
+
+/* 3D is the only room renderer: permanently suppress retired 2D room/prop layers. */
+#esp-draw-scene .esp-draw-room>.esp-room-wall,
+#esp-draw-scene .esp-draw-room>.esp-room-floor,
+#esp-draw-scene .esp-draw-room>.esp-room-window,
+#esp-draw-scene .esp-draw-room>.esp-fireplace,
+#esp-draw-scene .esp-draw-room>.esp-tree,
+#esp-draw-scene .esp-draw-room>.esp-njr-mark,
+#esp-draw-scene .esp-draw-stage>.esp-jar-wrap,
+#esp-draw-scene .esp-draw-stage>.esp-winner-paper,
+#esp-draw-scene .esp-draw-stage>.esp-gift-wrap {
+  display:none!important;
+}
+#esp-draw-scene .esp-draw-room.esp-webgl-loading,
+#esp-draw-scene .esp-draw-room.esp-webgl-fallback {
+  background:#080d12!important;
+}
