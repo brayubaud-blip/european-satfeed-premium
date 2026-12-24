@@ -724,6 +724,28 @@
   `;
   document.body.append(admin);
 
+  // Replacer les outils AVIS et GIVEAWAY dans les vraies sections du site.
+  const ownerGiveawayTools = document.createElement("div");
+  ownerGiveawayTools.className = "esp-owner-only-tools esp-owner-giveaway-tools";
+  ownerGiveawayTools.hidden = true;
+  const giveawayToolsSection = $("#esp-tab-giveaway");
+  const liveGiveawaySection = $("#giveaway");
+  if (giveawayToolsSection && liveGiveawaySection) {
+    giveawayToolsSection.hidden = false;
+    ownerGiveawayTools.append(giveawayToolsSection);
+    liveGiveawaySection.append(ownerGiveawayTools);
+  }
+  const ownerFeedbackTools = document.createElement("div");
+  ownerFeedbackTools.className = "esp-owner-only-tools esp-owner-feedback-tools";
+  ownerFeedbackTools.hidden = true;
+  const feedbackToolsSection = $("#esp-tab-feedback");
+  const liveReviewsSection = $("#reviews");
+  if (feedbackToolsSection && liveReviewsSection) {
+    feedbackToolsSection.hidden = false;
+    ownerFeedbackTools.append(feedbackToolsSection);
+    liveReviewsSection.append(ownerFeedbackTools);
+  }
+
   $("#esp-open-payment-art").addEventListener("click", openPaymentArtworkEditor);
 
   const toolbar = document.createElement("div");
@@ -734,7 +756,7 @@
 
   const editControls = document.createElement("div");
   editControls.id = "esp-edit-controls";
-  editControls.style.cssText = "display:none;position:fixed;z-index:999970;top:108px;right:18px;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 24px);";
+  editControls.style.cssText = "display:none;position:fixed;z-index:999970;top:78px;left:0;right:0;width:100%;padding:8px 14px;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:100vw;box-sizing:border-box;background:rgba(5,14,24,.97);border-bottom:1px solid #294158;backdrop-filter:blur(14px);";
   const undoControl = document.createElement("button");
   undoControl.id = "esp-undo-control";
   undoControl.type = "button";
@@ -772,6 +794,7 @@
   exitOwnerControl.id = "esp-exit-owner-control";
   exitOwnerControl.type = "button";
   exitOwnerControl.textContent = "QUITTER OWNER";
+  manageCatalogueControl.textContent = "ARCHIVE";
   editControls.append(addCoverControl, addVideoControl, manageCatalogueControl, undoControl, saveEditControl, resetEditControl, finishEditControl, exitOwnerControl);
   document.body.append(editControls);
 
@@ -830,6 +853,8 @@
     const addVideo = $("#esp-page-add-video");
     const giveawayPreview = $("#esp-giveaway-preview");
     const isActive = !!owner && !!editing && !admin.classList.contains("open");
+    if (ownerGiveawayTools) ownerGiveawayTools.hidden = !isActive;
+    if (ownerFeedbackTools) ownerFeedbackTools.hidden = !isActive;
 
     if (addCover) addCover.classList.toggle("is-visible", isActive);
     if (addVideo) {
@@ -3375,7 +3400,9 @@
       ownerEntry.textContent = "CHECKING…";
       try {
         if (await checkOwner()) {
-          await openAdmin();
+          admin.classList.remove("open");
+          await startDirectEditing();
+          updateContextualActions();
         } else {
           showLogin();
         }
@@ -3443,11 +3470,8 @@
       if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
       await loadCatalogueAdmin();
       await loadSettings();
-      editing = false;
-      document.body.classList.remove("esp-editing");
-      editControls.style.display = "none";
-      admin.classList.add("open");
-      switchTab("catalogue");
+      const archive = $("#archive");
+      if (archive) archive.scrollIntoView({behavior:"smooth",block:"start"});
     } catch (error) { message("Catalogue indisponible : " + error.message); }
   });
   function openPrivateDrawPreview() {
