@@ -544,8 +544,8 @@
   }
 
   function preview() {
-    const names = Array.from({ length: 20 }, (_, i) => ({ name: "TEST PARTICIPANT " + String(i + 1).padStart(2, "0") }));
-    play({ draw: { winner_name: "CACA", preview: true }, participants: names, onReveal: () => {} });
+    const names = ["azek","Devilzz","blanco","Mystic","aepcunha","zezzofa","Frenkie","Garna","Catire","ryn","passawith","mati","Tommy","Kmcompshd","Ariyan","Ae.Vortex","Wzr","Sakur","Vinzi","mist"].map(name=>({name}));
+    play({ draw: { winner_name: "azek", preview: true }, participants: names, onReveal: () => {} });
   }
 
   window.ESPChristmasDrawScene = { play, compact, preview };
