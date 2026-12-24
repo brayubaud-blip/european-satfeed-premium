@@ -41,7 +41,7 @@
       loader.async = true;
       loader.onload = () => {
         const retry = document.createElement("script");
-        retry.src = "visual-editor.js?v=20261224-04";
+        retry.src = "visual-editor.js?v=20261224-11";
         document.body.append(retry);
       };
       loader.onerror = () => loadSupabase(index + 1);
@@ -438,6 +438,45 @@
       #esp-edit-controls button {min-width:0;padding:10px 5px!important;font-size:9px!important}
     }
   `;
+  css.textContent += `
+    /* OWNER stays inside the live website: compact side workspace, never a full-page replacement. */
+    #esp-admin {
+      position:fixed!important;inset:82px 14px 14px auto!important;
+      width:min(500px,calc(100vw - 28px))!important;
+      max-height:calc(100dvh - 96px)!important;height:auto!important;
+      padding:14px!important;overflow-y:auto!important;overscroll-behavior:contain;
+      background:rgba(8,23,38,.97)!important;border:1px solid #456b8a!important;
+      border-radius:14px!important;box-shadow:0 18px 60px #0009!important;
+      backdrop-filter:blur(18px);z-index:999990!important;
+    }
+    #esp-admin.open {display:block!important}
+    #esp-admin .esp-admin-inner {max-width:none!important;width:100%}
+    #esp-admin .esp-admin-head {
+      position:sticky;top:-14px;z-index:5;margin:-14px -14px 12px!important;
+      padding:14px!important;background:rgba(8,23,38,.98);
+      border-bottom:1px solid #355875;border-radius:14px 14px 0 0;
+    }
+    #esp-admin .esp-admin-head h2 {font-size:17px!important;color:#d9edfc!important}
+    #esp-admin .esp-admin-head .esp-muted {font-size:10px}
+    #esp-admin .esp-admin-tabs {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important;margin:10px 0 14px!important}
+    #esp-admin .esp-admin-tabs button {min-width:0;padding:9px 7px!important;font-size:10px!important;line-height:1.25;border-radius:7px!important}
+    #esp-admin .esp-panel {padding:12px!important;margin:9px 0!important}
+    #esp-admin .esp-feedback-admin-stats {grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+    #esp-admin .esp-feedback-stat {padding:10px 8px;border-radius:7px}
+    #esp-admin .esp-feedback-stat strong {font-size:21px}
+    #esp-admin .esp-feedback-stat span {font-size:9px;letter-spacing:.2px}
+    #esp-admin .esp-page-head {gap:8px}
+    #esp-admin .esp-page-head h3 {font-size:15px}
+    #esp-admin .esp-page-actions .esp-btn {min-height:36px;padding:8px 10px}
+    @media(max-width:650px) {
+      #esp-admin {inset:72px 8px 8px auto!important;width:min(460px,calc(100vw - 16px))!important;max-height:calc(100dvh - 80px)!important;padding:10px!important;border-radius:12px!important}
+      #esp-admin .esp-admin-head {top:-10px;margin:-10px -10px 10px!important;padding:10px!important;align-items:flex-start}
+      #esp-admin .esp-admin-head>.esp-row {width:auto!important;display:flex!important;flex-wrap:wrap;gap:5px}
+      #esp-admin .esp-admin-head>.esp-row .esp-btn {width:auto!important;min-height:34px!important;padding:7px 8px!important;font-size:9px!important}
+      #esp-admin .esp-admin-tabs {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+      #esp-admin .esp-feedback-admin-stats {grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+  `;
   document.head.append(css);
 
   const login = document.createElement("div");
@@ -465,11 +504,11 @@
     <div class="esp-admin-inner">
       <header class="esp-admin-head">
         <div>
-          <h2>ESPACE PROPRIÉTAIRE</h2>
-          <div class="esp-muted">Catalogue · Site · Apparence</div>
+          <h2>OWNER · GESTION DU SITE</h2>
+          <div class="esp-muted">Panneau intégré au site · Catalogue · Apparence</div>
         </div>
         <div class="esp-row" style="flex:0 1 auto">
-          <button class="esp-btn" id="esp-admin-close">RETOUR AU SITE</button>
+          <button class="esp-btn" id="esp-admin-close">FERMER</button>
           <button class="esp-btn primary" id="esp-view-site">ACTIVER LE MODE ÉDITION</button>
           <button class="esp-btn danger" id="esp-logout">SE DÉCONNECTER</button>
         </div>
