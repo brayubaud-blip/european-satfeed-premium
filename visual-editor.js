@@ -661,19 +661,6 @@
         </div>
       </section>
 
-      <section id="esp-tab-ronaldo" hidden>
-        <div class="esp-page-head"><div><h3>PERSONNAGE 3D · REMPLACER RONALDO</h3><p class="esp-muted">Importe ton personnage en GLB ou FBX. Le nouveau modèle remplacera celui actuellement utilisé dans la scène.</p></div></div>
-        <div class="esp-panel">
-          <h3>IMPORTER LE NOUVEAU PERSONNAGE</h3>
-          <p class="esp-muted">Choisis ton fichier .glb ou .fbx : il sera envoyé dans le stockage du site et chargé après actualisation. Pour les textures externes du FBX, importe aussi le ZIP Sketchfab.</p>
-          <input id="esp-ronaldo-zip" type="file" accept=".zip,application/zip" hidden>
-          <input id="esp-ronaldo-glb" type="file" accept=".glb,.fbx,model/gltf-binary,application/octet-stream" hidden>
-          <button class="esp-btn primary" type="button" id="esp-ronaldo-glb-pick">＋ IMPORTER LE PERSONNAGE (.GLB / .FBX)</button>
-          <button class="esp-btn" type="button" id="esp-ronaldo-pick">ZIP SKETCHFAB (OPTIONNEL)</button>
-          <p class="esp-muted" id="esp-ronaldo-status" aria-live="polite">Aucun modèle importé.</p>
-          <progress id="esp-ronaldo-progress" value="0" max="100" style="display:none;width:100%;height:12px;margin-top:12px"></progress>
-        </div>
-      </section>
 
       <section id="esp-tab-giveaway" hidden>
         <div class="esp-panel esp-draw-music-panel">
@@ -729,7 +716,6 @@
   ownerGiveawayTools.className = "esp-owner-only-tools esp-owner-giveaway-tools";
   ownerGiveawayTools.hidden = true;
   const giveawayToolsSection = $("#esp-tab-giveaway");
-  const ronaldoToolsSection = $("#esp-tab-ronaldo");
   const liveGiveawaySection = $("#giveaway");
   if (giveawayToolsSection && liveGiveawaySection) {
     giveawayToolsSection.hidden = false;
@@ -2841,102 +2827,6 @@
   }
 
 
-  async function loadRonaldoGlb(file) {
-    const status = $("#esp-ronaldo-status");
-    const progress = $("#esp-ronaldo-progress");
-    if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
-    const extension = String(file?.name || "").split(".").pop().toLowerCase();
-    const isGlb = extension === "glb";
-    const isFbx = extension === "fbx";
-    if (!file || (!isGlb && !isFbx)) throw new Error("Sélectionne un fichier .glb ou .fbx.");
-    if (file.size < 10000 || file.size > 100 * 1024 * 1024) throw new Error("Le modèle doit peser entre 10 Ko et 100 Mo.");
-    status.textContent = "Vérification du modèle 3D…";
-    progress.hidden = false; progress.style.display = "block"; progress.value = 8;
-    const header = new Uint8Array(await file.slice(0, isGlb ? 12 : 32).arrayBuffer());
-    if (isGlb) {
-      if (header[0] !== 0x67 || header[1] !== 0x6c || header[2] !== 0x54 || header[3] !== 0x46 || header[4] !== 0x02 || header[5] !== 0x00 || header[6] !== 0x00 || header[7] !== 0x00) {
-        throw new Error("Le fichier ne semble pas être un GLB glTF 2.0 valide.");
-      }
-    } else {
-      const signature = new TextDecoder().decode(header.slice(0, 18));
-      const isBinaryFbx = signature.startsWith("Kaydara FBX Binary");
-      const isAsciiFbx = signature.includes("FBX") || signature.includes("; FBX");
-      if (!isBinaryFbx && !isAsciiFbx) throw new Error("Le fichier ne semble pas être un FBX valide.");
-    }
-    status.textContent = "Envoi du " + extension.toUpperCase() + " vers le stockage du site…";
-    const path = "christmas/ronaldo/" + Date.now() + "-" + crypto.randomUUID() + "." + extension;
-    const { error } = await db.storage.from(BUCKET).upload(path, file, {
-      cacheControl: "3600", upsert: false, contentType: "application/octet-stream"
-    });
-    if (error) throw error;
-    const publicUrl = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-    settings.christmasRonaldoModelUrl = publicUrl;
-    settings.christmasRonaldoTextures = {};
-    settings.christmasRonaldoModelName = file.name;
-    await saveSettings(true);
-    progress.value = 100;
-    status.textContent = "Personnage " + extension.toUpperCase() + " importé et enregistré ✓ · Rechargement…";
-    message("Nouveau personnage importé. Le site se recharge pour l'afficher dans la scène 3D.");
-    window.setTimeout(() => window.location.reload(), 1100);
-  }
-
-  async function loadRonaldoZip(file) {
-    const status = $("#esp-ronaldo-status");
-    const progress = $("#esp-ronaldo-progress");
-    if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
-    if (!file || !/\.zip$/i.test(file.name)) throw new Error("Sélectionne le ZIP du modèle.");
-    if (file.size > 120 * 1024 * 1024) throw new Error("Le ZIP dépasse 120 Mo.");
-    status.textContent = "Préparation de l’import…";
-    progress.hidden = false; progress.style.display = "block"; progress.value = 2;
-    if (!window.JSZip) {
-      await new Promise((resolve,reject) => {
-        const script=document.createElement("script");
-        script.src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
-        script.onload=resolve; script.onerror=()=>reject(new Error("Impossible de charger le module ZIP."));
-        document.head.append(script);
-      });
-    }
-    const archive=await window.JSZip.loadAsync(file);
-    const entries=Object.values(archive.files).filter(entry=>!entry.dir && !entry.name.split("/").some(part=>part===".." || part==="."));
-    const modelEntry=entries.find(entry=>/\.fbx$/i.test(entry.name));
-    if(!modelEntry)throw new Error("Aucun fichier FBX trouvé dans le ZIP.");
-    const imageEntries=entries.filter(entry=>/\.(png|jpe?g|tga|webp|bmp)$/i.test(entry.name));
-    if(!imageEntries.length)throw new Error("Aucune texture image trouvée dans le ZIP.");
-    if((await modelEntry.async("uint8array")).byteLength<1000000)throw new Error("Le FBX semble incomplet ou corrompu.");
-    const textureNames=new Set(imageEntries.map(entry=>entry.name.split("/").pop().toLowerCase()));
-    const fbxText=new TextDecoder().decode(await modelEntry.async("uint8array"));
-    const referencedTextures=[...new Set((fbxText.match(/texture_[0-9]+\.(?:png|jpe?g|tga|webp|bmp)/gi)||[]).map(name=>name.toLowerCase()))];
-    const missingTextures=referencedTextures.filter(name=>!textureNames.has(name));
-    if(missingTextures.length)throw new Error("Textures manquantes dans le ZIP : "+missingTextures.join(", "));
-    const duplicateNames=imageEntries.map(entry=>entry.name.split("/").pop().toLowerCase()).filter((name,index,array)=>array.indexOf(name)!==index);
-    if(duplicateNames.length)throw new Error("Noms de textures en double : "+[...new Set(duplicateNames)].join(", "));
-    status.textContent="FBX validé · "+referencedTextures.length+" textures liées · préparation de l’envoi…";
-    const base="christmas/ronaldo/"+Date.now()+"-"+crypto.randomUUID();
-    const textureUrls={};
-    const uploadList=[modelEntry,...imageEntries];
-    for(let i=0;i<uploadList.length;i++){
-      const entry=uploadList[i];
-      const blob=await entry.async("blob");
-      const filename=entry.name.split("/").pop().replace(/[^a-zA-Z0-9._-]/g,"_");
-      const path=base+"/"+filename;
-      const ext=filename.split(".").pop().toLowerCase();
-      const type=ext==="fbx"?"application/octet-stream":ext==="png"?"image/png":(ext==="jpg"||ext==="jpeg")?"image/jpeg":ext==="webp"?"image/webp":"application/octet-stream";
-      status.textContent="Envoi des fichiers… "+(i+1)+"/"+uploadList.length;
-      const {error}=await db.storage.from(BUCKET).upload(path,blob,{cacheControl:"3600",upsert:false,contentType:type});
-      if(error)throw error;
-      const url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-      if(entry===modelEntry)settings.christmasRonaldoModelUrl=url;
-      else textureUrls[filename]=url;
-      progress.value=Math.round((i+1)/uploadList.length*92);
-    }
-    settings.christmasRonaldoTextures=textureUrls;
-    settings.christmasRonaldoModelName=modelEntry.name.split("/").pop();
-    await saveSettings(true);
-    progress.value=100;
-    status.textContent="Modèle et "+imageEntries.length+" texture(s) importés ✓";
-    message("Modèle de Ronaldo importé dans le stockage du site.");
-  }
-
   async function loadDrawFeedback() {
     const status = $("#esp-feedback-admin-status");
     const statsBox = $("#esp-feedback-stats");
@@ -3000,8 +2890,6 @@
     try {
       await loadCatalogueAdmin();
       await loadSettings();
-      const ronaldoStatus = $("#esp-ronaldo-status");
-      if (ronaldoStatus) ronaldoStatus.textContent = settings.christmasRonaldoModelUrl ? "Modèle enregistré : " + (settings.christmasRonaldoModelName || "Ronaldo FBX") + " ✓" : "Aucun modèle importé.";
       const cm = settings.christmasMusic || {};
       const ce = settings.christmasEffects || {};
       $("#esp-christmas-draw-audio-status").textContent = settings.christmasDrawMusicUrl ? "MP3 du tirage ajouté ✓" : "Aucun MP3 ajouté.";
@@ -3236,25 +3124,6 @@
     openPrivateDrawPreview();
   });
 
-  $("#esp-ronaldo-pick").addEventListener("click", () => $("#esp-ronaldo-zip").click());
-  $("#esp-ronaldo-glb-pick").addEventListener("click", () => $("#esp-ronaldo-glb").click());
-  $("#esp-ronaldo-glb").addEventListener("change", async event => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const status = $("#esp-ronaldo-status");
-    try { await loadRonaldoGlb(file); }
-    catch(error) { status.textContent = "Import impossible : " + (error.message || "Erreur inconnue"); message("Import Ronaldo impossible : " + (error.message || "Erreur inconnue")); }
-    finally { event.target.value = ""; }
-  });
-  $("#esp-ronaldo-zip").addEventListener("change", async event => {
-    const file=event.target.files?.[0];
-    if(!file)return;
-    const status=$("#esp-ronaldo-status");
-    try { await loadRonaldoZip(file); }
-    catch(error) { status.textContent="Import impossible : "+(error.message||"Erreur inconnue"); message("Import Ronaldo impossible : "+(error.message||"Erreur inconnue")); }
-    finally { event.target.value=""; }
-  });
-
   $("#esp-christmas-draw-audio-pick").addEventListener("click", () => $("#esp-christmas-draw-audio-file").click());
   $("#esp-christmas-draw-audio-file").addEventListener("change", async event => {
     const file = event.target.files?.[0];
@@ -3324,7 +3193,7 @@
     // Owner-only tools embedded inside the public Giveaway/Reviews sections are
     // real controls, not editable page artwork. Never route their clicks to the
     // generic "Modifier l’élément" editor (including hidden file-input clicks).
-    if (event.target.closest("#esp-giveaway-preview,#esp-feedback-refresh,[data-esp-no-edit],.esp-owner-only-tools,#esp-tab-draw,#esp-tab-ronaldo")) return;
+    if (event.target.closest("#esp-giveaway-preview,#esp-feedback-refresh,[data-esp-no-edit],.esp-owner-only-tools,#esp-tab-draw")) return;
     if (!owner || !editing || admin.classList.contains("open")) return;
 
     if (event.target.closest("#esp-edit-controls")) return;
@@ -3553,7 +3422,7 @@
         message("L’aperçu n’a pas pu s’ouvrir. Recharge la page et réessaie.");
       }
     } catch (error) {
-      console.error("[ESP giveaway preview]", error);
+      console.warn("[ESP giveaway preview] Preview failed safely.", error);
       message("Impossible d’ouvrir l’aperçu : " + (error.message || "erreur inconnue"));
     }
   }
