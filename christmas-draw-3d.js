@@ -383,8 +383,21 @@
 
       // Gift: bevelled-looking physical box, separate hinged lid, raised satin ribbons and bow.
       const gift = new THREE.Group(); gift.position.set(1.48,0,.42); gift.visible = drawOptions.gift !== false; scene.add(gift);
-      const body = new THREE.Mesh(new THREE.BoxGeometry(1.72,1.35,1.5),red);
-      body.position.y=.72; gift.add(body);
+      const giftShell=new THREE.Group();gift.add(giftShell);
+      const wallT=.09, wallH=1.35;
+      const shellParts=[
+        [new THREE.BoxGeometry(1.72,wallT,1.5),0,.10,0],
+        [new THREE.BoxGeometry(wallT,wallH,1.5),-.815,.72,0],
+        [new THREE.BoxGeometry(wallT,wallH,1.5),.815,.72,0],
+        [new THREE.BoxGeometry(1.55,wallH,wallT),0,.72,-.705],
+        [new THREE.BoxGeometry(1.55,wallH,wallT),0,.72,.705],
+        // Four top plates leave a clear 47 cm circular hole in the centre.
+        [new THREE.BoxGeometry(.61,.09,1.5),-.555,1.365,0],
+        [new THREE.BoxGeometry(.61,.09,1.5),.555,1.365,0],
+        [new THREE.BoxGeometry(.50,.09,.50),0,1.365,-.50],
+        [new THREE.BoxGeometry(.50,.09,.50),0,1.365,.50]
+      ];
+      shellParts.forEach(([geometry,x,y,z])=>{const part=new THREE.Mesh(geometry,red);part.position.set(x,y,z);part.castShadow=true;part.receiveShadow=true;giftShell.add(part);});
       // A small dark entry opening on the lid-facing top of the gift.
       const entryHole = new THREE.Mesh(
         new THREE.CylinderGeometry(.235,.235,.018,48),
@@ -556,16 +569,17 @@
               const axis=dims.x>=dims.y&&dims.x>=dims.z?new THREE.Vector3(1,0,0):(dims.z>=dims.x&&dims.z>=dims.y?new THREE.Vector3(0,0,1):up.clone());
               verticalAxis=axis;
             }
-            if(verticalAxis.dot(up)<.999){
-              placement.quaternion.setFromUnitVectors(verticalAxis,up);
-              placement.updateMatrixWorld(true);
-              rigBounds=boundsOfRig();
-            }
-            // Fit the imported figure to the sofa area instead of a full standing height.
+            const uprightRotation=new THREE.Quaternion().setFromUnitVectors(verticalAxis,up);
+            const sofaFacing=new THREE.Quaternion().setFromAxisAngle(up,Math.PI/2);
+            // Compose the upright correction with the sofa-facing yaw. Assigning
+            // rotation.y afterwards would erase the upright correction and lay him down again.
+            placement.quaternion.copy(sofaFacing).multiply(uprightRotation);
+            placement.updateMatrixWorld(true);
+            rigBounds=boundsOfRig();
+            // Keep a believable seated adult scale after correcting the source axis.
             const rigSize=rigBounds.getSize(new THREE.Vector3());
             const rigHeight=Math.max(.001,rigSize.y);
-            placement.scale.setScalar(1.18/rigHeight);
-            placement.rotation.y=Math.PI/2;
+            placement.scale.setScalar(1.48/rigHeight);
             placement.updateMatrixWorld(true);
             rigBounds=boundsOfRig();
             const rigCenter=rigBounds.getCenter(new THREE.Vector3());
@@ -890,9 +904,10 @@
               new THREE.Vector3(selectedSlipStart.x-.08,2.52,selectedSlipStart.z+.02),
               new THREE.Vector3(-.72,2.82,.02),
               new THREE.Vector3(.55,2.66,-.08),
-              new THREE.Vector3(1.48,2.18,.42),
-              new THREE.Vector3(1.48,1.78,.42),
-              new THREE.Vector3(1.48,1.02,.42)
+              new THREE.Vector3(1.48,2.12,.42),
+              new THREE.Vector3(1.48,1.72,.42),
+              new THREE.Vector3(1.48,1.34,.42),
+              new THREE.Vector3(1.48,.78,.42)
             ],false,"centripetal",.35);
           }
           const start=selectedSlipStart||new THREE.Vector3(-1.45,1.25,.1);
