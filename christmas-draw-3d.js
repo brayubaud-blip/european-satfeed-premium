@@ -512,6 +512,8 @@
       let cupIsHeld=false;
       let cupReleaseStarted=0;
       let cupReleaseFrom=null;
+      let mugAttachedToHand=false;
+      let mugReleaseWorld=null;
       let resolveRonaldoReady, rejectRonaldoReady;
       const ronaldoReady=new Promise((resolve,reject)=>{resolveRonaldoReady=resolve;rejectRonaldoReady=reject;});
       const setRonaldoState=(next,now=performance.now())=>{
@@ -856,18 +858,37 @@
           const drink=smooth((age-4.15)/.8)*(1-smooth((age-6.25)/.8));
           const cupStart=new THREE.Vector3(-2.7,.51,1.35);
           if(!celebrating){
-            const reachCup=smooth((age-3.1)/1.1);
-            const releaseCup=smooth((age-7.35)/.8);
-            let heldCup=cupStart.clone();
-            if(rig.rightHand && age>3.1){
+            if(age<3.1){
+              if(mug.parent!==scene)scene.attach(mug);
+              mugAttachedToHand=false;
+              mug.position.copy(cupStart);
+              mugReleaseWorld=null;
+            }else if(age<7.35&&rig.rightHand){
+              // The cup becomes a real child of the hand bone while being held.
               rig.root.updateMatrixWorld(true);
-              heldCup.copy(rig.rightHand.getWorldPosition(new THREE.Vector3()));
-              heldCup.add(new THREE.Vector3(0,-.095,.035));
+              if(mug.parent!==rig.rightHand)rig.rightHand.attach(mug);
+              mug.position.set(0,-.095,.035);
+              mugAttachedToHand=true;
+              mugReleaseWorld=null;
+            }else{
+              // Detach while preserving its world transform, then follow a smooth
+              // hand-to-table arc instead of flying linearly through the room.
+              if(mug.parent!==scene){
+                scene.attach(mug);
+                mugReleaseWorld=mug.position.clone();
+              }
+              mugAttachedToHand=false;
+              const p=smooth((age-7.35)/.8);
+              const from=mugReleaseWorld||cupStart.clone();
+              const arc=new THREE.CubicBezierCurve3(
+                from,
+                from.clone().add(new THREE.Vector3(-.12,-.12,.08)),
+                cupStart.clone().add(new THREE.Vector3(.08,.38,0)),
+                cupStart
+              );
+              mug.position.copy(arc.getPoint(p));
+              if(age>=8.15){mug.position.copy(cupStart);mugReleaseWorld=null;}
             }
-            const cupTarget=rig.rightHand?heldCup:cupStart.clone();
-            const lift=age<3.1?0:(age<7.35?reachCup:1-releaseCup);
-            mug.position.copy(cupStart).lerp(cupTarget,lift);
-            if(age>=8.15)mug.position.copy(cupStart);
             mug.rotation.set(0,0,-.10*drink);
           }
           // Head follows the scene, then turns toward the viewer when the winner is shown.
