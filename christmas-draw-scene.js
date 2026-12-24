@@ -219,21 +219,43 @@
         audioToggle.title = "Play music";
       }
     });
-    audioMute.addEventListener("click", (event) => {
+    const syncMuteControl = () => {
+      audioMute.classList.toggle("is-muted", muted);
+      audioMute.setAttribute("aria-pressed", String(muted));
+      audioMute.textContent = muted ? "🔈" : "🔇";
+      audioMute.title = muted ? "Unmute music" : "Mute music";
+    };
+    audioMute.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
       muted = !muted;
-      if (muted) { previousVolume = christmasAudio.volume || Number(audioVolume.value) || .12; christmasAudio.muted = true; }
-      else { christmasAudio.muted = false; christmasAudio.volume = Number(audioVolume.value) || previousVolume; }
-      audioMute.classList.toggle("is-muted",muted);
-      audioMute.setAttribute("aria-pressed",String(muted));
-      audioMute.textContent = muted ? "🔈" : "🔇";
+      if (muted) {
+        if (christmasAudio.volume > 0) previousVolume = christmasAudio.volume;
+        else if (Number(audioVolume.value) > 0) previousVolume = Number(audioVolume.value);
+        christmasAudio.muted = true;
+        christmasAudio.volume = 0;
+      } else {
+        christmasAudio.muted = false;
+        const restoreVolume = Number(audioVolume.value) > 0 ? Number(audioVolume.value) : previousVolume;
+        christmasAudio.volume = Math.max(.01, Math.min(.5, restoreVolume || .12));
+      }
+      syncMuteControl();
     });
     audioVolume.addEventListener("input", () => {
-      const next = Number(audioVolume.value);
-      christmasAudio.volume = next;
-      if (next > 0) { muted = false; christmasAudio.muted = false; audioMute.classList.remove("is-muted"); audioMute.setAttribute("aria-pressed","false"); audioMute.textContent = "🔇"; }
+      const next = Math.max(0, Math.min(.5, Number(audioVolume.value) || 0));
+      if (next > 0) {
+        previousVolume = next;
+        muted = false;
+        christmasAudio.muted = false;
+        christmasAudio.volume = next;
+      } else {
+        muted = true;
+        christmasAudio.muted = true;
+        christmasAudio.volume = 0;
+      }
+      syncMuteControl();
     });
+    syncMuteControl();
     const feedbackScreen = $("espFeedbackScreen",scene);
     const feedbackStars = Array.from(feedbackScreen.querySelectorAll("[data-rating]"));
     const feedbackSubmit = $("espFeedbackSubmit",scene);
