@@ -112,7 +112,7 @@
         </div>
         <div class="esp-draw-controls" id="espDrawControls"><p id="espShakeHint">THE GIFT IS READY · 3 SHAKES TO OPEN</p><button type="button" class="esp-shake-button" id="espShakeButton" data-esp-no-edit>SHAKE IT! · 3</button></div>
         <div class="esp-draw-reveal" id="espDrawReveal"><span class="esp-reveal-kicker">♛ NJR GOAT PRESENTS</span><div class="esp-reveal-title">THE WINNER IS</div><div class="esp-reveal-name" id="espRevealName"></div><div class="esp-reveal-sub">EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026</div><button type="button" class="esp-close-button" id="espDrawClose" data-esp-no-edit>CONTINUE</button></div>
-      <section class="esp-feedback-screen" id="espFeedbackScreen" hidden aria-labelledby="espFeedbackTitle"><div class="esp-feedback-card"><span class="esp-feedback-kicker">EUROPEAN SATFEED PREMIUM</span><h2 id="espFeedbackTitle">HOW WAS THE ANIMATION?</h2><p>Your feedback helps us make the next experience even better.</p><div class="esp-feedback-stars" role="group" aria-label="Choose a rating"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button></div><label for="espFeedbackComment">YOUR COMMENT <span>(OPTIONAL)</span></label><textarea id="espFeedbackComment" maxlength="800" rows="4" placeholder="What did you think? What could we improve?"></textarea><p class="esp-feedback-error" id="espFeedbackError" role="alert"></p><button type="button" class="esp-feedback-submit" id="espFeedbackSubmit" disabled>SUBMIT FEEDBACK</button><small class="esp-feedback-private">Your rating and comment are private and visible only to the site owner.</small></div></section>
+      <section class="esp-feedback-screen" id="espFeedbackScreen" hidden aria-labelledby="espFeedbackTitle"><div class="esp-feedback-card"><span class="esp-feedback-kicker">EUROPEAN SATFEED PREMIUM</span><h2 id="espFeedbackTitle">HOW WAS THE ANIMATION?</h2><p>Your feedback helps us make the next experience even better.</p><p class="esp-feedback-test-note" id="espFeedbackTestNote" hidden>OWNER TEST MODE · You can test the form; nothing will be saved.</p><div class="esp-feedback-stars" role="group" aria-label="Choose a rating"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button></div><label for="espFeedbackComment">YOUR COMMENT <span>(OPTIONAL)</span></label><textarea id="espFeedbackComment" maxlength="800" rows="4" placeholder="What did you think? What could we improve?"></textarea><p class="esp-feedback-error" id="espFeedbackError" role="alert"></p><button type="button" class="esp-feedback-submit" id="espFeedbackSubmit" disabled>SUBMIT FEEDBACK</button><small class="esp-feedback-private">Your rating and comment are private and visible only to the site owner.</small></div></section>
         <div class="esp-scene-vignette"></div><div class="esp-scene-footer">EUROPEAN SATFEED PREMIUM · ONE DRAW · ONE WINNER</div>
       </div>`;
     ensureFeedbackStyles();
@@ -225,17 +225,31 @@
       audioMute.textContent = muted ? "🔈" : "🔇";
       audioMute.title = muted ? "Unmute music" : "Mute music";
     };
-    audioMute.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
-      // Mute is independent from the volume slider and preserves its setting.
+    let mutePointerHandled = false;
+    const toggleDrawMute = event => {
+      event?.preventDefault?.();
+      event?.stopPropagation?.();
+      event?.stopImmediatePropagation?.();
       muted = !christmasAudio.muted;
       christmasAudio.muted = muted;
-      if (!muted && christmasAudio.volume === 0) {
+      if (muted) {
+        if (christmasAudio.volume > 0) previousVolume = christmasAudio.volume;
+        christmasAudio.volume = 0;
+      } else {
         christmasAudio.volume = Math.max(.01, Math.min(.5, Number(audioVolume.value) || previousVolume || .12));
       }
       syncMuteControl();
-    });
+    };
+    // Pointer-first handling avoids owner-editor click delegation intercepting this control.
+    audioMute.addEventListener("pointerdown", event => {
+      mutePointerHandled = true;
+      toggleDrawMute(event);
+      window.setTimeout(() => { mutePointerHandled = false; }, 700);
+    }, true);
+    audioMute.addEventListener("click", event => {
+      if (mutePointerHandled) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+      toggleDrawMute(event); // keyboard activation fallback
+    }, true);
     audioVolume.addEventListener("input", () => {
       const next = Math.max(0, Math.min(.5, Number(audioVolume.value) || 0));
       if (next > 0) {
@@ -256,6 +270,8 @@
     const feedbackSubmit = $("espFeedbackSubmit",scene);
     const feedbackError = $("espFeedbackError",scene);
     let selectedRating = 0;
+    const feedbackTestNote = $("espFeedbackTestNote",scene);
+    if (draw.preview) { feedbackTestNote.hidden = false; feedbackSubmit.textContent = "TEST SUBMISSION · NOT SAVED"; }
     feedbackStars.forEach(star => star.addEventListener("click", () => {
       selectedRating = Number(star.dataset.rating);
       feedbackStars.forEach(item => {
@@ -289,7 +305,7 @@
     feedbackSubmit.addEventListener("click", async () => {
       if(!selectedRating || feedbackSubmit.disabled)return;
       feedbackSubmit.disabled=true;
-      feedbackSubmit.textContent="SENDING…";
+      feedbackSubmit.textContent=draw.preview?"TESTING…":"SENDING…";
       feedbackError.textContent="";
       try {
         if(!draw.preview){
@@ -306,9 +322,9 @@
           const result=await response.json().catch(()=>({}));
           if(!response.ok||!result.ok)throw new Error(result.error||"Could not send your feedback. Please try again.");
         }
-        feedbackSubmit.textContent="THANK YOU!";
+        feedbackSubmit.textContent=draw.preview?"TEST COMPLETE · NOT SAVED":"THANK YOU!";
         feedbackError.style.color="#a9e5bd";
-        feedbackError.textContent=draw.preview?"Preview completed — no feedback was saved.":"Thanks! Your feedback has been sent privately.";
+        feedbackError.textContent=draw.preview?"Test completed. Your rating and comment were not saved anywhere.":"Thanks! Your feedback has been sent privately.";
         window.setTimeout(()=>{scene.classList.remove("is-visible");window.setTimeout(()=>scene.remove(),850);},1100);
       } catch(error) {
         feedbackError.style.color="#ff9e9e";
