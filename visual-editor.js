@@ -3105,7 +3105,23 @@
       if (button.dataset.tab === "feedback") loadDrawFeedback();
     });
   });
-  $("#esp-feedback-refresh").addEventListener("click", loadDrawFeedback);
+  const feedbackRefreshButton = $("#esp-feedback-refresh");
+  feedbackRefreshButton.setAttribute("data-esp-no-edit", "true");
+  // Owner action: keep the editor's delegated handler away from this button.
+  feedbackRefreshButton.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  feedbackRefreshButton.addEventListener("click", async () => {
+    feedbackRefreshButton.disabled = true;
+    const previousLabel = feedbackRefreshButton.textContent;
+    feedbackRefreshButton.textContent = "ACTUALISATION…";
+    try { await loadDrawFeedback(); }
+    finally {
+      feedbackRefreshButton.disabled = false;
+      feedbackRefreshButton.textContent = previousLabel;
+    }
+  });
 
   $("#esp-toggle-edit").onclick = () => {
     editing = !editing;
@@ -3265,7 +3281,7 @@
     // Owner-only tools embedded inside the public Giveaway/Reviews sections are
     // real controls, not editable page artwork. Never route their clicks to the
     // generic "Modifier l’élément" editor (including hidden file-input clicks).
-    if (event.target.closest("#esp-giveaway-preview,.esp-owner-only-tools,#esp-tab-draw,#esp-tab-ronaldo")) return;
+    if (event.target.closest("#esp-giveaway-preview,#esp-feedback-refresh,[data-esp-no-edit],.esp-owner-only-tools,#esp-tab-draw,#esp-tab-ronaldo")) return;
     if (!owner || !editing || admin.classList.contains("open")) return;
 
     if (event.target.closest("#esp-edit-controls")) return;
