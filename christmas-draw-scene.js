@@ -549,5 +549,24 @@
     return play({ draw: { winner_name: "TEST WINNER", preview: true }, participants: names, onReveal: () => {} });
   }
 
-  window.ESPChristmasDrawScene = { play, compact, preview };
+  const safePlay = options => {
+    try { return play(options); }
+    catch (error) {
+      document.getElementById("esp-draw-scene")?.remove();
+      console.warn("[Christmas draw] Scene failed safely; the site remains available.", error);
+      return false;
+    }
+  };
+  const safePreview = () => {
+    if (document.documentElement.dataset.espOwner !== "true") return false;
+    try {
+      const names = ["azek","Devilzz","blanco","Mystic","aepcunha","zezzofa","Frenkie","Garna","Catire","ryn","passawith","mati","Tommy","Kmcompshd","Ariyan","Ae.Vortex","Wzr","Sakur","Vinzi","mist"].map(name=>({name}));
+      return safePlay({ draw: { winner_name: "TEST WINNER", preview: true }, participants: names, onReveal: () => {} });
+    } catch (error) {
+      document.getElementById("esp-draw-scene")?.remove();
+      console.warn("[Christmas draw] Private preview failed safely.", error);
+      return false;
+    }
+  };
+  window.ESPChristmasDrawScene = { play: safePlay, compact, preview: safePreview };
 })();
