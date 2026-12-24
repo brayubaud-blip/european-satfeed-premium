@@ -566,36 +566,37 @@
               return box;
             };
             let rigBounds=boundsOfRig();
-            // The uploaded character can have a lying-down bind orientation even
-            // though its pelvis/head bones exist. Determine its actual long axis
-            // from the skinned mesh bounds, then use pelvis-to-head only to choose
-            // the correct sign. This avoids trusting a misleading helper-bone axis.
-            const dims=rigBounds.getSize(new THREE.Vector3());
-            let verticalAxis=dims.x>=dims.y&&dims.x>=dims.z
-              ?new THREE.Vector3(1,0,0)
-              :(dims.z>=dims.x&&dims.z>=dims.y?new THREE.Vector3(0,0,1):new THREE.Vector3(0,1,0));
+            // Use the actual anatomical pelvis-to-head vector in the model's LOCAL
+            // coordinates. A bounding-box longest-axis guess can select an arm or leg
+            // and leave the whole character lying sideways.
+            let localBodyAxis=new THREE.Vector3(0,1,0);
             if(pelvis&&head){
               const p=pelvis.getWorldPosition(new THREE.Vector3());
               const h=head.getWorldPosition(new THREE.Vector3());
-              const headDirection=h.sub(p);
-              if(headDirection.length()>.0001 && verticalAxis.dot(headDirection)<0)verticalAxis.negate();
+              const worldAxis=h.sub(p);
+              if(worldAxis.length()>.0001){
+                const inverseParent=placement.getWorldQuaternion(new THREE.Quaternion()).invert();
+                localBodyAxis.copy(worldAxis.normalize()).applyQuaternion(inverseParent).normalize();
+              }
             }
-            const uprightRotation=new THREE.Quaternion().setFromUnitVectors(verticalAxis.normalize(),up);
+            const uprightRotation=new THREE.Quaternion().setFromUnitVectors(localBodyAxis,up);
             const sofaFacing=new THREE.Quaternion().setFromAxisAngle(up,Math.PI/2);
             // Compose the upright correction with the sofa-facing yaw. Assigning
             // rotation.y afterwards would erase the upright correction and lay him down again.
             placement.quaternion.copy(sofaFacing).multiply(uprightRotation);
             placement.updateMatrixWorld(true);
             rigBounds=boundsOfRig();
-            // Keep a believable seated adult scale after correcting the source axis.
+            // Normalize to a realistic adult standing height (about 1.75 m).
+            // The seated pose is applied afterwards, so it naturally occupies less height.
             const rigSize=rigBounds.getSize(new THREE.Vector3());
             const rigHeight=Math.max(.001,rigSize.y);
-            placement.scale.setScalar(1.48/rigHeight);
+            placement.scale.setScalar(1.75/rigHeight);
             placement.updateMatrixWorld(true);
             rigBounds=boundsOfRig();
             const rigCenter=rigBounds.getCenter(new THREE.Vector3());
-            // Sofa centre x=-4.72; actual cushion top is y≈.50 in world space.
-            placement.position.set(-4.72-rigCenter.x,.50-rigBounds.min.y,1.12-rigCenter.z);
+            // Keep the feet on the room floor, not floating at cushion height.
+            // The seated hip/knee pose then settles the pelvis onto the sofa cushion.
+            placement.position.set(-4.72-rigCenter.x,-rigBounds.min.y,1.12-rigCenter.z);
             placement.userData.seatBaseY=placement.position.y;
             placement.updateMatrixWorld(true);
             // Snapshot every joint's bind-pose quaternion before any procedural
@@ -806,13 +807,15 @@
           const standBlend=standing?smooth((now-(ronaldoStandStarted||ronaldoStateStarted))/3000):0;
           const sitBlend=1-standBlend;
           const celebrating=ronaldoState==="celebrate";
-          setBonePosition(rig.pelvis,[0,-.10,.10],sitBlend);
-          setPose(rig.pelvis,[-.16,0,0],sitBlend);
-          setPose(rig.rightThigh,[-1.42,0,.10],sitBlend);
-          setPose(rig.leftThigh,[-1.42,0,-.10],sitBlend);
-          setPose(rig.rightCalf,[1.62,0,0],sitBlend);
-          setPose(rig.leftCalf,[1.62,0,0],sitBlend);
-          setPose(rig.spine,[.18,0,0],sitBlend);
+          setBonePosition(rig.pelvis,[0,-.16,.08],sitBlend);
+          setPose(rig.pelvis,[-.10,0,0],sitBlend);
+          // Fold at the hips and knees into a relaxed sofa sit, rather than
+          // leaving the legs extended in the model's original bind pose.
+          setPose(rig.rightThigh,[-1.18,0,.06],sitBlend);
+          setPose(rig.leftThigh,[-1.18,0,-.06],sitBlend);
+          setPose(rig.rightCalf,[1.42,0,0],sitBlend);
+          setPose(rig.leftCalf,[1.42,0,0],sitBlend);
+          setPose(rig.spine,[.12,0,0],sitBlend);
           // Raise gradually from the cushion while the knees and hips unbend.
           if(rig.placement)rig.placement.position.y=rig.placement.userData.seatBaseY+.16*standBlend-.035*sitBlend;
           // Relaxed arm, then a slow reach and drink from the cup, returning it to the table.
