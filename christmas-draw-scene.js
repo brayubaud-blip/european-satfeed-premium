@@ -424,6 +424,12 @@
         if (!scene.isConnected || revealed) return;
         scene.classList.add("stage-ready");
         if (autoStart) {
+          // The same guarded handler is used for automatic and manual shakes.
+          // Unlock it before scheduling the first automatic press; each shake
+          // then applies its normal short lock and re-enables before the next.
+          button.disabled = false;
+          button.removeAttribute("disabled");
+          button.setAttribute("aria-disabled", "false");
           hint.textContent = "THE MOMENT HAS ARRIVED · OPENING…";
           [0, 1150, 2300].forEach(delay => window.setTimeout(() => {
             if (scene.isConnected && !revealed) handleShake();
