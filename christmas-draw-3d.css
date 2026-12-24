@@ -54,3 +54,20 @@
   #esp-draw-scene{place-items:start center;overflow-x:hidden;overflow-y:auto;padding:0}
   #esp-draw-scene .esp-draw-room{height:max(100svh,700px);min-height:700px;max-height:none;overflow:hidden;border-radius:0}
 }
+
+
+/* Safe WebGL failure state: never show the retired 2D animation. */
+#esp-draw-scene .esp-draw-room.esp-webgl-fallback>.esp-room-wall,
+#esp-draw-scene .esp-draw-room.esp-webgl-fallback>.esp-room-floor,
+#esp-draw-scene .esp-draw-room.esp-webgl-fallback>.esp-room-window,
+#esp-draw-scene .esp-draw-room.esp-webgl-fallback>.esp-fireplace,
+#esp-draw-scene .esp-draw-room.esp-webgl-fallback>.esp-tree,
+#esp-draw-scene .esp-draw-room.esp-webgl-fallback>.esp-draw-stage{
+  visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+}
+#esp-draw-scene .esp-webgl-unavailable{
+  position:absolute;inset:0;z-index:30;display:grid;place-items:center;
+  padding:28px;text-align:center;color:#f5dfb0;
+  font:700 14px/1.6 Arial,sans-serif;letter-spacing:.04em;
+  background:radial-gradient(ellipse at center,#18251fe8,#070b0aeF);
+}
