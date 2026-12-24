@@ -541,12 +541,14 @@
       morphGeometry.setAttribute("uv",new THREE.BufferAttribute(uvs,2));
       morphGeometry.setIndex(indices);morphGeometry.computeVertexNormals();
       morphGeometry.userData.flatPositions=flatPositions;
+      // Exact world-space clipping volume of the 0.50 × 0.50 top aperture:
+      // gift centre (1.48, 0, .42), opening half-width/depth .25, top y=1.43.
       const giftAperturePlanes=[
         new THREE.Plane(new THREE.Vector3(0,1,0),-1.43),
-        new THREE.Plane(new THREE.Vector3(1,0,0),-1.14),
-        new THREE.Plane(new THREE.Vector3(-1,0,0),1.82),
-        new THREE.Plane(new THREE.Vector3(0,0,1),-.18),
-        new THREE.Plane(new THREE.Vector3(0,0,-1),.66)
+        new THREE.Plane(new THREE.Vector3(1,0,0),-1.23),
+        new THREE.Plane(new THREE.Vector3(-1,0,0),1.73),
+        new THREE.Plane(new THREE.Vector3(0,0,1),-.17),
+        new THREE.Plane(new THREE.Vector3(0,0,-1),.67)
       ];
       const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false});
       const paper=new THREE.Mesh(morphGeometry,selectedPaperMat);
@@ -852,8 +854,11 @@
                 if(expandedVase.containsPoint(sample))throw new Error("Paper route intersects expanded vase bounds.");
               }
               const slotWidth=.50, slotDepth=.50;
-              const slotScale=Math.min(.21,(slotWidth-.12)/Math.max(paperSize.x,paperSize.y),(slotDepth-.12)/Math.max(.01,paperSize.z));
-              if(!Number.isFinite(slotScale)||slotScale<=0)throw new Error("Gift aperture cannot fit the paper.");
+              const slotScale=Math.min(.21,(slotWidth-.12)/Math.max(paperBaseSize.x,paperBaseSize.y),(slotDepth-.12)/Math.max(.01,paperBaseSize.z));
+              const fittedPaperWidth=paperBaseSize.x*slotScale;
+              const fittedPaperDepth=paperBaseSize.z*slotScale;
+              if(!Number.isFinite(slotScale)||slotScale<=0||fittedPaperWidth>slotWidth-.12||fittedPaperDepth>slotDepth-.12)throw new Error("Gift aperture cannot fit the paper.");
+              if(2*.19>Math.min(slotWidth,slotDepth)-.10)throw new Error("Gift aperture cannot fit the reveal sphere.");
               paper.userData.slotScale=slotScale;
               selectedSlipPath=safeRoute;
               paper.scale.setScalar(travelScale);
@@ -880,6 +885,10 @@
             paper.visible=false;
           }
           paper.position.copy(point);
+          // Apply the exact aperture clip only while approaching/crossing the
+          // gift top. This prevents visible fragments from cutting through lid
+          // plates; the paper is fully hidden below the top plane inside the box.
+          paper.material.clippingPlanes=point.y<=1.86?giftAperturePlanes.slice():[];
           // Shrink and flatten before crossing the 0.50 × 0.50 opening. At the
           // lid plane the paper is <=0.38 wide/high, leaving >=0.06 clearance.
           const slotScale=paper.userData.slotScale||.21;
