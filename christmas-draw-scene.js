@@ -89,7 +89,7 @@
     document.head.append(style);
   }
 
-  function play({ draw, participants = [], onReveal = () => {} }) {
+  function play({ draw, participants = [], onReveal = () => {}, autoStart = true }) {
     if (!draw?.winner_name || $("esp-draw-scene")) return false;
     if (draw.preview && document.documentElement.dataset.espOwner !== "true") return false;
 
@@ -451,6 +451,13 @@
       button.disabled = false;
       button.removeAttribute("disabled");
       scene.classList.add("stage-ready");
+      // The official draw and the private owner preview run hands-free:
+      // three paced shakes, then the existing opening/reveal sequence.
+      if (autoStart) {
+        [250, 1100, 2100].forEach(delay => window.setTimeout(() => {
+          if (scene.isConnected && !revealed && !button.disabled) button.click();
+        }, delay));
+      }
     }, 15300);
     // Listen only to SHAKE IT so CONTINUE can never be intercepted.
     button.addEventListener("click", event => {
