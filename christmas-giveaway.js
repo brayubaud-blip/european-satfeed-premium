@@ -62,12 +62,12 @@
 
     }
 
-    const unlocked = count >= 15;
+    const unlocked = count === 20;
     if (threshold) threshold.hidden = false;
     if (totalLabel) totalLabel.textContent = "THE DRAW IS LOCKED";
     if (lockLabel) lockLabel.textContent = unlocked
       ? "25 DECEMBER · 00:00 PARIS TIME"
-      : Math.max(0, 15 - count) + " MORE NEEDED TO UNLOCK THE DRAW";
+      : Math.max(0, 20 - count) + " MORE NEEDED TO UNLOCK THE DRAW";
     if (description) description.textContent = "One lucky editor will win free European Satfeed Premium. The winner will be revealed on 25 December at midnight, Paris time.";
     if (countdown) countdown.hidden = !unlocked || winnerShown;
     if (status && !winnerShown) status.textContent = unlocked ? "DRAW LOCKED · 25 DEC · 00:00" : "15 PARTICIPANTS NEEDED";
@@ -76,7 +76,7 @@
 
   function updateCountdown() {
     const box = $("espChristmasCountdown");
-    if (!box || count < 15 || winnerShown) return;
+    if (!box || count !== 20 || winnerShown) return;
     box.hidden = false;
     const left = Math.max(0, DRAW_AT.getTime() - Date.now());
     const values = {
@@ -123,7 +123,7 @@
   }
 
   async function triggerDraw() {
-    if (drawRequested || count < 15 || Date.now() < DRAW_AT.getTime()) return;
+    if (drawRequested || count !== 20 || Date.now() < DRAW_AT.getTime()) return;
     drawRequested = true;
     const response = await fetch(FUNCTIONS + "/christmas-giveaway-draw", {
       method: "POST",
@@ -155,7 +155,7 @@
       renderEntries(rows);
       let draw = Array.isArray(draws) ? draws[0] : null;
 
-      if (Date.now() >= DRAW_AT.getTime() && count >= 15 && !draw?.winner_name) {
+      if (Date.now() >= DRAW_AT.getTime() && count === 20 && !draw?.winner_name) {
         const attempt = await triggerDraw();
         if (attempt?.status === "not_due" || attempt?.status === "not_enough_participants") drawRequested = false;
         const latest = await get("/site_giveaway_draws?select=id,winner_name,drawn_at,scheduled_at&id=eq." + encodeURIComponent(DRAW_ID) + "&limit=1");
