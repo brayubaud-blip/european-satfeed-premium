@@ -219,7 +219,9 @@
         audioToggle.title = "Play music";
       }
     });
-    audioMute.addEventListener("click", () => {
+    audioMute.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
       muted = !muted;
       if (muted) { previousVolume = christmasAudio.volume || Number(audioVolume.value) || .12; christmasAudio.muted = true; }
       else { christmasAudio.muted = false; christmasAudio.volume = Number(audioVolume.value) || previousVolume; }
@@ -413,6 +415,7 @@
     // Listen only to SHAKE IT so CONTINUE can never be intercepted.
     button.addEventListener("click", event => {
       event.preventDefault();
+      event.stopPropagation();
       if (!scene.isConnected) return;
       if (revealed || button.disabled || shakes >= 3) return;
       shakes++;
