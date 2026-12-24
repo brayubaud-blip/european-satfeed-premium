@@ -522,17 +522,17 @@
       const santaPart=(geo,material,pos,scale,rot=[0,0,0],parent=santaFallback)=>{
         const mesh=new THREE.Mesh(geo,material);mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.set(...rot);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
       };
-      santaPart(new THREE.SphereGeometry(1,24,20),santaRed,[0,.78,-.12],[.36,.52,.27]);
-      santaPart(new THREE.SphereGeometry(1,20,16),santaTrim,[0,.48,-.10],[.34,.12,.25]);
-      santaPart(new THREE.SphereGeometry(1,24,20),santaSkin,[0,1.38,-.08],[.205,.23,.20]);
-      santaPart(new THREE.SphereGeometry(1,20,16),santaTrim,[0,1.25,.075],[.22,.19,.16]);
-      santaPart(new THREE.ConeGeometry(.19,.42,24),santaRed,[0,1.68,-.08],[1,1,1],[0,0,.08]);
-      santaPart(new THREE.SphereGeometry(.055,16,12),santaTrim,[0,1.88,-.08],[1,1,1]);
+      santaPart(new THREE.SphereGeometry(1,24,20),santaRed,[0,.78,.12],[.36,.52,.27]);
+      santaPart(new THREE.SphereGeometry(1,20,16),santaTrim,[0,.48,.12],[.34,.12,.25]);
+      santaPart(new THREE.SphereGeometry(1,24,20),santaSkin,[0,1.38,.12],[.205,.23,.20]);
+      santaPart(new THREE.SphereGeometry(1,20,16),santaTrim,[0,1.25,.20],[.22,.19,.16]);
+      santaPart(new THREE.ConeGeometry(.19,.42,24),santaRed,[0,1.68,.12],[1,1,1],[0,0,.08]);
+      santaPart(new THREE.SphereGeometry(.055,16,12),santaTrim,[0,1.88,.12],[1,1,1]);
       for(const side of [-1,1]){
         santaPart(new THREE.CapsuleGeometry(.115,.48,6,12),santaRed,[side*.19,.43,.28],[1,1,1],[Math.PI/2,0,0]);
         santaPart(new THREE.CapsuleGeometry(.075,.43,6,12),santaRed,[side*.19,.23,.70],[1,1,1],[.12,0,0]);
         santaPart(new THREE.SphereGeometry(.11,16,12),santaBoot,[side*.19,.105,.83],[1.35,.55,1.8]);
-        santaPart(new THREE.CapsuleGeometry(.085,.42,6,12),santaRed,[side*.34,.98,-.015],[1,1,1],[0,0,side*.30]);
+        santaPart(new THREE.CapsuleGeometry(.085,.42,6,12),santaRed,[side*.34,.98,.12],[1,1,1],[0,0,side*.30]);
       }
       const fallbackHand=new THREE.Group();fallbackHand.position.set(.39,.83,.16);fallbackHand.name="SantaRightHand";santaFallback.add(fallbackHand);
       santaFallback.userData.rightHand=fallbackHand;
@@ -794,7 +794,7 @@
         const to=paper.geometry.userData.flatPositions;
         const flight=new THREE.CatmullRomCurve3([
           // First rise vertically from inside the gift through its top aperture.
-          new THREE.Vector3(1.48,.55,.42),
+          new THREE.Vector3(1.48,.48,.42),
           new THREE.Vector3(1.48,1.05,.42),
           new THREE.Vector3(1.48,1.62,.42),
           // Only after clearing the lid does the ticket travel toward the viewer.
