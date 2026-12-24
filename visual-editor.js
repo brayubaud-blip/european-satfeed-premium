@@ -3265,15 +3265,9 @@
       }
     });
   }
-  // Le bouton OWNER reste volontairement invisible : accès par cinq clics sur le logo
-  // (mobile) ou par le raccourci Ctrl+Shift+O (ordinateur).
-  document.addEventListener("keydown", event => {
-    if (!(event.ctrlKey || event.metaKey) || !event.shiftKey || event.key.toLowerCase() !== "o") return;
-    const target = event.target;
-    if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
-    event.preventDefault();
-    ownerEntry.click();
-  });
+  // Bouton OWNER visible dans l’en-tête, comme demandé.
+  const headerActions = $(".header-actions");
+  if (headerActions && !ownerEntry.isConnected) headerActions.prepend(ownerEntry);
 
   // Accès propriétaire discret : double-clic ou cinq clics sur le logo / nom du site.
 
