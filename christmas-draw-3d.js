@@ -539,26 +539,19 @@
       const onShake = e => {
         const requested=Math.max(Number(e.detail?.count)||0,Number(sceneRoot.dataset.shakes)||0,shakeCount+1);
         shakeCount=Math.min(3,requested);
-        // SHAKE IT animates only the gift. Ronaldo must remain seated and still.
         // Restart a strong, visible physical impulse for every button press.
         shakeStarted=performance.now();
         if(shakeCount>=3){opening=true;closedAt=shakeStarted;}
       };
       sceneRoot.addEventListener("esp:draw-shake",onShake,true);
-      let ronaldoStandStarted=0;
       const onTicketFront = () => {
         celebrationStart=performance.now();
         garlandRevealStarted=celebrationStart+2000;
-        // Santa stays seated for the entire reveal; the previous stand/clap
         // sequence was causing the rig to rise through the sofa.
-        setRonaldoState("idle",celebrationStart);
       };
       sceneRoot.addEventListener("esp:draw-ticket-front",onTicketFront);
       const onReveal = e => {
         const winner=e.detail?.winnerName||"WINNER";
-        // Keep Santa seated while the ticket travels.
-        ronaldoStandStarted=0;
-        setRonaldoState("idle",performance.now());
         drawTicket(winner);
         // The third shake already started the single lid-opening animation.
         // Revealing the ticket must not restart the lid a second time.
@@ -624,20 +617,17 @@
       const render=now=>{
         if(!sceneRoot.isConnected){cancelAnimationFrame(raf);ro.disconnect();sceneRoot.removeEventListener("esp:draw-shake",onShake);sceneRoot.removeEventListener("esp:draw-reveal",onReveal);sceneRoot.removeEventListener("esp:draw-ticket-front",onTicketFront);renderer.dispose();return;}
         const frameDelta=lastRenderTime?Math.min(2.5,(now-lastRenderTime)/16.667):1;
-        if(ronaldoMixer)ronaldoMixer.update(Math.min(.05,frameDelta/60));
         lastRenderTime=now;
         // The 3D module loads asynchronously. Read the DOM shake counter every frame as
         // a safety net so clicks made before Three.js finishes mounting are never lost.
         const requestedShakeCount=Math.min(3,Number(sceneRoot.dataset.shakes)||0);
         if(requestedShakeCount>shakeCount){
           shakeCount=requestedShakeCount;
-          // Gift shake counter must never drive Ronaldo's pose.
           shakeStarted=now;
           if(shakeCount>=3){opening=true;closedAt=now;}
         }
         const t=(now-clockStart)/1000;
         const ms=t*1000;
-        // Santa and cup animation intentionally removed.
         // Quiet environmental motion keeps the room alive while the draw is idle.
         fire.scale.y=.94+Math.sin(now*.012)*.09;
         fire.rotation.z=Math.sin(now*.008)*.025;
