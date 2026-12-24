@@ -488,6 +488,8 @@
           const {data,error}=await client.from("site_settings").select("content").eq("id","public").maybeSingle();
           if(error)throw error;
           const visual=data?.content?.visual||{};
+          Object.assign(drawOptions, visual.christmasDrawOptions || {});
+          gift.visible = drawOptions.gift !== false;
           const modelUrl=visual.christmasRonaldoModelUrl;
           if(!modelUrl)return;
           const textures=visual.christmasRonaldoTextures||{};
