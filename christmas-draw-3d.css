@@ -1,6 +1,6 @@
 /* Hide the legacy CSS mock room from the instant WebGL begins loading.
    It returns only if the WebGL renderer genuinely fails. */
-#esp-draw-scene .esp-draw-room.esp-webgl-loading{background:#100d0b!important}
+#esp-draw-scene .esp-draw-room.esp-webgl-loading{background:transparent!important}
 #esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-room-wall,
 #esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-room-floor,
 #esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-room-window,
