@@ -650,103 +650,25 @@
         // Procedural performance on the real FBX rig: seated cocoa idle, natural
         // glances/wave, reaction to the gift, stand-up, applause and SIUUU celebration.
         if(ronaldoRig){
-          const rig=ronaldoRig, bones=rig.bones, base=rig.baseRotations;
-          // The GLB root is already upright; pose only the two leg joints needed for sitting.
-          const bone=(short,x=0)=>{
-            const fullName="ValveBiped_Bip01_"+short;
-            const target=bones[fullName];
-            const original=base[fullName];
-            if(!target||!original)return;
-            target.rotation.copy(original);
-            target.rotation.x+=x;
-          };
-          const actionAge=Math.max(0,(now-ronaldoStateStarted)/1000);
-          const phase=(now-clockStart)/1000;
-          const standing=ronaldoState==="standing"||ronaldoState==="celebrate";
-          const standBlend=standing?ease(Math.min(1,actionAge/.95)):0;
-          const noticeBlend=ronaldoState==="notice"?ease(Math.min(1,actionAge/.55)):0;
-          const trackingBlend=ronaldoState==="tracking"?1:0;
-          const idleLook=Math.sin(phase*.42)*.12;
-          const treeLook=(phase%13>3.5&&phase%13<5.8)?-.28:0;
-          const tvLook=(phase%13>8.2&&phase%13<10.1)?.2:0;
-          const lookYaw=ronaldoState==="notice"?-.34*noticeBlend:
-            ronaldoState==="tracking"?.08:
-            standing?-.12:idleLook+treeLook+tvLook;
-          const sipCycle=Math.max(0,Math.sin((phase-1.8)*Math.PI/5.6));
-          const sip=(!standing&&!noticeBlend&&!trackingBlend)?sipCycle:0;
-          const waveCycle=(!standing&&phase%17>6.2&&phase%17<8.5)?Math.sin((phase%17-6.2)/2.3*Math.PI):0;
-          const clap=ronaldoState==="celebrate"&&actionAge<2.1;
-          const siuuu=ronaldoState==="celebrate"&&actionAge>=2.1;
-          const clapPulse=clap?Math.abs(Math.sin(actionAge*9)):0;
-          const jump=siuuu?Math.max(0,Math.sin((actionAge-2.1)*Math.PI*2.15))*.2:0;
-
-          // Reset every bone to the FBX rest pose before applying this frame's pose.
+          const {root,bones,baseRotations}=ronaldoRig;
+          // Restore the authored Al Nassr rig every frame, then apply only a stable
+          // seated lower-body pose. Gift shakes never alter this character.
           Object.keys(bones).forEach(name=>{
-            const original=base[name];
+            const original=baseRotations[name];
             if(original)bones[name].rotation.copy(original);
           });
-          // A restrained seated pose: bend both thighs and knees on the local
-          // ValveBiped flexion axis; leave torso and arms in their authored Al Nassr pose.
-          bone("R_Thigh",-1.02);
-          bone("L_Thigh",-1.02);
-          bone("R_Calf",1.18);
-          bone("L_Calf",1.18);
-          bone("Pelvis",-.04*sit,0,0);
-          bone("Spine",-.06*sit,0,0);
-          bone("Spine1",-.035*sit,0,0);
-          bone("Spine2",0,lookYaw*.16,0);
-          bone("Spine4",0,lookYaw*.2,0);
-          bone("Neck1",0,lookYaw*.42,0);
-          bone("Head1",.015*Math.sin(now*.0018),lookYaw*.55,0);
-
-          // Right hand holds the hot chocolate; the arm lifts it for occasional sips.
-          const rightLift=standing?0:(.1+.22*sip);
-          bone("R_UpperArm",-.18-rightLift,0,-.16);
-          bone("R_Forearm",-.72-.36*sip,0,-.08);
-          bone("R_Hand",.08+.12*sip,0,0);
-          // Left hand rests on the sofa, with a brief friendly wave during the idle scene.
-          bone("L_UpperArm",-.12-.88*waveCycle,0,.2+1.02*waveCycle);
-          bone("L_Forearm",-.42-.4*waveCycle,0,.08);
-          bone("L_Hand",.05,.08*Math.sin(now*.012)*waveCycle,0);
-
-          if(ronaldoState==="notice"){
-            bone("Spine",-.06-.12*noticeBlend,lookYaw*.2,0);
-            bone("R_UpperArm",-.18+.32*noticeBlend,0,-.16);
-            bone("R_Forearm",-.72+.55*noticeBlend,0,-.08);
-          }
-          if(ronaldoState==="tracking"){
-            bone("Spine",-.12,lookYaw*.35,0);
-            bone("R_UpperArm",-.05,0,-.12);
-            bone("R_Forearm",-.22,0,-.05);
-            bone("L_UpperArm",-.12,0,.2);
-          }
-          if(standing){
-            const raise=ronaldoState==="celebrate"?(clap ? 0.58 : 1.0):.72*standBlend;
-            bone("R_Thigh",-1.02*(1-standBlend));
-            bone("L_Thigh",-1.02*(1-standBlend));
-            bone("R_Calf",1.18*(1-standBlend));
-            bone("L_Calf",1.18*(1-standBlend));
-            if(clap){
-              bone("R_UpperArm",-.62,0,-.58);
-              bone("L_UpperArm",-.62,0,.58);
-              bone("R_Forearm",-1.02-clapPulse*.16,0,-.18);
-              bone("L_Forearm",-1.02+clapPulse*.16,0,.18);
-              bone("R_Hand",0,0,-.12);
-              bone("L_Hand",0,0,.12);
-            }else{
-              bone("R_UpperArm",-raise,0,-1.02);
-              bone("L_UpperArm",-raise,0,1.02);
-              bone("R_Forearm",-.42,0,-.22);
-              bone("L_Forearm",-.42,0,.22);
-              bone("Spine",-0.12,0,0);
-            }
-          }
-          if(ronaldoRig.root){
-            // Keep the character upright, grounded on the sofa, and independent of gift shakes.
-          ronaldoRig.root.position.y=ronaldoRig.baseY;
-          }
-          // Keep the cup safely on the side table; attaching it to this GLB's
-          // converted hand bone caused the cup and saucer to jump in world space.
+          const bend=(name,angle)=>{
+            const joint=bones["ValveBiped_Bip01_"+name];
+            const original=baseRotations["ValveBiped_Bip01_"+name];
+            if(!joint||!original)return;
+            joint.rotation.copy(original);
+            joint.rotation.x+=angle;
+          };
+          bend("R_Thigh",-1.02);
+          bend("L_Thigh",-1.02);
+          bend("R_Calf",1.18);
+          bend("L_Calf",1.18);
+          if(root)root.position.y=ronaldoRig.baseY;
         }
         // Quiet environmental motion keeps the room alive while the draw is idle.
         fire.scale.y=.94+Math.sin(now*.012)*.09;
