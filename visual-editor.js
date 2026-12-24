@@ -678,10 +678,10 @@
       <section id="esp-tab-giveaway" hidden>
         <div class="esp-panel esp-draw-music-panel">
           <h3>MUSIQUE DU GIVEAWAY</h3>
-          <p class="esp-muted">Importe le MP3 ici : il sera lancé dès le début de l’animation pour les participants (avec activation au premier clic si le navigateur bloque la lecture automatique).</p>
-          <input id="esp-christmas-draw-audio-file" type="file" accept=".mp3,audio/mpeg" hidden>
-          <button type="button" class="esp-btn primary" id="esp-christmas-draw-audio-pick">＋ IMPORTER LA MUSIQUE (MP3)</button>
-          <p class="esp-muted" id="esp-christmas-draw-audio-status">Aucun MP3 ajouté.</p>
+          <p class="esp-muted">Importe directement un fichier MP3, M4A ou MP4 contenant une piste audio. Il sera envoyé au site et utilisé pendant le giveaway.</p>
+          <input id="esp-christmas-draw-audio-file" type="file" accept=".mp3,.m4a,.mp4,audio/mpeg,audio/mp4,video/mp4" hidden>
+          <button type="button" class="esp-btn primary" id="esp-christmas-draw-audio-pick">＋ IMPORTER UN FICHIER AUDIO</button>
+          <p class="esp-muted" id="esp-christmas-draw-audio-status">Aucun fichier audio ajouté.</p>
           <button type="button" class="esp-btn" id="esp-christmas-draw-audio-remove">RETIRER LE MP3</button>
           <button type="button" class="esp-btn primary" id="esp-giveaway-draw-preview">▶ TESTER L’ANIMATION</button>
         </div>
@@ -3158,20 +3158,23 @@
     const status = $("#esp-christmas-draw-audio-status");
     try {
       if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
-      if (!/\.mp3$/i.test(file.name) || (file.type && !["audio/mpeg","audio/mp3"].includes(file.type.toLowerCase()))) {
-        throw new Error("Choisis un fichier MP3.");
+      const extension = (file.name.split(".").pop() || "").toLowerCase();
+      const mediaTypes = { mp3:"audio/mpeg", m4a:"audio/mp4", mp4:"video/mp4" };
+      const contentType = mediaTypes[extension];
+      if (!contentType || (file.type && ![contentType,"audio/mp3","audio/x-m4a"].includes(file.type.toLowerCase()))) {
+        throw new Error("Choisis un fichier MP3, M4A ou MP4 avec une piste audio.");
       }
-      if (file.size > 25 * 1024 * 1024) throw new Error("Le MP3 dépasse la limite de 25 Mo.");
-      status.textContent = "Envoi du MP3…";
-      const path = `christmas/draw/${Date.now()}-${crypto.randomUUID()}.mp3`;
-      const { error } = await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:"audio/mpeg"});
+      if (file.size > 100 * 1024 * 1024) throw new Error("Le fichier dépasse la limite de 100 Mo.");
+      status.textContent = "Envoi du fichier audio…";
+      const path = "christmas/draw/" + Date.now() + "-" + crypto.randomUUID() + "." + extension;
+      const { error } = await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType});
       if (error) throw error;
       const publicUrl = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
       settings.christmasDrawMusicUrl = publicUrl;
       await saveSettings(true);
       window.ESP_CHRISTMAS_DRAW_MUSIC_URL = publicUrl;
-      status.textContent = "MP3 ajouté et enregistré ✓";
-      message("Musique du tirage ajoutée.");
+      status.textContent = "Fichier audio ajouté et enregistré ✓";
+      message("Fichier audio du tirage ajouté.");
     } catch (error) {
       status.textContent = "Échec de l’ajout : " + (error.message || "Erreur inconnue");
       message("Ajout du MP3 impossible : " + (error.message || "Erreur inconnue"));
@@ -3184,7 +3187,7 @@
       await saveSettings(true);
       window.ESP_CHRISTMAS_DRAW_MUSIC_URL = "";
       $("#esp-christmas-draw-audio-status").textContent = "Aucun MP3 ajouté.";
-      message("MP3 du tirage retiré des réglages.");
+      message("Fichier audio du tirage retiré des réglages.");
     } catch (error) { message("Impossible de retirer le MP3 : " + error.message); }
   });
 
