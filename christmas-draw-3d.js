@@ -863,7 +863,7 @@
               if(!Number.isFinite(fittedPaperWidth)||fittedPaperWidth>slotWidth-.08||fittedPaperDepth>slotDepth-.08)throw new Error("Gift aperture cannot fit the paper.");
               selectedSlipPath=safeRoute;
               paper.scale.setScalar(travelScale);
-              console.info("[Satfeed 3D draw] Collision-checked paper route ready.",{vaseBounds:vaseBounds.toArray(),safeY,slotScale,samples:161});
+              console.info("[Satfeed 3D draw] Collision-checked paper route ready.",{vaseBounds:vaseBounds.toArray(),safeY,slotScale,samples:481});
             } catch(pathError) {
               console.warn("[Satfeed 3D draw] Collision-safe paper path unavailable; hiding the slip rather than clipping through props.",pathError);
               // Safe deterministic fallback: lift straight above the measured vase bounds,
@@ -878,12 +878,10 @@
                 new THREE.Vector3(giftX,1.40,giftZ),
                 new THREE.Vector3(giftX,.78,giftZ)
               ];
-              selectedSlipPath=new THREE.CurvePath();
-              for(let i=1;i<fallbackPoints.length;i++) selectedSlipPath.add(new THREE.LineCurve3(fallbackPoints[i-1],fallbackPoints[i]));
+              selectedSlipPath=new THREE.CatmullRomCurve3(fallbackPoints,false,"centripetal",.25);
               paper.userData.travelScale=.21;
               paper.userData.maxTravelClearance=maxClearance;
               paper.userData.vaseClearY=vaseBounds.max.y+maxClearance;
-              paper.userData.slotScale=.17;
               paper.visible=true;
               console.warn("[Satfeed 3D draw] Using deterministic high-clearance paper route.");
             }
