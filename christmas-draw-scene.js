@@ -119,7 +119,7 @@
         </div>
         <div class="esp-draw-controls" id="espDrawControls"><p id="espShakeHint">THE GIFT IS READY · 3 SHAKES TO OPEN</p><button type="button" class="esp-shake-button" id="espShakeButton" data-esp-no-edit>SHAKE IT! · 3</button></div>
         <div class="esp-draw-reveal" id="espDrawReveal"><span class="esp-reveal-kicker">♛ NJR GOAT PRESENTS</span><div class="esp-reveal-title">THE WINNER IS</div><div class="esp-reveal-name" id="espRevealName"></div><div class="esp-reveal-sub">EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026</div><button type="button" class="esp-close-button" id="espDrawClose" data-esp-no-edit>CONTINUE</button></div>
-      <section class="esp-feedback-screen" id="espFeedbackScreen" hidden aria-labelledby="espFeedbackTitle"><div class="esp-feedback-card"><span class="esp-feedback-kicker">EUROPEAN SATFEED PREMIUM</span><h2 id="espFeedbackTitle">HOW WAS THE ANIMATION?</h2><p>Your feedback helps us make the next experience even better.</p><p class="esp-feedback-test-note" id="espFeedbackTestNote" hidden>OWNER TEST MODE · You can test the form; nothing will be saved.</p><div class="esp-feedback-stars" role="group" aria-label="Choose a rating"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button></div><label for="espFeedbackComment">YOUR COMMENT <span>(OPTIONAL)</span></label><textarea id="espFeedbackComment" maxlength="800" rows="4" placeholder="What did you think? What could we improve?"></textarea><p class="esp-feedback-error" id="espFeedbackError" role="alert"></p><button type="button" class="esp-feedback-submit" id="espFeedbackSubmit" disabled>SUBMIT FEEDBACK</button><small class="esp-feedback-private">Your rating and comment are private and visible only to the site owner.</small></div><button type="button" class="esp-feedback-close" id="espFeedbackClose" hidden>✕ CLOSE</button></section>
+      <section class="esp-feedback-screen" id="espFeedbackScreen" hidden aria-labelledby="espFeedbackTitle"><div class="esp-feedback-card"><span class="esp-feedback-kicker">EUROPEAN SATFEED PREMIUM</span><h2 id="espFeedbackTitle">HOW WAS THE ANIMATION?</h2><p>Your feedback helps us make the next experience even better.</p><p class="esp-feedback-test-note" id="espFeedbackTestNote" hidden>OWNER TEST MODE · Test feedback is recorded too.</p><div class="esp-feedback-stars" role="group" aria-label="Choose a rating"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button></div><label for="espFeedbackComment">YOUR COMMENT <span>(OPTIONAL)</span></label><textarea id="espFeedbackComment" maxlength="800" rows="4" placeholder="What did you think? What could we improve?"></textarea><p class="esp-feedback-error" id="espFeedbackError" role="alert"></p><button type="button" class="esp-feedback-submit" id="espFeedbackSubmit" disabled>SUBMIT FEEDBACK</button><small class="esp-feedback-private">Your rating and comment are private and visible only to the site owner.</small></div><button type="button" class="esp-feedback-close" id="espFeedbackClose" hidden>✕ CLOSE</button></section>
         <div class="esp-scene-vignette"></div><div class="esp-scene-footer">EUROPEAN SATFEED PREMIUM · ONE DRAW · ONE WINNER</div>
       </div>`;
     ensureFeedbackStyles();
@@ -346,7 +346,7 @@
       feedbackSubmit.textContent=draw.preview?"TESTING…":"SENDING…";
       feedbackError.textContent="";
       try {
-        if(!draw.preview){
+        {
           let participantToken="";
           try {
             participantToken=localStorage.getItem("esp-draw-feedback-token")||"";
@@ -361,17 +361,21 @@
           if(!response.ok||!result.ok)throw new Error(result.error||"Could not send your feedback. Please try again.");
         }
         const feedbackCard=feedbackScreen.querySelector(".esp-feedback-card");
-        feedbackCard.innerHTML='<span class="esp-feedback-kicker">EUROPEAN SATFEED PREMIUM</span><div class="esp-feedback-thanks"><span class="esp-feedback-thanks-mark" aria-hidden="true">✓</span><h2>THANK YOU!</h2><p>'+(draw.preview?"Your test is complete. Nothing was saved.":"Your feedback has been sent successfully. We appreciate your support.")+'</p></div>';
+        feedbackCard.innerHTML='<span class="esp-feedback-kicker">EUROPEAN SATFEED PREMIUM</span><div class="esp-feedback-thanks"><span class="esp-feedback-thanks-mark" aria-hidden="true">✓</span><h2>THANK YOU!</h2><p>'+"Your feedback has been recorded successfully. We appreciate your support."+'</p></div>';
         const feedbackClose=$("espFeedbackClose",feedbackScreen);
         feedbackClose.hidden=false;
         feedbackClose.focus({preventScroll:true});
-        feedbackClose.addEventListener("click",()=>{
+        const closeFeedbackScene=event=>{
+          event?.preventDefault();event?.stopPropagation();
           christmasAudio.pause();
-          scene.classList.remove("feedback-active","is-visible","stage-revealed","stage-name-revealed");
-          scene.style.transition="opacity .65s ease";
+          scene.classList.remove("feedback-active","is-visible","stage-revealed","stage-name-revealed","stage-continue-ready");
+          scene.style.pointerEvents="none";
+          scene.style.transition="opacity .25s ease";
           scene.style.opacity="0";
-          window.setTimeout(()=>scene.remove(),700);
-        },{once:true});
+          window.setTimeout(()=>{if(scene.isConnected)scene.remove();},280);
+        };
+        feedbackClose.addEventListener("pointerdown",closeFeedbackScene,true);
+        feedbackClose.addEventListener("click",closeFeedbackScene,true);
       } catch(error) {
         feedbackError.style.color="#ff9e9e";
         feedbackError.textContent=error.message||"Sending failed. Please try again.";
