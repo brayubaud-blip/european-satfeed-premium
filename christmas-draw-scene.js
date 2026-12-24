@@ -108,6 +108,7 @@
         <label class="esp-audio-volume" for="espAudioVolume"><span>VOL</span><input id="espAudioVolume" data-esp-no-edit type="range" min="0" max="0.5" step="0.01" value="0.12" aria-label="Music volume"></label>
       </div>
       <div class="esp-draw-room">
+        <div class="esp-njr-mark"><span>♛</span><strong>NJR GOAT</strong><small>THE CHRISTMAS DRAW</small></div>
 
         <!-- Empty mount point for the WebGL renderer; retired DOM 2D props removed. -->
         <div class="esp-draw-stage" aria-hidden="true"></div>
