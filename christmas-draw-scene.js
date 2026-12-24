@@ -89,7 +89,7 @@
     document.head.append(style);
   }
 
-  function play({ draw, participants = [], onReveal = () => {}, autoStart = true }) {
+  function play({ draw, participants = [], onReveal = () => {}, autoStart = true, startAt = Date.now() }) {
     if (!draw?.winner_name || $("esp-draw-scene")) return false;
     if (draw.preview && document.documentElement.dataset.espOwner !== "true") return false;
 
@@ -99,6 +99,7 @@
     scene.setAttribute("aria-modal", "true");
     scene.setAttribute("aria-label", "European Satfeed Premium Christmas giveaway draw");
     scene.classList.toggle("is-preview", !!draw.preview);
+    scene.dataset.drawStartedAt = String(Number(startAt) || Date.now());
     scene.innerHTML = `
       <div class="esp-draw-backdrop"></div>
       <div class="esp-audio-control" aria-label="Christmas music controls">
@@ -419,19 +420,21 @@
     // Capture the interaction at the scene level so decorative layers or other page handlers cannot swallow it.
     button.disabled = true;
     button.setAttribute("disabled", "disabled");
+    const drawStartAt = Number(scene.dataset.drawStartedAt) || Date.now();
+    const stageReadyDelay = Math.max(0,15300-(Date.now()-drawStartAt));
     window.setTimeout(() => {
       if (!scene.isConnected || revealed) return;
       button.disabled = false;
       button.removeAttribute("disabled");
       scene.classList.add("stage-ready");
-      // The official draw and the private owner preview run hands-free:
-      // three paced shakes, then the existing opening/reveal sequence.
+      // Official visitors share the same midnight timeline; late network
+      // responses start the three paced shakes immediately once the stage is ready.
       if (autoStart) {
         [250, 1100, 2100].forEach(delay => window.setTimeout(() => {
           if (scene.isConnected && !revealed && !button.disabled) button.click();
         }, delay));
       }
-    }, 15300);
+    }, stageReadyDelay);
     // Listen only to SHAKE IT so CONTINUE can never be intercepted.
     button.addEventListener("click", event => {
       event.preventDefault();
