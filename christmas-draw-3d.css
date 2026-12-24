@@ -71,3 +71,8 @@
   font:700 14px/1.6 Arial,sans-serif;letter-spacing:.04em;
   background:radial-gradient(ellipse at center,#18251fe8,#070b0aeF);
 }
+
+#esp-draw-scene .esp-draw-room.esp-webgl-fallback>.esp-draw-controls,
+#esp-draw-scene .esp-draw-room.esp-webgl-fallback>.esp-draw-reveal{
+  visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+}
