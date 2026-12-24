@@ -90,8 +90,8 @@
       // Full Winterfest-style 3D living room: architectural shell, windows, woodwork,
       // warm fireplace, layered furniture, Christmas tree, rug and gift staging.
       const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});
-      const roomMat=mat(0x56372e,.92), panelMat=mat(0x704638,.86), trimMat=mat(0x9b6b48,.72);
-      const floorMat=mat(0x69432f,.78), darkWood=mat(0x3c2925,.88), rugMat=mat(0x7b2027,.96);
+      const roomMat=mat(0x244438,.92), panelMat=mat(0x315747,.86), trimMat=mat(0x98724c,.72);
+      const floorMat=mat(0x4c392a,.78), darkWood=mat(0x26352c,.88), rugMat=mat(0x7b2027,.96);
       const wall=new THREE.Mesh(new THREE.BoxGeometry(13,8,.34),roomMat);
       wall.position.set(0,2.1,-3.3);scene.add(wall);
       // Tongue-and-groove wall panels and timber framing make this read as a house interior.
