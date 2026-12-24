@@ -547,6 +547,18 @@
               if(node.isBone)bones[node.name]=node;
               if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;}
             });
+            // FBX exports often rename Mixamo/Sketchfab joints (e.g. mixamorigHips).
+            // Resolve the important joints by normalized names as well as exact aliases.
+            const normalizedBones=Object.entries(bones).map(([name,bone])=>[name.toLowerCase().replace(/[^a-z0-9]/g,""),bone]);
+            const pickBone=(...aliases)=>{
+              for(const alias of aliases){if(bones[alias])return bones[alias];}
+              for(const alias of aliases){
+                const key=alias.toLowerCase().replace(/[^a-z0-9]/g,"");
+                const match=normalizedBones.find(([name])=>name===key||name.endsWith(key));
+                if(match)return match[1];
+              }
+              return null;
+            };
             const skinnedMeshes=[];
             object.traverse(node=>{if(node.isSkinnedMesh)skinnedMeshes.push(node);});
             if(!skinnedMeshes.length) object.traverse(node=>{if(node.isMesh)skinnedMeshes.push(node);});
@@ -557,8 +569,8 @@
             placement.updateMatrixWorld(true);
             // Use the rig's pelvis-to-head direction to correct lying/sideways imports.
             // This preserves the original bone hierarchy and all mesh-to-skeleton links.
-            const pelvis=bones["ValveBiped_Bip01_Pelvis"]||bones["mixamorig:Hips"]||bones["Hips"];
-            const head=bones["ValveBiped_Bip01_Head1"]||bones["mixamorig:Head"]||bones["Head"];
+            const pelvis=pickBone("ValveBiped_Bip01_Pelvis","mixamorig:Hips","mixamorigHips","Hips","Pelvis");
+            const head=pickBone("ValveBiped_Bip01_Head1","mixamorig:Head","mixamorigHead","Head");
             const up=new THREE.Vector3(0,1,0);
             const boundsOfRig=()=>{
               const box=new THREE.Box3();
@@ -597,6 +609,13 @@
             // Keep the feet on the room floor, not floating at cushion height.
             // The seated hip/knee pose then settles the pelvis onto the sofa cushion.
             placement.position.set(-4.72-rigCenter.x,-rigBounds.min.y,1.12-rigCenter.z);
+            // Put the hips over the sofa cushion instead of leaving a standing-height
+            // pelvis above the seat. The target is measured from the actual FBX rig.
+            if(pelvis){
+              placement.updateMatrixWorld(true);
+              const pelvisPoint=pelvis.getWorldPosition(new THREE.Vector3());
+              if(Number.isFinite(pelvisPoint.y)&&pelvisPoint.y>.05)placement.position.y+=.78-pelvisPoint.y;
+            }
             placement.userData.seatBaseY=placement.position.y;
             placement.updateMatrixWorld(true);
             // Snapshot every joint's bind-pose quaternion before any procedural
@@ -615,18 +634,18 @@
               baseRotations,
               basePositions,
               placement,
-              pelvis:bones["ValveBiped_Bip01_Pelvis"]||bones["mixamorig:Hips"]||bones["Hips"]||null,
-              head:bones["ValveBiped_Bip01_Head1"]||bones["mixamorig:Head"]||bones["Head"]||null,
-              rightUpperArm:bones["ValveBiped_Bip01_R_UpperArm"]||bones["mixamorig:RightArm"]||null,
-              rightForearm:bones["ValveBiped_Bip01_R_Forearm"]||bones["mixamorig:RightForeArm"]||null,
-              rightHand:bones["ValveBiped_Bip01_R_Hand"]||bones["mixamorig:RightHand"]||null,
-              leftUpperArm:bones["ValveBiped_Bip01_L_UpperArm"]||bones["mixamorig:LeftArm"]||null,
-              leftForearm:bones["ValveBiped_Bip01_L_Forearm"]||bones["mixamorig:LeftForeArm"]||null,
-              rightThigh:bones["ValveBiped_Bip01_R_Thigh"]||bones["mixamorig:RightUpLeg"]||null,
-              leftThigh:bones["ValveBiped_Bip01_L_Thigh"]||bones["mixamorig:LeftUpLeg"]||null,
-              rightCalf:bones["ValveBiped_Bip01_R_Calf"]||bones["mixamorig:RightLeg"]||null,
-              leftCalf:bones["ValveBiped_Bip01_L_Calf"]||bones["mixamorig:LeftLeg"]||null,
-              spine:bones["ValveBiped_Bip01_Spine"]||bones["mixamorig:Spine"]||null,
+              pelvis:pickBone("ValveBiped_Bip01_Pelvis","mixamorig:Hips","mixamorigHips","Hips","Pelvis"),
+              head:pickBone("ValveBiped_Bip01_Head1","mixamorig:Head","mixamorigHead","Head"),
+              rightUpperArm:pickBone("ValveBiped_Bip01_R_UpperArm","mixamorig:RightArm","mixamorigRightArm","RightArm","upperarm_r","RightShoulder"),
+              rightForearm:pickBone("ValveBiped_Bip01_R_Forearm","mixamorig:RightForeArm","mixamorigRightForeArm","RightForeArm","lowerarm_r"),
+              rightHand:pickBone("ValveBiped_Bip01_R_Hand","mixamorig:RightHand","mixamorigRightHand","RightHand","hand_r"),
+              leftUpperArm:pickBone("ValveBiped_Bip01_L_UpperArm","mixamorig:LeftArm","mixamorigLeftArm","LeftArm","upperarm_l","LeftShoulder"),
+              leftForearm:pickBone("ValveBiped_Bip01_L_Forearm","mixamorig:LeftForeArm","mixamorigLeftForeArm","LeftForeArm","lowerarm_l"),
+              rightThigh:pickBone("ValveBiped_Bip01_R_Thigh","mixamorig:RightUpLeg","mixamorigRightUpLeg","RightUpLeg","thigh_r"),
+              leftThigh:pickBone("ValveBiped_Bip01_L_Thigh","mixamorig:LeftUpLeg","mixamorigLeftUpLeg","LeftUpLeg","thigh_l"),
+              rightCalf:pickBone("ValveBiped_Bip01_R_Calf","mixamorig:RightLeg","mixamorigRightLeg","RightLeg","calf_r","shin_r"),
+              leftCalf:pickBone("ValveBiped_Bip01_L_Calf","mixamorig:LeftLeg","mixamorigLeftLeg","LeftLeg","calf_l","shin_l"),
+              spine:pickBone("ValveBiped_Bip01_Spine","mixamorig:Spine","mixamorigSpine","Spine","Spine1"),
               loadedAt:performance.now()
             };
             // Add a tailored winter-pyjama jacket as a separate visual layer.
