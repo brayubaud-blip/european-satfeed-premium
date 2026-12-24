@@ -177,7 +177,6 @@
     html:not([data-esp-owner="true"]) #esp-menu {
       display:none!important;visibility:hidden!important;pointer-events:none!important;
     }
-    html[data-esp-device-locked="true"] .esp-owner-entry {display:none!important;visibility:hidden!important;pointer-events:none!important;}
     #esp-login,#esp-admin,#esp-menu {
       font-family:"DM Sans",Arial,sans-serif;
       box-sizing:border-box;
@@ -2966,7 +2965,6 @@
         throw new Error("Ce compte n'est pas le compte OWNER autorisé. Connecte-toi avec l'adresse propriétaire habituelle.");
       }
 
-      await ensureOwnerDeviceAfterLogin();
       owner = true;
       document.documentElement.removeAttribute("data-esp-device-locked");
       document.documentElement.setAttribute("data-esp-owner", "true");
@@ -3354,21 +3352,7 @@
     ownerEntry.addEventListener("click", async event => {
       event.preventDefault();
       event.stopPropagation();
-      if (ownerEntry.disabled || document.documentElement.hasAttribute("data-esp-device-locked")) return;
-      try {
-        const deviceStatus = await ownerDeviceStatus();
-        const localKey = await getLocalDeviceKey();
-        if (deviceStatus.registered && !localKey) {
-          document.documentElement.setAttribute("data-esp-device-locked", "true");
-          return;
-        }
-      } catch (deviceCheckError) {
-        // Keep the entry available after a transient check failure; do not
-        // grant access. checkOwner() and the device proof remain mandatory.
-        console.warn("[Satfeed Owner device check]", deviceCheckError.message);
-        message("Vérification de l’appareil indisponible. Réessaie dans un instant.");
-        return;
-      }
+      if (ownerEntry.disabled) return;
       const previousLabel = ownerEntry.textContent;
       ownerEntry.disabled = true;
       ownerEntry.textContent = "CHECKING…";
@@ -3553,7 +3537,6 @@
   loadSettings().catch(error => {
     console.warn("SITE SETTINGS :", error.message);
   });
-  syncOwnerDeviceLock();
   checkOwner().catch(error => {
     console.warn("ADMIN :", error.message);
   });
