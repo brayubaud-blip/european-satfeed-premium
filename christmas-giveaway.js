@@ -6,7 +6,11 @@
   const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmaXBlam1namtpZ2Nib2hzeGt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1NzIxMDUsImV4cCI6MjEwOTE0ODEwNX0.x_zXjpjsW44XvOgAmDUzNC3MiGldECcnCJ-rOaOu5Qw";
   const DRAW_ID = "giveaway-2026-12-25";
   // Midnight in Paris (CET): 24 Dec 23:00 UTC.
+  // Official draw: 25 Dec 2026 at 00:00 Paris (CET).
   const DRAW_AT = new Date("2026-12-24T23:00:00Z");
+  // Animation window: 24 Dec 2026 00:00 through 28 Jan 2027 inclusive (Paris time).
+  const ANIMATION_START = new Date("2026-12-23T23:00:00Z").getTime();
+  const ANIMATION_END_EXCLUSIVE = new Date("2027-01-28T23:00:00Z").getTime();
   const SEEN_KEY = "esp-giveaway-reveal-giveaway-2026-12-24";
   const $ = (id) => document.getElementById(id);
   let entries = [], count = 0, busy = false, winnerShown = false, drawRequested = false, participantsExpanded = false;
@@ -83,7 +87,7 @@
     const values = {
       espDays: finalMinute ? 0 : Math.floor(left / 86400000),
       espHours: finalMinute ? 0 : Math.floor((left % 86400000) / 3600000),
-      espMinutes: finalMinute ? Math.ceil(left / 60000) : Math.floor((left % 3600000) / 60000),
+      espMinutes: finalMinute ? Math.floor(left / 60000) : Math.floor((left % 3600000) / 60000),
       espSeconds: finalMinute ? Math.floor((left % 60000) / 1000) : Math.floor((left % 60000) / 1000)
     };
     Object.entries(values).forEach(([id, value]) => {
@@ -95,7 +99,8 @@
   }
 
   function renderWinner(draw) {
-    if (!draw?.winner_name || Date.now() < DRAW_AT.getTime()) return;
+    const now = Date.now();
+    if (!draw?.winner_name || now < DRAW_AT.getTime()) return;
     winnerShown = true;
     const box = $("giveawayResult");
     const status = $("giveawayStatus");
@@ -103,6 +108,14 @@
     if (countdown) countdown.hidden = true;
     if (status) status.textContent = tr("winnerAnnounced", "WINNER ANNOUNCED");
     if (!box) return;
+
+    // After 28 Jan (Paris), late visitors get only the static result, never the animation.
+    if (now >= ANIMATION_END_EXCLUSIVE) {
+      box.hidden = false;
+      box.textContent = "THE WINNER · " + String(draw.winner_name);
+      return;
+    }
+    if (now < ANIMATION_START) return;
 
     let alreadySeen = false;
     try { alreadySeen = localStorage.getItem(SEEN_KEY) === "1"; } catch (_) {}
