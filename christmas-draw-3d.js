@@ -974,7 +974,8 @@
       };
       // Start the draw scene directly; no character asset is required.
       if(!sceneRoot.isConnected)return;
-      clockStart=performance.now();
+      const officialStart=Number(sceneRoot.dataset.drawStartedAt)||Date.now();
+      clockStart=performance.now()-Math.max(0,Date.now()-officialStart);
       stage.dataset.webglMounted="ready";
       sceneRoot.dataset.webgl3d="ready";
       raf=requestAnimationFrame(render);
