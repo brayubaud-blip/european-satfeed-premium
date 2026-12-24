@@ -33,7 +33,7 @@
           placeholder.title = "Le service de connexion est indisponible. Recharge la page.";
           placeholder.addEventListener("click", () => window.location.reload(), { once: true });
         }
-        console.error("Supabase JS indisponible : mode propriétaire non initialisé.");
+        console.warn("Supabase JS indisponible : mode propriétaire non initialisé.");
         return;
       }
       const loader = document.createElement("script");
@@ -2941,7 +2941,7 @@
       await openAdmin();
       output.textContent = "";
     } catch (error) {
-      console.error("[Satfeed Owner login]", error);
+      console.warn("[Satfeed Owner login]", error);
       output.textContent = error.message || "Connexion impossible. Réessaie.";
     } finally {
       if (submit) { submit.disabled = false; submit.textContent = "LOGIN"; }
@@ -3343,7 +3343,7 @@
           showLogin();
         }
       } catch (error) {
-        console.error("[Satfeed Owner]", error);
+        console.warn("[Satfeed Owner]", error);
         message("Impossible d'ouvrir le mode propriétaire : " + (error.message || "erreur de connexion Supabase"));
       } finally {
         ownerEntry.disabled = false;
