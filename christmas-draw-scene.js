@@ -424,6 +424,10 @@
       shakes++;
       const thisShake = Math.min(shakes - 1, 2);
       const left = Math.max(0, 3 - shakes);
+      // One press equals exactly one shake. Lock briefly so the three
+      // deliberate presses can never collapse into a single rapid burst.
+      button.disabled = true;
+      button.setAttribute("aria-disabled", "true");
 
       // Update the actual draw state first: the interaction must never depend on
       // Web Animations support to count a shake or trigger the reveal.
@@ -443,6 +447,13 @@
         console.warn("[Christmas draw] Gift shake animation fallback:", animationError);
       }
       sound("shake");
+      if (shakes < 3) {
+        window.setTimeout(() => {
+          if (!scene.isConnected || revealed) return;
+          button.disabled = false;
+          button.removeAttribute("aria-disabled");
+        }, [720, 860, 1000][thisShake]);
+      }
 
       if (shakes >= 3) {
         if (scene.dataset.ticketRevealStarted === "1") return;
