@@ -572,8 +572,8 @@
             placement.updateMatrixWorld(true);
             // Use the rig's pelvis-to-head direction to correct lying/sideways imports.
             // This preserves the original bone hierarchy and all mesh-to-skeleton links.
-            const pelvis=pickBone("ValveBiped_Bip01_Pelvis","mixamorig:Hips","mixamorigHips","Hips","Pelvis");
-            const head=pickBone("ValveBiped_Bip01_Head1","mixamorig:Head","mixamorigHead","Head");
+            const pelvis=pickBone("ValveBiped_Bip01_Pelvis","mixamorig:Hips","mixamorigHips","Hips","Pelvis","Bip01_Pelvis","Bip01Pelvis");
+            const head=pickBone("ValveBiped_Bip01_Head1","mixamorig:Head","mixamorigHead","Head","Bip01_Head","Bip01Head");
             const up=new THREE.Vector3(0,1,0);
             const boundsOfRig=()=>{
               const box=new THREE.Box3();
@@ -646,8 +646,8 @@
               leftForearm:pickBone("ValveBiped_Bip01_L_Forearm","mixamorig:LeftForeArm","mixamorigLeftForeArm","LeftForeArm","Bip01_L_Forearm","Bip01LForeArm","L_Forearm","lowerarm_l"),
               rightThigh:pickBone("ValveBiped_Bip01_R_Thigh","mixamorig:RightUpLeg","mixamorigRightUpLeg","RightUpLeg","Bip01_R_Thigh","Bip01RThigh","R_Thigh","thigh_r"),
               leftThigh:pickBone("ValveBiped_Bip01_L_Thigh","mixamorig:LeftUpLeg","mixamorigLeftUpLeg","LeftUpLeg","Bip01_L_Thigh","Bip01LThigh","L_Thigh","thigh_l"),
-              rightCalf:pickBone("ValveBiped_Bip01_R_Calf","mixamorig:RightLeg","mixamorigRightLeg","RightLeg","calf_r","shin_r"),
-              leftCalf:pickBone("ValveBiped_Bip01_L_Calf","mixamorig:LeftLeg","mixamorigLeftLeg","LeftLeg","calf_l","shin_l"),
+              rightCalf:pickBone("ValveBiped_Bip01_R_Calf","mixamorig:RightLeg","mixamorigRightLeg","RightLeg","Bip01_R_Calf","Bip01RCalf","R_Calf","calf_r","shin_r"),
+              leftCalf:pickBone("ValveBiped_Bip01_L_Calf","mixamorig:LeftLeg","mixamorigLeftLeg","LeftLeg","Bip01_L_Calf","Bip01LCalf","L_Calf","calf_l","shin_l"),
               spine:pickBone("ValveBiped_Bip01_Spine","mixamorig:Spine","mixamorigSpine","Spine","Spine1"),
               proceduralSafe:!!(pelvis &&
                 pickBone("ValveBiped_Bip01_R_UpperArm","mixamorig:RightArm","RightArm","Bip01_R_UpperArm","upperarm_r") &&
@@ -861,9 +861,9 @@
           const reach=smooth((age-3.1)/.9)*(1-smooth((age-7.15)/.85));
           // Use restrained local rotations so differing FBX bone axes do not
           // turn the reach into the exaggerated straight-arm pose.
-          setPose(rig.rightUpperArm,[-.24,-.04,-.38],.62*reach);
-          setPose(rig.rightForearm,[-.62,0,0],.66*reach);
-          setPose(rig.rightHand,[.05,0,.04],.4*reach);
+          setPose(rig.rightUpperArm,[-.30,-.05,-.50],.78*reach);
+          setPose(rig.rightForearm,[-.88,0,0],.78*reach);
+          setPose(rig.rightHand,[.07,0,.05],.48*reach);
           const drink=smooth((age-4.15)/.8)*(1-smooth((age-6.25)/.8));
           const cupStart=new THREE.Vector3(-2.7,.51,1.35);
           if(!celebrating){
@@ -888,13 +888,13 @@
           // On reveal he rises and applauds with both arms, independently of gift shake.
           if(celebrating){
             const clap=smooth((now-ronaldoStateStarted-1550)/500);
-            setPose(rig.rightUpperArm,[-.18,0,-.58],clap);
-            setPose(rig.leftUpperArm,[-.18,0,.58],clap);
-            setPose(rig.rightForearm,[-.68,0,0],clap);
-            setPose(rig.leftForearm,[-.68,0,0],clap);
+            setPose(rig.rightUpperArm,[-.20,0,-.78],clap);
+            setPose(rig.leftUpperArm,[-.20,0,.78],clap);
+            setPose(rig.rightForearm,[-.92,0,0],clap);
+            setPose(rig.leftForearm,[-.92,0,0],clap);
             const clapPulse=clap*(.5+.5*Math.sin((now-ronaldoStateStarted)*.012));
-            setPose(rig.rightUpperArm,[-.18,0,-.58-clapPulse*.06],clap);
-            setPose(rig.leftUpperArm,[-.18,0,.58+clapPulse*.06],clap);
+            setPose(rig.rightUpperArm,[-.20,0,-.78-clapPulse*.07],clap);
+            setPose(rig.leftUpperArm,[-.20,0,.78+clapPulse*.07],clap);
           }
           if(rig.pajamaGroup&&rig.chestBone){
             rig.chestBone.updateWorldMatrix(true,false);
