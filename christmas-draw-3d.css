@@ -2,7 +2,6 @@
    WebGL takes over only after its first completed render frame. */
 #esp-draw-scene .esp-draw-room.esp-webgl-loading,
 #esp-draw-scene .esp-draw-room.esp-webgl-fallback{background:transparent!important}
-#esp-draw-scene .esp-draw-room.esp-webgl-loading>*{visibility:visible!important;opacity:1!important}
 #esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-webgl-canvas{visibility:hidden!important;opacity:0!important}
 #esp-draw-scene .esp-draw-room.esp-webgl-fallback>.esp-webgl-canvas{display:none!important}
 /* Real WebGL stage for the Christmas draw. Falls back to the existing CSS scene if WebGL/CDN is unavailable. */
@@ -29,3 +28,29 @@
 }
 
 
+
+
+/* WebGL-first boot: never paint the legacy 2D room while Three.js is loading. */
+#esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-room-wall,
+#esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-room-floor,
+#esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-room-window,
+#esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-fireplace,
+#esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-tree,
+#esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-draw-stage {
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+#esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-webgl-canvas {
+  visibility:visible!important;
+  opacity:0!important;
+}
+#esp-draw-scene .esp-draw-room.esp-webgl-room-ready>.esp-draw-stage {
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+@media(max-width:700px){
+  #esp-draw-scene{place-items:start center;overflow-x:hidden;overflow-y:auto;padding:0}
+  #esp-draw-scene .esp-draw-room{height:max(100svh,700px);min-height:700px;max-height:none;overflow:hidden;border-radius:0}
+}
