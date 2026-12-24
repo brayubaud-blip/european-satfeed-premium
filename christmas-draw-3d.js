@@ -515,37 +515,62 @@
             if(!sceneRoot.isConnected)return;
             const object=isGlb?loaded.scene:loaded;
             if(isGlb)object.animations=loaded.animations||[];
-            object.name="Cristiano Ronaldo · Al Nassr";
-            // This GLB contains a huge Cinema4D helper node alongside the actual rig.
-            // Including it in the bounds scales Ronaldo incorrectly and creates giant detached-looking parts.
-            const helper=object.getObjectByName("CINEMA_4D_Editor");
-            if(helper?.parent)helper.parent.remove(helper);
-            // The GLB already contains its Z-up to Y-up skeleton transform.
-            // Do not rotate the character sideways a second time.
+            object.name="Cristiano Ronaldo";
+            // Keep the imported hierarchy intact: the Cinema4D node can be an
+            // ancestor of the skinned mesh/skeleton, so removing it breaks the rig.
+            // Normalize from the real skinned mesh only, never from helper nodes.
             object.updateMatrixWorld(true);
-            object.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;}});
-            object.updateMatrixWorld(true);
-            const bounds=new THREE.Box3().setFromObject(object);
-            const size=bounds.getSize(new THREE.Vector3());
-            const largestDimension=Math.max(size.x,size.y,size.z);
-            if(largestDimension>0){
-              // Normalize by the model's actual longest axis; some GLB exports keep
-              // a Z-up root transform and make size.y an unreliable height measure.
-              const scale=1.72/largestDimension;
-              object.scale.setScalar(scale);
-              object.updateMatrixWorld(true);
-              const scaledBounds=new THREE.Box3().setFromObject(object);
-              const center=scaledBounds.getCenter(new THREE.Vector3());
-              object.position.set(-4.25-center.x,.49-scaledBounds.min.y,1.17-center.z);
-            }
-            // Center the actual skinned Ronaldo mesh (helper nodes excluded) on the sofa.
-            ronaldoGroup.add(object);
             const bones={};
             object.traverse(node=>{
               if(node.isBone)bones[node.name]=node;
+              if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;}
             });
-            const baseRotations={};
-            Object.keys(bones).forEach(name=>{baseRotations[name]=bones[name].rotation.clone();});
+            const skinnedMeshes=[];
+            object.traverse(node=>{if(node.isSkinnedMesh)skinnedMeshes.push(node);});
+            if(!skinnedMeshes.length) object.traverse(node=>{if(node.isMesh)skinnedMeshes.push(node);});
+            const placement=new THREE.Group();
+            placement.name="RonaldoNormalizedPlacement";
+            placement.add(object);
+            ronaldoGroup.add(placement);
+            placement.updateMatrixWorld(true);
+            // Use the rig's pelvis-to-head direction to correct lying/sideways imports.
+            // This preserves the original bone hierarchy and all mesh-to-skeleton links.
+            const pelvis=bones["ValveBiped_Bip01_Pelvis"]||bones["mixamorig:Hips"]||bones["Hips"];
+            const head=bones["ValveBiped_Bip01_Head1"]||bones["mixamorig:Head"]||bones["Head"];
+            const up=new THREE.Vector3(0,1,0);
+            let verticalAxis=null;
+            if(pelvis&&head){
+              const p=pelvis.getWorldPosition(new THREE.Vector3());
+              const h=head.getWorldPosition(new THREE.Vector3());
+              const axis=h.sub(p);
+              if(axis.length()>.0001)verticalAxis=axis.normalize();
+            }
+            const boundsOfRig=()=>{
+              const box=new THREE.Box3();
+              skinnedMeshes.forEach(mesh=>box.union(new THREE.Box3().setFromObject(mesh)));
+              return box;
+            };
+            let rigBounds=boundsOfRig();
+            if(!verticalAxis){
+              const dims=rigBounds.getSize(new THREE.Vector3());
+              const axis=dims.x>=dims.y&&dims.x>=dims.z?new THREE.Vector3(1,0,0):(dims.z>=dims.x&&dims.z>=dims.y?new THREE.Vector3(0,0,1):up.clone());
+              verticalAxis=axis;
+            }
+            if(verticalAxis.dot(up)<.999){
+              placement.quaternion.setFromUnitVectors(verticalAxis,up);
+              placement.updateMatrixWorld(true);
+              rigBounds=boundsOfRig();
+            }
+            // A stable human height of 1.72m, based only on the visible skinned body.
+            const rigSize=rigBounds.getSize(new THREE.Vector3());
+            const rigHeight=Math.max(.001,rigSize.y);
+            placement.scale.setScalar(1.72/rigHeight);
+            placement.updateMatrixWorld(true);
+            rigBounds=boundsOfRig();
+            const rigCenter=rigBounds.getCenter(new THREE.Vector3());
+            placement.position.set(-4.25-rigCenter.x,.50-rigBounds.min.y,1.17-rigCenter.z);
+            placement.updateMatrixWorld(true);
+            // Keep the character independent from gift shake transforms.
             ronaldoRig={
               root:object,
               baseY:object.position.y,
@@ -650,25 +675,11 @@
         // Procedural performance on the real FBX rig: seated cocoa idle, natural
         // glances/wave, reaction to the gift, stand-up, applause and SIUUU celebration.
         if(ronaldoRig){
-          const {root,bones,baseRotations}=ronaldoRig;
-          // Restore the authored Al Nassr rig every frame, then apply only a stable
-          // seated lower-body pose. Gift shakes never alter this character.
-          Object.keys(bones).forEach(name=>{
-            const original=baseRotations[name];
-            if(original)bones[name].rotation.copy(original);
-          });
-          const bend=(name,angle)=>{
-            const joint=bones["ValveBiped_Bip01_"+name];
-            const original=baseRotations["ValveBiped_Bip01_"+name];
-            if(!joint||!original)return;
-            joint.rotation.copy(original);
-            joint.rotation.x+=angle;
-          };
-          bend("R_Thigh",-1.02);
-          bend("L_Thigh",-1.02);
-          bend("R_Calf",1.18);
-          bend("L_Calf",1.18);
-          if(root)root.position.y=ronaldoRig.baseY;
+          // Do not apply unverified Euler rotations to the imported skin:
+          // the source rig's joint axes differ between GLB/FBX exports.
+          // This keeps Ronaldo's mesh and skeleton locked together and untouched
+          // by the gift's shake animation until a rig-correct performance is applied.
+          if(ronaldoRig.root)ronaldoRig.root.position.y=ronaldoRig.baseY;
         }
         // Quiet environmental motion keeps the room alive while the draw is idle.
         fire.scale.y=.94+Math.sin(now*.012)*.09;
