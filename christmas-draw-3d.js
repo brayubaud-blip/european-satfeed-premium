@@ -492,6 +492,7 @@
           window.ESP_CHRISTMAS_DRAW_OPTIONS = {...drawOptions};
           sceneRoot.dispatchEvent(new CustomEvent("esp:draw-options", {detail: drawOptions}));
           gift.visible = drawOptions.gift !== false;
+          if (drawOptions.paper === false) jar.children.forEach(child => { if (child.geometry?.type === "IcosahedronGeometry") child.visible = false; });
           const modelUrl=visual.christmasRonaldoModelUrl;
           if(!modelUrl)return;
           const textures=visual.christmasRonaldoTextures||{};
