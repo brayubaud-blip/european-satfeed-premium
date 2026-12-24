@@ -817,7 +817,7 @@
       sceneRoot.dataset.webgl3d="failed";
       roomFrame.classList.remove("esp-webgl-room-ready","esp-webgl-fallback");
       roomFrame.classList.add("esp-webgl-loading");
-      console.error("[Satfeed 3D draw] Draw held because the real Santa/WebGL scene is not ready.",err);
+      console.error("[Satfeed 3D draw] WebGL scene failed to initialize.",err);
     }
   }
 
