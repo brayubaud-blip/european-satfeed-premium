@@ -497,16 +497,21 @@
           const modelUrl=visual.christmasRonaldoModelUrl;
           if(!modelUrl)return;
           const textures=visual.christmasRonaldoTextures||{};
-          const loaderModule=await import("https://esm.sh/three@0.170.0/examples/jsm/loaders/FBXLoader.js?bundle");
+          const isGlb=/\\.glb(?:$|[?#])/i.test(modelUrl);
+          const loaderModule=await import(isGlb
+            ? "https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js?bundle"
+            : "https://esm.sh/three@0.170.0/examples/jsm/loaders/FBXLoader.js?bundle");
           const manager=new THREE.LoadingManager();
           manager.setURLModifier(url=>{
             let name="";
             try{name=decodeURIComponent(url.split(/[\\/]/).pop().split("?")[0]);}catch(_){}
             return textures[name]||url;
           });
-          const loader=new loaderModule.FBXLoader(manager);
-          loader.load(modelUrl,object=>{
+          const loader=isGlb?new loaderModule.GLTFLoader(manager):new loaderModule.FBXLoader(manager);
+          loader.load(modelUrl,loaded=>{
             if(!sceneRoot.isConnected)return;
+            const object=isGlb?loaded.scene:loaded;
+            if(isGlb)object.animations=loaded.animations||[];
             object.name="Cristiano Ronaldo · Al Nassr";
             object.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;}});
             const bounds=new THREE.Box3().setFromObject(object);
