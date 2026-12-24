@@ -46,7 +46,7 @@
     if(!document.getElementById("esp-webgl-loading-style")){
       const loadingStyle=document.createElement("style");
       loadingStyle.id="esp-webgl-loading-style";
-      loadingStyle.textContent=".esp-draw-room.esp-webgl-loading .esp-draw-stage,.esp-draw-room.esp-webgl-room-ready .esp-draw-stage{visibility:hidden!important;opacity:0!important;pointer-events:none!important}";
+      loadingStyle.textContent=".esp-draw-room.esp-webgl-loading{background:#100d0b!important}.esp-draw-room.esp-webgl-loading>.esp-room-wall,.esp-draw-room.esp-webgl-loading>.esp-room-floor,.esp-draw-room.esp-webgl-loading>.esp-room-window,.esp-draw-room.esp-webgl-loading>.esp-fireplace,.esp-draw-room.esp-webgl-loading>.esp-tree,.esp-draw-room.esp-webgl-loading>.esp-njr-mark,.esp-draw-room.esp-webgl-loading>.esp-draw-stage,.esp-draw-room.esp-webgl-loading>.esp-scene-vignette,.esp-draw-room.esp-webgl-loading>.esp-scene-footer,.esp-draw-room.esp-webgl-loading>.esp-ambient-spark{visibility:hidden!important;opacity:0!important;pointer-events:none!important}.esp-draw-room.esp-webgl-room-ready>.esp-draw-stage{visibility:hidden!important;opacity:0!important;pointer-events:none!important}";
       document.head.append(loadingStyle);
     }
     try {
@@ -267,7 +267,7 @@
       // Sofa belongs against the LEFT wall, opposite the fireplace. Its open/front side faces +X toward the coffee table and TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
       const sofa=new THREE.Group();
-      sofa.position.set(-4.72,-.28,1.17);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
+      sofa.position.set(-3.45,-.28,1.17);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
       const seat=new THREE.Mesh(new THREE.BoxGeometry(2.75,.48,.88),sofaMat);seat.position.y=.5;sofa.add(seat);
       const back=new THREE.Mesh(new THREE.BoxGeometry(2.75,1.2,.3),sofaMat);back.position.set(0,1.22,-.34);sofa.add(back);
       for(const x of [-1.3,1.3]){
@@ -611,7 +611,7 @@
             const rigCenter=rigBounds.getCenter(new THREE.Vector3());
             // Keep the feet on the room floor, not floating at cushion height.
             // The seated hip/knee pose then settles the pelvis onto the sofa cushion.
-            placement.position.set(-4.72-rigCenter.x,-rigBounds.min.y,1.12-rigCenter.z);
+            placement.position.set(-3.45-rigCenter.x,-rigBounds.min.y,1.12-rigCenter.z);
             // Put the hips over the sofa cushion instead of leaving a standing-height
             // pelvis above the seat. The target is measured from the actual FBX rig.
             if(pelvis){
@@ -639,17 +639,21 @@
               placement,
               pelvis:pickBone("ValveBiped_Bip01_Pelvis","mixamorig:Hips","mixamorigHips","Hips","Pelvis"),
               head:pickBone("ValveBiped_Bip01_Head1","mixamorig:Head","mixamorigHead","Head"),
-              rightUpperArm:pickBone("ValveBiped_Bip01_R_UpperArm","mixamorig:RightArm","mixamorigRightArm","RightArm","upperarm_r","RightShoulder"),
-              rightForearm:pickBone("ValveBiped_Bip01_R_Forearm","mixamorig:RightForeArm","mixamorigRightForeArm","RightForeArm","lowerarm_r"),
-              rightHand:pickBone("ValveBiped_Bip01_R_Hand","mixamorig:RightHand","mixamorigRightHand","RightHand","hand_r"),
-              leftUpperArm:pickBone("ValveBiped_Bip01_L_UpperArm","mixamorig:LeftArm","mixamorigLeftArm","LeftArm","upperarm_l","LeftShoulder"),
-              leftForearm:pickBone("ValveBiped_Bip01_L_Forearm","mixamorig:LeftForeArm","mixamorigLeftForeArm","LeftForeArm","lowerarm_l"),
-              rightThigh:pickBone("ValveBiped_Bip01_R_Thigh","mixamorig:RightUpLeg","mixamorigRightUpLeg","RightUpLeg","thigh_r"),
-              leftThigh:pickBone("ValveBiped_Bip01_L_Thigh","mixamorig:LeftUpLeg","mixamorigLeftUpLeg","LeftUpLeg","thigh_l"),
+              rightUpperArm:pickBone("ValveBiped_Bip01_R_UpperArm","mixamorig:RightArm","mixamorigRightArm","RightArm","Bip01_R_UpperArm","Bip01RUpperArm","R_UpperArm","upperarm_r","RightShoulder"),
+              rightForearm:pickBone("ValveBiped_Bip01_R_Forearm","mixamorig:RightForeArm","mixamorigRightForeArm","RightForeArm","Bip01_R_Forearm","Bip01RForeArm","R_Forearm","lowerarm_r"),
+              rightHand:pickBone("ValveBiped_Bip01_R_Hand","mixamorig:RightHand","mixamorigRightHand","RightHand","Bip01_R_Hand","Bip01RHand","R_Hand","hand_r"),
+              leftUpperArm:pickBone("ValveBiped_Bip01_L_UpperArm","mixamorig:LeftArm","mixamorigLeftArm","LeftArm","Bip01_L_UpperArm","Bip01LUpperArm","L_UpperArm","upperarm_l","LeftShoulder"),
+              leftForearm:pickBone("ValveBiped_Bip01_L_Forearm","mixamorig:LeftForeArm","mixamorigLeftForeArm","LeftForeArm","Bip01_L_Forearm","Bip01LForeArm","L_Forearm","lowerarm_l"),
+              rightThigh:pickBone("ValveBiped_Bip01_R_Thigh","mixamorig:RightUpLeg","mixamorigRightUpLeg","RightUpLeg","Bip01_R_Thigh","Bip01RThigh","R_Thigh","thigh_r"),
+              leftThigh:pickBone("ValveBiped_Bip01_L_Thigh","mixamorig:LeftUpLeg","mixamorigLeftUpLeg","LeftUpLeg","Bip01_L_Thigh","Bip01LThigh","L_Thigh","thigh_l"),
               rightCalf:pickBone("ValveBiped_Bip01_R_Calf","mixamorig:RightLeg","mixamorigRightLeg","RightLeg","calf_r","shin_r"),
               leftCalf:pickBone("ValveBiped_Bip01_L_Calf","mixamorig:LeftLeg","mixamorigLeftLeg","LeftLeg","calf_l","shin_l"),
               spine:pickBone("ValveBiped_Bip01_Spine","mixamorig:Spine","mixamorigSpine","Spine","Spine1"),
-              proceduralSafe:Object.keys(bones).some(name=>/(mixamorig|ValveBiped|RightArm|LeftArm|RightUpLeg|LeftUpLeg)/i.test(name)),
+              proceduralSafe:!!(pelvis &&
+                pickBone("ValveBiped_Bip01_R_UpperArm","mixamorig:RightArm","RightArm","Bip01_R_UpperArm","upperarm_r") &&
+                pickBone("ValveBiped_Bip01_L_UpperArm","mixamorig:LeftArm","LeftArm","Bip01_L_UpperArm","upperarm_l") &&
+                pickBone("ValveBiped_Bip01_R_Thigh","mixamorig:RightUpLeg","RightUpLeg","Bip01_R_Thigh","thigh_r") &&
+                pickBone("ValveBiped_Bip01_L_Thigh","mixamorig:LeftUpLeg","LeftUpLeg","Bip01_L_Thigh","thigh_l")),
               loadedAt:performance.now()
             };
             // Add a tailored winter-pyjama jacket as a separate visual layer.
@@ -945,28 +949,40 @@
           flake.position.x+=Math.sin(now*.0005+i)*.00035;
           if(flake.position.y<-.98)flake.position.y=1.02;
         });
-        // The jar rotates while the crumpled slips tumble, collide and rebound inside the glass.
+        // A weighted, damped wobble and smooth deterministic slip motion.
+        // No per-frame random impulses: this avoids visible jitter on phones.
         if(ms<8500){
-          const p=Math.min(1,ms/8500);
-          // Keep the jar upright: only a restrained weighted wobble, so the
-          // chosen slip exits through the open mouth instead of being spun through glass.
-          jar.rotation.y=Math.sin(t*1.35)*.095;
-          jar.rotation.x=.018+Math.sin(t*1.9)*.028;
-          jar.rotation.z=Math.sin(t*1.25)*.014;
-          jar.position.y=.05+Math.sin(t*2.2)*.025;
-          const dt=Math.min(.04,(now-(render.lastNow||now))/1000);render.lastNow=now;
+          const dt=Math.min(.033,(now-(render.lastNow||now))/1000);render.lastNow=now;
+          const ramp=ease(Math.min(1,ms/950));
+          const settle=1-ease(Math.max(0,Math.min(1,(ms-6900)/1600)));
+          const energy=ramp*settle;
+          jar.rotation.y=Math.sin(t*1.75)*.105*energy;
+          jar.rotation.x=Math.sin(t*2.35+.4)*.038*energy;
+          jar.rotation.z=Math.sin(t*1.48+1.1)*.025*energy;
+          jar.position.y=.05+Math.sin(t*2.1)*.032*energy;
+          jar.position.x=-1.45+Math.sin(t*1.2)*.018*energy;
           slips.forEach((s,i)=>{
             if(s===selectedSlip && ms>=9200)return;
             const v=slipVelocities[i];
-            if(Math.random()<dt*1.8){v.x+=(Math.random()-.5)*.055;v.y+=(Math.random()-.5)*.045;v.z+=(Math.random()-.5)*.055;}
-            v.y-=.0009;
+            const phase=i*1.713;
+            v.x+=Math.sin(t*2.1+phase)*dt*.0019;
+            v.y+=(Math.cos(t*2.7+phase*.7)*.0012-.00045)*dt;
+            v.z+=Math.cos(t*1.9+phase)*dt*.0019;
             s.position.addScaledVector(v,dt*60);
             const radial=Math.hypot(s.position.x,s.position.z);
-            if(radial>.57){const k=.57/radial;s.position.x*=k;s.position.z*=k;v.x*=-.72;v.z*=-.72;}
-            if(s.position.y<.18){s.position.y=.18;v.y=Math.abs(v.y)*.72+.012;}
-            if(s.position.y>1.91){s.position.y=1.91;v.y=-Math.abs(v.y)*.7;}
-            v.multiplyScalar(.992);
-            s.rotation.x+=v.z*.09+.006;s.rotation.y+=v.x*.08+.008;s.rotation.z+=v.y*.06;
+            if(radial>.575){
+              const nx=s.position.x/radial,nz=s.position.z/radial;
+              s.position.x=nx*.575;s.position.z=nz*.575;
+              const outward=v.x*nx+v.z*nz;
+              if(outward>0){v.x-=1.55*outward*nx;v.z-=1.55*outward*nz;}
+            }
+            if(s.position.y<.17){s.position.y=.17;v.y=Math.abs(v.y)*.52;}
+            if(s.position.y>1.94){s.position.y=1.94;v.y=-Math.abs(v.y)*.5;}
+            const damping=Math.pow(.985,dt*60);
+            v.multiplyScalar(damping);
+            s.rotation.x+=v.z*dt*2.2+Math.sin(t*2+phase)*dt*.16;
+            s.rotation.y+=v.x*dt*2.0+Math.cos(t*1.8+phase)*dt*.14;
+            s.rotation.z+=v.y*dt*1.6;
           });
         } else {
           jar.rotation.y=0;
@@ -1007,9 +1023,9 @@
           // Keep the paper small and curled while airborne; flatten it slightly
           // only as it enters the present, with no sudden size jump.
           paper.scale.setScalar(.62+q*.12);
-          paper.material.opacity=Math.max(0,1-ease(Math.max(0,(p-.9)/.1)));
+          paper.material.opacity=Math.max(0,1-ease(Math.max(0,(p-.975)/.025)));
           paper.rotation.set(.16+Math.sin(q*Math.PI*2)*.18,Math.sin(q*Math.PI*3)*.22,(1-q)*-.38+Math.sin(q*Math.PI*2)*.12);
-          if(p>.965)paper.visible=false;
+          if(p>.992)paper.visible=false;
         } else if(ms>=14500 && ms<15200 && !opening){
           // The slip has fully crossed the top opening; close the lid instead of leaving it suspended.
           // Close the lid after the slip has landed, then bring the present slightly forward.
