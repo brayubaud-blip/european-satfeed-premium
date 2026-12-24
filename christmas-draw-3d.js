@@ -652,9 +652,15 @@
         const ballRadius=.19, apertureWidth=.50, apertureDepth=.50;
         const ballExitY=giftTopY+ballRadius+.05;
         const apertureClearance=(Math.min(apertureWidth,apertureDepth)/2)-ballRadius;
-        if(apertureClearance<.05||ballExitY>1.80) {
+        // Force the already-opening lid fully clear before the paper/ball exits.
+        // This also covers a throttled tab where the previous RAF missed frames.
+        lidPivot.rotation.x=-1.42;
+        lidPivot.updateWorldMatrix(true,true);
+        const openedLidBounds=new THREE.Box3().setFromObject(lidPivot);
+        const lidClearance=giftBall.position.z-ballRadius-openedLidBounds.max.z;
+        if(apertureClearance<.05||ballExitY>1.80||lidClearance<.05) {
           giftBall.visible=false;
-          throw new Error("Gift aperture/wall clearance validation failed.");
+          throw new Error("Gift aperture, lid, or wall clearance validation failed.");
         }
         const start=performance.now();
         const from=paper.geometry.attributes.position.array.slice();
