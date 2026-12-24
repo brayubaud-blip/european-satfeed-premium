@@ -87,7 +87,9 @@
       renderer.shadowMap.enabled = true;
       renderer.localClippingEnabled=true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.setClearColor(0x080b12, 0);
+      renderer.setClearColor(0x000000, 0);
+      renderer.setClearAlpha(0);
+      renderer.autoClear=true;
       renderer.domElement.className = "esp-webgl-canvas";
       Object.assign(renderer.domElement.style,{position:"absolute",inset:"0",width:"100%",height:"100%",zIndex:"6",pointerEvents:"none",opacity:"0",background:"transparent",transition:"opacity .16s ease"});
       roomFrame.append(renderer.domElement);
@@ -483,16 +485,16 @@
         new THREE.Plane(new THREE.Vector3(0,0,1),-.18),
         new THREE.Plane(new THREE.Vector3(0,0,-1),.66)
       ];
-      const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false,clippingPlanes:giftAperturePlanes});
+      const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false});
       const paper=new THREE.Mesh(morphGeometry,selectedPaperMat);
       paper.position.set(1.48,.48,.42);paper.visible=false;scene.add(paper);
-      const giftBallMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.95,clippingPlanes:giftAperturePlanes});
+      const giftBallMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.95,clippingPlanes:giftAperturePlanes.slice()});
       const giftBall=new THREE.Mesh(new THREE.IcosahedronGeometry(.19,2),giftBallMat);
       giftBall.position.set(1.48,.52,.42);giftBall.visible=false;scene.add(giftBall);
       const ticketCanvas=document.createElement("canvas");ticketCanvas.width=1024;ticketCanvas.height=512;
       const ticketCtx=ticketCanvas.getContext("2d");
       const ticketTexture=new THREE.CanvasTexture(ticketCanvas);ticketTexture.colorSpace=THREE.SRGBColorSpace;
-      const ticketMat=new THREE.MeshBasicMaterial({map:ticketTexture,side:THREE.DoubleSide,toneMapped:false,transparent:false,clippingPlanes:[giftAperturePlanes]});
+      const ticketMat=new THREE.MeshBasicMaterial({map:ticketTexture,side:THREE.DoubleSide,toneMapped:false,transparent:false,clippingPlanes:giftAperturePlanes.slice()});
       const drawTicket=winner=>{
         const g=ticketCtx.createLinearGradient(0,0,1024,512);
         g.addColorStop(0,"#8b5a16");g.addColorStop(.28,"#f7d77c");g.addColorStop(.55,"#c18a2e");g.addColorStop(.8,"#ffe7a0");g.addColorStop(1,"#8a5b18");
@@ -573,9 +575,10 @@
         celebrationStart=0;
         if(drawOptions.ticket === false) return;
         paper.visible=true;
+        paper.material.clippingPlanes=giftAperturePlanes.slice();
         giftBall.visible=true;
         giftBall.position.set(1.48,.52,.42);
-        giftBall.material.clippingPlanes=[giftAperturePlanes];
+        giftBall.material.clippingPlanes=giftAperturePlanes.slice();
         const start=performance.now();
         const from=paper.geometry.attributes.position.array.slice();
         const to=paper.geometry.userData.flatPositions;
