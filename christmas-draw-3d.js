@@ -282,23 +282,7 @@
       }
       // Side table and small winter decorations.
       const table=new THREE.Mesh(new THREE.CylinderGeometry(.72,.78,.14,40),darkWood);table.position.set(-2.7,.43,1.35);scene.add(table);
-      // A ceramic mug of hot chocolate, saucer, handle and gently curling steam.
-      const mug=new THREE.Group();mug.position.set(-4.65,1.22,1.17);scene.add(mug);
-      const ceramic=new THREE.MeshPhysicalMaterial({color:0xf0e3d0,roughness:.2,clearcoat:.9});
-      const mugBody=new THREE.Mesh(new THREE.CylinderGeometry(.155,.12,.27,32),ceramic);mugBody.position.y=.135;mug.add(mugBody);
-      const cocoa=new THREE.Mesh(new THREE.CircleGeometry(.145,32),mat(0x4a2418,.28));cocoa.rotation.x=-Math.PI/2;cocoa.position.y=.273;mug.add(cocoa);
-      const handle=new THREE.Mesh(new THREE.TorusGeometry(.105,.035,12,28,Math.PI*1.35),ceramic);
-      handle.position.set(.145,.15,0);handle.rotation.z=-Math.PI/2;mug.add(handle);
-      const saucer=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.025,40),ceramic);saucer.position.y=.015;mug.add(saucer);
-      const steamMat=new THREE.MeshBasicMaterial({color:0xfff0d7,transparent:true,opacity:.32,depthWrite:false});
-      const steam=[];
-      for(let i=0;i<3;i++){
-        const points=[];
-        for(let j=0;j<=12;j++){const v=j/12;points.push(new THREE.Vector3(Math.sin(v*4+i*1.7)*(.025+v*.025),.3+v*.43,Math.cos(v*3+i)*.018));}
-        const curve=new THREE.CatmullRomCurve3(points);
-        const plume=new THREE.Mesh(new THREE.TubeGeometry(curve,20,.009,5,false),steamMat.clone());
-        plume.position.x=(i-1)*.045;mug.add(plume);steam.push(plume);
-      }
+      // Mug, saucer and steam intentionally removed.
       // A framed winter landscape and a small wreath finish the back wall.
       const picture=new THREE.Group();picture.position.set(.45,2.72,-3.02);scene.add(picture);
       const frame=new THREE.Mesh(new THREE.BoxGeometry(1.05,.78,.12),darkWood);picture.add(frame);
@@ -510,208 +494,22 @@
         ticketCtx.font="bold 25px Georgia";ticketCtx.fillStyle="#65431a";ticketCtx.fillText("EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026",512,395);
         ticketTexture.needsUpdate=true;
       };
-      // Load the owner-uploaded, rigged Ronaldo model from the public Supabase Storage bucket.
-      const ronaldoGroup=new THREE.Group();
-      ronaldoGroup.visible=false;
-      ronaldoGroup.name="SatfeedCristianoRonaldo";
-      scene.add(ronaldoGroup);
-      // No proxy character: the real owner-uploaded FBX is required before frame one.
-      mug.visible=false;
-      let ronaldoMixer=null;
-      let ronaldoRig=null;
-      let ronaldoState="idle";
-      let ronaldoStateStarted=performance.now();
-      let cupIsHeld=false;
-      let cupReleaseStarted=0;
-      let cupReleaseFrom=null;
-      let mugAttachedToHand=false;
-      let mugReleaseWorld=null;
-      let resolveRonaldoReady, rejectRonaldoReady;
-      const ronaldoReady=new Promise((resolve,reject)=>{resolveRonaldoReady=resolve;rejectRonaldoReady=reject;});
-      const setRonaldoState=(next,now=performance.now())=>{
-        if(ronaldoState===next)return;
-        ronaldoState=next;
-        ronaldoStateStarted=now;
-        if(next==="notice"&&cupIsHeld){
-          cupIsHeld=false;
-          cupReleaseStarted=now;
-          cupReleaseFrom=mug.position.clone();
-        }
-      };
+      // Santa and all character loading/posing have been intentionally removed.
+      // Keep public visual options independent from the character model.
       (async()=>{
         try{
-          if(!window.supabase?.createClient)throw new Error("Supabase client unavailable; Santa cannot be prepared before the draw.");
+          if(!window.supabase?.createClient)return;
           const client=window.supabase.createClient("https://afipejmgjkigcbohsxkt.supabase.co","sb_publishable_MWi4yR-uw_TfrxJJrKdS1Q_783VTF6Z");
           const {data,error}=await client.from("site_settings").select("content").eq("id","public").maybeSingle();
           if(error)throw error;
           const visual=data?.content?.visual||{};
-          Object.assign(drawOptions, visual.christmasDrawOptions || {});
-          window.ESP_CHRISTMAS_DRAW_OPTIONS = {...drawOptions};
-          const drawOverlay = sceneRoot.closest("#esp-draw-scene");
-          (drawOverlay || sceneRoot).dispatchEvent(new CustomEvent("esp:draw-options", {detail: drawOptions}));
-          gift.visible = drawOptions.gift !== false;
-          if (drawOptions.paper === false) jar.children.forEach(child => { if (child.geometry?.type === "IcosahedronGeometry") child.visible = false; });
-          const modelUrl=visual.christmasRonaldoModelUrl;
-          if(!modelUrl)throw new Error("No Santa 3D model is configured in the owner settings.");
-          const textures=visual.christmasRonaldoTextures||{};
-          const isGlb=/\.glb(?:$|[?#])/i.test(modelUrl);
-          const loaderModule=await import(isGlb
-            ? "https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js?bundle"
-            : "https://esm.sh/three@0.170.0/examples/jsm/loaders/FBXLoader.js?bundle");
-          const manager=new THREE.LoadingManager();
-          manager.setURLModifier(url=>{
-            let name="";
-            try{name=decodeURIComponent(url.split(/[\\/]/).pop().split("?")[0]);}catch(_){}
-            return textures[name]||url;
-          });
-          const loader=isGlb?new loaderModule.GLTFLoader(manager):new loaderModule.FBXLoader(manager);
-          loader.load(modelUrl,loaded=>{
-            if(!sceneRoot.isConnected)return;
-            const object=isGlb?loaded.scene:loaded;
-            if(isGlb)object.animations=loaded.animations||[];
-            object.name="Cristiano Ronaldo";
-            // Keep the imported hierarchy intact: the Cinema4D node can be an
-            // ancestor of the skinned mesh/skeleton, so removing it breaks the rig.
-            // Normalize from the real skinned mesh only, never from helper nodes.
-            object.updateMatrixWorld(true);
-            const bones={};
-            object.traverse(node=>{
-              if(node.isBone)bones[node.name]=node;
-              if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;}
-            });
-            // FBX exports often rename Mixamo/Sketchfab joints (e.g. mixamorigHips).
-            // Resolve the important joints by normalized names as well as exact aliases.
-            const normalizedBones=Object.entries(bones).map(([name,bone])=>[name.toLowerCase().replace(/[^a-z0-9]/g,""),bone]);
-            const pickBone=(...aliases)=>{
-              for(const alias of aliases){if(bones[alias])return bones[alias];}
-              for(const alias of aliases){
-                const key=alias.toLowerCase().replace(/[^a-z0-9]/g,"");
-                const match=normalizedBones.find(([name])=>name===key||name.endsWith(key));
-                if(match)return match[1];
-              }
-              return null;
-            };
-            const skinnedMeshes=[];
-            object.traverse(node=>{if(node.isSkinnedMesh)skinnedMeshes.push(node);});
-            if(!skinnedMeshes.length) object.traverse(node=>{if(node.isMesh)skinnedMeshes.push(node);});
-            const placement=new THREE.Group();
-            placement.name="RonaldoNormalizedPlacement";
-            placement.add(object);
-            ronaldoGroup.add(placement);
-            placement.updateMatrixWorld(true);
-            // Use the rig's pelvis-to-head direction to correct lying/sideways imports.
-            // This preserves the original bone hierarchy and all mesh-to-skeleton links.
-            const pelvis=pickBone("ValveBiped_Bip01_Pelvis","mixamorig:Hips","mixamorigHips","Hips","Pelvis","Bip01_Pelvis","Bip01Pelvis");
-            const head=pickBone("ValveBiped_Bip01_Head1","mixamorig:Head","mixamorigHead","Head","Bip01_Head","Bip01Head");
-            const up=new THREE.Vector3(0,1,0);
-            const boundsOfRig=()=>{
-              const box=new THREE.Box3();
-              skinnedMeshes.forEach(mesh=>box.union(new THREE.Box3().setFromObject(mesh)));
-              return box;
-            };
-            let rigBounds=boundsOfRig();
-            // Use the actual anatomical pelvis-to-head vector in the model's LOCAL
-            // coordinates. A bounding-box longest-axis guess can select an arm or leg
-            // and leave the whole character lying sideways.
-            let localBodyAxis=new THREE.Vector3(0,1,0);
-            if(pelvis&&head){
-              const p=pelvis.getWorldPosition(new THREE.Vector3());
-              const h=head.getWorldPosition(new THREE.Vector3());
-              const worldAxis=h.sub(p);
-              if(worldAxis.length()>.0001){
-                const inverseParent=placement.getWorldQuaternion(new THREE.Quaternion()).invert();
-                localBodyAxis.copy(worldAxis.normalize()).applyQuaternion(inverseParent).normalize();
-              }
-            }
-            const uprightRotation=new THREE.Quaternion().setFromUnitVectors(localBodyAxis,up);
-            const sofaFacing=new THREE.Quaternion().setFromAxisAngle(up,Math.PI/2);
-            // Compose the upright correction with the sofa-facing yaw. Assigning
-            // rotation.y afterwards would erase the upright correction and lay him down again.
-            placement.quaternion.copy(sofaFacing).multiply(uprightRotation);
-            placement.updateMatrixWorld(true);
-            rigBounds=boundsOfRig();
-            // Normalize to a realistic adult standing height (about 1.75 m).
-            // The seated pose is applied afterwards, so it naturally occupies less height.
-            const rigSize=rigBounds.getSize(new THREE.Vector3());
-            const rigHeight=Math.max(.001,rigSize.y);
-            placement.scale.setScalar(1.78/rigHeight);
-            placement.updateMatrixWorld(true);
-            rigBounds=boundsOfRig();
-            const rigCenter=rigBounds.getCenter(new THREE.Vector3());
-            // Keep the feet on the room floor, not floating at cushion height.
-            // The seated hip/knee pose then settles the pelvis onto the sofa cushion.
-            placement.position.set(-4.92-rigCenter.x,-rigBounds.min.y,1.17-rigCenter.z);
-            // Put the hips over the sofa cushion instead of leaving a standing-height
-            // pelvis above the seat. The target is measured from the actual FBX rig.
-            if(pelvis){
-              placement.updateMatrixWorld(true);
-              const pelvisPoint=pelvis.getWorldPosition(new THREE.Vector3());
-              if(Number.isFinite(pelvisPoint.y)&&pelvisPoint.y>.05)placement.position.y+=.76-pelvisPoint.y;
-            }
-            placement.userData.seatBaseY=placement.position.y;
-            placement.updateMatrixWorld(true);
-            // Snapshot every joint's bind-pose quaternion before any procedural
-            // performance is applied. This must exist before ronaldoRig is created;
-            // otherwise the undefined reference aborts the GLB load callback.
-            const baseRotations={},basePositions={};
-            Object.entries(bones).forEach(([name,bone])=>{
-              baseRotations[name]=bone.quaternion.clone();
-              basePositions[name]=bone.position.clone();
-            });
-            // Keep the character independent from gift shake transforms.
-            ronaldoRig={
-              root:object,
-              baseY:object.position.y,
-              bones,
-              baseRotations,
-              basePositions,
-              placement,
-              pelvis:pickBone("ValveBiped_Bip01_Pelvis","mixamorig:Hips","mixamorigHips","Hips","Pelvis","Bip01_Pelvis","Bip01Pelvis"),
-              head:pickBone("ValveBiped_Bip01_Head1","mixamorig:Head","mixamorigHead","Head","Bip01_Head","Bip01Head"),
-              rightUpperArm:pickBone("ValveBiped_Bip01_R_UpperArm","mixamorig:RightArm","mixamorigRightArm","RightArm","Bip01_R_UpperArm","Bip01RUpperArm","R_UpperArm","upperarm_r","RightShoulder"),
-              rightForearm:pickBone("ValveBiped_Bip01_R_Forearm","mixamorig:RightForeArm","mixamorigRightForeArm","RightForeArm","Bip01_R_Forearm","Bip01RForeArm","R_Forearm","lowerarm_r"),
-              rightHand:pickBone("ValveBiped_Bip01_R_Hand","mixamorig:RightHand","mixamorigRightHand","RightHand","Bip01_R_Hand","Bip01RHand","R_Hand","hand_r"),
-              leftUpperArm:pickBone("ValveBiped_Bip01_L_UpperArm","mixamorig:LeftArm","mixamorigLeftArm","LeftArm","Bip01_L_UpperArm","Bip01LUpperArm","L_UpperArm","upperarm_l","LeftShoulder"),
-              leftForearm:pickBone("ValveBiped_Bip01_L_Forearm","mixamorig:LeftForeArm","mixamorigLeftForeArm","LeftForeArm","Bip01_L_Forearm","Bip01LForeArm","L_Forearm","lowerarm_l"),
-              rightThigh:pickBone("ValveBiped_Bip01_R_Thigh","mixamorig:RightUpLeg","mixamorigRightUpLeg","RightUpLeg","Bip01_R_Thigh","Bip01RThigh","R_Thigh","thigh_r"),
-              leftThigh:pickBone("ValveBiped_Bip01_L_Thigh","mixamorig:LeftUpLeg","mixamorigLeftUpLeg","LeftUpLeg","Bip01_L_Thigh","Bip01LThigh","L_Thigh","thigh_l"),
-              rightCalf:pickBone("ValveBiped_Bip01_R_Calf","mixamorig:RightLeg","mixamorigRightLeg","RightLeg","Bip01_R_Calf","Bip01RCalf","R_Calf","calf_r","shin_r"),
-              leftCalf:pickBone("ValveBiped_Bip01_L_Calf","mixamorig:LeftLeg","mixamorigLeftLeg","LeftLeg","Bip01_L_Calf","Bip01LCalf","L_Calf","calf_l","shin_l"),
-              spine:pickBone("ValveBiped_Bip01_Spine","mixamorig:Spine","mixamorigSpine","Spine","Spine1"),
-              proceduralSafe:!!(pelvis &&
-                pickBone("ValveBiped_Bip01_R_UpperArm","mixamorig:RightArm","RightArm","Bip01_R_UpperArm","upperarm_r") &&
-                pickBone("ValveBiped_Bip01_L_UpperArm","mixamorig:LeftArm","LeftArm","Bip01_L_UpperArm","upperarm_l") &&
-                pickBone("ValveBiped_Bip01_R_Thigh","mixamorig:RightUpLeg","RightUpLeg","Bip01_R_Thigh","thigh_r") &&
-                pickBone("ValveBiped_Bip01_L_Thigh","mixamorig:LeftUpLeg","LeftUpLeg","Bip01_L_Thigh","thigh_l")),
-              // Do not guess FBX local joint axes. Keep the artist-authored seated
-              // bind pose until the skeleton has been inspected and calibrated.
-              disableProceduralPose:false,
-              loadedAt:performance.now()
-            };
-            if(ronaldoRig.rightHand){ronaldoRig.root.updateMatrixWorld(true);ronaldoRig.rightHand.attach(mug);mug.position.set(0,-.055,.035);mug.visible=true;}
-            // The supplied FBX contains a rig. Its bundled take is not a complete
-            // seated/celebration performance, so the scene drives the required actions
-            // on the actual ValveBiped bones instead of pretending one generic clip does it.
-            if(object.animations?.length){
-              ronaldoMixer=new THREE.AnimationMixer(object);
-              const idleClip=object.animations.find(clip=>/idle|sit|rest|relax/i.test(clip.name));
-              if(idleClip&&idleClip.duration>0)ronaldoMixer.clipAction(idleClip).play();
-            }
-            ronaldoGroup.visible=true;
-            sceneRoot.dataset.santaModelReady="1";
-            sceneRoot.dispatchEvent(new CustomEvent("esp:draw-model-ready"));
-            ronaldoGroup.userData.ronaldoLoaded=true;
-            ronaldoGroup.userData.rigBoneCount=Object.keys(bones).length;
-            ronaldoGroup.userData.animationClipCount=object.animations?.length||0;
-            if(!object.animations?.length)console.warn("[Satfeed 3D draw] Santa FBX has no animation clips; procedural fallback motion is enabled.");
-            if(!Object.keys(bones).length)console.warn("[Satfeed 3D draw] Santa FBX has no skeleton bones; only whole-model fallback motion is available.");
-            resolveRonaldoReady(true);
-            console.info("[Satfeed 3D draw] Ronaldo FBX loaded.",{
-              bones:Object.keys(bones).length,
-              clips:object.animations?.map(clip=>clip.name)||[]
-            });
-          },undefined,error=>{console.error("[Satfeed 3D draw] Ronaldo FBX loading failed.",error);rejectRonaldoReady(error);});
-        }catch(error){console.error("[Satfeed 3D draw] Ronaldo model unavailable.",error);rejectRonaldoReady(error);}
+          Object.assign(drawOptions,visual.christmasDrawOptions||{});
+          window.ESP_CHRISTMAS_DRAW_OPTIONS={...drawOptions};
+          const overlay=sceneRoot.closest("#esp-draw-scene");
+          (overlay||sceneRoot).dispatchEvent(new CustomEvent("esp:draw-options",{detail:drawOptions}));
+          gift.visible=drawOptions.gift!==false;
+          if(drawOptions.paper===false)jar.children.forEach(child=>{if(child.geometry?.type==="IcosahedronGeometry")child.visible=false;});
+        }catch(error){console.warn("[Satfeed 3D draw] Visual options unavailable; using defaults.",error);}
       })();
       scene.traverse(object=>{if(object.isMesh&&!object.material?.transparent){object.castShadow=true;object.receiveShadow=true;}});
       let clockStart = performance.now();
@@ -729,10 +527,9 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,compact?1.2:1.6));
         renderer.setSize(w,h,false);
         camera.aspect=w/h;
-        // On narrow screens shift the framing slightly left so Santa, jar and
-        // gift all remain in the same portrait composition.
-        camera.position.x=compact?-.95:0;
-        camera.lookAt(compact?-.95:0,2.65,-.7);
+        // Keep the jar and gift centered without reserving space for a character.
+        camera.position.x=compact?-.35:0;
+        camera.lookAt(compact?-.35:0,2.65,-.7);
         camera.fov=compact?Math.min(58,42+(700-w)*.04):38;
         camera.updateProjectionMatrix();
       };
@@ -840,112 +637,7 @@
         }
         const t=(now-clockStart)/1000;
         const ms=t*1000;
-        // Procedural performance on the real FBX rig: seated cocoa idle, natural
-        // glances/wave, reaction to the gift, stand-up, applause and SIUUU celebration.
-        if(ronaldoRig){
-          if(ronaldoRig.root)ronaldoRig.root.position.y=ronaldoRig.baseY;
-          const rig=ronaldoRig;
-          const age=(now-rig.loadedAt)/1000;
-          const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
-          const setPose=(bone,angles,weight=1)=>{
-            if(!bone||rig.disableProceduralPose)return;
-            const key=bone.name,base=rig.baseRotations[key];
-            if(!base)return;
-            const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(angles[0]*weight,angles[1]*weight,angles[2]*weight,"XYZ"));
-            bone.quaternion.copy(base).multiply(q);
-          };
-          const setBonePosition=(bone,offset,weight=1)=>{
-            if(!rig.proceduralSafe||!bone)return;
-            const base=rig.basePositions[bone.name];
-            if(!base)return;
-            bone.position.copy(base).add(new THREE.Vector3(offset[0]*weight,offset[1]*weight,offset[2]*weight));
-          };
-          // Full seated posture: lower hips, fold both thighs and knees,
-          // then blend the complete body into a standing posture on reveal.
-          const standing=ronaldoState==="stand"||ronaldoState==="celebrate";
-          const standBlend=standing?smooth((now-(ronaldoStandStarted||ronaldoStateStarted))/3000):0;
-          const sitBlend=1-standBlend;
-          const celebrating=ronaldoState==="celebrate";
-          setBonePosition(rig.pelvis,[0,-.16,.08],sitBlend);
-          setPose(rig.pelvis,[-.10,0,0],sitBlend);
-          // Fold at the hips and knees into a relaxed sofa sit, rather than
-          // leaving the legs extended in the model's original bind pose.
-          setPose(rig.rightThigh,[-1.32,0,.035],sitBlend);
-          setPose(rig.leftThigh,[-1.32,0,-.035],sitBlend);
-          setPose(rig.rightCalf,[1.48,0,0],sitBlend);
-          setPose(rig.leftCalf,[1.48,0,0],sitBlend);
-          setPose(rig.spine,[.045,0,0],sitBlend);
-          // Raise gradually from the cushion while the knees and hips unbend.
-          if(rig.placement)rig.placement.position.y=rig.placement.userData.seatBaseY+.48*standBlend-.035*sitBlend;
-          // Relaxed arm, then a slow reach and drink from the cup, returning it to the table.
-          const reach=smooth((age-3.1)/.9)*(1-smooth((age-7.15)/.85));
-          // Use restrained local rotations so differing FBX bone axes do not
-          // turn the reach into the exaggerated straight-arm pose.
-          const blendAngle=(a,b,t)=>a+(b-a)*t;
-          setPose(rig.rightUpperArm,[
-            blendAngle(-.10,-.18,reach),
-            blendAngle(0,-.02,reach),
-            blendAngle(-.12,-.26,reach)
-          ],1);
-          setPose(rig.leftUpperArm,[-.10,0,.12],1);
-          setPose(rig.rightForearm,[blendAngle(-.25,-.62,reach),0,0],1);
-          setPose(rig.leftForearm,[-.25,0,0],1);
-          setPose(rig.rightHand,[.05*reach,0,.04*reach],1);
-          const drink=smooth((age-4.15)/.8)*(1-smooth((age-6.25)/.8));
-          const cupStart=new THREE.Vector3(-2.7,.51,1.35);
-          if(!celebrating){
-            if(age<3.1){
-              const hand=rig.rightHand;
-              if(hand){
-                if(mug.parent!==hand)hand.attach(mug);
-                mug.position.set(0,-.055,.035);
-              }else{mug.visible=false;}
-              mugAttachedToHand=true;
-              mugReleaseWorld=null;
-            }else if(age<7.35&&rig.rightHand){
-              // The cup becomes a real child of the hand bone while being held.
-              rig.root.updateMatrixWorld(true);
-              if(mug.parent!==rig.rightHand)rig.rightHand.attach(mug);
-              mug.position.set(0,-.095,.035);
-              mugAttachedToHand=true;
-              mugReleaseWorld=null;
-            }else{
-              // Detach while preserving its world transform, then follow a smooth
-              // hand-to-table arc instead of flying linearly through the room.
-              if(mug.parent!==scene){
-                scene.attach(mug);
-                mugReleaseWorld=mug.position.clone();
-              }
-              mugAttachedToHand=false;
-              const p=smooth((age-7.35)/.8);
-              const from=mugReleaseWorld||cupStart.clone();
-              const arc=new THREE.CubicBezierCurve3(
-                from,
-                from.clone().add(new THREE.Vector3(-.12,-.12,.08)),
-                cupStart.clone().add(new THREE.Vector3(.08,.38,0)),
-                cupStart
-              );
-              mug.position.copy(arc.getPoint(p));
-              if(age>=8.15){mug.position.copy(cupStart);mugReleaseWorld=null;}
-            }
-            mug.rotation.set(0,0,-.10*drink);
-          }
-          // Head follows the scene, then turns toward the viewer when the winner is shown.
-          setPose(rig.head,[.015,celebrating?-.18:-.018,celebrating?-.12:Math.sin(now*.0007)*.025],celebrating?1:.7);
-          // A gentle breathing/idle motion is layered on the spine.
-          if(!celebrating)setPose(rig.spine,[.08+Math.sin(now*.0018)*.012,0,0],sitBlend);
-          // On reveal he rises and applauds with both arms, independently of gift shake.
-          if(celebrating){
-            const clap=smooth((now-ronaldoStateStarted-1550)/500);
-            setPose(rig.rightUpperArm,[-.20,0,-.78],clap);
-            setPose(rig.leftUpperArm,[-.20,0,.78],clap);
-            setPose(rig.rightForearm,[-.92,0,0],clap);
-            setPose(rig.leftForearm,[-.92,0,0],clap);
-            const clapPulse=clap*(.5+.5*Math.sin((now-ronaldoStateStarted)*.012));
-            setPose(rig.rightUpperArm,[-.20,0,-.78-clapPulse*.07],clap);
-            setPose(rig.leftUpperArm,[-.20,0,.78+clapPulse*.07],clap);
-          }
-        }
+        // Santa and cup animation intentionally removed.
         // Quiet environmental motion keeps the room alive while the draw is idle.
         fire.scale.y=.94+Math.sin(now*.012)*.09;
         fire.rotation.z=Math.sin(now*.008)*.025;
@@ -979,12 +671,6 @@
           ornament.rotation.x=Math.cos(now*.0009+phase)*.075;
           ornament.position.y=baseY+Math.sin(now*.00135+phase)*.025;
           ornament.scale.setScalar(1+Math.sin(now*.002+phase)*.035);
-        });
-        steam.forEach((plume,i)=>{
-          const phase=(now/1450+i/3)%1;
-          plume.position.y=.3+phase*.08;
-          plume.scale.set(1,.72+phase*.6,1);
-          plume.material.opacity=.24*(1-phase);
         });
         snowflakes.forEach((flake,i)=>{
           flake.position.y-=.0015+(i%4)*.00045;
@@ -1120,9 +806,7 @@
         }
         raf=requestAnimationFrame(render);
       };
-      // Gate the animation and first visible frame on the actual rigged FBX.
-      // There is deliberately no substitute character or old-room reveal.
-      await ronaldoReady;
+      // Start the draw scene directly; no character asset is required.
       if(!sceneRoot.isConnected)return;
       clockStart=performance.now();
       stage.dataset.webglMounted="ready";
