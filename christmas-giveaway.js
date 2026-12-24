@@ -184,8 +184,6 @@
       const started = window.ESPChristmasDrawScene.play({
         draw,
         participants: entries,
-        // Visitors present for the live midnight event share one absolute start.
-        startAt: now <= DRAW_AT.getTime()+60000 ? DRAW_AT.getTime() : now,
         onReveal: () => { /* Winner is already locked in the database. */ }
       });
       if (started === false) {
