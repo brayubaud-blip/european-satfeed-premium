@@ -669,6 +669,9 @@
                 pickBone("ValveBiped_Bip01_L_UpperArm","mixamorig:LeftArm","LeftArm","Bip01_L_UpperArm","upperarm_l") &&
                 pickBone("ValveBiped_Bip01_R_Thigh","mixamorig:RightUpLeg","RightUpLeg","Bip01_R_Thigh","thigh_r") &&
                 pickBone("ValveBiped_Bip01_L_Thigh","mixamorig:LeftUpLeg","LeftUpLeg","Bip01_L_Thigh","thigh_l")),
+              // Do not guess FBX local joint axes. Keep the artist-authored seated
+              // bind pose until the skeleton has been inspected and calibrated.
+              disableProceduralPose:true,
               loadedAt:performance.now()
             };
             // The supplied FBX contains a rig. Its bundled take is not a complete
@@ -810,7 +813,7 @@
           const age=(now-rig.loadedAt)/1000;
           const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
           const setPose=(bone,angles,weight=1)=>{
-            if(!bone)return;
+            if(!bone||rig.disableProceduralPose)return;
             const key=bone.name,base=rig.baseRotations[key];
             if(!base)return;
             const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(angles[0]*weight,angles[1]*weight,angles[2]*weight,"XYZ"));
