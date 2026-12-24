@@ -1,5 +1,5 @@
 /* EUROPEAN SATFEED PREMIUM — true 3D Christmas draw stage (Three.js/WebGL).
-   If WebGL or the CDN is unavailable, the original scene remains as a fallback. */
+   The legacy 2D animation is never used as a fallback. */
 (() => {
   "use strict";
   const THREE_CDNS = [
@@ -865,22 +865,35 @@
     } catch(err) {
       stage.dataset.webglMounted="fallback";
       sceneRoot.dataset.webgl3d="failed";
+      try { rendererRef?.dispose?.(); rendererRef?.domElement?.remove?.(); } catch (_) {}
       roomFrame.classList.remove("esp-webgl-room-ready","esp-webgl-loading");
       roomFrame.classList.add("esp-webgl-fallback");
+      // Never reveal the old 2D room/animation when WebGL fails.
+      roomFrame.querySelectorAll(":scope > .esp-room-wall,:scope > .esp-room-floor,:scope > .esp-room-window,:scope > .esp-fireplace,:scope > .esp-tree,:scope > .esp-draw-stage").forEach(node=>{
+        node.style.setProperty("visibility","hidden","important");
+        node.style.setProperty("opacity","0","important");
+        node.style.setProperty("pointer-events","none","important");
+      });
+      let fallback=roomFrame.querySelector(".esp-webgl-unavailable");
+      if(!fallback){
+        fallback=document.createElement("div");
+        fallback.className="esp-webgl-unavailable";
+        fallback.setAttribute("role","status");
+        fallback.textContent="La scène 3D ne peut pas démarrer sur cet appareil. Recharge la page ou essaie un navigateur compatible WebGL.";
+        roomFrame.append(fallback);
+      }
       const diagnostics = {
         errorName: err?.name || "Error",
         errorMessage: err?.message || String(err),
-        stack: err?.stack || null,
         threeModuleLoaded,
         webglAvailable: (() => { try { const c=document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (_) { return false; } })(),
         canvasAttached: !!rendererRef?.domElement?.isConnected,
-        canvasSize: rendererRef?.domElement ? { width: rendererRef.domElement.width, height: rendererRef.domElement.height } : null,
         roomSize: { width: roomFrame.clientWidth, height: roomFrame.clientHeight },
         stageSize: { width: stage.clientWidth, height: stage.clientHeight },
         script: "christmas-draw-3d.js"
       };
       sceneRoot.dataset.webglError = diagnostics.errorMessage;
-      console.error("[Satfeed 3D draw] STARTUP FAILURE — CSS fallback activated after this diagnostic:", diagnostics, err);
+      console.warn("[Satfeed 3D draw] WebGL startup failed; legacy 2D animation remains disabled.", diagnostics);
     }
   }
 
