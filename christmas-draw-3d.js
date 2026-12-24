@@ -58,9 +58,9 @@
       renderer.toneMappingExposure = 1.18;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.setClearColor(0x000000, 0);
+      renderer.setClearColor(0x080b12, 0);
       renderer.domElement.className = "esp-webgl-canvas";
-      Object.assign(renderer.domElement.style,{position:"absolute",inset:"0",width:"100%",height:"100%",zIndex:"6",pointerEvents:"none",opacity:"0",background:"transparent",transition:"opacity .16s ease"});
+      Object.assign(renderer.domElement.style,{position:"absolute",inset:"0",width:"100%",height:"100%",zIndex:"6",pointerEvents:"none",opacity:"0",background:"#080b12",transition:"opacity .16s ease"});
       roomFrame.append(renderer.domElement);
 
       scene.add(new THREE.HemisphereLight(0xe5f5ff,0x382116,2.1));
