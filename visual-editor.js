@@ -2744,6 +2744,15 @@
     if(!modelEntry)throw new Error("Aucun fichier FBX trouvé dans le ZIP.");
     const imageEntries=entries.filter(entry=>/\.(png|jpe?g|tga|webp|bmp)$/i.test(entry.name));
     if(!imageEntries.length)throw new Error("Aucune texture image trouvée dans le ZIP.");
+    if((await modelEntry.async("uint8array")).byteLength<1000000)throw new Error("Le FBX semble incomplet ou corrompu.");
+    const textureNames=new Set(imageEntries.map(entry=>entry.name.split("/").pop().toLowerCase()));
+    const fbxText=new TextDecoder().decode(await modelEntry.async("uint8array"));
+    const referencedTextures=[...new Set((fbxText.match(/texture_[0-9]+\.(?:png|jpe?g|tga|webp|bmp)/gi)||[]).map(name=>name.toLowerCase()))];
+    const missingTextures=referencedTextures.filter(name=>!textureNames.has(name));
+    if(missingTextures.length)throw new Error("Textures manquantes dans le ZIP : "+missingTextures.join(", "));
+    const duplicateNames=imageEntries.map(entry=>entry.name.split("/").pop().toLowerCase()).filter((name,index,array)=>array.indexOf(name)!==index);
+    if(duplicateNames.length)throw new Error("Noms de textures en double : "+[...new Set(duplicateNames)].join(", "));
+    status.textContent="FBX validé · "+referencedTextures.length+" textures liées · préparation de l’envoi…";
     const base="christmas/ronaldo/"+Date.now()+"-"+crypto.randomUUID();
     const textureUrls={};
     const uploadList=[modelEntry,...imageEntries];
