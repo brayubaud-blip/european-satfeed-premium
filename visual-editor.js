@@ -729,10 +729,15 @@
   ownerGiveawayTools.className = "esp-owner-only-tools esp-owner-giveaway-tools";
   ownerGiveawayTools.hidden = true;
   const giveawayToolsSection = $("#esp-tab-giveaway");
+  const ronaldoToolsSection = $("#esp-tab-ronaldo");
   const liveGiveawaySection = $("#giveaway");
   if (giveawayToolsSection && liveGiveawaySection) {
     giveawayToolsSection.hidden = false;
     ownerGiveawayTools.append(giveawayToolsSection);
+    if (ronaldoToolsSection) {
+      ronaldoToolsSection.hidden = false;
+      ownerGiveawayTools.append(ronaldoToolsSection);
+    }
     liveGiveawaySection.append(ownerGiveawayTools);
   }
   const ownerFeedbackTools = document.createElement("div");
