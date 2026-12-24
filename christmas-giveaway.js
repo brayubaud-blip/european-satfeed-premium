@@ -68,9 +68,9 @@
     if (lockLabel) lockLabel.textContent = unlocked
       ? "25 DECEMBER · 00:00 PARIS TIME"
       : Math.max(0, 20 - count) + " MORE NEEDED TO UNLOCK THE DRAW";
-    if (description) description.textContent = "One lucky editor will win free European Satfeed Premium. The winner will be revealed on 25 December at midnight, Paris time.";
+    if (description) description.textContent = "One winner will be selected at random from the 20 confirmed participants.";
     if (countdown) countdown.hidden = !unlocked || winnerShown;
-    if (status && !winnerShown) status.textContent = unlocked ? "DRAW LOCKED · 25 DEC · 00:00" : "15 PARTICIPANTS NEEDED";
+    if (status && !winnerShown) status.textContent = unlocked ? "DRAW LOCKED · 25 DEC · 00:00" : "20 PARTICIPANTS REQUIRED";
     updateCountdown();
   }
 
