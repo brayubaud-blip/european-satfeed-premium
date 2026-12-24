@@ -42,6 +42,8 @@
     const roomFrame = sceneRoot.querySelector(".esp-draw-room");
     if (!stage || !roomFrame || stage.dataset.webglMounted) return;
     stage.dataset.webglMounted = "loading";
+    // Hide the old CSS room immediately; keep its fallback available if WebGL fails.
+    roomFrame.classList.add("esp-webgl-loading");
     if(!document.getElementById("esp-webgl-loading-style")){
       const loadingStyle=document.createElement("style");
       loadingStyle.id="esp-webgl-loading-style";
@@ -614,7 +616,7 @@
             // The seated pose is applied afterwards, so it naturally occupies less height.
             const rigSize=rigBounds.getSize(new THREE.Vector3());
             const rigHeight=Math.max(.001,rigSize.y);
-            placement.scale.setScalar(1.9/rigHeight);
+            placement.scale.setScalar(2.0/rigHeight);
             placement.updateMatrixWorld(true);
             rigBounds=boundsOfRig();
             const rigCenter=rigBounds.getCenter(new THREE.Vector3());
@@ -795,7 +797,7 @@
           const age=(now-rig.loadedAt)/1000;
           const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
           const setPose=(bone,angles,weight=1)=>{
-            if(!rig.proceduralSafe||!bone)return;
+            if(!bone)return;
             const key=bone.name,base=rig.baseRotations[key];
             if(!base)return;
             const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(angles[0]*weight,angles[1]*weight,angles[2]*weight,"XYZ"));
@@ -846,7 +848,7 @@
               heldCup.copy(rig.rightHand.getWorldPosition(new THREE.Vector3()));
               heldCup.add(new THREE.Vector3(0,-.095,.035));
             }
-            const cupTarget=rig.proceduralSafe && rig.rightHand?heldCup:cupStart.clone();
+            const cupTarget=rig.rightHand?heldCup:cupStart.clone();
             const lift=age<3.1?0:(age<7.35?reachCup:1-releaseCup);
             mug.position.copy(cupStart).lerp(cupTarget,lift);
             if(age>=8.15)mug.position.copy(cupStart);
