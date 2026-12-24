@@ -161,10 +161,14 @@
     scene.addEventListener("esp:draw-ticket-front", () => {
       snowLayer.classList.add("is-active");
       sparkleLayer.classList.add("is-active");
-      // Keep the ticket alone on screen for two full seconds before the finale controls.
+      // Start both finale cues from the exact frame the ticket reaches the viewer.
       window.setTimeout(() => {
         if (!scene.isConnected) return;
         scene.classList.add("stage-continue-ready");
+        const continueButton=$("espDrawClose",scene);
+        continueButton.style.visibility="visible";
+        continueButton.style.opacity="1";
+        continueButton.style.pointerEvents="auto";
       }, 2000);
     }, { once: true });
 
@@ -406,11 +410,13 @@
         { transform: "rotate(-7deg) translate(-9px,-7px)" },
         { transform: "rotate(2deg) translateY(0)" }
       ], { duration: 850, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
-      jarLid.animate([
-        { transform: "translateX(-50%) translateY(0) rotate(0)", opacity: 1 },
-        { transform: "translateX(-50%) translate(-18px,-42px) rotate(-22deg)", opacity: 1, offset: .45 },
-        { transform: "translateX(-50%) translate(-62px,-105px) rotate(-78deg)", opacity: 0 }
-      ], { duration: 1100, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
+      if (scene.dataset.webgl3d !== "ready") {
+        jarLid.animate([
+          { transform: "translateX(-50%) translateY(0) rotate(0)", opacity: 1 },
+          { transform: "translateX(-50%) translate(-18px,-42px) rotate(-22deg)", opacity: 1, offset: .45 },
+          { transform: "translateX(-50%) translate(-62px,-105px) rotate(-78deg)", opacity: 0 }
+        ], { duration: 1100, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
+      }
     }, 8500);
 
     window.setTimeout(() => {
