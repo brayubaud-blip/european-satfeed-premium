@@ -402,11 +402,12 @@
         const edge=new THREE.Mesh(new THREE.BoxGeometry(.035,1.34,.035),brightGold);edge.position.set(x,.72,z);gift.add(edge);
       }
       const lowerTrim=new THREE.Mesh(new THREE.BoxGeometry(1.7,.045,1.48),gold);lowerTrim.position.set(0,.075,0);gift.add(lowerTrim);
-      const lidPivot = new THREE.Group(); lidPivot.position.set(0,1.43,-.73); gift.add(lidPivot);
-      const lidBox = new THREE.Mesh(new THREE.BoxGeometry(1.88,.25,1.62),red); lidBox.position.set(0,.02,.78); lidPivot.add(lidBox);
-      const lidRibbon = new THREE.Mesh(new THREE.BoxGeometry(.28,.27,1.65),brightGold); lidRibbon.position.set(0,.02,.78); lidPivot.add(lidRibbon);
-      const topRibbon = new THREE.Mesh(new THREE.BoxGeometry(1.9,.035,.16),gold); topRibbon.position.set(0,.16,.78); lidPivot.add(topRibbon);
-      const bow = new THREE.Group(); bow.position.set(0,.32,.78); lidPivot.add(bow);
+      const lidPivot = new THREE.Group(); lidPivot.position.set(0,1.43,.73); gift.add(lidPivot);
+      // Front-edge hinge: the lid swings backward, away from the paper path and camera.
+      const lidBox = new THREE.Mesh(new THREE.BoxGeometry(1.88,.25,1.62),red); lidBox.position.set(0,.02,-.78); lidPivot.add(lidBox);
+      const lidRibbon = new THREE.Mesh(new THREE.BoxGeometry(.28,.27,1.65),brightGold); lidRibbon.position.set(0,.02,-.78); lidPivot.add(lidRibbon);
+      const topRibbon = new THREE.Mesh(new THREE.BoxGeometry(1.9,.035,.16),gold); topRibbon.position.set(0,.16,-.78); lidPivot.add(topRibbon);
+      const bow = new THREE.Group(); bow.position.set(0,.32,-.78); lidPivot.add(bow);
       for(const s of [-1,1]){
         const loop = new THREE.Mesh(new THREE.TorusGeometry(.23,.075,18,40,.95*Math.PI),brightGold);
         loop.rotation.z=s*.48; loop.scale.set(1,.72,1); loop.position.x=s*.19; bow.add(loop);
@@ -468,7 +469,7 @@
       let ronaldoRig=null;
       let ronaldoState="idle";
       let ronaldoStateStarted=performance.now();
-      let cupIsHeld=true;
+      let cupIsHeld=false;
       let cupReleaseStarted=0;
       let cupReleaseFrom=null;
       const setRonaldoState=(next,now=performance.now())=>{
@@ -514,20 +515,21 @@
             if(isGlb)object.animations=loaded.animations||[];
             object.name="Cristiano Ronaldo · Al Nassr";
             object.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;}});
+            object.updateMatrixWorld(true);
             const bounds=new THREE.Box3().setFromObject(object);
             const size=bounds.getSize(new THREE.Vector3());
-            if(size.y>0){
-              const scale=1.72/size.y;
+            const largestDimension=Math.max(size.x,size.y,size.z);
+            if(largestDimension>0){
+              // Normalize by the model's actual longest axis; some GLB exports keep
+              // a Z-up root transform and make size.y an unreliable height measure.
+              const scale=1.72/largestDimension;
               object.scale.setScalar(scale);
+              object.updateMatrixWorld(true);
               const scaledBounds=new THREE.Box3().setFromObject(object);
-              object.position.y-=scaledBounds.min.y;
+              const center=scaledBounds.getCenter(new THREE.Vector3());
+              object.position.set(-4.25-center.x,.49-scaledBounds.min.y,1.17-center.z);
             }
-            // Place Ronaldo on the sofa cushion, not in front of it. The sofa
-            // seat top is approximately y=0.49 in world coordinates.
-            // Bring the full sofa and Ronaldo inward so the character stays inside the camera frame.
-            object.position.x=-4.25;
-            object.position.y=.49;
-            object.position.z=1.17;
+            // Center the full rig on the sofa cushion and keep its feet on the seat.
             object.rotation.y=Math.PI/2;
             ronaldoGroup.add(object);
             const bones={};
@@ -645,10 +647,10 @@
         // glances/wave, reaction to the gift, stand-up, applause and SIUUU celebration.
         if(ronaldoRig){
           const rig=ronaldoRig, bones=rig.bones, base=rig.baseRotations;
-          const bone=(short,x=0,y=0,z=0)=>{
-            const name="ValveBiped_Bip01_"+short, node=bones[name], original=base[name];
-            if(node&&original)node.rotation.set(original.x+x,original.y+y,original.z+z, node.rotation.order);
-          };
+          // The supplied GLB uses a Z-up export with a converted root matrix.
+          // Its local bone axes do not match the legacy FBX pose assumptions below.
+          // Keep the bind pose intact until a matching retargeted animation is supplied.
+          const bone=(short,x=0,y=0,z=0)=>{};
           const actionAge=Math.max(0,(now-ronaldoStateStarted)/1000);
           const phase=(now-clockStart)/1000;
           const standing=ronaldoState==="standing"||ronaldoState==="celebrate";
@@ -733,23 +735,13 @@
             }
           }
           if(ronaldoRig.root){
-            const targetY=.49*(1-standBlend)+jump;
+            const targetY=.49+jump;
             ronaldoRig.root.position.y=targetY;
             const targetYaw=ronaldoState==="notice" ? 0.42 : Math.PI/2;
             ronaldoRig.root.rotation.y=THREE.MathUtils.damp(ronaldoRig.root.rotation.y,targetYaw,3.8,Math.min(.05,frameDelta/60));
           }
-          // Keep the mug physically in his hand until shake #1, then place it on the side table.
-          if(cupIsHeld&&rig.rightHand){
-            ronaldoGroup.updateMatrixWorld(true);
-            const handPosition=rig.rightHand.getWorldPosition(new THREE.Vector3());
-            mug.position.copy(handPosition).add(new THREE.Vector3(.055,-.105,.12));
-            mug.rotation.set(0,0,0);
-            mug.scale.setScalar(.82);
-          }else if(cupReleaseStarted&&cupReleaseFrom){
-            const release=ease(Math.min(1,(now-cupReleaseStarted)/720));
-            mug.position.lerpVectors(cupReleaseFrom,new THREE.Vector3(-2.7,.51,1.35),release);
-            mug.rotation.set(0,0,release*.12);
-          }
+          // Keep the cup safely on the side table; attaching it to this GLB's
+          // converted hand bone caused the cup and saucer to jump in world space.
         }
         // Quiet environmental motion keeps the room alive while the draw is idle.
         fire.scale.y=.94+Math.sin(now*.012)*.09;
@@ -849,7 +841,7 @@
           paper.visible=true;
           const lidOpen=ease(Math.min(1,(ms-9800)/720));
           // Hinge is on the rear edge (z = -0.73): negative X lifts the front edge away from the paper path.
-          lidPivot.rotation.x=-1.42*lidOpen;
+          lidPivot.rotation.x=1.42*lidOpen;
           // One continuous physical arc: lift clear of the jar rim, travel above
           // the gift, align over its opening, then descend through the hole.
           const point=selectedSlipPath ? selectedSlipPath.getPoint(q) : start.clone();
@@ -865,7 +857,7 @@
           // Close the lid after the slip has landed, then bring the present slightly forward.
           paper.visible=false;
           const closeP=ease((ms-14500)/700);
-          lidPivot.rotation.x=-1.42*(1-closeP);
+          lidPivot.rotation.x=1.42*(1-closeP);
           gift.position.z=.42*closeP;
           gift.scale.setScalar(1+.045*closeP);
           if(closeP>=1&&!closedAt)closedAt=now;
