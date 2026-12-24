@@ -637,8 +637,8 @@
               baseRotations,
               basePositions,
               placement,
-              pelvis:pickBone("ValveBiped_Bip01_Pelvis","mixamorig:Hips","mixamorigHips","Hips","Pelvis"),
-              head:pickBone("ValveBiped_Bip01_Head1","mixamorig:Head","mixamorigHead","Head"),
+              pelvis:pickBone("ValveBiped_Bip01_Pelvis","mixamorig:Hips","mixamorigHips","Hips","Pelvis","Bip01_Pelvis","Bip01Pelvis"),
+              head:pickBone("ValveBiped_Bip01_Head1","mixamorig:Head","mixamorigHead","Head","Bip01_Head","Bip01Head"),
               rightUpperArm:pickBone("ValveBiped_Bip01_R_UpperArm","mixamorig:RightArm","mixamorigRightArm","RightArm","Bip01_R_UpperArm","Bip01RUpperArm","R_UpperArm","upperarm_r","RightShoulder"),
               rightForearm:pickBone("ValveBiped_Bip01_R_Forearm","mixamorig:RightForeArm","mixamorigRightForeArm","RightForeArm","Bip01_R_Forearm","Bip01RForeArm","R_Forearm","lowerarm_r"),
               rightHand:pickBone("ValveBiped_Bip01_R_Hand","mixamorig:RightHand","mixamorigRightHand","RightHand","Bip01_R_Hand","Bip01RHand","R_Hand","hand_r"),
@@ -656,52 +656,6 @@
                 pickBone("ValveBiped_Bip01_L_Thigh","mixamorig:LeftUpLeg","LeftUpLeg","Bip01_L_Thigh","thigh_l")),
               loadedAt:performance.now()
             };
-            // Add a tailored winter-pyjama jacket as a separate visual layer.
-            // It sits over the imported football shirt, so the source GLB remains intact.
-            const pajamaGroup=new THREE.Group();
-            pajamaGroup.name="RonaldoChristmasPajamas";
-            const pajamaNavy=new THREE.MeshPhysicalMaterial({color:0x142b4a,roughness:.72,metalness:0,clearcoat:.18});
-            const pajamaTrim=new THREE.MeshStandardMaterial({color:0xe9dfc8,roughness:.62});
-            const pajamaGold=new THREE.MeshStandardMaterial({color:0xc9a45b,metalness:.45,roughness:.3});
-            const pajamaTorso=new THREE.Mesh(new THREE.BoxGeometry(.54,.66,.16),pajamaNavy);
-            pajamaTorso.position.set(0,-.02,.105);pajamaGroup.add(pajamaTorso);
-            // Soft shoulders and long sleeves give the overlay a recognisable pajama silhouette.
-            for(const side of [-1,1]){
-              const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.105,.085,.58,16),pajamaNavy);
-              sleeve.position.set(side*.315,-.045,.075);
-              sleeve.rotation.z=side*.16;
-              pajamaGroup.add(sleeve);
-              const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.075,16),pajamaTrim);
-              cuff.position.set(side*.36,-.335,.075);cuff.rotation.z=side*.16;pajamaGroup.add(cuff);
-            }
-            // Contrasting piping, open lapels and small buttons make it read as sleepwear.
-            const piping=new THREE.Mesh(new THREE.BoxGeometry(.025,.64,.018),pajamaTrim);
-            piping.position.set(0,-.02,.195);pajamaGroup.add(piping);
-            for(const side of [-1,1]){
-              const lapel=new THREE.Mesh(new THREE.BoxGeometry(.13,.25,.035),pajamaTrim);
-              lapel.position.set(side*.085,.235,.205);lapel.rotation.z=side*-.38;pajamaGroup.add(lapel);
-            }
-            for(let i=0;i<4;i++){
-              const button=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),pajamaGold);
-              button.position.set(.045,.17-i*.13,.205);pajamaGroup.add(button);
-            }
-            const pocket=new THREE.Mesh(new THREE.BoxGeometry(.13,.12,.025),pajamaTrim);
-            pocket.position.set(.15,-.13,.205);pajamaGroup.add(pocket);
-            const pocketLine=new THREE.Mesh(new THREE.BoxGeometry(.085,.012,.012),pajamaGold);
-            pocketLine.position.set(.15,-.095,.222);pajamaGroup.add(pocketLine);
-            pajamaGroup.visible=true;
-            scene.add(pajamaGroup);
-            const chestBone=bones["ValveBiped_Bip01_Spine2"]||bones["ValveBiped_Bip01_Spine1"]||bones["ValveBiped_Bip01_Spine"]||bones["mixamorig:Spine2"]||bones["mixamorig:Spine"]||pelvis;
-            ronaldoRig.pajamaGroup=pajamaGroup;
-            ronaldoRig.chestBone=chestBone;
-            ronaldoRig.pajamaOffset=new THREE.Vector3(0,.02,.02);
-            if(chestBone){
-              chestBone.updateWorldMatrix(true,false);
-              const chestWorld=chestBone.getWorldPosition(new THREE.Vector3());
-              const chestRotation=chestBone.getWorldQuaternion(new THREE.Quaternion());
-              pajamaGroup.position.copy(chestWorld).add(ronaldoRig.pajamaOffset.clone().applyQuaternion(chestRotation));
-              pajamaGroup.quaternion.copy(chestRotation);
-            }
             // The supplied FBX contains a rig. Its bundled take is not a complete
             // seated/celebration performance, so the scene drives the required actions
             // on the actual ValveBiped bones instead of pretending one generic clip does it.
@@ -779,9 +733,9 @@
         const flight=new THREE.CatmullRomCurve3([
           new THREE.Vector3(1.48,1.15,.85),
           new THREE.Vector3(1.28,1.62,1.75),
-          new THREE.Vector3(.82,2.02,2.9),
-          new THREE.Vector3(.28,2.22,4.45),
-          new THREE.Vector3(.02,2.18,6.25)
+          new THREE.Vector3(.82+camera.position.x*.18,2.02,2.9),
+          new THREE.Vector3(camera.position.x*.45,2.22,4.45),
+          new THREE.Vector3(camera.position.x,2.18,6.25)
         ],false,"centripetal",.45);
         let switched=false;
         const unfold=now=>{
@@ -860,7 +814,7 @@
           setPose(rig.leftCalf,[1.42,0,0],sitBlend);
           setPose(rig.spine,[.12,0,0],sitBlend);
           // Raise gradually from the cushion while the knees and hips unbend.
-          if(rig.placement)rig.placement.position.y=rig.placement.userData.seatBaseY+.16*standBlend-.035*sitBlend;
+          if(rig.placement)rig.placement.position.y=rig.placement.userData.seatBaseY+.48*standBlend-.035*sitBlend;
           // Relaxed arm, then a slow reach and drink from the cup, returning it to the table.
           const reach=smooth((age-3.1)/.9)*(1-smooth((age-7.15)/.85));
           // Use restrained local rotations so differing FBX bone axes do not
@@ -899,13 +853,6 @@
             const clapPulse=clap*(.5+.5*Math.sin((now-ronaldoStateStarted)*.012));
             setPose(rig.rightUpperArm,[-.20,0,-.78-clapPulse*.07],clap);
             setPose(rig.leftUpperArm,[-.20,0,.78+clapPulse*.07],clap);
-          }
-          if(rig.pajamaGroup&&rig.chestBone){
-            rig.chestBone.updateWorldMatrix(true,false);
-            const chestWorld=rig.chestBone.getWorldPosition(new THREE.Vector3());
-            const chestRotation=rig.chestBone.getWorldQuaternion(new THREE.Quaternion());
-            rig.pajamaGroup.position.copy(chestWorld).add(rig.pajamaOffset.clone().applyQuaternion(chestRotation));
-            rig.pajamaGroup.quaternion.copy(chestRotation);
           }
         }
         // Quiet environmental motion keeps the room alive while the draw is idle.
