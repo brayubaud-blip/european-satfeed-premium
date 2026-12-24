@@ -415,6 +415,7 @@
     button.setAttribute("disabled", "disabled");
     const startAutomaticSequence = () => {
       if (!scene.isConnected || revealed || scene.dataset.drawFallback === "1" || scene.dataset.autoSequenceStarted === "1") return;
+      scene.dataset.webglReady = "1";
       scene.dataset.autoSequenceStarted = "1";
       // Start the reveal timeline only after WebGL has rendered its first frame.
       // This prevents a slow CDN/module load from skipping the jar-to-gift flight.
@@ -439,7 +440,7 @@
     }, { once: true });
     // If the 3D script itself fails to load, preserve a readable winner result.
     window.setTimeout(() => {
-      if (scene.isConnected && scene.dataset.autoSequenceStarted !== "1" && scene.dataset.drawFallback !== "1") {
+      if (scene.isConnected && scene.dataset.webglReady !== "1" && scene.dataset.drawFallback !== "1") {
         scene.dataset.drawFallback = "1";
         const revealName = $("espRevealName",scene);
         if (revealName) revealName.textContent = draw.winner_name;
