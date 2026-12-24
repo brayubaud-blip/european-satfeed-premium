@@ -42,11 +42,10 @@
     const roomFrame = sceneRoot.querySelector(".esp-draw-room");
     if (!stage || !roomFrame || stage.dataset.webglMounted) return;
     stage.dataset.webglMounted = "loading";
-    roomFrame.classList.add("esp-webgl-loading");
     if(!document.getElementById("esp-webgl-loading-style")){
       const loadingStyle=document.createElement("style");
       loadingStyle.id="esp-webgl-loading-style";
-      loadingStyle.textContent=".esp-draw-room.esp-webgl-loading{background:#100d0b!important}.esp-draw-room.esp-webgl-loading>.esp-room-wall,.esp-draw-room.esp-webgl-loading>.esp-room-floor,.esp-draw-room.esp-webgl-loading>.esp-room-window,.esp-draw-room.esp-webgl-loading>.esp-fireplace,.esp-draw-room.esp-webgl-loading>.esp-tree,.esp-draw-room.esp-webgl-loading>.esp-njr-mark,.esp-draw-room.esp-webgl-loading>.esp-draw-stage,.esp-draw-room.esp-webgl-loading>.esp-scene-vignette,.esp-draw-room.esp-webgl-loading>.esp-scene-footer,.esp-draw-room.esp-webgl-loading>.esp-ambient-spark{visibility:hidden!important;opacity:0!important;pointer-events:none!important}.esp-draw-room.esp-webgl-room-ready>.esp-draw-stage{visibility:hidden!important;opacity:0!important;pointer-events:none!important}";
+      loadingStyle.textContent=".esp-draw-room.esp-webgl-room-ready>.esp-draw-stage{visibility:hidden!important;opacity:0!important;pointer-events:none!important}";
       document.head.append(loadingStyle);
     }
     try {
@@ -267,7 +266,7 @@
       // Sofa belongs against the LEFT wall, opposite the fireplace. Its open/front side faces +X toward the coffee table and TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
       const sofa=new THREE.Group();
-      sofa.position.set(-3.45,-.28,1.17);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
+      sofa.position.set(-4.72,-.28,1.17);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
       const seat=new THREE.Mesh(new THREE.BoxGeometry(2.75,.48,.88),sofaMat);seat.position.y=.5;sofa.add(seat);
       const back=new THREE.Mesh(new THREE.BoxGeometry(2.75,1.2,.3),sofaMat);back.position.set(0,1.22,-.34);sofa.add(back);
       for(const x of [-1.3,1.3]){
@@ -360,6 +359,16 @@
       const lidDisk = new THREE.Mesh(new THREE.CylinderGeometry(.73,.73,.13,72),gold); lid.add(lidDisk);
       const lidTop = new THREE.Mesh(new THREE.CylinderGeometry(.69,.73,.035,72),brightGold); lidTop.position.y=.082; lid.add(lidTop);
       const lidBand = new THREE.Mesh(new THREE.TorusGeometry(.71,.035,12,72),brightGold); lidBand.rotation.x=Math.PI/2; lidBand.position.y=-.055; lid.add(lidBand);
+      // Visible metal hinge hardware physically bridges the rear rim and the lid.
+      const hingeBarrelMat=new THREE.MeshPhysicalMaterial({color:0xc99a42,metalness:.86,roughness:.2});
+      const hingeBarrel=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.62,20),hingeBarrelMat);
+      hingeBarrel.rotation.z=Math.PI/2;hingeBarrel.position.set(0,2.28,-.79);jar.add(hingeBarrel);
+      for(const x of [-.27,.27]){
+        const fixedLeaf=new THREE.Mesh(new THREE.BoxGeometry(.16,.055,.24),brightGold);
+        fixedLeaf.position.set(x,2.205,-.77);jar.add(fixedLeaf);
+        const movingLeaf=new THREE.Mesh(new THREE.BoxGeometry(.16,.055,.24),brightGold);
+        movingLeaf.position.set(x,-.025,.035);jarLidHinge.add(movingLeaf);
+      }
 
       // Each visible crumpled ball corresponds to a real participant supplied by the official draw.
       const participantNames=(()=>{try{return JSON.parse(sceneRoot.dataset.participants||"[]").filter(Boolean);}catch(_){return [];}})();
@@ -605,13 +614,13 @@
             // The seated pose is applied afterwards, so it naturally occupies less height.
             const rigSize=rigBounds.getSize(new THREE.Vector3());
             const rigHeight=Math.max(.001,rigSize.y);
-            placement.scale.setScalar(1.75/rigHeight);
+            placement.scale.setScalar(1.9/rigHeight);
             placement.updateMatrixWorld(true);
             rigBounds=boundsOfRig();
             const rigCenter=rigBounds.getCenter(new THREE.Vector3());
             // Keep the feet on the room floor, not floating at cushion height.
             // The seated hip/knee pose then settles the pelvis onto the sofa cushion.
-            placement.position.set(-3.45-rigCenter.x,-rigBounds.min.y,1.12-rigCenter.z);
+            placement.position.set(-4.72-rigCenter.x,-rigBounds.min.y,1.12-rigCenter.z);
             // Put the hips over the sofa cushion instead of leaving a standing-height
             // pelvis above the seat. The target is measured from the actual FBX rig.
             if(pelvis){
@@ -819,6 +828,10 @@
           const reach=smooth((age-3.1)/.9)*(1-smooth((age-7.15)/.85));
           // Use restrained local rotations so differing FBX bone axes do not
           // turn the reach into the exaggerated straight-arm pose.
+          setPose(rig.rightUpperArm,[-.08,0,-.20],1-.78*reach);
+          setPose(rig.leftUpperArm,[-.08,0,.20],1);
+          setPose(rig.rightForearm,[-.32,0,0],1-.78*reach);
+          setPose(rig.leftForearm,[-.32,0,0],1);
           setPose(rig.rightUpperArm,[-.30,-.05,-.50],.78*reach);
           setPose(rig.rightForearm,[-.88,0,0],.78*reach);
           setPose(rig.rightHand,[.07,0,.05],.48*reach);
@@ -828,7 +841,7 @@
             const reachCup=smooth((age-3.1)/1.1);
             const releaseCup=smooth((age-7.35)/.8);
             let heldCup=cupStart.clone();
-            if(rig.proceduralSafe && rig.rightHand && age>3.1){
+            if(rig.rightHand && age>3.1){
               rig.root.updateMatrixWorld(true);
               heldCup.copy(rig.rightHand.getWorldPosition(new THREE.Vector3()));
               heldCup.add(new THREE.Vector3(0,-.095,.035));
@@ -996,17 +1009,17 @@
         // Each click gives the 3D gift its own weighted shake, rebound and lift.
         if(shakeCount>0){
           const shakeAge=(now-shakeStarted)/1000;
-          const strength=[.42,.62,.86][Math.min(shakeCount-1,2)];
+          const strength=[.18,.24,.30][Math.min(shakeCount-1,2)];
           const fade=Math.exp(-shakeAge*1.9);
           const wave=Math.sin(shakeAge*39);
           const side=Math.sin(shakeAge*31+.55);
           // A heavy present rocks on its base, slides and bounces more on each press.
-          gift.rotation.z=wave*strength*1.7*fade;
-          gift.rotation.x=Math.sin(shakeAge*29)*strength*.82*fade;
-          gift.rotation.y=side*strength*.68*fade;
-          gift.position.x=1.48+wave*strength*.72*fade;
-          gift.position.y=Math.abs(Math.sin(shakeAge*34))*strength*.68*fade;
-          gift.position.z=.42+side*strength*.42*fade;
+          gift.rotation.z=wave*strength*.52*fade;
+          gift.rotation.x=Math.sin(shakeAge*29)*strength*.28*fade;
+          gift.rotation.y=side*strength*.22*fade;
+          gift.position.x=1.48+wave*strength*.16*fade;
+          gift.position.y=Math.abs(Math.sin(shakeAge*34))*strength*.12*fade;
+          gift.position.z=.42+side*strength*.08*fade;
           if(shakeAge>=1.65){
             gift.rotation.set(0,0,0);
             gift.position.set(1.48,0,.42);
