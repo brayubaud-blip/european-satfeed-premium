@@ -65,8 +65,11 @@
       loadingStyle.textContent=".esp-draw-room.esp-webgl-room-ready>.esp-draw-stage{visibility:hidden!important;opacity:0!important;pointer-events:none!important}";
       document.head.append(loadingStyle);
     }
+    let rendererRef = null;
+    let threeModuleLoaded = false;
     try {
       const THREE = await loadThree();
+      threeModuleLoaded = true;
       if (!stage.isConnected) return;
       const scene = new THREE.Scene();
       // Frame the complete living room (not only the jar and gift in the foreground).
@@ -76,6 +79,7 @@
 
       const isCompact = window.matchMedia("(max-width: 700px)").matches;
       const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:!isCompact, powerPreference:"high-performance" });
+      rendererRef = renderer;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCompact ? 1.2 : 1.6));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -472,17 +476,17 @@
       morphGeometry.setAttribute("uv",new THREE.BufferAttribute(uvs,2));
       morphGeometry.setIndex(indices);morphGeometry.computeVertexNormals();
       morphGeometry.userData.flatPositions=flatPositions;
-      const giftAperturePlaness=[
+      const giftAperturePlanes=[
         new THREE.Plane(new THREE.Vector3(0,1,0),-1.43),
         new THREE.Plane(new THREE.Vector3(1,0,0),-1.14),
         new THREE.Plane(new THREE.Vector3(-1,0,0),1.82),
         new THREE.Plane(new THREE.Vector3(0,0,1),-.18),
         new THREE.Plane(new THREE.Vector3(0,0,-1),.66)
       ];
-      const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false,clippingPlanes:giftAperturePlaness});
+      const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false,clippingPlanes:giftAperturePlanes});
       const paper=new THREE.Mesh(morphGeometry,selectedPaperMat);
       paper.position.set(1.48,.48,.42);paper.visible=false;scene.add(paper);
-      const giftBallMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.95,clippingPlanes:giftAperturePlaness});
+      const giftBallMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.95,clippingPlanes:giftAperturePlanes});
       const giftBall=new THREE.Mesh(new THREE.IcosahedronGeometry(.19,2),giftBallMat);
       giftBall.position.set(1.48,.52,.42);giftBall.visible=false;scene.add(giftBall);
       const ticketCanvas=document.createElement("canvas");ticketCanvas.width=1024;ticketCanvas.height=512;
@@ -818,7 +822,20 @@
       sceneRoot.dataset.webgl3d="failed";
       roomFrame.classList.remove("esp-webgl-room-ready","esp-webgl-loading");
       roomFrame.classList.add("esp-webgl-fallback");
-      console.error("[Satfeed 3D draw] WebGL scene failed; retaining the visible room scene.",err);
+      const diagnostics = {
+        errorName: err?.name || "Error",
+        errorMessage: err?.message || String(err),
+        stack: err?.stack || null,
+        threeModuleLoaded,
+        webglAvailable: (() => { try { const c=document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (_) { return false; } })(),
+        canvasAttached: !!rendererRef?.domElement?.isConnected,
+        canvasSize: rendererRef?.domElement ? { width: rendererRef.domElement.width, height: rendererRef.domElement.height } : null,
+        roomSize: { width: roomFrame.clientWidth, height: roomFrame.clientHeight },
+        stageSize: { width: stage.clientWidth, height: stage.clientHeight },
+        script: "christmas-draw-3d.js"
+      };
+      sceneRoot.dataset.webglError = diagnostics.errorMessage;
+      console.error("[Satfeed 3D draw] STARTUP FAILURE — CSS fallback activated after this diagnostic:", diagnostics, err);
     }
   }
 
