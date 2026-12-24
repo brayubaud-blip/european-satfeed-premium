@@ -649,29 +649,32 @@
         const from=paper.geometry.attributes.position.array.slice();
         const to=paper.geometry.userData.flatPositions;
         const flight=new THREE.CatmullRomCurve3([
-          // First rise vertically from inside the gift through its top aperture.
+          // Keep the paper curled while it rises through the measured top hole.
           new THREE.Vector3(1.48,.48,.42),
           new THREE.Vector3(1.48,1.05,.42),
-          new THREE.Vector3(1.48,1.62,.42),
-          // Only after clearing the lid does the ticket travel toward the viewer.
-          new THREE.Vector3(1.35,2.12,1.18),
-          new THREE.Vector3(.82+camera.position.x*.18,2.02,2.9),
-          new THREE.Vector3(camera.position.x*.45,2.22,4.45),
-          new THREE.Vector3(camera.position.x,2.18,6.25)
+          new THREE.Vector3(1.48,2.02,.42),
+          // Fully clear the lid and front wall before the ticket unfolds or moves forward.
+          new THREE.Vector3(1.48,2.45,1.55),
+          new THREE.Vector3(.82+camera.position.x*.18,2.45,2.9),
+          new THREE.Vector3(camera.position.x*.45,2.45,4.45),
+          new THREE.Vector3(camera.position.x,2.45,6.25)
         ],false,"centripetal",.45);
         let switched=false;
         const unfold=now=>{
           if(!sceneRoot.isConnected)return;
           try {
           const p=Math.min(1,(now-start)/3400),q=ease(p);
+          // Move first, then permit unfolding only after the curled paper's full
+          // bounding radius has cleared the gift lid by a 0.10-unit margin.
+          paper.position.copy(flight.getPoint(q));
+          const clearOfGiftTop=paper.position.y>=1.90;
+          const morphQ=clearOfGiftTop?ease(Math.max(0,Math.min(1,(p-.34)/.66))):0;
           const attr=paper.geometry.attributes.position;
-          for(let i=0;i<attr.array.length;i++)attr.array[i]=from[i]+(to[i]-from[i])*q;
+          for(let i=0;i<attr.array.length;i++)attr.array[i]=from[i]+(to[i]-from[i])*morphQ;
           attr.needsUpdate=true;
           if(p>=1){paper.geometry.computeVertexNormals();paper.geometry.computeBoundingSphere();}
-          // A continuous curved flight toward the camera, with gentle deceleration
-          // as the ticket reaches its readable foreground position.
-          paper.position.copy(flight.getPoint(q));
-          if(paper.position.y>1.52&&paper.material.clippingPlanes?.length)paper.material.clippingPlanes=[];
+          // Keep aperture clipping until the complete curled sheet clears the lid.
+          if(clearOfGiftTop&&paper.material.clippingPlanes?.length)paper.material.clippingPlanes=[];
           const ballT=Math.min(1,Math.max(0,(p-.02)/.52));
           const ballEase=ease(ballT);
           // A 0.38-diameter ball fits the 0.50 × 0.50 aperture with 0.06
@@ -691,8 +694,10 @@
           const mobileFit=camera.aspect<.82
             ? (2*revealDistance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect*.88)/1.75
             : 1.54;
-          paper.scale.setScalar(.82+q*(Math.max(.82,Math.min(1.54,mobileFit))-.82));
-          paper.rotation.set((1-q)*.2,(1-q)*.14,(1-q)*.1+Math.sin(q*Math.PI)*.035);
+          const fitProgress=clearOfGiftTop?q:0;
+          paper.scale.setScalar(.82+fitProgress*(Math.max(.82,Math.min(1.54,mobileFit))-.82));
+          if(!clearOfGiftTop)paper.rotation.set(0,0,0);
+          else paper.rotation.set((1-q)*.2,(1-q)*.14,(1-q)*.1+Math.sin(q*Math.PI)*.035);
           if(!switched&&p>.58){paper.material=ticketMat;switched=true;}
           if(p<1)requestAnimationFrame(unfold);
           } catch(unfoldError) {
