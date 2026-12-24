@@ -537,7 +537,7 @@
 
   function preview() {
     const names = ["azek","Devilzz","blanco","Mystic","aepcunha","zezzofa","Frenkie","Garna","Catire","ryn","passawith","mati","Tommy","Kmcompshd","Ariyan","Ae.Vortex","Wzr","Sakur","Vinzi","mist"].map(name=>({name}));
-    play({ draw: { winner_name: "azek", preview: true }, participants: names, onReveal: () => {} });
+    play({ draw: { winner_name: "caca", preview: true }, participants: names, onReveal: () => {} });
   }
 
   window.ESPChristmasDrawScene = { play, compact, preview };
