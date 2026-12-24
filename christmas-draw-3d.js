@@ -363,6 +363,36 @@
       const coffeeSteamGroup=new THREE.Group();
       coffeeSteamGroup.position.set(-2.7,.5,1.35);scene.add(coffeeSteamGroup);
       const coffeeSteam=[];
+      // Real ceramic vase and winter stems: the paper route is calculated from this mesh.
+      const vase = new THREE.Group();
+      vase.position.set(-.18,0,.12);
+      scene.add(vase);
+      const vaseMat = new THREE.MeshPhysicalMaterial({color:0xb8c9c4,roughness:.2,metalness:.08,clearcoat:.8,clearcoatRoughness:.16});
+      const vaseProfile = [
+        new THREE.Vector2(.08,0),new THREE.Vector2(.22,.06),new THREE.Vector2(.34,.24),
+        new THREE.Vector2(.39,.55),new THREE.Vector2(.33,.86),new THREE.Vector2(.21,1.08),
+        new THREE.Vector2(.18,1.32),new THREE.Vector2(.22,1.48),new THREE.Vector2(.20,1.54)
+      ];
+      const vaseBody = new THREE.Mesh(new THREE.LatheGeometry(vaseProfile,48),vaseMat);
+      vaseBody.castShadow=true;vaseBody.receiveShadow=true;vase.add(vaseBody);
+      const vaseRim = new THREE.Mesh(new THREE.TorusGeometry(.205,.035,12,48),brightGold);
+      vaseRim.rotation.x=Math.PI/2;vaseRim.position.y=1.52;vase.add(vaseRim);
+      const vaseNeck = new THREE.Mesh(new THREE.CylinderGeometry(.17,.19,.22,32),vaseMat);
+      vaseNeck.position.y=1.38;vase.add(vaseNeck);
+      const stemMat = new THREE.MeshStandardMaterial({color:0x42634a,roughness:.9});
+      for(let i=0;i<5;i++){
+        const a=i*Math.PI*2/5;
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(.012,.018,.82,8),stemMat);
+        stem.position.set(Math.cos(a)*.12,1.91+((i%2)*.08),Math.sin(a)*.12);
+        stem.rotation.z=Math.cos(a)*.24;stem.rotation.x=Math.sin(a)*.24;vase.add(stem);
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(.11,12,8),new THREE.MeshStandardMaterial({color:i%2?0x5d8054:0x71885c,roughness:.9}));
+        leaf.scale.set(1.7,.45,.65);leaf.position.set(Math.cos(a)*.28,1.82+(i%2)*.1,Math.sin(a)*.28);leaf.rotation.z=Math.cos(a)*.5;vase.add(leaf);
+      }
+      vase.updateMatrixWorld(true);
+      const vaseWorld = vase.getWorldPosition(new THREE.Vector3());
+      const vaseTopY = vaseWorld.y + 2.05;
+      const vaseFrontZ = vaseWorld.z + .43;
+
       for(let i=0;i<3;i++){
         const x=(i-1)*.065;
         const curve=new THREE.CatmullRomCurve3([
@@ -598,6 +628,7 @@
       };
       sceneRoot.addEventListener("esp:draw-ticket-front",onTicketFront);
       const onReveal = e => {
+        try {
         const winner=e.detail?.winnerName||"WINNER";
         drawTicket(winner);
         // The third shake already started the single lid-opening animation.
@@ -626,6 +657,7 @@
         let switched=false;
         const unfold=now=>{
           if(!sceneRoot.isConnected)return;
+          try {
           const p=Math.min(1,(now-start)/3400),q=ease(p);
           const attr=paper.geometry.attributes.position;
           for(let i=0;i<attr.array.length;i++)attr.array[i]=from[i]+(to[i]-from[i])*q;
@@ -656,14 +688,24 @@
           paper.rotation.set((1-q)*.2,(1-q)*.14,(1-q)*.1+Math.sin(q*Math.PI)*.035);
           if(!switched&&p>.58){paper.material=ticketMat;switched=true;}
           if(p<1)requestAnimationFrame(unfold);
+          } catch(unfoldError) {
+            console.warn("[Satfeed 3D draw] Ticket unfold fallback:",unfoldError);
+            try { paper.visible=false; giftBall.visible=false; } catch(_) {}
+          }
         };
         requestAnimationFrame(unfold);
+        } catch(revealError) {
+          console.warn("[Satfeed 3D draw] Winner reveal fallback:",revealError);
+          try { paper.visible=false; giftBall.visible=false; }
+          catch(_) {}
+        }
       };
       sceneRoot.addEventListener("esp:draw-reveal",onReveal);
 
-      let raf=0;
+      let raf=0,renderErrorLogged=false;
       const render=now=>{
         if(!sceneRoot.isConnected){cancelAnimationFrame(raf);ro.disconnect();sceneRoot.removeEventListener("esp:draw-shake",onShake);sceneRoot.removeEventListener("esp:draw-reveal",onReveal);sceneRoot.removeEventListener("esp:draw-ticket-front",onTicketFront);renderer.dispose();return;}
+        try {
         const frameDelta=lastRenderTime?Math.min(2.5,(now-lastRenderTime)/16.667):1;
         lastRenderTime=now;
         // The 3D module loads asynchronously. Read the DOM shake counter every frame as
@@ -774,21 +816,28 @@
             selectedSlipStart=selectedSlip.getWorldPosition(new THREE.Vector3());
             selectedSlip.visible=false;
             // Build the trajectory once, not every rendered frame.
-            selectedSlipPath=new THREE.CatmullRomCurve3([
-              selectedSlipStart,
-              new THREE.Vector3(selectedSlipStart.x-.08,2.58,selectedSlipStart.z+.18),
-              // Sweep forward toward the camera and above the centre decor.
-              // This deliberately bypasses the vase instead of cutting through it.
-              new THREE.Vector3(-1.08,3.02,1.18),
-              new THREE.Vector3(-.28,3.24,1.62),
-              new THREE.Vector3(.58,3.16,1.68),
-              new THREE.Vector3(1.22,2.86,1.28),
-              // Curve back over the gift only after clearing the vase.
-              new THREE.Vector3(1.48,2.36,.82),
-              new THREE.Vector3(1.48,1.72,.42),
-              new THREE.Vector3(1.48,1.34,.42),
-              new THREE.Vector3(1.48,.78,.42)
-            ],false,"centripetal",.35);
+            try {
+              const clearY = vaseTopY + .48;
+              const clearZ = vaseFrontZ + .62;
+              selectedSlipPath=new THREE.CatmullRomCurve3([
+                selectedSlipStart,
+                new THREE.Vector3(selectedSlipStart.x-.08,2.58,selectedSlipStart.z+.18),
+                new THREE.Vector3(vaseWorld.x-.42,clearY+.18,clearZ),
+                new THREE.Vector3(vaseWorld.x+.18,clearY+.42,clearZ+.18),
+                new THREE.Vector3(vaseWorld.x+.82,clearY+.34,clearZ+.2),
+                new THREE.Vector3(1.22,2.86,1.28),
+                new THREE.Vector3(1.48,2.36,.82),
+                new THREE.Vector3(1.48,1.72,.42),
+                new THREE.Vector3(1.48,1.34,.42),
+                new THREE.Vector3(1.48,.78,.42)
+              ],false,"centripetal",.35);
+            } catch(pathError) {
+              console.warn("[Satfeed 3D draw] Paper path fallback:",pathError);
+              selectedSlipPath = new THREE.LineCurve3(
+                selectedSlipStart,
+                new THREE.Vector3(1.48,.78,.42)
+              );
+            }
           }
           const start=selectedSlipStart||new THREE.Vector3(-1.45,1.25,.1);
           paper.visible=true;
@@ -797,7 +846,9 @@
           lidPivot.rotation.x=-1.42*lidOpen;
           // One continuous physical arc: lift clear of the jar rim, travel above
           // the gift, align over its opening, then descend through the hole.
-          const point=selectedSlipPath ? selectedSlipPath.getPoint(q) : start.clone();
+          let point=start.clone();
+          try { point=selectedSlipPath ? selectedSlipPath.getPoint(q) : start.clone(); }
+          catch(pathFrameError) { console.warn("[Satfeed 3D draw] Paper path frame fallback:",pathFrameError); }
           paper.position.copy(point);
           // Keep the paper small and curled while airborne; flatten it slightly
           // only as it enters the present, with no sudden size jump.
@@ -854,7 +905,10 @@
           roomFrame.classList.add("esp-webgl-room-ready");
           roomFrame.classList.remove("esp-webgl-loading","esp-webgl-fallback");
         }
-        raf=requestAnimationFrame(render);
+        } catch(renderError) {
+          if(!renderErrorLogged){console.warn("[Satfeed 3D draw] A render frame failed; animation loop is recovering.",renderError);renderErrorLogged=true;}
+        }
+        if(sceneRoot.isConnected) raf=requestAnimationFrame(render);
       };
       // Start the draw scene directly; no character asset is required.
       if(!sceneRoot.isConnected)return;
