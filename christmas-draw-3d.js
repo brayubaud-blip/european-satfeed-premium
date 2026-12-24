@@ -42,9 +42,9 @@
     const roomFrame = sceneRoot.querySelector(".esp-draw-room");
     if (!stage || !roomFrame || stage.dataset.webglMounted) return;
     stage.dataset.webglMounted = "loading";
-    // Hide the old CSS room immediately; keep its fallback available if WebGL fails.
-    roomFrame.classList.remove("esp-webgl-fallback");
-    roomFrame.classList.add("esp-webgl-loading");
+    // Keep the existing room visible while WebGL and remote assets load.
+    // It is replaced only after the first real WebGL frame has been rendered.
+    roomFrame.classList.remove("esp-webgl-fallback","esp-webgl-loading");
     if(!document.getElementById("esp-webgl-loading-style")){
       const loadingStyle=document.createElement("style");
       loadingStyle.id="esp-webgl-loading-style";
@@ -476,7 +476,9 @@
       morphGeometry.userData.flatPositions=flatPositions;
       const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false});
       const paper=new THREE.Mesh(morphGeometry,selectedPaperMat);
-      paper.position.set(1.48,1.15,.85);paper.visible=false;scene.add(paper);
+      // Start inside the box, directly beneath the circular top aperture.
+      // Opaque gift walls occlude it until it rises through the opening.
+      paper.position.set(1.48,.55,.42);paper.visible=false;scene.add(paper);
       const ticketCanvas=document.createElement("canvas");ticketCanvas.width=1024;ticketCanvas.height=512;
       const ticketCtx=ticketCanvas.getContext("2d");
       const ticketTexture=new THREE.CanvasTexture(ticketCanvas);ticketTexture.colorSpace=THREE.SRGBColorSpace;
@@ -728,15 +730,16 @@
       const onTicketFront = () => {
         celebrationStart=performance.now();
         garlandRevealStarted=celebrationStart+2000;
-        // The stand-up has already completed during the ticket flight.
-        setRonaldoState("celebrate",celebrationStart);
+        // Santa stays seated for the entire reveal; the previous stand/clap
+        // sequence was causing the rig to rise through the sofa.
+        setRonaldoState("idle",celebrationStart);
       };
       sceneRoot.addEventListener("esp:draw-ticket-front",onTicketFront);
       const onReveal = e => {
         const winner=e.detail?.winnerName||"WINNER";
-        // Start a continuous seated-to-standing movement while the ticket flies.
-        ronaldoStandStarted=performance.now();
-        setRonaldoState("stand",ronaldoStandStarted);
+        // Keep Santa seated while the ticket travels.
+        ronaldoStandStarted=0;
+        setRonaldoState("idle",performance.now());
         drawTicket(winner);
         // The third shake already started the single lid-opening animation.
         // Revealing the ticket must not restart the lid a second time.
@@ -747,8 +750,12 @@
         const from=paper.geometry.attributes.position.array.slice();
         const to=paper.geometry.userData.flatPositions;
         const flight=new THREE.CatmullRomCurve3([
-          new THREE.Vector3(1.48,1.15,.85),
-          new THREE.Vector3(1.28,1.62,1.75),
+          // First rise vertically from inside the gift through its top aperture.
+          new THREE.Vector3(1.48,.55,.42),
+          new THREE.Vector3(1.48,1.05,.42),
+          new THREE.Vector3(1.48,1.62,.42),
+          // Only after clearing the lid does the ticket travel toward the viewer.
+          new THREE.Vector3(1.35,2.12,1.18),
           new THREE.Vector3(.82+camera.position.x*.18,2.02,2.9),
           new THREE.Vector3(camera.position.x*.45,2.22,4.45),
           new THREE.Vector3(camera.position.x,2.18,6.25)
@@ -1063,17 +1070,12 @@
         }
         raf=requestAnimationFrame(render);
       };
-      // Do not reveal or start the draw timeline until the owner-uploaded Santa
-      // has fully loaded, been normalized and had his rig prepared. This prevents
-      // the character popping into the room several seconds after the animation.
-      await Promise.race([
-        ronaldoReady,
-        new Promise((_,reject)=>setTimeout(()=>reject(new Error("Santa model preparation timed out.")),20000))
-      ]);
-      if(!sceneRoot.isConnected)return;
+      // Render the room immediately. Santa is a remote FBX and must never hold
+      // the whole scene behind a black/empty screen while the asset downloads.
       clockStart=performance.now();
       stage.dataset.webglMounted="ready";
       sceneRoot.dataset.webgl3d="ready";
+      ronaldoReady.catch(error=>console.warn("[Satfeed 3D draw] Santa will remain on the safe seated fallback while the FBX is unavailable.",error));
       raf=requestAnimationFrame(render);
     } catch(err) {
       stage.dataset.webglMounted="fallback";
