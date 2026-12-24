@@ -966,6 +966,7 @@
           stage.classList.add("esp-webgl-ready");
           roomFrame.classList.add("esp-webgl-room-ready");
           roomFrame.classList.remove("esp-webgl-loading","esp-webgl-fallback");
+          sceneRoot.dispatchEvent(new CustomEvent("esp:draw-3d-ready"));
         }
         } catch(renderError) {
           if(!renderErrorLogged){console.warn("[Satfeed 3D draw] A render frame failed; animation loop is recovering.",renderError);renderErrorLogged=true;}
@@ -974,8 +975,7 @@
       };
       // Start the draw scene directly; no character asset is required.
       if(!sceneRoot.isConnected)return;
-      const officialStart=Number(sceneRoot.dataset.drawStartedAt)||Date.now();
-      clockStart=performance.now()-Math.max(0,Date.now()-officialStart);
+      clockStart=performance.now();
       stage.dataset.webglMounted="ready";
       sceneRoot.dataset.webgl3d="ready";
       raf=requestAnimationFrame(render);
@@ -1009,6 +1009,7 @@
         reveal.style.setProperty("opacity","1","important");
         reveal.style.setProperty("pointer-events","auto","important");
         sceneRoot.classList.add("stage-revealed","stage-name-revealed","stage-continue-ready");
+        sceneRoot.dispatchEvent(new CustomEvent("esp:draw-3d-failed"));
       }
       const diagnostics = {
         errorName: err?.name || "Error",
