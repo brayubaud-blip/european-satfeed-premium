@@ -863,7 +863,7 @@
               if(!Number.isFinite(fittedPaperWidth)||fittedPaperWidth>slotWidth-.08||fittedPaperDepth>slotDepth-.08)throw new Error("Gift aperture cannot fit the paper.");
               selectedSlipPath=safeRoute;
               paper.scale.setScalar(travelScale);
-              console.info("[Satfeed 3D draw] Collision-checked paper route ready.",{vaseBounds:vaseBounds.toArray(),safeY,slotScale,samples:481});
+              console.info("[Satfeed 3D draw] Collision-checked paper route ready.",{vaseBounds:vaseBounds.toArray(),safeY,travelScale,samples:481});
             } catch(pathError) {
               console.warn("[Satfeed 3D draw] Collision-safe paper path unavailable; hiding the slip rather than clipping through props.",pathError);
               // Safe deterministic fallback: lift straight above the measured vase bounds,
