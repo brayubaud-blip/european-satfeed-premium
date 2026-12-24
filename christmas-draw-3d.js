@@ -570,13 +570,23 @@
             const rigCenter=rigBounds.getCenter(new THREE.Vector3());
             placement.position.set(-4.25-rigCenter.x,.50-rigBounds.min.y,1.17-rigCenter.z);
             placement.updateMatrixWorld(true);
+            // Snapshot every joint's bind-pose quaternion before any procedural
+            // performance is applied. This must exist before ronaldoRig is created;
+            // otherwise the undefined reference aborts the GLB load callback.
+            const baseRotations={};
+            Object.entries(bones).forEach(([name,bone])=>{
+              baseRotations[name]=bone.quaternion.clone();
+            });
             // Keep the character independent from gift shake transforms.
             ronaldoRig={
               root:object,
               baseY:object.position.y,
               bones,
               baseRotations,
-              rightHand:bones["ValveBiped_Bip01_R_Hand"]||null,
+              head:bones["ValveBiped_Bip01_Head1"]||bones["mixamorig:Head"]||bones["Head"]||null,
+              rightUpperArm:bones["ValveBiped_Bip01_R_UpperArm"]||bones["mixamorig:RightArm"]||null,
+              rightForearm:bones["ValveBiped_Bip01_R_Forearm"]||bones["mixamorig:RightForeArm"]||null,
+              rightHand:bones["ValveBiped_Bip01_R_Hand"]||bones["mixamorig:RightHand"]||null,
               loadedAt:performance.now()
             };
             // The supplied FBX contains a rig. Its bundled take is not a complete
