@@ -464,6 +464,22 @@
       ronaldoGroup.name="SatfeedCristianoRonaldo";
       scene.add(ronaldoGroup);
       let ronaldoMixer=null;
+      let ronaldoRig=null;
+      let ronaldoState="idle";
+      let ronaldoStateStarted=performance.now();
+      let cupIsHeld=true;
+      let cupReleaseStarted=0;
+      let cupReleaseFrom=null;
+      const setRonaldoState=(next,now=performance.now())=>{
+        if(ronaldoState===next)return;
+        ronaldoState=next;
+        ronaldoStateStarted=now;
+        if(next==="notice"&&cupIsHeld){
+          cupIsHeld=false;
+          cupReleaseStarted=now;
+          cupReleaseFrom=mug.position.clone();
+        }
+      };
       (async()=>{
         try{
           if(!window.supabase?.createClient)return;
@@ -501,12 +517,32 @@
             object.position.z=1.35;
             object.rotation.y=Math.PI/2;
             ronaldoGroup.add(object);
+            const bones={};
+            object.traverse(node=>{
+              if(node.isBone)bones[node.name]=node;
+            });
+            const baseRotations={};
+            Object.keys(bones).forEach(name=>{baseRotations[name]=bones[name].rotation.clone();});
+            ronaldoRig={
+              root:object,
+              bones,
+              baseRotations,
+              rightHand:bones["ValveBiped_Bip01_R_Hand"]||null,
+              loadedAt:performance.now()
+            };
+            // The supplied FBX contains a rig. Its bundled take is not a complete
+            // seated/celebration performance, so the scene drives the required actions
+            // on the actual ValveBiped bones instead of pretending one generic clip does it.
             if(object.animations?.length){
               ronaldoMixer=new THREE.AnimationMixer(object);
-              const seatedClip=object.animations.find(clip=>/sit|idle|rest|relax/i.test(clip.name));
-              if(seatedClip)ronaldoMixer.clipAction(seatedClip).play();
+              const idleClip=object.animations.find(clip=>/idle|sit|rest|relax/i.test(clip.name));
+              if(idleClip&&idleClip.duration>0)ronaldoMixer.clipAction(idleClip).play();
             }
-            console.info("[Satfeed 3D draw] Ronaldo FBX loaded.",object.animations?.map(clip=>clip.name)||[]);
+            ronaldoGroup.userData.ronaldoLoaded=true;
+            console.info("[Satfeed 3D draw] Ronaldo FBX loaded.",{
+              bones:Object.keys(bones).length,
+              clips:object.animations?.map(clip=>clip.name)||[]
+            });
           },undefined,error=>console.error("[Satfeed 3D draw] Ronaldo FBX loading failed.",error));
         }catch(error){console.error("[Satfeed 3D draw] Ronaldo model unavailable.",error);}
       })();
@@ -528,6 +564,10 @@
       const onShake = e => {
         const requested=Number(e.detail?.count)||shakeCount+1;
         shakeCount=Math.max(shakeCount,Math.min(3,requested));
+        // Ronaldo notices the gift, puts the cocoa down, then follows the present.
+        if(shakeCount===1)setRonaldoState("notice");
+        else if(shakeCount===2)setRonaldoState("tracking");
+        else if(shakeCount>=3)setRonaldoState("standing");
         // Restart a strong, visible physical impulse for every button press.
         shakeStarted=performance.now();
         if(shakeCount>=3){opening=true;closedAt=shakeStarted;}
@@ -535,6 +575,7 @@
       sceneRoot.addEventListener("esp:draw-shake",onShake);
       const onTicketFront = () => {
         celebrationStart=performance.now();
+        setRonaldoState("celebrate",celebrationStart);
       };
       sceneRoot.addEventListener("esp:draw-ticket-front",onTicketFront);
       const onReveal = e => {
@@ -575,11 +616,125 @@
         const requestedShakeCount=Math.min(3,Number(sceneRoot.dataset.shakes)||0);
         if(requestedShakeCount>shakeCount){
           shakeCount=requestedShakeCount;
+          if(shakeCount===1)setRonaldoState("notice",now);
+          else if(shakeCount===2)setRonaldoState("tracking",now);
+          else if(shakeCount>=3)setRonaldoState("standing",now);
           shakeStarted=now;
           if(shakeCount>=3){opening=true;closedAt=now;}
         }
         const t=(now-clockStart)/1000;
         const ms=t*1000;
+        // Procedural performance on the real FBX rig: seated cocoa idle, natural
+        // glances/wave, reaction to the gift, stand-up, applause and SIUUU celebration.
+        if(ronaldoRig){
+          const rig=ronaldoRig, bones=rig.bones, base=rig.baseRotations;
+          const bone=(short,x=0,y=0,z=0)=>{
+            const name="ValveBiped_Bip01_"+short, node=bones[name], original=base[name];
+            if(node&&original)node.rotation.set(original.x+x,original.y+y,original.z+z, node.rotation.order);
+          };
+          const actionAge=Math.max(0,(now-ronaldoStateStarted)/1000);
+          const phase=(now-clockStart)/1000;
+          const standing=ronaldoState==="standing"||ronaldoState==="celebrate";
+          const standBlend=standing?ease(Math.min(1,actionAge/.95)):0;
+          const noticeBlend=ronaldoState==="notice"?ease(Math.min(1,actionAge/.55)):0;
+          const trackingBlend=ronaldoState==="tracking"?1:0;
+          const idleLook=Math.sin(phase*.42)*.12;
+          const treeLook=(phase%13>3.5&&phase%13<5.8)?-.28:0;
+          const tvLook=(phase%13>8.2&&phase%13<10.1)?.2:0;
+          const lookYaw=ronaldoState==="notice"?-.34*noticeBlend:
+            ronaldoState==="tracking"?.08:
+            standing?-.12:idleLook+treeLook+tvLook;
+          const sipCycle=Math.max(0,Math.sin((phase-1.8)*Math.PI/5.6));
+          const sip=(!standing&&!noticeBlend&&!trackingBlend)?sipCycle:0;
+          const waveCycle=(!standing&&phase%17>6.2&&phase%17<8.5)?Math.sin((phase%17-6.2)/2.3*Math.PI):0;
+          const clap=ronaldoState==="celebrate"&&actionAge<2.1;
+          const siuuu=ronaldoState==="celebrate"&&actionAge>=2.1;
+          const clapPulse=clap?Math.abs(Math.sin(actionAge*9)):0;
+          const jump=siuuu?Math.max(0,Math.sin((actionAge-2.1)*Math.PI*2.15))*.2:0;
+
+          // Reset every bone to the FBX rest pose before applying this frame's pose.
+          Object.keys(bones).forEach(name=>{
+            const original=base[name];
+            if(original)bones[name].rotation.copy(original);
+          });
+          // Seated lower-body pose; it smoothly straightens as Ronaldo stands.
+          const sit=1-standBlend;
+          bone("R_Thigh",-1.02*sit,0,-.04*sit);
+          bone("L_Thigh",-1.02*sit,0,.04*sit);
+          bone("R_Calf",1.18*sit);
+          bone("L_Calf",1.18*sit);
+          bone("R_Foot",-.12*sit);
+          bone("L_Foot",-.12*sit);
+          bone("Pelvis",-.04*sit,0,0);
+          bone("Spine",-.06*sit,0,0);
+          bone("Spine1",-.035*sit,0,0);
+          bone("Spine2",0,lookYaw*.16,0);
+          bone("Spine4",0,lookYaw*.2,0);
+          bone("Neck1",0,lookYaw*.42,0);
+          bone("Head1",.015*Math.sin(now*.0018),lookYaw*.55,0);
+
+          // Right hand holds the hot chocolate; the arm lifts it for occasional sips.
+          const rightLift=standing?0:(.1+.22*sip);
+          bone("R_UpperArm",-.18-rightLift,0,-.16);
+          bone("R_Forearm",-.72-.36*sip,0,-.08);
+          bone("R_Hand",.08+.12*sip,0,0);
+          // Left hand rests on the sofa, with a brief friendly wave during the idle scene.
+          bone("L_UpperArm",-.12-.88*waveCycle,0,.2+1.02*waveCycle);
+          bone("L_Forearm",-.42-.4*waveCycle,0,.08);
+          bone("L_Hand",.05,.08*Math.sin(now*.012)*waveCycle,0);
+
+          if(ronaldoState==="notice"){
+            bone("Spine",-.06-.12*noticeBlend,lookYaw*.2,0);
+            bone("R_UpperArm",-.18+.32*noticeBlend,0,-.16);
+            bone("R_Forearm",-.72+.55*noticeBlend,0,-.08);
+          }
+          if(ronaldoState==="tracking"){
+            bone("Spine",-.12,lookYaw*.35,0);
+            bone("R_UpperArm",-.05,0,-.12);
+            bone("R_Forearm",-.22,0,-.05);
+            bone("L_UpperArm",-.12,0,.2);
+          }
+          if(standing){
+            const raise=ronaldoState==="celebrate"?(clap?.58:1.0):.72*standBlend;
+            bone("R_Thigh",-1.02*(1-standBlend));
+            bone("L_Thigh",-1.02*(1-standBlend));
+            bone("R_Calf",1.18*(1-standBlend));
+            bone("L_Calf",1.18*(1-standBlend));
+            if(clap){
+              bone("R_UpperArm",-.62,0,-.58);
+              bone("L_UpperArm",-.62,0,.58);
+              bone("R_Forearm",-1.02-clapPulse*.16,0,-.18);
+              bone("L_Forearm",-1.02+clapPulse*.16,0,.18);
+              bone("R_Hand",0,0,-.12);
+              bone("L_Hand",0,0,.12);
+            }else{
+              bone("R_UpperArm",-raise,0,-1.02);
+              bone("L_UpperArm",-raise,0,1.02);
+              bone("R_Forearm",-.42,0,-.22);
+              bone("L_Forearm",-.42,0,.22);
+              bone("Spine",-0.12,0,0);
+            }
+          }
+          if(ronaldoRig.root){
+            const targetY=.49*(1-standBlend)+jump;
+            ronaldoRig.root.position.y=targetY;
+            const targetYaw=ronaldoState==="notice"?.42:
+              (ronaldoState==="tracking"||standing)?Math.PI/2:Math.PI/2;
+            ronaldoRig.root.rotation.y=THREE.MathUtils.damp(ronaldoRig.root.rotation.y,targetYaw,3.8,Math.min(.05,frameDelta/60));
+          }
+          // Keep the mug physically in his hand until shake #1, then place it on the side table.
+          if(cupIsHeld&&rig.rightHand){
+            ronaldoGroup.updateMatrixWorld(true);
+            const handPosition=rig.rightHand.getWorldPosition(new THREE.Vector3());
+            mug.position.copy(handPosition).add(new THREE.Vector3(.055,-.105,.12));
+            mug.rotation.set(0,0,0);
+            mug.scale.setScalar(.82);
+          }else if(cupReleaseStarted&&cupReleaseFrom){
+            const release=ease(Math.min(1,(now-cupReleaseStarted)/720));
+            mug.position.lerpVectors(cupReleaseFrom,new THREE.Vector3(-2.7,.51,1.35),release);
+            mug.rotation.set(0,0,release*.12);
+          }
+        }
         // Quiet environmental motion keeps the room alive while the draw is idle.
         fire.scale.y=.94+Math.sin(now*.012)*.09;
         fire.rotation.z=Math.sin(now*.008)*.025;
