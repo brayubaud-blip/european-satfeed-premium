@@ -1001,6 +1001,7 @@
       }
       // Never show a 2D room fallback. If WebGL fails, reveal the authoritative
       // database winner as a readable static card instead of breaking midnight.
+      fallback.style.display="none";
       const reveal=sceneRoot.querySelector("#espDrawReveal");
       const revealName=sceneRoot.querySelector("#espRevealName");
       if(reveal&&revealName){
