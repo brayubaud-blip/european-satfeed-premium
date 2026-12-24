@@ -1004,9 +1004,9 @@
       const revealName=sceneRoot.querySelector("#espRevealName");
       if(reveal&&revealName){
         revealName.textContent=sceneRoot.dataset.selectedWinner||"";
-        reveal.style.visibility="visible";
-        reveal.style.opacity="1";
-        reveal.style.pointerEvents="auto";
+        reveal.style.setProperty("visibility","visible","important");
+        reveal.style.setProperty("opacity","1","important");
+        reveal.style.setProperty("pointer-events","auto","important");
         sceneRoot.classList.add("stage-revealed","stage-name-revealed","stage-continue-ready");
       }
       const diagnostics = {
