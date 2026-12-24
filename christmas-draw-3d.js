@@ -452,7 +452,7 @@
         positions[p]=Math.sin(phi)*Math.cos(theta)*.23*fold;
         positions[p+1]=Math.sin(phi)*Math.sin(theta)*.23*fold;
         positions[p+2]=Math.cos(phi)*.23*fold;
-        flatPositions[p]=(u-.5)*1.75;flatPositions[p+1]=(v-.5)*.88;flatPositions[p+2]=.018*Math.sin(u*Math.PI*2)*Math.sin(v*Math.PI);
+        flatPositions[p]=(u-.5)*1.75;flatPositions[p+1]=(v-.5)*.88;flatPositions[p+2]=0;
         uvs[uv]=u;uvs[uv+1]=v;
         if(x<cols&&y<rows){const a=k,b=k+1,d=k+cols+1,e=d+1;indices.push(a,b,d,b,e,d);}
       }
@@ -467,7 +467,7 @@
       const ticketCanvas=document.createElement("canvas");ticketCanvas.width=1024;ticketCanvas.height=512;
       const ticketCtx=ticketCanvas.getContext("2d");
       const ticketTexture=new THREE.CanvasTexture(ticketCanvas);ticketTexture.colorSpace=THREE.SRGBColorSpace;
-      const ticketMat=new THREE.MeshStandardMaterial({map:ticketTexture,metalness:.68,roughness:.27,side:THREE.DoubleSide});
+      const ticketMat=new THREE.MeshBasicMaterial({map:ticketTexture,side:THREE.DoubleSide,toneMapped:false,transparent:false});
       const drawTicket=winner=>{
         const g=ticketCtx.createLinearGradient(0,0,1024,512);
         g.addColorStop(0,"#8b5a16");g.addColorStop(.28,"#f7d77c");g.addColorStop(.55,"#c18a2e");g.addColorStop(.8,"#ffe7a0");g.addColorStop(1,"#8a5b18");
@@ -773,7 +773,7 @@
           const attr=paper.geometry.attributes.position;
           for(let i=0;i<attr.array.length;i++)attr.array[i]=from[i]+(to[i]-from[i])*q;
           attr.needsUpdate=true;
-          if((now-start)%2<1)paper.geometry.computeVertexNormals();
+          if(p>=1){paper.geometry.computeVertexNormals();paper.geometry.computeBoundingSphere();}
           // A continuous curved flight toward the camera, with gentle deceleration
           // as the ticket reaches its readable foreground position.
           paper.position.copy(flight.getPoint(q));
