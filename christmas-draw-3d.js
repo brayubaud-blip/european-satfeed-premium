@@ -536,6 +536,7 @@
       }
       const fallbackHand=new THREE.Group();fallbackHand.position.set(.39,.83,.16);fallbackHand.name="SantaRightHand";santaFallback.add(fallbackHand);
       santaFallback.userData.rightHand=fallbackHand;
+      fallbackHand.add(mug);mug.position.set(0,-.055,.035);
       let ronaldoMixer=null;
       let ronaldoRig=null;
       let ronaldoState="idle";
@@ -704,7 +705,7 @@
                 pickBone("ValveBiped_Bip01_L_Thigh","mixamorig:LeftUpLeg","LeftUpLeg","Bip01_L_Thigh","thigh_l")),
               // Do not guess FBX local joint axes. Keep the artist-authored seated
               // bind pose until the skeleton has been inspected and calibrated.
-              disableProceduralPose:true,
+              disableProceduralPose:false,
               loadedAt:performance.now()
             };
             // The supplied FBX contains a rig. Its bundled take is not a complete
@@ -813,6 +814,7 @@
           // A continuous curved flight toward the camera, with gentle deceleration
           // as the ticket reaches its readable foreground position.
           paper.position.copy(flight.getPoint(q));
+          if(paper.position.y>1.52&&paper.material.clippingPlanes?.length)paper.material.clippingPlanes=[];
           const ballT=Math.min(1,Math.max(0,(p-.02)/.52));
           const ballEase=ease(ballT);
           if(ballT<.64){
@@ -884,23 +886,23 @@
           setPose(rig.pelvis,[-.10,0,0],sitBlend);
           // Fold at the hips and knees into a relaxed sofa sit, rather than
           // leaving the legs extended in the model's original bind pose.
-          setPose(rig.rightThigh,[-1.18,0,.06],sitBlend);
-          setPose(rig.leftThigh,[-1.18,0,-.06],sitBlend);
-          setPose(rig.rightCalf,[1.42,0,0],sitBlend);
-          setPose(rig.leftCalf,[1.42,0,0],sitBlend);
-          setPose(rig.spine,[.12,0,0],sitBlend);
+          setPose(rig.rightThigh,[-1.32,0,.035],sitBlend);
+          setPose(rig.leftThigh,[-1.32,0,-.035],sitBlend);
+          setPose(rig.rightCalf,[1.48,0,0],sitBlend);
+          setPose(rig.leftCalf,[1.48,0,0],sitBlend);
+          setPose(rig.spine,[.045,0,0],sitBlend);
           // Raise gradually from the cushion while the knees and hips unbend.
           if(rig.placement)rig.placement.position.y=rig.placement.userData.seatBaseY+.48*standBlend-.035*sitBlend;
           // Relaxed arm, then a slow reach and drink from the cup, returning it to the table.
           const reach=smooth((age-3.1)/.9)*(1-smooth((age-7.15)/.85));
           // Use restrained local rotations so differing FBX bone axes do not
           // turn the reach into the exaggerated straight-arm pose.
-          setPose(rig.rightUpperArm,[-.08,0,-.20],1-.78*reach);
-          setPose(rig.leftUpperArm,[-.08,0,.20],1);
-          setPose(rig.rightForearm,[-.32,0,0],1-.78*reach);
-          setPose(rig.leftForearm,[-.32,0,0],1);
-          setPose(rig.rightUpperArm,[-.30,-.05,-.50],.78*reach);
-          setPose(rig.rightForearm,[-.88,0,0],.78*reach);
+          setPose(rig.rightUpperArm,[-.16,0,-.16],1-.72*reach);
+          setPose(rig.leftUpperArm,[-.16,0,.16],1);
+          setPose(rig.rightForearm,[-.38,0,0],1-.72*reach);
+          setPose(rig.leftForearm,[-.38,0,0],1);
+          setPose(rig.rightUpperArm,[-.24,-.035,-.34],.72*reach);
+          setPose(rig.rightForearm,[-.72,0,0],.72*reach);
           setPose(rig.rightHand,[.07,0,.05],.48*reach);
           const drink=smooth((age-4.15)/.8)*(1-smooth((age-6.25)/.8));
           const cupStart=new THREE.Vector3(-2.7,.51,1.35);
@@ -968,11 +970,10 @@
           const stand=ronaldoState==="stand"||ronaldoState==="celebrate";
           const p=Math.max(0,Math.min(1,(now-(ronaldoStandStarted||ronaldoStateStarted))/3000));
           const standBlend=stand?p*p*(3-2*p):0;
-          ronaldoRig.placement.position.y=ronaldoRig.placement.userData.seatBaseY+.48*standBlend+Math.sin(now*.0017)*.018;
-          ronaldoGroup.rotation.y=Math.sin(now*.0008)*.025;
-          ronaldoGroup.rotation.z=Math.sin(now*.0013)*.012;
-          if(ronaldoState!=="celebrate")ronaldoGroup.position.y=Math.sin(now*.0021)*.018;
-          else ronaldoGroup.position.y=.025+Math.sin(now*.004)*.025;
+          ronaldoRig.placement.position.y=ronaldoRig.placement.userData.seatBaseY;
+          ronaldoGroup.rotation.y=0;
+          ronaldoGroup.rotation.z=0;
+          ronaldoGroup.position.y=0;
         }
         // Quiet environmental motion keeps the room alive while the draw is idle.
         fire.scale.y=.94+Math.sin(now*.012)*.09;
