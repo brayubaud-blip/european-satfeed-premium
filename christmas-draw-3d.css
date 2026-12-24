@@ -47,15 +47,17 @@
 #esp-draw-scene .esp-draw-room.esp-webgl-room-ready>.esp-tree{visibility:hidden}
 
 
-/* Do not flash the old flat illustration before the 3D room is ready.
-   The original room is restored only if WebGL enters its explicit fallback state. */
+/* Keep the animated foreground stage visible over a clean room backdrop while
+   WebGL boots. The obsolete flat room illustration stays hidden unless WebGL fails. */
+#esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback){
+  background:radial-gradient(ellipse at 50% 42%,#624338 0%,#30221f 58%,#171316 100%)!important;
+}
 #esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-room-wall,
 #esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-room-floor,
 #esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-room-window,
 #esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-fireplace,
 #esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-tree,
 #esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-njr-mark,
-#esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-draw-stage,
 #esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-scene-vignette,
 #esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-scene-footer,
 #esp-draw-scene .esp-draw-room:not(.esp-webgl-room-ready):not(.esp-webgl-fallback)>.esp-ambient-spark{
