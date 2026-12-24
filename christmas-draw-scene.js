@@ -393,7 +393,6 @@
         event.preventDefault();event.stopPropagation();chooseRating(star.dataset.rating);
       },true);
     });
-    const gift = null, giftLid = null; // No legacy DOM props; WebGL receives the shake/reveal events.
     const safeNames = participants.map(p => String(p.name || "").trim()).filter(Boolean);
     scene.dataset.participants = JSON.stringify(safeNames);
     scene.dataset.selectedWinner = String(draw.winner_name || "");
@@ -411,11 +410,6 @@
     const hint = $("espShakeHint", scene);
     let shakes = 0;
     let revealed = false;
-    const shakeFrames = [
-      [{ transform: "translateX(0) rotate(0) translateY(0)" },{ transform: "translate(-13px,-7px) rotate(-8deg)" },{ transform: "translate(10px,-3px) rotate(7deg)" },{ transform: "translate(-5px,0) rotate(-3deg)" },{ transform: "translate(0) rotate(0)" }],
-      [{ transform: "translate(0) rotate(0) scale(1)" },{ transform: "translate(-17px,-10px) rotate(-12deg) scale(1.04)" },{ transform: "translate(15px,-5px) rotate(11deg)" },{ transform: "translate(-11px,-9px) rotate(-8deg)" },{ transform: "translate(0) rotate(0) scale(1)" }],
-      [{ transform: "translate(0) rotate(0) scale(1)" },{ transform: "translate(-21px,-13px) rotate(-16deg) scale(1.07)" },{ transform: "translate(20px,-8px) rotate(15deg)" },{ transform: "translate(-16px,-12px) rotate(-12deg)" },{ transform: "translate(13px,-4px) rotate(9deg)" },{ transform: "translate(0) rotate(0) scale(1)" }]
-    ];
     // Capture the interaction at the scene level so decorative layers or other page handlers cannot swallow it.
     button.disabled = true;
     button.setAttribute("disabled", "disabled");
@@ -473,16 +467,6 @@
       scene.dataset.shakes = String(shakes);
       scene.dispatchEvent(new CustomEvent("esp:draw-shake",{detail:{count:shakes}}));
 
-      try {
-        if (gift && typeof gift.animate === "function") gift.animate(shakeFrames[thisShake], {
-          duration: [620, 760, 920][thisShake],
-          easing: "cubic-bezier(.3,.8,.3,1)"
-        });
-        else if (gift) gift.classList.add("is-shaking");
-      } catch (animationError) {
-        gift?.classList.add("is-shaking");
-        console.warn("[Christmas draw] Gift shake animation fallback:", animationError);
-      }
       sound("shake");
       if (shakes < 3) {
         window.setTimeout(() => {
@@ -498,26 +482,6 @@
         revealed = true;
         button.disabled = true;
         scene.classList.remove("stage-ready");
-        try {
-          if (gift && typeof gift.animate === "function") gift.animate([
-            { transform: "scale(1)" },
-            { transform: "scale(1.12) translateY(-12px)" },
-            { transform: "scale(.96) translateY(2px)" },
-            { transform: "scale(1.04)" }
-          ], { duration: 850, easing: "cubic-bezier(.2,.8,.2,1)" });
-          if (giftLid && typeof giftLid.animate === "function") {
-            // Cancel stale animations and open the lid exactly once on shake #3.
-            giftLid.getAnimations().forEach(animation => animation.cancel());
-            giftLid.animate([
-              { transform: "translateY(0) rotateX(0deg)" },
-              { transform: "translateY(-45px) rotateX(95deg)" },
-              { transform: "translateY(-78px) translateX(18px) rotateX(128deg)" }
-            ], { duration: 1150, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
-          }
-        } catch (openingAnimationError) {
-          console.warn("[Christmas draw] Opening animation fallback:", openingAnimationError);
-          gift?.classList.add("is-opening");
-        }
         window.setTimeout(() => {
           // Let the golden ticket fly out, approach the camera and unfold first.
           scene.dispatchEvent(new CustomEvent("esp:draw-reveal",{detail:{winnerName:draw.winner_name}}));
