@@ -485,6 +485,10 @@
         [new THREE.BoxGeometry(.50,.09,.50),0,1.365,.50]
       ];
       shellParts.forEach(([geometry,x,y,z])=>{const part=new THREE.Mesh(geometry,red);part.position.set(x,y,z);part.castShadow=true;part.receiveShadow=true;giftShell.add(part);});
+      giftShell.updateWorldMatrix(true,true);
+      const giftBounds=new THREE.Box3().setFromObject(giftShell);
+      const giftTopY=giftBounds.max.y;
+      const giftFrontZ=giftBounds.max.z;
       // A small dark entry opening on the lid-facing top of the gift.
       // Dark well is placed at the bottom; the top aperture itself stays empty
       // so the selected paper can physically pass through it.
@@ -645,6 +649,13 @@
         giftBall.visible=true;
         giftBall.position.set(1.48,.52,.42);
         giftBall.material.clippingPlanes=giftAperturePlanes.slice();
+        const ballRadius=.19, apertureWidth=.50, apertureDepth=.50;
+        const ballExitY=giftTopY+ballRadius+.05;
+        const apertureClearance=(Math.min(apertureWidth,apertureDepth)/2)-ballRadius;
+        if(apertureClearance<.05||ballExitY>1.80) {
+          giftBall.visible=false;
+          throw new Error("Gift aperture/wall clearance validation failed.");
+        }
         const start=performance.now();
         const from=paper.geometry.attributes.position.array.slice();
         const to=paper.geometry.userData.flatPositions;
@@ -684,10 +695,12 @@
             giftBall.position.set(1.48,.52+ballEase*1.28,.42);
           }else{
             const ballOut=ease((ballT-.92)/.08);
+            // Do not move toward the front wall until the whole sphere is above
+            // the measured gift-shell AABB plus a 0.05-unit safety margin.
+            giftBall.position.set(1.48,ballExitY+ballOut*.25,.42+ballOut*(giftFrontZ-.42+ballRadius+.08));
             giftBall.material.clippingPlanes=[];
-            giftBall.position.set(1.48-ballOut*.72,1.80+ballOut*.25,.42+ballOut*1.70);
           }
-          if(giftBall.position.y>=1.74)giftBall.material.clippingPlanes=[];
+          if(giftBall.position.y>=ballExitY)giftBall.material.clippingPlanes=[];
           giftBall.rotation.set(q*4,q*5,q*3);
           if(p>.995)giftBall.visible=false;
           const revealDistance=Math.max(.1,camera.position.z-6.25);
@@ -982,8 +995,19 @@
         fallback=document.createElement("div");
         fallback.className="esp-webgl-unavailable";
         fallback.setAttribute("role","status");
-        fallback.textContent="La scène 3D ne peut pas démarrer sur cet appareil. Recharge la page ou essaie un navigateur compatible WebGL.";
+        fallback.textContent="La scène 3D ne peut pas démarrer sur cet appareil. Le résultat officiel reste disponible ci-dessous.";
         roomFrame.append(fallback);
+      }
+      // Never show a 2D room fallback. If WebGL fails, reveal the authoritative
+      // database winner as a readable static card instead of breaking midnight.
+      const reveal=sceneRoot.querySelector("#espDrawReveal");
+      const revealName=sceneRoot.querySelector("#espRevealName");
+      if(reveal&&revealName){
+        revealName.textContent=sceneRoot.dataset.selectedWinner||"";
+        reveal.style.visibility="visible";
+        reveal.style.opacity="1";
+        reveal.style.pointerEvents="auto";
+        sceneRoot.classList.add("stage-revealed","stage-name-revealed","stage-continue-ready");
       }
       const diagnostics = {
         errorName: err?.name || "Error",
