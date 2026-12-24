@@ -823,9 +823,14 @@
             // Build the trajectory once, not every rendered frame.
             try {
               paper.geometry.computeBoundingBox();
-              const paperSize=paper.geometry.boundingBox.getSize(new THREE.Vector3()).multiplyScalar(.62);
-              const paperClearance=Math.hypot(paperSize.x,paperSize.y,paperSize.z)*.5+.14;
-              const safeY=vaseBounds.max.y+paperClearance+.2;
+              const paperBaseSize=paper.geometry.boundingBox.getSize(new THREE.Vector3());
+              const travelScale=.21;
+              const startClearance=Math.hypot(paperBaseSize.x*travelScale,paperBaseSize.y*travelScale,paperBaseSize.z*travelScale)*.5+.12;
+              const maxClearance=Math.hypot(paperBaseSize.x*.62,paperBaseSize.y*.62,paperBaseSize.z*.62)*.5+.2;
+              const safeY=vaseBounds.max.y+maxClearance+.2;
+              paper.userData.travelScale=travelScale;
+              paper.userData.maxTravelClearance=maxClearance;
+              paper.userData.vaseClearY=vaseBounds.max.y+maxClearance;
               const giftX=gift.position.x, giftZ=gift.position.z;
               // The paper rises vertically while still left of the vase, clears
               // the complete vase AABB (stems included), crosses above it, then
@@ -841,7 +846,7 @@
               ];
               const safeRoute=new THREE.CurvePath();
               for(let i=1;i<routePoints.length;i++)safeRoute.add(new THREE.LineCurve3(routePoints[i-1],routePoints[i]));
-              const expandedVase=vaseBounds.clone().expandByScalar(paperClearance);
+              const expandedVase=vaseBounds.clone().expandByScalar(startClearance);
               for(let i=0;i<=160;i++){
                 const sample=safeRoute.getPoint(i/160);
                 if(expandedVase.containsPoint(sample))throw new Error("Paper route intersects expanded vase bounds.");
@@ -851,6 +856,7 @@
               if(!Number.isFinite(slotScale)||slotScale<=0)throw new Error("Gift aperture cannot fit the paper.");
               paper.userData.slotScale=slotScale;
               selectedSlipPath=safeRoute;
+              paper.scale.setScalar(travelScale);
               console.info("[Satfeed 3D draw] Collision-checked paper route ready.",{vaseBounds:vaseBounds.toArray(),safeY,slotScale,samples:161});
             } catch(pathError) {
               console.warn("[Satfeed 3D draw] Collision-safe paper path unavailable; hiding the slip rather than clipping through props.",pathError);
@@ -878,7 +884,9 @@
           // lid plane the paper is <=0.38 wide/high, leaving >=0.06 clearance.
           const slotScale=paper.userData.slotScale||.21;
           const slotProgress=THREE.MathUtils.clamp((1.78-point.y)/.20,0,1);
-          paper.scale.setScalar(.62+(slotScale-.62)*ease(slotProgress));
+          const isAboveVase=point.y>=paper.userData.vaseClearY;
+          const travelScale=isAboveVase?.62:(point.y>1.78?paper.userData.travelScale||.21:slotScale);
+          paper.scale.setScalar(travelScale+(slotScale-travelScale)*ease(slotProgress));
           paper.material.opacity=Math.max(0,1-ease(Math.max(0,(p-.975)/.025)));
           if(point.y<=1.78)paper.rotation.set(0,0,0);
           else paper.rotation.set(.16+Math.sin(q*Math.PI*2)*.18,Math.sin(q*Math.PI*3)*.22,(1-q)*-.38+Math.sin(q*Math.PI*2)*.12);
