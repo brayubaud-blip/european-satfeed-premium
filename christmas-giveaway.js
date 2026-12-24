@@ -79,19 +79,19 @@
     if (!box || count !== 20 || winnerShown) return;
     box.hidden = false;
     const left = Math.max(0, DRAW_AT.getTime() - Date.now());
+    const finalMinute = left <= 60000;
     const values = {
-      espDays: Math.floor(left / 86400000),
-      espHours: Math.floor((left % 86400000) / 3600000),
-      espMinutes: Math.floor((left % 3600000) / 60000),
-      espSeconds: Math.floor((left % 60000) / 1000)
+      espDays: finalMinute ? 0 : Math.floor(left / 86400000),
+      espHours: finalMinute ? 0 : Math.floor((left % 86400000) / 3600000),
+      espMinutes: finalMinute ? Math.ceil(left / 60000) : Math.floor((left % 3600000) / 60000),
+      espSeconds: finalMinute ? Math.floor((left % 60000) / 1000) : Math.floor((left % 60000) / 1000)
     };
     Object.entries(values).forEach(([id, value]) => {
       if ($(id)) $(id).textContent = String(value).padStart(2, "0");
     });
-    if (left === 0) {
-      const caption = box.querySelector(".esp-countdown-caption");
-      if (caption) caption.textContent = "MIDNIGHT · THE CHRISTMAS DRAW";
-    }
+    const caption = box.querySelector(".esp-countdown-caption");
+    if (caption && left > 0 && finalMinute) caption.textContent = "FINAL COUNTDOWN · THE DRAW STARTS IN";
+    if (caption && left === 0) caption.textContent = "MIDNIGHT · THE CHRISTMAS DRAW";
   }
 
   function renderWinner(draw) {
