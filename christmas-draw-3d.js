@@ -869,7 +869,7 @@
       roomFrame.classList.remove("esp-webgl-room-ready","esp-webgl-loading");
       roomFrame.classList.add("esp-webgl-fallback");
       // Never reveal the old 2D room/animation when WebGL fails.
-      roomFrame.querySelectorAll(":scope > .esp-room-wall,:scope > .esp-room-floor,:scope > .esp-room-window,:scope > .esp-fireplace,:scope > .esp-tree,:scope > .esp-draw-stage").forEach(node=>{
+      roomFrame.querySelectorAll(":scope > .esp-room-wall,:scope > .esp-room-floor,:scope > .esp-room-window,:scope > .esp-fireplace,:scope > .esp-tree,:scope > .esp-draw-stage,:scope > .esp-draw-controls,:scope > .esp-draw-reveal").forEach(node=>{
         node.style.setProperty("visibility","hidden","important");
         node.style.setProperty("opacity","0","important");
         node.style.setProperty("pointer-events","none","important");
