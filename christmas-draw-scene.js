@@ -418,15 +418,22 @@
       if (!scene.isConnected || revealed || scene.dataset.drawFallback === "1" || scene.dataset.autoSequenceStarted === "1") return;
       scene.dataset.webglReady = "1";
       scene.dataset.autoSequenceStarted = "1";
-      // The room, jar, participant paper and paper flight play automatically.
-      // SHAKE IT is deliberately manual: never synthesize clicks or auto-open.
+      // The room, jar and paper flight play first. Then the official draw
+      // performs three timed shakes automatically; OWNER preview uses the same path.
       window.setTimeout(() => {
         if (!scene.isConnected || revealed) return;
-        button.disabled = false;
-        button.removeAttribute("disabled");
-        button.setAttribute("aria-disabled", "false");
         scene.classList.add("stage-ready");
-        hint.textContent = "THE GIFT IS READY · PRESS SHAKE IT 3 TIMES";
+        if (autoStart) {
+          hint.textContent = "THE MOMENT HAS ARRIVED · OPENING…";
+          [0, 1150, 2300].forEach(delay => window.setTimeout(() => {
+            if (scene.isConnected && !revealed) handleShake();
+          }, delay));
+        } else {
+          button.disabled = false;
+          button.removeAttribute("disabled");
+          button.setAttribute("aria-disabled", "false");
+          hint.textContent = "THE GIFT IS READY · PRESS SHAKE IT 3 TIMES";
+        }
       }, 15300);
     };
     scene.addEventListener("esp:draw-3d-ready", startAutomaticSequence, { once: true });
@@ -446,9 +453,9 @@
       }
     }, 20000);
     // Listen only to SHAKE IT so CONTINUE can never be intercepted.
-    button.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
+    const handleShake = event => {
+      event?.preventDefault?.();
+      event?.stopPropagation?.();
       if (!scene.isConnected) return;
       if (revealed || button.disabled || shakes >= 3) return;
       shakes++;
@@ -502,7 +509,8 @@
           onReveal(draw);
         }, 1250);
       }
-    }, true);
+    };
+    button.addEventListener("click", handleShake, true);
 
   }
 
@@ -524,7 +532,7 @@
     if (document.documentElement.dataset.espOwner !== "true") return false;
     try {
       const names = ["azek","Devilzz","blanco","Mystic","aepcunha","zezzofa","Frenkie","Garna","Catire","ryn","passawith","mati","Tommy","Kmcompshd","Ariyan","Ae.Vortex","Wzr","Sakur","Vinzi","mist"].map(name=>({name}));
-      return safePlay({ draw: { winner_name: "TEST WINNER", preview: true }, participants: names, onReveal: () => {} });
+      return safePlay({ draw: { winner_name: "TEST WINNER", preview: true }, participants: names, autoStart: true, onReveal: () => {} });
     } catch (error) {
       document.getElementById("esp-draw-scene")?.remove();
       console.warn("[Christmas draw] Private preview failed safely.", error);
