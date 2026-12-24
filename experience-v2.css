@@ -67,3 +67,10 @@ body.esp-editing .header .brand-mark:not(:has(.esp-custom-logo))::after{
 .esp-christmas-card #giveawayParticipantList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;visibility:visible!important;opacity:1!important;min-height:40px!important}
 .esp-christmas-card #giveawayParticipantList .giveaway-participant{display:flex!important;visibility:visible!important;opacity:1!important}
 @media(max-width:650px){.header-actions .esp-owner-entry{min-height:32px!important;padding:0 9px!important;font-size:8px!important;margin-right:4px!important}.esp-christmas-card #giveawayParticipantList{grid-template-columns:1fr!important}}
+
+/* Restore European Satfeed logo and premium artwork. */
+.header .brand-mark,.header .brand-mark.has-official-logo{display:flex!important;visibility:visible!important;opacity:1!important;width:54px!important;min-width:54px!important;height:54px!important;margin:0 12px 0 0!important;padding:0!important;border:0!important;background:transparent!important;align-items:center!important;justify-content:center!important}
+.header .brand-mark .site-logo{display:block!important;width:54px!important;height:54px!important;max-width:54px!important;max-height:54px!important;object-fit:contain!important;border-radius:9px!important}
+.esp-home-art{position:relative!important;min-height:360px!important;aspect-ratio:3/4;background:#071827 url('https://raw.githubusercontent.com/brayubaud-blip/european-satfeed-premium/main/covers/photo_2026-11-01_22-27-24.jpg') center 35%/cover no-repeat!important}
+.esp-home-art:before{content:'EUROPEAN SATFEED PREMIUM';position:absolute;inset:auto 12px 12px;z-index:2;color:#eaff24;font-weight:900;letter-spacing:1.6px;font-size:10px;text-shadow:0 2px 12px #000}
+@media(max-width:700px){.esp-home-art{min-height:260px!important}}
