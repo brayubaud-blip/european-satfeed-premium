@@ -2919,7 +2919,7 @@
       document.documentElement.removeAttribute("data-esp-device-locked");
       document.documentElement.setAttribute("data-esp-owner", "true");
       login.classList.remove("open");
-      await startDirectEditing();
+      await openAdmin();
       output.textContent = "";
     } catch (error) {
       console.error("[Satfeed Owner login]", error);
@@ -3310,8 +3310,7 @@
       ownerEntry.textContent = "CHECKING…";
       try {
         if (await checkOwner()) {
-          if (!editing) await startDirectEditing();
-          else message("Mode propriétaire déjà activé.");
+          await openAdmin();
         } else {
           showLogin();
         }
