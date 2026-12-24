@@ -7,7 +7,7 @@
   const DRAW_ID = "giveaway-2026-12-25";
   // Midnight in Paris (CET): 24 Dec 23:00 UTC.
   const DRAW_AT = new Date("2026-12-24T23:00:00Z");
-  const SEEN_KEY = "esp-giveaway-reveal-" + DRAW_ID;
+  const SEEN_KEY = "esp-giveaway-reveal-giveaway-2026-12-24";
   const $ = (id) => document.getElementById(id);
   let entries = [], count = 0, busy = false, winnerShown = false, drawRequested = false, participantsExpanded = false;
 
@@ -163,7 +163,7 @@
       }
       if (draw?.winner_name) renderWinner(draw);
     } catch (error) {
-      console.error("[Christmas giveaway]", error);
+      console.warn("[Christmas giveaway] Temporarily unavailable; retrying safely.", error);
       const countNode = $("giveawayCount");
       const footer = $("giveawayCountFooter");
       const list = $("giveawayParticipantList");
