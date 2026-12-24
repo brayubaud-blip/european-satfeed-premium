@@ -806,7 +806,7 @@
           lid.rotation.z=-ease(lidP)*.95;
           lid.rotation.x=-ease(lidP)*.28;
         }
-        // The exact preselected participant's crumpled slip leaves the jar and enters the gift.
+        // The selected slip exits the jar, then the gift opens to receive it.
         if(ms>=9800 && ms<14500){
           const p=Math.min(1,(ms-9800)/4500),q=ease(p);
           if(!selectedSlipStart&&selectedSlip){
@@ -816,7 +816,9 @@
           }
           const start=selectedSlipStart||new THREE.Vector3(-1.45,1.1,.1);
           paper.visible=true;
-          // Fly above the open gift first, then descend through its open top; never cut through the front wall.
+          const lidOpen=ease(Math.min(1,(ms-9800)/650));
+          lidPivot.rotation.x=-1.28*lidOpen;
+          // Fly above the open gift first, then descend through its open top.
           const entryX=1.48,entryY=1.92,entryZ=-.18;
           const targetX=1.48,targetY=.82,targetZ=-.12;
           const first=ease(Math.min(1,p/.58)),second=ease(Math.max(0,(p-.58)/.42));
@@ -827,11 +829,19 @@
           paper.scale.setScalar(.9);paper.material.opacity=Math.max(0,1-second);
           paper.rotation.set(p*4.2,p*6.4,p*5.2);
           if(p>.97)paper.visible=false;
-          // The gift stays closed while the paper enters through its small top hole.
-        } else if(ms>=14500 && !opening){
+        } else if(ms>=14500 && ms<15200 && !opening){
+          // Close the lid after the slip has landed, then bring the present slightly forward.
           paper.visible=false;
+          const closeP=ease((ms-14500)/700);
+          lidPivot.rotation.x=-1.28*(1-closeP);
+          gift.position.z=.42*closeP;
+          gift.scale.setScalar(1+.045*closeP);
+          if(closeP>=1&&!closedAt)closedAt=now;
+        } else if(ms>=15200 && !opening){
           lidPivot.rotation.x=0;
-          if(!closedAt) closedAt=now;
+          gift.position.z=.42;
+          gift.scale.setScalar(1.045);
+          if(!closedAt)closedAt=now;
         }
         // Each click gives the 3D gift its own weighted shake, rebound and lift.
         if(shakeCount>0){
