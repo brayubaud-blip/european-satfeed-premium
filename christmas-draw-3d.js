@@ -346,7 +346,9 @@
       const base = new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,.12,72),glassEdge); base.position.y=.04; jar.add(base);
       const rimRing = new THREE.Mesh(new THREE.TorusGeometry(.78,.075,16,72),glassEdge); rimRing.rotation.x=Math.PI/2; rimRing.position.y=2.14; jar.add(rimRing);
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(.69,.69,.16,72),glassEdge); neck.position.y=2.15; jar.add(neck);
-      const lid = new THREE.Group(); lid.position.y=2.28; jar.add(lid);
+      // Real hinge on the back edge of the JAR lid (not the gift lid).
+      const jarLidHinge = new THREE.Group(); jarLidHinge.position.set(0,2.28,-.73); jar.add(jarLidHinge);
+      const lid = new THREE.Group(); lid.position.z=.73; jarLidHinge.add(lid);
       const lidDisk = new THREE.Mesh(new THREE.CylinderGeometry(.73,.73,.13,72),gold); lid.add(lidDisk);
       const lidTop = new THREE.Mesh(new THREE.CylinderGeometry(.69,.73,.035,72),brightGold); lidTop.position.y=.082; lid.add(lidTop);
       const lidBand = new THREE.Mesh(new THREE.TorusGeometry(.71,.035,12,72),brightGold); lidBand.rotation.x=Math.PI/2; lidBand.position.y=-.055; lid.add(lidBand);
@@ -514,6 +516,12 @@
             const object=isGlb?loaded.scene:loaded;
             if(isGlb)object.animations=loaded.animations||[];
             object.name="Cristiano Ronaldo · Al Nassr";
+            // This GLB contains a huge Cinema4D helper node alongside the actual rig.
+            // Including it in the bounds scales Ronaldo incorrectly and creates giant detached-looking parts.
+            const helper=object.getObjectByName("CINEMA_4D_Editor");
+            if(helper?.parent)helper.parent.remove(helper);
+            object.rotation.y=Math.PI/2;
+            object.updateMatrixWorld(true);
             object.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;}});
             object.updateMatrixWorld(true);
             const bounds=new THREE.Box3().setFromObject(object);
@@ -529,8 +537,7 @@
               const center=scaledBounds.getCenter(new THREE.Vector3());
               object.position.set(-4.25-center.x,.49-scaledBounds.min.y,1.17-center.z);
             }
-            // Center the full rig on the sofa cushion and keep its feet on the seat.
-            object.rotation.y=Math.PI/2;
+            // Center the actual skinned Ronaldo mesh (helper nodes excluded) on the sofa.
             ronaldoGroup.add(object);
             const bones={};
             object.traverse(node=>{
@@ -592,7 +599,7 @@
       sceneRoot.addEventListener("esp:draw-shake",onShake,true);
       const onTicketFront = () => {
         celebrationStart=performance.now();
-        garlandRevealStarted=celebrationStart;
+        garlandRevealStarted=celebrationStart+2000;
         setRonaldoState("celebrate",celebrationStart);
       };
       sceneRoot.addEventListener("esp:draw-ticket-front",onTicketFront);
@@ -815,9 +822,9 @@
           jar.rotation.y=0;
           jar.rotation.x=0; jar.rotation.z=0;
           const lidP=Math.min(1,(ms-8500)/1100);
-          lid.position.y=2.28+ease(lidP)*.6;
-          lid.rotation.z=-ease(lidP)*.95;
-          lid.rotation.x=-ease(lidP)*.28;
+          // The jar's own screw lid lifts from its rear hinge and swings BACK.
+          jarLidHinge.position.y=2.28+ease(lidP)*.08;
+          jarLidHinge.rotation.x=-ease(lidP)*1.02;
         }
         // The selected slip exits the jar, then the gift opens to receive it.
         if(ms>=9800 && ms<14500){
