@@ -650,17 +650,27 @@
         const start=performance.now();
         const from=paper.geometry.attributes.position.array.slice();
         const to=paper.geometry.userData.flatPositions;
+        const flight=new THREE.CatmullRomCurve3([
+          new THREE.Vector3(1.48,1.15,.85),
+          new THREE.Vector3(1.28,1.62,1.75),
+          new THREE.Vector3(.82,2.02,2.9),
+          new THREE.Vector3(.28,2.22,4.45),
+          new THREE.Vector3(.02,2.18,6.25)
+        ],false,"centripetal",.45);
         let switched=false;
         const unfold=now=>{
           if(!sceneRoot.isConnected)return;
-          const p=Math.min(1,(now-start)/1900),q=ease(p);
+          const p=Math.min(1,(now-start)/3400),q=ease(p);
           const attr=paper.geometry.attributes.position;
           for(let i=0;i<attr.array.length;i++)attr.array[i]=from[i]+(to[i]-from[i])*q;
-          attr.needsUpdate=true;paper.geometry.computeVertexNormals();
-          paper.position.set(1.48-q*1.48,1.15+q*.22,.85+q*2.35);
-          paper.scale.setScalar(.9+q*.62);
-          paper.rotation.set((1-q)*.18,(1-q)*.12,(1-q)*.08);
-          if(!switched&&p>.48){paper.material=ticketMat;switched=true;}
+          attr.needsUpdate=true;
+          if((now-start)%2<1)paper.geometry.computeVertexNormals();
+          // A continuous curved flight toward the camera, with gentle deceleration
+          // as the ticket reaches its readable foreground position.
+          paper.position.copy(flight.getPoint(q));
+          paper.scale.setScalar(.82+q*.72);
+          paper.rotation.set((1-q)*.2,(1-q)*.14,(1-q)*.1+Math.sin(q*Math.PI)*.035);
+          if(!switched&&p>.58){paper.material=ticketMat;switched=true;}
           if(p<1)requestAnimationFrame(unfold);
         };
         requestAnimationFrame(unfold);
