@@ -517,7 +517,7 @@
   function preview() {
     if (document.documentElement.dataset.espOwner !== "true") return false;
     const names = ["azek","Devilzz","blanco","Mystic","aepcunha","zezzofa","Frenkie","Garna","Catire","ryn","passawith","mati","Tommy","Kmcompshd","Ariyan","Ae.Vortex","Wzr","Sakur","Vinzi","mist"].map(name=>({name}));
-    return play({ draw: { winner_name: "TEST WINNER", preview: true }, participants: names, onReveal: () => {} });
+    return play({ draw: { winner_name: "TEST WINNER", preview: true }, participants: names, autoStart: true, onReveal: () => {} });
   }
 
   const safePlay = options => {
