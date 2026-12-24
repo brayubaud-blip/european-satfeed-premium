@@ -9,7 +9,7 @@
   const DRAW_AT = new Date("2026-12-24T23:00:00Z");
   const SEEN_KEY = "esp-giveaway-reveal-" + DRAW_ID;
   const $ = (id) => document.getElementById(id);
-  let entries = [], count = 0, busy = false, winnerShown = false, drawRequested = false;
+  let entries = [], count = 0, busy = false, winnerShown = false, drawRequested = false, participantsExpanded = false;
 
   const tr = (key, fallback) => window.ESP_T ? window.ESP_T(key) : fallback;
 
