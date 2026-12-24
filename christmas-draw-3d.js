@@ -380,7 +380,7 @@
       let selectedSlipStart=null;
 
       // Gift: bevelled-looking physical box, separate hinged lid, raised satin ribbons and bow.
-      const gift = new THREE.Group(); gift.position.set(1.48,0,0); gift.visible = drawOptions.gift !== false; scene.add(gift);
+      const gift = new THREE.Group(); gift.position.set(1.48,0,.42); gift.visible = drawOptions.gift !== false; scene.add(gift);
       const body = new THREE.Mesh(new THREE.BoxGeometry(1.72,1.35,1.5),red);
       body.position.y=.72; gift.add(body);
       // A small dark entry opening on the lid-facing top of the gift.
@@ -856,7 +856,7 @@
           gift.rotation.y=side*strength*.48*fade;
           gift.position.x=1.48+wave*strength*.48*fade;
           gift.position.y=Math.abs(Math.sin(shakeAge*34))*strength*.52*fade;
-          gift.position.z=side*strength*.28*fade;
+          gift.position.z=.42+side*strength*.28*fade;
           if(shakeAge>=1.65){
             gift.rotation.set(0,0,0);
             gift.position.set(1.48,0,0);
