@@ -1,7 +1,11 @@
 
 /* Mobile stability layer: prevent horizontal drift and keep content inside the visual viewport. */
-html,body{width:100%;max-width:100%;overflow-x:clip}
-body{min-width:320px}
+html,body{width:100%;max-width:100%;height:auto;min-height:100%;overflow-x:clip}
+html{scroll-behavior:auto}
+body{min-width:320px;min-height:100svh}
+@supports(height:100dvh){body{min-height:100dvh}}
+main{height:auto;min-height:0}
+@media(max-width:768px){body{position:relative;overscroll-behavior-y:auto}main{height:auto;min-height:0}}
 *,*::before,*::after{min-width:0}
 img,video,canvas,svg{max-width:100%}
 @media(max-width:768px){
