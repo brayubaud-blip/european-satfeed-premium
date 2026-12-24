@@ -108,11 +108,7 @@
         <label class="esp-audio-volume" for="espAudioVolume"><span>VOL</span><input id="espAudioVolume" data-esp-no-edit type="range" min="0" max="0.5" step="0.01" value="0.12" aria-label="Music volume"></label>
       </div>
       <div class="esp-draw-room">
-        <div class="esp-room-wall"></div><div class="esp-room-floor"></div>
-        <div class="esp-room-window"><div class="esp-window-snow"></div></div>
-        <div class="esp-fireplace"></div>
-        <div class="esp-tree"><b>✦</b><i></i><i></i><i></i><em></em><em></em><em></em></div>
-        <div class="esp-njr-mark"><span>♛</span><strong>NJR GOAT</strong><small>THE CHRISTMAS DRAW</small></div>
+
         <div class="esp-draw-stage">
           <div class="esp-jar-wrap"><div class="esp-jar-lid"></div><div class="esp-jar" id="espDrawJar"></div><div class="esp-jar-base"></div></div>
           <div class="esp-winner-paper" id="espWinnerPaper" aria-hidden="true"></div>
