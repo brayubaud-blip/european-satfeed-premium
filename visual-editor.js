@@ -3262,7 +3262,10 @@
   };
 
   document.addEventListener("click", event => {
-    if (event.target.closest("#esp-giveaway-preview")) return;
+    // Owner-only tools embedded inside the public Giveaway/Reviews sections are
+    // real controls, not editable page artwork. Never route their clicks to the
+    // generic "Modifier l’élément" editor (including hidden file-input clicks).
+    if (event.target.closest("#esp-giveaway-preview,.esp-owner-only-tools,#esp-tab-draw,#esp-tab-ronaldo")) return;
     if (!owner || !editing || admin.classList.contains("open")) return;
 
     if (event.target.closest("#esp-edit-controls")) return;
