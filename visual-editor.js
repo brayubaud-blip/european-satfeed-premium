@@ -484,6 +484,7 @@
         <button data-tab="ronaldo">RONALDO 3D</button>
         <button data-tab="giveaway">GIVEAWAY · MUSIQUE</button>
         <button data-tab="feedback">AVIS</button>
+        <button data-tab="draw">ANIMATION & QUESTIONNAIRE</button>
       </nav>
 
       <section id="esp-tab-catalogue">
@@ -631,6 +632,31 @@
           <button type="button" class="esp-btn primary" id="esp-christmas-draw-audio-pick">＋ IMPORTER LA MUSIQUE (MP3)</button>
           <p class="esp-muted" id="esp-christmas-draw-audio-status">Aucun MP3 ajouté.</p>
           <button type="button" class="esp-btn" id="esp-christmas-draw-audio-remove">RETIRER LE MP3</button>
+        </div>
+      </section>
+
+      <section id="esp-tab-draw" hidden>
+        <div class="esp-page-head"><div><h3>ANIMATION & QUESTIONNAIRE</h3><p class="esp-muted">Tous les éléments du tirage réunis ici. Les réglages sont privés et enregistrés pour la prochaine animation.</p></div><div class="esp-page-actions"><button class="esp-btn primary" type="button" id="esp-save-draw-options">ENREGISTRER LES EFFETS</button></div></div>
+        <div class="esp-panel">
+          <h3>ÉLÉMENTS DE L’ANIMATION</h3>
+          <label><input id="esp-draw-gift" type="checkbox" checked style="width:auto;margin-right:8px">Cadeau animé</label>
+          <label><input id="esp-draw-paper" type="checkbox" checked style="width:auto;margin-right:8px">Papiers dans le bocal</label>
+          <label><input id="esp-draw-ticket" type="checkbox" checked style="width:auto;margin-right:8px">Ticket gagnant et révélation</label>
+          <label><input id="esp-draw-sparkles" type="checkbox" checked style="width:auto;margin-right:8px">Paillettes lumineuses</label>
+          <p class="esp-muted">Les flocons restent indépendants. Les options désactivées retirent uniquement l’élément correspondant de l’animation.</p>
+        </div>
+        <div class="esp-panel">
+          <h3>AJOUTER LES CONTENUS</h3>
+          <div class="esp-page-actions">
+            <button class="esp-btn" type="button" id="esp-draw-open-audio">＋ AJOUTER LA MUSIQUE</button>
+            <button class="esp-btn" type="button" id="esp-draw-open-ronaldo">＋ IMPORTER CR7 3D</button>
+          </div>
+          <p class="esp-muted">Les deux boutons ouvrent directement les outils d’import déjà disponibles dans OWNER.</p>
+        </div>
+        <div class="esp-panel">
+          <h3>APERÇU COMPLET & QUESTIONNAIRE</h3>
+          <p class="esp-muted">Lance un aperçu privé : tu peux secouer le cadeau, voir le ticket puis accéder à la page questionnaire. Aucun vrai tirage n’est effectué.</p>
+          <button class="esp-btn primary" type="button" id="esp-draw-preview">TESTER L’ANIMATION + QUESTIONNAIRE</button>
         </div>
       </section>
 
@@ -2823,7 +2849,7 @@
       button.classList.toggle("active", button.dataset.tab === tab);
     });
 
-    ["catalogue", "hidden", "site", "appearance", "christmas", "ronaldo", "giveaway", "feedback"].forEach(name => {
+    ["catalogue", "hidden", "site", "appearance", "christmas", "ronaldo", "giveaway", "feedback", "draw"].forEach(name => {
       const section = $(`#esp-tab-${name}`);
       if (section) section.hidden = name !== tab;
     });
@@ -2853,7 +2879,12 @@
       $("#esp-christmas-snow-enabled").checked = ce.snow !== false;
       $("#esp-christmas-garlands-enabled").checked = ce.garlands !== false;
       $("#esp-christmas-hats-enabled").checked = ce.hats !== false;
-      switchTab("giveaway");
+      const drawOptions = settings.christmasDrawOptions || {};
+      $("#esp-draw-gift").checked = drawOptions.gift !== false;
+      $("#esp-draw-paper").checked = drawOptions.paper !== false;
+      $("#esp-draw-ticket").checked = drawOptions.ticket !== false;
+      $("#esp-draw-sparkles").checked = drawOptions.sparkles !== false;
+      switchTab("draw");
     } catch (error) {
       message("Erreur de chargement ADMIN : " + error.message);
     }
@@ -3019,6 +3050,34 @@
       message("Ambiance de Noël enregistrée.");
     } catch (error) { message("Erreur : " + error.message); }
   };
+
+  $("#esp-save-draw-options").addEventListener("click", async () => {
+    try {
+      if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
+      await recordUndo("Modifier les éléments de l’animation");
+      settings.christmasDrawOptions = {
+        gift: $("#esp-draw-gift").checked,
+        paper: $("#esp-draw-paper").checked,
+        ticket: $("#esp-draw-ticket").checked,
+        sparkles: $("#esp-draw-sparkles").checked
+      };
+      await saveSettings(true);
+      window.ESP_CHRISTMAS_DRAW_OPTIONS = {...settings.christmasDrawOptions};
+      message("Effets de l’animation enregistrés.");
+    } catch (error) { message("Sauvegarde impossible : " + error.message); }
+  });
+  $("#esp-draw-open-audio").addEventListener("click", () => switchTab("giveaway"));
+  $("#esp-draw-open-ronaldo").addEventListener("click", () => switchTab("ronaldo"));
+  $("#esp-draw-preview").addEventListener("click", async () => {
+    if (!(await checkOwner())) { showLogin(); return; }
+    if (document.getElementById("esp-draw-scene")) return;
+    window.ESP_CHRISTMAS_DRAW_OPTIONS = {
+      gift: $("#esp-draw-gift").checked, paper: $("#esp-draw-paper").checked,
+      ticket: $("#esp-draw-ticket").checked, sparkles: $("#esp-draw-sparkles").checked
+    };
+    admin.classList.remove("open");
+    openPrivateDrawPreview();
+  });
 
   $("#esp-ronaldo-pick").addEventListener("click", () => $("#esp-ronaldo-zip").click());
   $("#esp-ronaldo-zip").addEventListener("change", async event => {
