@@ -714,14 +714,19 @@
         if(shakeCount>=3){opening=true;closedAt=shakeStarted;}
       };
       sceneRoot.addEventListener("esp:draw-shake",onShake,true);
+      let ronaldoStandStarted=0;
       const onTicketFront = () => {
         celebrationStart=performance.now();
         garlandRevealStarted=celebrationStart+2000;
+        // The stand-up has already completed during the ticket flight.
         setRonaldoState("celebrate",celebrationStart);
       };
       sceneRoot.addEventListener("esp:draw-ticket-front",onTicketFront);
       const onReveal = e => {
         const winner=e.detail?.winnerName||"WINNER";
+        // Start a continuous seated-to-standing movement while the ticket flies.
+        ronaldoStandStarted=performance.now();
+        setRonaldoState("stand",ronaldoStandStarted);
         drawTicket(winner);
         // The third shake already started the single lid-opening animation.
         // Revealing the ticket must not restart the lid a second time.
@@ -797,9 +802,10 @@
           };
           // Full seated posture: lower hips, fold both thighs and knees,
           // then blend the complete body into a standing posture on reveal.
-          const celebrating=ronaldoState==="celebrate";
-          const standBlend=celebrating?smooth((now-ronaldoStateStarted-250)/1550):0;
+          const standing=ronaldoState==="stand"||ronaldoState==="celebrate";
+          const standBlend=standing?smooth((now-(ronaldoStandStarted||ronaldoStateStarted))/3000):0;
           const sitBlend=1-standBlend;
+          const celebrating=ronaldoState==="celebrate";
           setBonePosition(rig.pelvis,[0,-.10,.10],sitBlend);
           setPose(rig.pelvis,[-.16,0,0],sitBlend);
           setPose(rig.rightThigh,[-1.42,0,.10],sitBlend);
@@ -807,7 +813,8 @@
           setPose(rig.rightCalf,[1.62,0,0],sitBlend);
           setPose(rig.leftCalf,[1.62,0,0],sitBlend);
           setPose(rig.spine,[.18,0,0],sitBlend);
-          if(rig.placement)rig.placement.position.y=rig.placement.userData.seatBaseY-.035*sitBlend;
+          // Raise gradually from the cushion while the knees and hips unbend.
+          if(rig.placement)rig.placement.position.y=rig.placement.userData.seatBaseY+.16*standBlend-.035*sitBlend;
           // Relaxed arm, then a slow reach and drink from the cup, returning it to the table.
           const reach=smooth((age-3.1)/.9)*(1-smooth((age-7.15)/.85));
           setPose(rig.rightUpperArm,[-.48,-.08,-.78],.72*reach);
