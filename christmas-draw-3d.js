@@ -577,8 +577,8 @@
       const ro = new ResizeObserver(resize); ro.observe(roomFrame);
 
       const onShake = e => {
-        const requested=Number(e.detail?.count)||shakeCount+1;
-        shakeCount=Math.max(shakeCount,Math.min(3,requested));
+        const requested=Math.max(Number(e.detail?.count)||0,Number(sceneRoot.dataset.shakes)||0,shakeCount+1);
+        shakeCount=Math.min(3,requested);
         // Ronaldo notices the gift, puts the cocoa down, then follows the present.
         if(shakeCount===1)setRonaldoState("notice");
         else if(shakeCount===2)setRonaldoState("tracking");
@@ -587,7 +587,7 @@
         shakeStarted=performance.now();
         if(shakeCount>=3){opening=true;closedAt=shakeStarted;}
       };
-      sceneRoot.addEventListener("esp:draw-shake",onShake);
+      sceneRoot.addEventListener("esp:draw-shake",onShake,true);
       const onTicketFront = () => {
         celebrationStart=performance.now();
         garlandRevealStarted=celebrationStart;
@@ -840,15 +840,16 @@
               new THREE.Vector3(selectedSlipStart.x-.08,2.52,selectedSlipStart.z+.02),
               new THREE.Vector3(-.72,2.82,.02),
               new THREE.Vector3(.55,2.66,-.08),
-              new THREE.Vector3(1.48,2.18,-.16),
-              new THREE.Vector3(1.48,1.78,-.16),
-              new THREE.Vector3(1.48,.91,-.12)
+              new THREE.Vector3(1.48,2.18,.42),
+              new THREE.Vector3(1.48,1.78,.42),
+              new THREE.Vector3(1.48,1.02,.42)
             ],false,"centripetal",.35);
           }
           const start=selectedSlipStart||new THREE.Vector3(-1.45,1.25,.1);
           paper.visible=true;
           const lidOpen=ease(Math.min(1,(ms-9800)/720));
-          lidPivot.rotation.x=-1.28*lidOpen;
+          // Hinge is on the rear edge (z = -0.73): negative X lifts the front edge away from the paper path.
+          lidPivot.rotation.x=-1.42*lidOpen;
           // One continuous physical arc: lift clear of the jar rim, travel above
           // the gift, align over its opening, then descend through the hole.
           const point=selectedSlipPath ? selectedSlipPath.getPoint(q) : start.clone();
@@ -858,17 +859,18 @@
           paper.scale.setScalar(.62+q*.12);
           paper.material.opacity=Math.max(0,1-ease(Math.max(0,(p-.9)/.1)));
           paper.rotation.set(.16+Math.sin(q*Math.PI*2)*.18,Math.sin(q*Math.PI*3)*.22,(1-q)*-.38+Math.sin(q*Math.PI*2)*.12);
-          if(p>.985)paper.visible=false;
+          if(p>.965)paper.visible=false;
         } else if(ms>=14500 && ms<15200 && !opening){
+          // The slip has fully crossed the top opening; close the lid instead of leaving it suspended.
           // Close the lid after the slip has landed, then bring the present slightly forward.
           paper.visible=false;
           const closeP=ease((ms-14500)/700);
-          lidPivot.rotation.x=-1.28*(1-closeP);
+          lidPivot.rotation.x=-1.42*(1-closeP);
           gift.position.z=.42*closeP;
           gift.scale.setScalar(1+.045*closeP);
           if(closeP>=1&&!closedAt)closedAt=now;
         } else if(ms>=15200 && !opening){
-          lidPivot.rotation.x=0;
+          lidPivot.rotation.set(0,0,0);
           gift.position.z=.42;
           gift.scale.setScalar(1.045);
           if(!closedAt)closedAt=now;
