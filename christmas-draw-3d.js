@@ -906,9 +906,7 @@
           // gift top. This prevents visible fragments from cutting through lid
           // plates; the paper is fully hidden below the top plane inside the box.
           paper.material.clippingPlanes=point.y<=1.86?giftAperturePlanes.slice():[];
-          // Shrink and flatten before crossing the 0.50 × 0.50 opening. At the
-          // lid plane the paper is <=0.38 wide/high, leaving >=0.06 clearance.
-          // Keep a constant paper size all the way into the gift.
+          // Preserve the same paper scale throughout the complete jar-to-gift flight.
           paper.scale.setScalar(paper.userData.travelScale||.21);
           paper.material.opacity=Math.max(0,1-ease(Math.max(0,(p-.975)/.025)));
           if(point.y<=1.78)paper.rotation.set(0,0,0);
