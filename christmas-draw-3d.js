@@ -42,10 +42,9 @@
     const roomFrame = sceneRoot.querySelector(".esp-draw-room");
     if (!stage || !roomFrame || stage.dataset.webglMounted) return;
     stage.dataset.webglMounted = "loading";
-    // Keep the existing room visible while WebGL and remote assets load.
-    // It is replaced only after the first real WebGL frame has been rendered.
-    roomFrame.classList.remove("esp-webgl-loading");
-    roomFrame.classList.add("esp-webgl-fallback");
+    // Keep the animated jar/gift stage visible while WebGL boots, but do not
+    // expose the obsolete flat room illustration during the transition.
+    roomFrame.classList.remove("esp-webgl-loading","esp-webgl-fallback");
     if(!document.getElementById("esp-webgl-loading-style")){
       const loadingStyle=document.createElement("style");
       loadingStyle.id="esp-webgl-loading-style";
