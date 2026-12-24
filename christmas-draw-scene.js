@@ -228,16 +228,11 @@
     audioMute.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
-      muted = !muted;
-      if (muted) {
-        if (christmasAudio.volume > 0) previousVolume = christmasAudio.volume;
-        else if (Number(audioVolume.value) > 0) previousVolume = Number(audioVolume.value);
-        christmasAudio.muted = true;
-        christmasAudio.volume = 0;
-      } else {
-        christmasAudio.muted = false;
-        const restoreVolume = Number(audioVolume.value) > 0 ? Number(audioVolume.value) : previousVolume;
-        christmasAudio.volume = Math.max(.01, Math.min(.5, restoreVolume || .12));
+      // Mute is independent from the volume slider and preserves its setting.
+      muted = !christmasAudio.muted;
+      christmasAudio.muted = muted;
+      if (!muted && christmasAudio.volume === 0) {
+        christmasAudio.volume = Math.max(.01, Math.min(.5, Number(audioVolume.value) || previousVolume || .12));
       }
       syncMuteControl();
     });
