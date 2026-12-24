@@ -776,10 +776,15 @@
             // Build the trajectory once, not every rendered frame.
             selectedSlipPath=new THREE.CatmullRomCurve3([
               selectedSlipStart,
-              new THREE.Vector3(selectedSlipStart.x-.08,2.52,selectedSlipStart.z+.02),
-              new THREE.Vector3(-.72,2.82,.02),
-              new THREE.Vector3(.55,2.66,-.08),
-              new THREE.Vector3(1.48,2.12,.42),
+              new THREE.Vector3(selectedSlipStart.x-.08,2.58,selectedSlipStart.z+.18),
+              // Sweep forward toward the camera and above the centre decor.
+              // This deliberately bypasses the vase instead of cutting through it.
+              new THREE.Vector3(-1.08,3.02,1.18),
+              new THREE.Vector3(-.28,3.24,1.62),
+              new THREE.Vector3(.58,3.16,1.68),
+              new THREE.Vector3(1.22,2.86,1.28),
+              // Curve back over the gift only after clearing the vase.
+              new THREE.Vector3(1.48,2.36,.82),
               new THREE.Vector3(1.48,1.72,.42),
               new THREE.Vector3(1.48,1.34,.42),
               new THREE.Vector3(1.48,.78,.42)
