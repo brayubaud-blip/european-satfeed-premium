@@ -735,7 +735,11 @@
         renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,compact?1.2:1.6));
         renderer.setSize(w,h,false);
         camera.aspect=w/h;
-        camera.fov=compact?Math.min(58,38+(700-w)*.035):38;
+        // On narrow screens shift the framing slightly left so Santa, jar and
+        // gift all remain in the same portrait composition.
+        camera.position.x=compact?-.95:0;
+        camera.lookAt(compact?-.95:0,2.65,-.7);
+        camera.fov=compact?Math.min(58,42+(700-w)*.04):38;
         camera.updateProjectionMatrix();
       };
       resize();
