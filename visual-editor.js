@@ -663,13 +663,13 @@
       </section>
 
       <section id="esp-tab-ronaldo" hidden>
-        <div class="esp-page-head"><div><h3>RONALDO · MODÈLE 3D</h3><p class="esp-muted">Importe directement le fichier GLB de Ronaldo. Aucun ZIP ni conversion nécessaire.</p></div></div>
+        <div class="esp-page-head"><div><h3>PERSONNAGE 3D · REMPLACER RONALDO</h3><p class="esp-muted">Importe ton personnage en GLB ou FBX. Le nouveau modèle remplacera celui actuellement utilisé dans la scène.</p></div></div>
         <div class="esp-panel">
-          <h3>IMPORTER LE MODÈLE GLB</h3>
-          <p class="esp-muted">Choisis le fichier .glb reçu : il sera envoyé directement dans le stockage du site et chargé après actualisation.</p>
+          <h3>IMPORTER LE NOUVEAU PERSONNAGE</h3>
+          <p class="esp-muted">Choisis ton fichier .glb ou .fbx : il sera envoyé dans le stockage du site et chargé après actualisation. Pour les textures externes du FBX, importe aussi le ZIP Sketchfab.</p>
           <input id="esp-ronaldo-zip" type="file" accept=".zip,application/zip" hidden>
-          <input id="esp-ronaldo-glb" type="file" accept=".glb,model/gltf-binary,application/octet-stream" hidden>
-          <button class="esp-btn primary" type="button" id="esp-ronaldo-glb-pick">＋ IMPORTER RONALDO (.GLB)</button>
+          <input id="esp-ronaldo-glb" type="file" accept=".glb,.fbx,model/gltf-binary,application/octet-stream" hidden>
+          <button class="esp-btn primary" type="button" id="esp-ronaldo-glb-pick">＋ IMPORTER LE PERSONNAGE (.GLB / .FBX)</button>
           <button class="esp-btn" type="button" id="esp-ronaldo-pick">ZIP SKETCHFAB (OPTIONNEL)</button>
           <p class="esp-muted" id="esp-ronaldo-status" aria-live="polite">Aucun modèle importé.</p>
           <progress id="esp-ronaldo-progress" value="0" max="100" style="display:none;width:100%;height:12px;margin-top:12px"></progress>
@@ -2851,16 +2851,26 @@
     const status = $("#esp-ronaldo-status");
     const progress = $("#esp-ronaldo-progress");
     if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
-    if (!file || !/\.glb$/i.test(file.name)) throw new Error("Sélectionne le fichier .glb de Ronaldo.");
-    if (file.size < 1000000 || file.size > 40 * 1024 * 1024) throw new Error("Le GLB doit peser entre 1 et 40 Mo.");
+    const extension = String(file?.name || "").split(".").pop().toLowerCase();
+    const isGlb = extension === "glb";
+    const isFbx = extension === "fbx";
+    if (!file || (!isGlb && !isFbx)) throw new Error("Sélectionne un fichier .glb ou .fbx.");
+    if (file.size < 10000 || file.size > 100 * 1024 * 1024) throw new Error("Le modèle doit peser entre 10 Ko et 100 Mo.");
     status.textContent = "Vérification du modèle 3D…";
     progress.hidden = false; progress.style.display = "block"; progress.value = 8;
-    const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-    if (header[0] !== 0x67 || header[1] !== 0x6c || header[2] !== 0x54 || header[3] !== 0x46 || header[4] !== 0x02 || header[5] !== 0x00 || header[6] !== 0x00 || header[7] !== 0x00) {
-      throw new Error("Le fichier ne semble pas être un GLB glTF 2.0 valide.");
+    const header = new Uint8Array(await file.slice(0, isGlb ? 12 : 32).arrayBuffer());
+    if (isGlb) {
+      if (header[0] !== 0x67 || header[1] !== 0x6c || header[2] !== 0x54 || header[3] !== 0x46 || header[4] !== 0x02 || header[5] !== 0x00 || header[6] !== 0x00 || header[7] !== 0x00) {
+        throw new Error("Le fichier ne semble pas être un GLB glTF 2.0 valide.");
+      }
+    } else {
+      const signature = new TextDecoder().decode(header.slice(0, 18));
+      const isBinaryFbx = signature.startsWith("Kaydara FBX Binary");
+      const isAsciiFbx = signature.includes("FBX") || signature.includes("; FBX");
+      if (!isBinaryFbx && !isAsciiFbx) throw new Error("Le fichier ne semble pas être un FBX valide.");
     }
-    status.textContent = "Envoi du GLB vers le stockage du site…";
-    const path = "christmas/ronaldo/" + Date.now() + "-" + crypto.randomUUID() + ".glb";
+    status.textContent = "Envoi du " + extension.toUpperCase() + " vers le stockage du site…";
+    const path = "christmas/ronaldo/" + Date.now() + "-" + crypto.randomUUID() + "." + extension;
     const { error } = await db.storage.from(BUCKET).upload(path, file, {
       cacheControl: "3600", upsert: false, contentType: "application/octet-stream"
     });
@@ -2871,8 +2881,8 @@
     settings.christmasRonaldoModelName = file.name;
     await saveSettings(true);
     progress.value = 100;
-    status.textContent = "GLB de Ronaldo importé et enregistré ✓ · Rechargement pour afficher le modèle…";
-    message("Modèle GLB de Ronaldo importé. Le site se recharge pour le charger dans la scène 3D.");
+    status.textContent = "Personnage " + extension.toUpperCase() + " importé et enregistré ✓ · Rechargement…";
+    message("Nouveau personnage importé. Le site se recharge pour l'afficher dans la scène 3D.");
     window.setTimeout(() => window.location.reload(), 1100);
   }
 
