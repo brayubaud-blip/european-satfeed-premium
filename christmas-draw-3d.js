@@ -873,6 +873,17 @@
               const safeRoute=new THREE.CurvePath();
               for(let i=1;i<routePoints.length;i++)safeRoute.add(new THREE.LineCurve3(routePoints[i-1],routePoints[i]));
               const expandedVase=vaseBounds.clone().expandByScalar(startClearance);
+              // Exact segment-vs-expanded-AABB tests: each route leg is linear,
+              // so a ray/box hit within that leg proves an intersection.
+              for(let i=1;i<routePoints.length;i++){
+                const segmentStart=routePoints[i-1],segmentEnd=routePoints[i];
+                const direction=segmentEnd.clone().sub(segmentStart);
+                const segmentLength=direction.length();
+                direction.normalize();
+                const hit=new THREE.Ray(segmentStart,direction).intersectBox(expandedVase,new THREE.Vector3());
+                if(hit&&hit.distanceTo(segmentStart)<=segmentLength)throw new Error("Paper route segment intersects expanded vase bounds.");
+              }
+              // Additional dense samples guard against accidental future curve changes.
               for(let i=0;i<=160;i++){
                 const sample=safeRoute.getPoint(i/160);
                 if(expandedVase.containsPoint(sample))throw new Error("Paper route intersects expanded vase bounds.");
