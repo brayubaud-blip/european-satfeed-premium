@@ -89,7 +89,7 @@
     document.head.append(style);
   }
 
-  function play({ draw, participants = [], onReveal = () => {}, autoStart = true, startAt = Date.now() }) {
+  function play({ draw, participants = [], onReveal = () => {}, autoStart = true }) {
     if (!draw?.winner_name || $("esp-draw-scene")) return false;
     if (draw.preview && document.documentElement.dataset.espOwner !== "true") return false;
 
@@ -99,7 +99,6 @@
     scene.setAttribute("aria-modal", "true");
     scene.setAttribute("aria-label", "European Satfeed Premium Christmas giveaway draw");
     scene.classList.toggle("is-preview", !!draw.preview);
-    scene.dataset.drawStartedAt = String(Number(startAt) || Date.now());
     scene.innerHTML = `
       <div class="esp-draw-backdrop"></div>
       <div class="esp-audio-control" aria-label="Christmas music controls">
@@ -420,21 +419,39 @@
     // Capture the interaction at the scene level so decorative layers or other page handlers cannot swallow it.
     button.disabled = true;
     button.setAttribute("disabled", "disabled");
-    const drawStartAt = Number(scene.dataset.drawStartedAt) || Date.now();
-    const stageReadyDelay = Math.max(0,15300-(Date.now()-drawStartAt));
+    const startAutomaticSequence = () => {
+      if (!scene.isConnected || revealed || scene.dataset.autoSequenceStarted === "1") return;
+      scene.dataset.autoSequenceStarted = "1";
+      // Start the reveal timeline only after WebGL has rendered its first frame.
+      // This prevents a slow CDN/module load from skipping the jar-to-gift flight.
+      window.setTimeout(() => {
+        if (!scene.isConnected || revealed) return;
+        button.disabled = false;
+        button.removeAttribute("disabled");
+        scene.classList.add("stage-ready");
+        if (autoStart) {
+          [250, 1100, 2100].forEach(delay => window.setTimeout(() => {
+            if (scene.isConnected && !revealed && !button.disabled) button.click();
+          }, delay));
+        }
+      }, 15300);
+    };
+    scene.addEventListener("esp:draw-3d-ready", startAutomaticSequence, { once: true });
+    scene.addEventListener("esp:draw-3d-failed", () => {
+      scene.dataset.drawFallback = "1";
+      const revealName = $("espRevealName",scene);
+      if (revealName) revealName.textContent = draw.winner_name;
+      scene.classList.add("stage-revealed","stage-name-revealed","stage-continue-ready");
+    }, { once: true });
+    // If the 3D script itself fails to load, preserve a readable winner result.
     window.setTimeout(() => {
-      if (!scene.isConnected || revealed) return;
-      button.disabled = false;
-      button.removeAttribute("disabled");
-      scene.classList.add("stage-ready");
-      // Official visitors share the same midnight timeline; late network
-      // responses start the three paced shakes immediately once the stage is ready.
-      if (autoStart) {
-        [250, 1100, 2100].forEach(delay => window.setTimeout(() => {
-          if (scene.isConnected && !revealed && !button.disabled) button.click();
-        }, delay));
+      if (scene.isConnected && scene.dataset.autoSequenceStarted !== "1" && scene.dataset.drawFallback !== "1") {
+        scene.dataset.drawFallback = "1";
+        const revealName = $("espRevealName",scene);
+        if (revealName) revealName.textContent = draw.winner_name;
+        scene.classList.add("stage-revealed","stage-name-revealed","stage-continue-ready");
       }
-    }, stageReadyDelay);
+    }, 20000);
     // Listen only to SHAKE IT so CONTINUE can never be intercepted.
     button.addEventListener("click", event => {
       event.preventDefault();
