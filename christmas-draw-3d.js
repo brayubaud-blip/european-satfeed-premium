@@ -969,10 +969,11 @@
             if(s===selectedSlip && ms>=9200)return;
             const v=slipVelocities[i];
             const phase=i*1.713;
-            v.x+=Math.sin(t*2.1+phase)*dt*.0019;
-            v.y+=(Math.cos(t*2.7+phase*.7)*.0012-.00045)*dt;
-            v.z+=Math.cos(t*1.9+phase)*dt*.0019;
-            s.position.addScaledVector(v,dt*60);
+            const frameScale=dt*60;
+            v.x+=Math.sin(t*2.1+phase)*.0019*frameScale;
+            v.y+=(Math.cos(t*2.7+phase*.7)*.0012-.00045)*frameScale;
+            v.z+=Math.cos(t*1.9+phase)*.0019*frameScale;
+            s.position.addScaledVector(v,frameScale);
             const radial=Math.hypot(s.position.x,s.position.z);
             if(radial>.575){
               const nx=s.position.x/radial,nz=s.position.z/radial;
@@ -982,11 +983,11 @@
             }
             if(s.position.y<.17){s.position.y=.17;v.y=Math.abs(v.y)*.52;}
             if(s.position.y>1.94){s.position.y=1.94;v.y=-Math.abs(v.y)*.5;}
-            const damping=Math.pow(.985,dt*60);
+            const damping=Math.pow(.985,frameScale);
             v.multiplyScalar(damping);
-            s.rotation.x+=v.z*dt*2.2+Math.sin(t*2+phase)*dt*.16;
-            s.rotation.y+=v.x*dt*2.0+Math.cos(t*1.8+phase)*dt*.14;
-            s.rotation.z+=v.y*dt*1.6;
+            s.rotation.x+=v.z*frameScale*2.2+Math.sin(t*2+phase)*frameScale*.16;
+            s.rotation.y+=v.x*frameScale*2.0+Math.cos(t*1.8+phase)*frameScale*.14;
+            s.rotation.z+=v.y*frameScale*1.6;
           });
         } else {
           jar.rotation.y=0;
