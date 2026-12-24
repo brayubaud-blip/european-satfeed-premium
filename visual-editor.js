@@ -2856,13 +2856,13 @@
     status.textContent = "Vérification du modèle 3D…";
     progress.hidden = false; progress.style.display = "block"; progress.value = 8;
     const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
-    if (header[0] !== 0x67 || header[1] !== 0x6c || header[2] !== 0x54 || header[3] !== 0x46 || header[4] !== 0x54 || header[5] !== 0x02) {
+    if (header[0] !== 0x67 || header[1] !== 0x6c || header[2] !== 0x54 || header[3] !== 0x46 || header[4] !== 0x02 || header[5] !== 0x00 || header[6] !== 0x00 || header[7] !== 0x00) {
       throw new Error("Le fichier ne semble pas être un GLB glTF 2.0 valide.");
     }
     status.textContent = "Envoi du GLB vers le stockage du site…";
     const path = "christmas/ronaldo/" + Date.now() + "-" + crypto.randomUUID() + ".glb";
     const { error } = await db.storage.from(BUCKET).upload(path, file, {
-      cacheControl: "3600", upsert: false, contentType: "model/gltf-binary"
+      cacheControl: "3600", upsert: false, contentType: "application/octet-stream"
     });
     if (error) throw error;
     const publicUrl = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
