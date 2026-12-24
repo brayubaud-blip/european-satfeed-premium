@@ -1,5 +1,16 @@
-/* Keep the old CSS mock scene completely out of sight while the real WebGL room starts.
-   It is revealed only if WebGL actually fails, so the preview never flashes the old render. */
+/* Hide the legacy CSS mock room from the instant WebGL begins loading.
+   It returns only if the WebGL renderer genuinely fails. */
+#esp-draw-scene .esp-draw-room.esp-webgl-loading{background:#100d0b!important}
+#esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-room-wall,
+#esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-room-floor,
+#esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-room-window,
+#esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-fireplace,
+#esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-tree,
+#esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-njr-mark,
+#esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-draw-stage,
+#esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-scene-vignette,
+#esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-scene-footer,
+#esp-draw-scene .esp-draw-room.esp-webgl-loading>.esp-ambient-spark{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 #esp-draw-scene .esp-draw-room.esp-webgl-room-ready>.esp-room-wall,
 #esp-draw-scene .esp-draw-room.esp-webgl-room-ready>.esp-room-floor,
 #esp-draw-scene .esp-draw-room.esp-webgl-room-ready>.esp-room-window,
