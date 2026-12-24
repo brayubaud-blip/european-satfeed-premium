@@ -570,7 +570,7 @@
               $("espRevealName", scene).textContent = draw.winner_name;
               scene.classList.add("stage-name-revealed");
             }, 1250);
-          }, 11200);
+          }, 3600);
           // No fireworks or oversized glowing particles.
 
           if (!draw.preview) { try { localStorage.setItem(SEEN_KEY, "1"); } catch (_) {} }
