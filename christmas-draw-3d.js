@@ -988,6 +988,11 @@
           roomFrame.classList.add("esp-webgl-room-ready");
           roomFrame.classList.remove("esp-webgl-loading","esp-webgl-fallback");
           sceneRoot.dispatchEvent(new CustomEvent("esp:draw-3d-ready"));
+          if(sceneRoot.dataset.drawFallback==="1"){
+            renderer.domElement.remove();
+            renderer.dispose();
+            return;
+          }
         }
         } catch(renderError) {
           if(!renderErrorLogged){console.warn("[Satfeed 3D draw] A render frame failed; animation loop is recovering.",renderError);renderErrorLogged=true;}
