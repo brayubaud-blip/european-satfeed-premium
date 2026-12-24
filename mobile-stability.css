@@ -1,0 +1,32 @@
+
+/* Mobile stability layer: prevent horizontal drift and keep content inside the visual viewport. */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{min-width:320px}
+*,*::before,*::after{min-width:0}
+img,video,canvas,svg{max-width:100%}
+@media(max-width:768px){
+  html{scroll-padding-top:72px}
+  body{overflow-x:clip}
+  main,section,header,footer,nav,article,aside{max-width:100%}
+  .container,.wrap,.content,.section-inner,.page-container,.content-wrap{
+    width:100%;max-width:100%;margin-inline:auto;
+    padding-left:clamp(14px,4vw,24px);padding-right:clamp(14px,4vw,24px)
+  }
+  .grid,.cards-grid,.catalogue-grid,.reviews-grid,.features-grid,.products-grid{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))
+  }
+  .hero h1,.hero-title,.section-title{font-size:clamp(2rem,8vw,4rem);overflow-wrap:anywhere}
+  .hero,.hero-content,.section,.card,.panel{min-width:0;max-width:100%}
+  button,a,.btn{max-width:100%;overflow-wrap:anywhere}
+  pre,code,table{max-width:100%;overflow-x:auto}
+  iframe{max-width:100%}
+}
+@media(max-width:480px){
+  .container,.wrap,.content,.section-inner,.page-container,.content-wrap{
+    padding-left:14px;padding-right:14px
+  }
+  .grid,.cards-grid,.catalogue-grid,.reviews-grid,.features-grid,.products-grid{
+    grid-template-columns:minmax(0,1fr)
+  }
+  input,select,textarea{max-width:100%}
+}
