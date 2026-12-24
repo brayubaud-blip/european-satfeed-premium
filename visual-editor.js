@@ -3328,41 +3328,7 @@
   const headerActions = $(".header-actions");
   if (headerActions && !ownerEntry.isConnected) headerActions.prepend(ownerEntry);
 
-  // Accès propriétaire discret : double-clic ou cinq clics sur le logo / nom du site.
-
-
-  if (brand) {
-    brand.addEventListener("dblclick", async event => {
-      event.preventDefault();
-      event.stopPropagation();
-      try {
-        if (await checkOwner()) await startDirectEditing();
-        else showLogin();
-      } catch (error) { message(error.message); }
-    });
-
-    let taps = 0;
-    let tapTimer;
-
-    brand.addEventListener("click", event => {
-      taps++;
-      clearTimeout(tapTimer);
-
-      tapTimer = setTimeout(() => {
-        taps = 0;
-      }, 1500);
-
-      if (taps >= 5) {
-        taps = 0;
-        event.preventDefault();
-
-        checkOwner().then(authorized => {
-          if (authorized) startDirectEditing();
-          else showLogin();
-        }).catch(error => message(error.message));
-      }
-    });
-  }
+  // Le seul accès OWNER est le bouton visible dans l’en-tête.
 
   async function finishDirectEditing() {
     if (!owner) return;
