@@ -109,11 +109,8 @@
       </div>
       <div class="esp-draw-room">
 
-        <div class="esp-draw-stage">
-          <div class="esp-jar-wrap"><div class="esp-jar-lid"></div><div class="esp-jar" id="espDrawJar"></div><div class="esp-jar-base"></div></div>
-          <div class="esp-winner-paper" id="espWinnerPaper" aria-hidden="true"></div>
-          <div class="esp-gift-wrap"><div class="esp-gift" id="espDrawGift"><div class="esp-gift-body"><i class="esp-gift-hole" aria-hidden="true"></i></div><div class="esp-gift-lid"></div><div class="esp-gift-bow"></div></div></div>
-        </div>
+        <!-- Empty mount point for the WebGL renderer; retired DOM 2D props removed. -->
+        <div class="esp-draw-stage" aria-hidden="true"></div>
         <div class="esp-draw-controls" id="espDrawControls"><p id="espShakeHint">THE GIFT IS READY · 3 SHAKES TO OPEN</p><button type="button" class="esp-shake-button" id="espShakeButton" data-esp-no-edit>SHAKE IT! · 3</button></div>
         <div class="esp-draw-reveal" id="espDrawReveal"><span class="esp-reveal-kicker">♛ NJR GOAT PRESENTS</span><div class="esp-reveal-title">THE WINNER IS</div><div class="esp-reveal-name" id="espRevealName"></div><div class="esp-reveal-sub">EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026</div><button type="button" class="esp-close-button" id="espDrawClose" data-esp-no-edit>CONTINUE</button></div>
       <section class="esp-feedback-screen" id="espFeedbackScreen" hidden aria-labelledby="espFeedbackTitle"><div class="esp-feedback-card"><span class="esp-feedback-kicker">EUROPEAN SATFEED PREMIUM</span><h2 id="espFeedbackTitle">HOW WAS THE ANIMATION?</h2><p>Your feedback helps us make the next experience even better.</p><p class="esp-feedback-test-note" id="espFeedbackTestNote" hidden>OWNER TEST MODE · Feedback is not saved.</p><div class="esp-feedback-stars" role="group" aria-label="Choose a rating"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button></div><label for="espFeedbackComment">YOUR COMMENT <span>(OPTIONAL)</span></label><textarea id="espFeedbackComment" maxlength="800" rows="4" placeholder="What did you think? What could we improve?"></textarea><p class="esp-feedback-error" id="espFeedbackError" role="alert"></p><button type="button" class="esp-feedback-submit" id="espFeedbackSubmit" disabled>SUBMIT FEEDBACK</button><small class="esp-feedback-private">Your rating and comment are private and visible only to the site owner.</small></div><button type="button" class="esp-feedback-close" id="espFeedbackClose" hidden>✕ CLOSE</button></section>
@@ -396,32 +393,11 @@
         event.preventDefault();event.stopPropagation();chooseRating(star.dataset.rating);
       },true);
     });
-    const jar = $("espDrawJar", scene);
-    const gift = $("espDrawGift", scene);
-    const jarLid = scene.querySelector(".esp-jar-lid");
-    const giftLid = scene.querySelector(".esp-gift-lid");
     const safeNames = participants.map(p => String(p.name || "").trim()).filter(Boolean);
     scene.dataset.participants = JSON.stringify(safeNames);
     scene.dataset.selectedWinner = String(draw.winner_name || "");
-    safeNames.forEach((name, i) => {
-      const slip = document.createElement("span");
-      slip.className = "esp-name-slip";
-      slip.textContent = name;
-      slip.style.setProperty("--left", (8 + ((i * 37) % 76)) + "%");
-      slip.style.setProperty("--top", (24 + ((i * 23) % 58)) + "%");
-      slip.style.setProperty("--rot", (((i * 29) % 38) - 19) + "deg");
-      slip.style.setProperty("--delay", ((i % 7) * -.31) + "s");
-      jar.append(slip);
-    });
-
-    const winnerPaper = $("espWinnerPaper", scene);
-    winnerPaper.setAttribute("aria-label", "Selected participant paper");
+    // No DOM jar, paper, gift or lid remains: the 3D module owns every prop.
     // Oversized ambient sparkles removed; only subtle snowfall remains.
-
-    // Start with a genuinely closed gift. All important movements below use
-    // WAAPI so reduced-motion rules cannot silently erase the interaction.
-    giftLid.style.setProperty("transform", "translateY(0) rotateX(0deg)");
-    giftLid.style.setProperty("transform-origin", "12% 90%");
     requestAnimationFrame(() => scene.classList.add("is-visible"));
 
     // The WebGL scene owns the jar, floating paper and gift animation.
@@ -477,13 +453,13 @@
       scene.dispatchEvent(new CustomEvent("esp:draw-shake",{detail:{count:shakes}}));
 
       try {
-        if (typeof gift.animate === "function") gift.animate(shakeFrames[thisShake], {
+        if (gift && typeof gift.animate === "function") gift.animate(shakeFrames[thisShake], {
           duration: [620, 760, 920][thisShake],
           easing: "cubic-bezier(.3,.8,.3,1)"
         });
-        else gift.classList.add("is-shaking");
+        else if (gift) gift.classList.add("is-shaking");
       } catch (animationError) {
-        gift.classList.add("is-shaking");
+        gift?.classList.add("is-shaking");
         console.warn("[Christmas draw] Gift shake animation fallback:", animationError);
       }
       sound("shake");
@@ -502,13 +478,13 @@
         button.disabled = true;
         scene.classList.remove("stage-ready");
         try {
-          if (typeof gift.animate === "function") gift.animate([
+          if (gift && typeof gift.animate === "function") gift.animate([
             { transform: "scale(1)" },
             { transform: "scale(1.12) translateY(-12px)" },
             { transform: "scale(.96) translateY(2px)" },
             { transform: "scale(1.04)" }
           ], { duration: 850, easing: "cubic-bezier(.2,.8,.2,1)" });
-          if (typeof giftLid.animate === "function") {
+          if (giftLid && typeof giftLid.animate === "function") {
             // Cancel stale animations and open the lid exactly once on shake #3.
             giftLid.getAnimations().forEach(animation => animation.cancel());
             giftLid.animate([
@@ -519,7 +495,7 @@
           }
         } catch (openingAnimationError) {
           console.warn("[Christmas draw] Opening animation fallback:", openingAnimationError);
-          gift.classList.add("is-opening");
+          gift?.classList.add("is-opening");
         }
         window.setTimeout(() => {
           // Let the golden ticket fly out, approach the camera and unfold first.
