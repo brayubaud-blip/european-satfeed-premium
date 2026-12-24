@@ -13,7 +13,7 @@
   const ANIMATION_END_EXCLUSIVE = new Date("2027-01-28T23:00:00Z").getTime();
   const SEEN_KEY = "esp-giveaway-reveal-giveaway-2026-12-24";
   const $ = (id) => document.getElementById(id);
-  let entries = [], count = 0, busy = false, winnerShown = false, drawRequested = false, participantsExpanded = false;
+  let entries = [], count = 0, busy = false, winnerShown = false, drawRequested = false, participantsExpanded = false, settingsWarningLogged = false;
 
   const tr = (key, fallback) => window.ESP_T ? window.ESP_T(key) : fallback;
 
@@ -96,6 +96,8 @@
     const caption = box.querySelector(".esp-countdown-caption");
     if (caption && left > 0 && finalMinute) caption.textContent = "FINAL COUNTDOWN · THE DRAW STARTS IN";
     if (caption && left === 0) caption.textContent = "MIDNIGHT · THE CHRISTMAS DRAW";
+    // Do not wait for the next five-second participant poll at midnight.
+    if (left === 0 && !busy && !winnerShown) refresh();
   }
 
   function renderWinner(draw) {
@@ -138,30 +140,46 @@
   async function triggerDraw() {
     if (drawRequested || count !== 20 || Date.now() < DRAW_AT.getTime()) return;
     drawRequested = true;
-    const response = await fetch(FUNCTIONS + "/christmas-giveaway-draw", {
-      method: "POST",
-      headers: {
-        apikey: KEY,
-        Authorization: "Bearer " + KEY,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ draw_id: DRAW_ID }),
-      cache: "no-store"
-    });
-    if (!response.ok) throw new Error("The secure draw service returned " + response.status);
-    return response.json();
+    try {
+      const response = await fetch(FUNCTIONS + "/christmas-giveaway-draw", {
+        method: "POST",
+        headers: {
+          apikey: KEY,
+          Authorization: "Bearer " + KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ draw_id: DRAW_ID }),
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("The secure draw service returned " + response.status);
+      return await response.json();
+    } finally {
+      // A network/401/5xx failure must never leave the browser permanently locked
+      // out of retrying. The server-side draw RPC is idempotent and single-winner.
+      drawRequested = false;
+    }
   }
 
   async function refresh() {
     if (busy) return;
     busy = true;
     try {
-      const [rows, draws, settingsRows] = await Promise.all([
+      const [rows, draws] = await Promise.all([
         get("/site_giveaway_entries?select=id,name,created_at&order=created_at.asc"),
-        get("/site_giveaway_draws?select=id,winner_name,drawn_at,scheduled_at&id=eq." + encodeURIComponent(DRAW_ID) + "&limit=1"),
-        get("/site_settings?select=content&id=eq.public&limit=1")
+        get("/site_giveaway_draws?select=id,winner_name,drawn_at,scheduled_at&id=eq." + encodeURIComponent(DRAW_ID) + "&limit=1")
       ]);
-      // Bridge the MP3 saved in OWNER → Giveaway into the public draw scene.
+      // Music settings are optional: a denied settings read must not block the
+      // participant list, countdown, or the secure midnight draw.
+      let settingsRows = [];
+      try {
+        settingsRows = await get("/site_settings?select=content&id=eq.public&limit=1");
+        settingsWarningLogged = false;
+      } catch (settingsError) {
+        if (!settingsWarningLogged) {
+          console.warn("[Christmas giveaway] Optional music settings unavailable; continuing without music.", settingsError);
+          settingsWarningLogged = true;
+        }
+      }
       const visual = Array.isArray(settingsRows) ? settingsRows[0]?.content?.visual : null;
       window.ESP_CHRISTMAS_DRAW_MUSIC_URL = visual?.christmasDrawMusicUrl || "";
       window.ESP_CHRISTMAS_DRAW_VOLUME = Number(visual?.christmasDrawMusicVolume ?? 0.12);
@@ -186,7 +204,7 @@
       const status = $("giveawayStatus");
       if (status && !winnerShown) status.textContent = "UPDATING PARTICIPANTS";
       // Allow the next poll to retry a temporary network or Edge Function error.
-      if (String(error?.message || "").includes("secure draw")) drawRequested = false;
+      drawRequested = false;
     } finally {
       busy = false;
     }
