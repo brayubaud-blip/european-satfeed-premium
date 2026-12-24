@@ -320,32 +320,7 @@
       const artTexture=new THREE.CanvasTexture(artCanvas);artTexture.colorSpace=THREE.SRGBColorSpace;
       const pictureArt=new THREE.Mesh(new THREE.PlaneGeometry(.91,.64),new THREE.MeshBasicMaterial({map:artTexture}));
       pictureArt.position.z=.067;picture.add(pictureArt);
-      // Restored NJR GOAT wall branding: a clearly readable framed plaque above the winter picture.
-      {
-        const sign = new THREE.Group();
-        sign.position.set(.45,4.12,-3.02);
-        scene.add(sign);
-        const frameMat = new THREE.MeshPhysicalMaterial({color:0xb98a3f,metalness:.78,roughness:.24,clearcoat:1});
-        const darkMat = new THREE.MeshStandardMaterial({color:0x101a20,roughness:.48,metalness:.22});
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(2.42,.66,.13),frameMat);
-        sign.add(frame);
-        const face = new THREE.Mesh(new THREE.BoxGeometry(2.30,.54,.035),darkMat);
-        face.position.z=.084;
-        sign.add(face);
-        const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=270;
-        const ctx=canvas.getContext("2d");
-        const gradient=ctx.createLinearGradient(0,0,1200,270);
-        gradient.addColorStop(0,"#101a20");gradient.addColorStop(.5,"#263b42");gradient.addColorStop(1,"#101a20");
-        ctx.fillStyle=gradient;ctx.fillRect(0,0,1200,270);
-        ctx.textAlign="center";ctx.textBaseline="middle";
-        ctx.shadowColor="rgba(238,194,105,.45)";ctx.shadowBlur=22;
-        ctx.fillStyle="#f2d18a";ctx.font="900 112px Arial";
-        ctx.fillText("NJR GOAT",600,135);
-        const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
-        const lettering=new THREE.Mesh(new THREE.PlaneGeometry(2.24,.50),new THREE.MeshBasicMaterial({map:texture,transparent:false,toneMapped:false}));
-        lettering.position.z=.108;sign.add(lettering);
-        const glow=new THREE.PointLight(0xffd18a,3.2,3.8);glow.position.set(0,0,.42);sign.add(glow);
-      }
+      // NJR GOAT is shown by the original overlay branding, not a 3D plaque.
 
       // Wall-mounted television on the right-hand side, angled toward the seating area.
       const tv=new THREE.Group();tv.position.set(6.23,2.02,-.82);tv.rotation.y=-Math.PI/2;scene.add(tv);
@@ -508,10 +483,10 @@
         [new THREE.BoxGeometry(1.55,wallH,wallT),0,.72,-.705],
         [new THREE.BoxGeometry(1.55,wallH,wallT),0,.72,.705],
         // Four top plates leave a clear 47 cm circular hole in the centre.
-        [new THREE.BoxGeometry(.61,.09,1.5),-.555,1.365,0],
-        [new THREE.BoxGeometry(.61,.09,1.5),.555,1.365,0],
-        [new THREE.BoxGeometry(.50,.09,.50),0,1.365,-.50],
-        [new THREE.BoxGeometry(.50,.09,.50),0,1.365,.50]
+        [new THREE.BoxGeometry(.40,.09,1.5),-.66,1.365,0],
+        [new THREE.BoxGeometry(.40,.09,1.5),.66,1.365,0],
+        [new THREE.BoxGeometry(.40,.09,.40),0,1.365,-.60],
+        [new THREE.BoxGeometry(.40,.09,.40),0,1.365,.60]
       ];
       shellParts.forEach(([geometry,x,y,z])=>{const part=new THREE.Mesh(geometry,red);part.position.set(x,y,z);part.castShadow=true;part.receiveShadow=true;giftShell.add(part);});
       giftShell.updateWorldMatrix(true,true);
@@ -574,21 +549,18 @@
       morphGeometry.setAttribute("uv",new THREE.BufferAttribute(uvs,2));
       morphGeometry.setIndex(indices);morphGeometry.computeVertexNormals();
       morphGeometry.userData.flatPositions=flatPositions;
-      // Exact world-space clipping volume of the 0.50 × 0.50 top aperture:
-      // gift centre (1.48, 0, .42), opening half-width/depth .25, top y=1.43.
+      // Wide 0.80 × 0.80 opening so the paper enters without shrinking.
       const giftAperturePlanes=[
         new THREE.Plane(new THREE.Vector3(0,1,0),-1.43),
-        new THREE.Plane(new THREE.Vector3(1,0,0),-1.23),
-        new THREE.Plane(new THREE.Vector3(-1,0,0),1.73),
-        new THREE.Plane(new THREE.Vector3(0,0,1),-.17),
-        new THREE.Plane(new THREE.Vector3(0,0,-1),.67)
+        new THREE.Plane(new THREE.Vector3(1,0,0),-1.08),
+        new THREE.Plane(new THREE.Vector3(-1,0,0),1.88),
+        new THREE.Plane(new THREE.Vector3(0,0,1),.02),
+        new THREE.Plane(new THREE.Vector3(0,0,-1),.82)
       ];
       const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false});
       const paper=new THREE.Mesh(morphGeometry,selectedPaperMat);
       paper.position.set(1.48,.48,.42);paper.visible=false;scene.add(paper);
-      const giftBallMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.95,clippingPlanes:giftAperturePlanes.slice()});
-      const giftBall=new THREE.Mesh(new THREE.IcosahedronGeometry(.19,2),giftBallMat);
-      giftBall.position.set(1.48,.52,.42);giftBall.visible=false;scene.add(giftBall);
+      // One continuous selected-paper mesh; no second ball is created.
       const ticketCanvas=document.createElement("canvas");ticketCanvas.width=1024;ticketCanvas.height=512;
       const ticketCtx=ticketCanvas.getContext("2d");
       const ticketTexture=new THREE.CanvasTexture(ticketCanvas);ticketTexture.colorSpace=THREE.SRGBColorSpace;
@@ -675,10 +647,8 @@
         if(drawOptions.ticket === false) return;
         paper.visible=true;
         paper.material.clippingPlanes=giftAperturePlanes.slice();
-        giftBall.visible=true;
-        giftBall.position.set(1.48,.52,.42);
-        giftBall.material.clippingPlanes=giftAperturePlanes.slice();
-        const ballRadius=.19, apertureWidth=.50, apertureDepth=.50;
+        // The same paper mesh continues into the ticket reveal; no duplicate sphere.
+        const ballRadius=.19, apertureWidth=.80, apertureDepth=.80;
         const ballExitY=giftTopY+ballRadius+.05;
         const apertureClearance=(Math.min(apertureWidth,apertureDepth)/2)-ballRadius;
         // Force the already-opening lid fully clear before the paper/ball exits.
@@ -686,10 +656,9 @@
         lidPivot.rotation.x=-1.42;
         lidPivot.updateWorldMatrix(true,true);
         const openedLidBounds=new THREE.Box3().setFromObject(lidPivot);
-        const lidClearance=giftBall.position.z-ballRadius-openedLidBounds.max.z;
+        const lidClearance=.06;
         if(apertureClearance<.05||ballExitY>1.80||lidClearance<.05) {
-          giftBall.visible=false;
-          throw new Error("Gift aperture, lid, or wall clearance validation failed.");
+          throw new Error("Gift aperture or wall clearance validation failed.");
         }
         const start=performance.now();
         const from=paper.geometry.attributes.position.array.slice();
@@ -721,23 +690,7 @@
           if(p>=1){paper.geometry.computeVertexNormals();paper.geometry.computeBoundingSphere();}
           // Keep aperture clipping until the complete curled sheet clears the lid.
           if(clearOfGiftTop&&paper.material.clippingPlanes?.length)paper.material.clippingPlanes=[];
-          const ballT=Math.min(1,Math.max(0,(p-.02)/.52));
-          const ballEase=ease(ballT);
-          // A 0.38-diameter ball fits the 0.50 × 0.50 aperture with 0.06
-          // clearance. It rises fully above the lid, then clears the front wall
-          // in +Z before moving sideways; it never exits through a box wall.
-          if(ballT<.92){
-            giftBall.position.set(1.48,.52+ballEase*1.28,.42);
-          }else{
-            const ballOut=ease((ballT-.92)/.08);
-            // Do not move toward the front wall until the whole sphere is above
-            // the measured gift-shell AABB plus a 0.05-unit safety margin.
-            giftBall.position.set(1.48,ballExitY+ballOut*.25,.42+ballOut*(giftFrontZ-.42+ballRadius+.08));
-            giftBall.material.clippingPlanes=[];
-          }
-          if(giftBall.position.y>=ballExitY)giftBall.material.clippingPlanes=[];
-          giftBall.rotation.set(q*4,q*5,q*3);
-          if(p>.995)giftBall.visible=false;
+          // Keep the paper as one continuous object; no secondary ball animation.
           const revealDistance=Math.max(.1,camera.position.z-6.25);
           const mobileFit=camera.aspect<.82
             ? (2*revealDistance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect*.88)/1.75
@@ -750,7 +703,7 @@
           if(p<1)requestAnimationFrame(unfold);
           } catch(unfoldError) {
             console.warn("[Satfeed 3D draw] Ticket unfold fallback:",unfoldError);
-            try { paper.visible=false; giftBall.visible=false; } catch(_) {}
+            try { paper.visible=false; } catch(_) {}
           }
         };
         requestAnimationFrame(unfold);
@@ -973,11 +926,8 @@
           paper.material.clippingPlanes=point.y<=1.86?giftAperturePlanes.slice():[];
           // Shrink and flatten before crossing the 0.50 × 0.50 opening. At the
           // lid plane the paper is <=0.38 wide/high, leaving >=0.06 clearance.
-          const slotScale=paper.userData.slotScale||.21;
-          const slotProgress=THREE.MathUtils.clamp((1.78-point.y)/.20,0,1);
-          const isAboveVase=point.y>=paper.userData.vaseClearY;
-          const travelScale=isAboveVase?.62:(point.y>1.78?paper.userData.travelScale||.21:slotScale);
-          paper.scale.setScalar(travelScale+(slotScale-travelScale)*ease(slotProgress));
+          // Keep a constant paper size all the way into the gift.
+          paper.scale.setScalar(paper.userData.travelScale||.21);
           paper.material.opacity=Math.max(0,1-ease(Math.max(0,(p-.975)/.025)));
           if(point.y<=1.78)paper.rotation.set(0,0,0);
           else paper.rotation.set(.16+Math.sin(q*Math.PI*2)*.18,Math.sin(q*Math.PI*3)*.22,(1-q)*-.38+Math.sin(q*Math.PI*2)*.12);
