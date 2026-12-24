@@ -475,14 +475,15 @@
         </div>
       </header>
 
-      <nav class="esp-admin-tabs">
+      <nav class="esp-admin-tabs" style="display:flex;flex-wrap:wrap;gap:8px">
         <button data-tab="catalogue" class="active">CATALOGUE</button>
         <button data-tab="hidden">COVERS MASQUÉES</button>
         <button data-tab="site">ÉDITER LE SITE</button>
         <button data-tab="appearance">APPARENCE</button>
         <button data-tab="christmas">NOËL & SONS</button>
         <button data-tab="ronaldo">RONALDO 3D</button>
-        <button data-tab="giveaway">GIVEAWAY · MUSIQUE & AVIS</button>
+        <button data-tab="giveaway">GIVEAWAY · MUSIQUE</button>
+        <button data-tab="feedback">AVIS</button>
       </nav>
 
       <section id="esp-tab-catalogue">
@@ -631,6 +632,9 @@
           <p class="esp-muted" id="esp-christmas-draw-audio-status">Aucun MP3 ajouté.</p>
           <button type="button" class="esp-btn" id="esp-christmas-draw-audio-remove">RETIRER LE MP3</button>
         </div>
+      </section>
+
+      <section id="esp-tab-feedback" hidden>
         <div class="esp-page-head"><div><h3>AVIS DE L’ANIMATION DE NOËL</h3><p class="esp-muted">Retours privés envoyés après le tirage. Seul le propriétaire peut consulter ces données.</p></div><div class="esp-page-actions"><button class="esp-btn primary" type="button" id="esp-feedback-refresh">ACTUALISER LES AVIS</button></div></div>
         <p class="esp-muted" id="esp-feedback-admin-status" aria-live="polite">Chargement des statistiques…</p>
         <div id="esp-feedback-stats" class="esp-feedback-admin-stats"></div>
@@ -2810,7 +2814,7 @@
       button.classList.toggle("active", button.dataset.tab === tab);
     });
 
-    ["catalogue", "hidden", "site", "appearance", "christmas", "ronaldo", "giveaway"].forEach(name => {
+    ["catalogue", "hidden", "site", "appearance", "christmas", "ronaldo", "giveaway", "feedback"].forEach(name => {
       const section = $(`#esp-tab-${name}`);
       if (section) section.hidden = name !== tab;
     });
@@ -2841,7 +2845,6 @@
       $("#esp-christmas-garlands-enabled").checked = ce.garlands !== false;
       $("#esp-christmas-hats-enabled").checked = ce.hats !== false;
       switchTab("giveaway");
-      loadDrawFeedback();
     } catch (error) {
       message("Erreur de chargement ADMIN : " + error.message);
     }
@@ -2963,7 +2966,7 @@
   document.querySelectorAll(".esp-admin-tabs button").forEach(button => {
     button.addEventListener("click", () => {
       switchTab(button.dataset.tab);
-      if (button.dataset.tab === "giveaway") loadDrawFeedback();
+      if (button.dataset.tab === "feedback") loadDrawFeedback();
     });
   });
   $("#esp-feedback-refresh").addEventListener("click", loadDrawFeedback);
