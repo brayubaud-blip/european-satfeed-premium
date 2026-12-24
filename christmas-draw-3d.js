@@ -822,18 +822,19 @@
     }
   }
 
-  const watch = new MutationObserver(() => {
+  const tryMountDrawScene = () => {
     const root=document.getElementById("esp-draw-scene");
-    if(root && !root.dataset.webgl3d) {
-      root.dataset.webgl3d="loading";
-      mount(root);
-    }
-  });
+    if(!root || root.dataset.webgl3d) return;
+    // christmas-draw-scene.js inserts the root first, then fills it with the
+    // room and stage markup. Do not mark it as loading until both exist:
+    // otherwise the first observer callback permanently skips the 3D mount.
+    const stage=root.querySelector(".esp-draw-stage");
+    const roomFrame=root.querySelector(".esp-draw-room");
+    if(!stage || !roomFrame) return;
+    mount(root);
+  };
+  const watch = new MutationObserver(tryMountDrawScene);
   watch.observe(document.documentElement,{childList:true,subtree:true});
-  // Also catch a draw scene that was inserted before this script executed.
-  const existingRoot=document.getElementById("esp-draw-scene");
-  if(existingRoot && !existingRoot.dataset.webgl3d) {
-    existingRoot.dataset.webgl3d="loading";
-    mount(existingRoot);
-  }
+  // Also catch a fully-built scene that predates this script.
+  tryMountDrawScene();
 })();
