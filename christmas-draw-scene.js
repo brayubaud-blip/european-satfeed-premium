@@ -53,6 +53,8 @@
     const style = document.createElement("style");
     style.id = "esp-feedback-styles";
     style.textContent = `
+      .esp-draw-reveal .esp-close-button{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:opacity .35s ease}
+      #esp-draw-scene.stage-continue-ready .esp-draw-reveal .esp-close-button{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
       .esp-feedback-screen{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:22px;background:rgba(5,9,15,.985);color:#f7f8fb;overflow:auto}
       .esp-feedback-screen[hidden]{display:none!important}
       #esp-draw-scene.feedback-active .esp-feedback-screen{display:grid!important;visibility:visible!important;opacity:1!important}
@@ -158,6 +160,11 @@
     scene.addEventListener("esp:draw-ticket-front", () => {
       snowLayer.classList.add("is-active");
       sparkleLayer.classList.add("is-active");
+      // Keep the ticket alone on screen for two full seconds before the finale controls.
+      window.setTimeout(() => {
+        if (!scene.isConnected) return;
+        scene.classList.add("stage-continue-ready");
+      }, 2000);
     }, { once: true });
 
     const christmasAudio = $("espChristmasAudio", scene);
