@@ -43,6 +43,10 @@
   }
 
   function updateMidnightIntro(now = Date.now()) {
+    if (count !== 20 || winnerShown) {
+      document.getElementById(INTRO_ID)?.remove();
+      return;
+    }
     if (now >= DRAW_AT.getTime()) {
       if (introTimer) { clearInterval(introTimer); introTimer = 0; }
       const overlay = document.getElementById(INTRO_ID);
