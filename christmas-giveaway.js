@@ -24,6 +24,7 @@
     style.textContent = `
       #esp-midnight-intro{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;padding:24px;background:rgba(5,9,16,.68);backdrop-filter:blur(13px) saturate(.72);-webkit-backdrop-filter:blur(13px) saturate(.72);color:#fff;text-align:center;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease;pointer-events:none}
       #esp-midnight-intro[hidden]{display:none!important}
+      #esp-midnight-intro.is-finished{opacity:0;visibility:hidden}
       #esp-midnight-intro:before,#esp-midnight-intro:after{content:"";position:absolute;inset:-35%;pointer-events:none}
       #esp-midnight-intro:before{background:radial-gradient(ellipse at 50% 45%,rgba(197,151,66,.22),transparent 42%),radial-gradient(ellipse at 15% 15%,rgba(35,91,125,.18),transparent 38%);animation:espMidnightGlow 8s ease-in-out infinite alternate}
       #esp-midnight-intro:after{inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.055) 50%,transparent 65%);transform:translateX(-100%);animation:espMidnightSweep 5s ease-in-out infinite}
@@ -50,7 +51,15 @@
     if (now >= DRAW_AT.getTime()) {
       if (introTimer) { clearInterval(introTimer); introTimer = 0; }
       const overlay = document.getElementById(INTRO_ID);
-      if (overlay) overlay.remove();
+      if (overlay) {
+        const timer = document.getElementById("espMidnightTimer");
+        if (timer) timer.textContent = "00:00";
+        overlay.classList.add("is-finished");
+        if (!overlay.dataset.removeScheduled) {
+          overlay.dataset.removeScheduled = "1";
+          window.setTimeout(() => overlay.remove(), 650);
+        }
+      }
       introFinished = true;
       if (!winnerShown && count === 20 && !busy) refresh();
       return;
