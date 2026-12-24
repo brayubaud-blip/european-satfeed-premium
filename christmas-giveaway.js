@@ -14,7 +14,7 @@
   const SEEN_KEY = "esp-giveaway-reveal-giveaway-2026-12-24";
   const INTRO_START = DRAW_AT.getTime() - 60000;
   const INTRO_ID = "esp-midnight-intro";
-  let introTimer = 0, introStarted = false, introFinished = false;
+  let introTimer = 0, introFinished = false;
   const $ = (id) => document.getElementById(id);
 
   function ensureMidnightIntro() {
@@ -60,7 +60,6 @@
       overlay.setAttribute("aria-hidden", "true");
       overlay.innerHTML = '<div class="esp-midnight-content"><span class="esp-midnight-kicker">EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026</span><div class="esp-midnight-title">THE DRAW BEGINS IN</div><div class="esp-midnight-sub">ONE DRAW · ONE WINNER · 20 PARTICIPANTS</div><div class="esp-midnight-timer" id="espMidnightTimer">01:00</div><div class="esp-midnight-rule"></div><div class="esp-midnight-footer">THE FINAL MOMENT IS HERE</div></div>';
       document.body.append(overlay);
-      introStarted = true;
     }
     const left = Math.max(0, DRAW_AT.getTime() - now);
     const seconds = Math.ceil(left / 1000);
@@ -182,11 +181,15 @@
       return;
     }
     if (window.ESPChristmasDrawScene) {
-      window.ESPChristmasDrawScene.play({
+      const started = window.ESPChristmasDrawScene.play({
         draw,
         participants: entries,
         onReveal: () => { /* Winner is already locked in the database. */ }
       });
+      if (started === false) {
+        box.hidden = false;
+        box.textContent = "THE WINNER · " + draw.winner_name;
+      }
     } else {
       box.hidden = false;
       box.textContent = "THE WINNER · " + draw.winner_name;
