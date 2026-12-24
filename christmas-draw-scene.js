@@ -393,6 +393,7 @@
         event.preventDefault();event.stopPropagation();chooseRating(star.dataset.rating);
       },true);
     });
+    const gift = null, giftLid = null; // No legacy DOM props; WebGL receives the shake/reveal events.
     const safeNames = participants.map(p => String(p.name || "").trim()).filter(Boolean);
     scene.dataset.participants = JSON.stringify(safeNames);
     scene.dataset.selectedWinner = String(draw.winner_name || "");
