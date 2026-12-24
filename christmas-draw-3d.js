@@ -695,7 +695,7 @@
             bone("L_UpperArm",-.12,0,.2);
           }
           if(standing){
-            const raise=ronaldoState==="celebrate"?(clap?.58:1.0):.72*standBlend;
+            const raise=ronaldoState==="celebrate"?(clap ? 0.58 : 1.0):.72*standBlend;
             bone("R_Thigh",-1.02*(1-standBlend));
             bone("L_Thigh",-1.02*(1-standBlend));
             bone("R_Calf",1.18*(1-standBlend));
@@ -718,8 +718,7 @@
           if(ronaldoRig.root){
             const targetY=.49*(1-standBlend)+jump;
             ronaldoRig.root.position.y=targetY;
-            const targetYaw=ronaldoState==="notice"?.42:
-              (ronaldoState==="tracking"||standing)?Math.PI/2:Math.PI/2;
+            const targetYaw=ronaldoState==="notice" ? 0.42 : Math.PI/2;
             ronaldoRig.root.rotation.y=THREE.MathUtils.damp(ronaldoRig.root.rotation.y,targetYaw,3.8,Math.min(.05,frameDelta/60));
           }
           // Keep the mug physically in his hand until shake #1, then place it on the side table.
