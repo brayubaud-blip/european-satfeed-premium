@@ -9,31 +9,18 @@
   ];
   let THREE_PROMISE;
   const loadThree = () => THREE_PROMISE ||= (async () => {
-    // First try the classic UMD build. It avoids dynamic-module/CORS restrictions
-    // found in some browsers, privacy extensions and embedded webviews.
     if (window.THREE?.WebGLRenderer && window.THREE?.Scene) return window.THREE;
-    const loadClassic = () => new Promise((resolve, reject) => {
-      const existing = document.querySelector('script[data-esp-three-umd]');
-      if (existing) {
-        if (window.THREE?.WebGLRenderer) return resolve(window.THREE);
-        existing.addEventListener("load", () => window.THREE?.WebGLRenderer ? resolve(window.THREE) : reject(new Error("Three.js UMD loaded without WebGL exports.")), {once:true});
-        existing.addEventListener("error", () => reject(new Error("Three.js UMD script failed.")), {once:true});
-        return;
-      }
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js";
-      script.async = true;
-      script.dataset.espThreeUmd = "1";
-      script.onload = () => window.THREE?.WebGLRenderer ? resolve(window.THREE) : reject(new Error("Three.js UMD loaded without WebGL exports."));
-      script.onerror = () => reject(new Error("Three.js UMD CDN unavailable."));
-      document.head.append(script);
-    });
+    // Load the pinned Three.js engine from this same site first. This avoids
+    // external CDN failures that previously left the old CSS animation visible.
     try {
-      const THREE = await loadClassic();
-      console.info("[Satfeed 3D draw] Three.js classic build loaded.");
-      return THREE;
-    } catch (classicError) {
-      console.warn("[Satfeed 3D draw] Classic build unavailable; trying module CDNs.", classicError);
+      const THREE = await import("/three.module.js?v=20261224-01");
+      if (THREE?.WebGLRenderer && THREE?.Scene) {
+        console.info("[Satfeed 3D draw] Local Three.js engine loaded.");
+        return THREE;
+      }
+      throw new Error("Local Three.js module has no WebGL exports.");
+    } catch (localError) {
+      console.warn("[Satfeed 3D draw] Local engine unavailable; trying external module mirrors.", localError);
     }
     let lastError;
     for (const url of THREE_CDNS) {
