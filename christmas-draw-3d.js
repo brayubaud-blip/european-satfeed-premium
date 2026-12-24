@@ -560,25 +560,27 @@
             const pelvis=bones["ValveBiped_Bip01_Pelvis"]||bones["mixamorig:Hips"]||bones["Hips"];
             const head=bones["ValveBiped_Bip01_Head1"]||bones["mixamorig:Head"]||bones["Head"];
             const up=new THREE.Vector3(0,1,0);
-            let verticalAxis=null;
-            if(pelvis&&head){
-              const p=pelvis.getWorldPosition(new THREE.Vector3());
-              const h=head.getWorldPosition(new THREE.Vector3());
-              const axis=h.sub(p);
-              if(axis.length()>.0001)verticalAxis=axis.normalize();
-            }
             const boundsOfRig=()=>{
               const box=new THREE.Box3();
               skinnedMeshes.forEach(mesh=>box.union(new THREE.Box3().setFromObject(mesh)));
               return box;
             };
             let rigBounds=boundsOfRig();
-            if(!verticalAxis){
-              const dims=rigBounds.getSize(new THREE.Vector3());
-              const axis=dims.x>=dims.y&&dims.x>=dims.z?new THREE.Vector3(1,0,0):(dims.z>=dims.x&&dims.z>=dims.y?new THREE.Vector3(0,0,1):up.clone());
-              verticalAxis=axis;
+            // The uploaded character can have a lying-down bind orientation even
+            // though its pelvis/head bones exist. Determine its actual long axis
+            // from the skinned mesh bounds, then use pelvis-to-head only to choose
+            // the correct sign. This avoids trusting a misleading helper-bone axis.
+            const dims=rigBounds.getSize(new THREE.Vector3());
+            let verticalAxis=dims.x>=dims.y&&dims.x>=dims.z
+              ?new THREE.Vector3(1,0,0)
+              :(dims.z>=dims.x&&dims.z>=dims.y?new THREE.Vector3(0,0,1):new THREE.Vector3(0,1,0));
+            if(pelvis&&head){
+              const p=pelvis.getWorldPosition(new THREE.Vector3());
+              const h=head.getWorldPosition(new THREE.Vector3());
+              const headDirection=h.sub(p);
+              if(headDirection.length()>.0001 && verticalAxis.dot(headDirection)<0)verticalAxis.negate();
             }
-            const uprightRotation=new THREE.Quaternion().setFromUnitVectors(verticalAxis,up);
+            const uprightRotation=new THREE.Quaternion().setFromUnitVectors(verticalAxis.normalize(),up);
             const sofaFacing=new THREE.Quaternion().setFromAxisAngle(up,Math.PI/2);
             // Compose the upright correction with the sofa-facing yaw. Assigning
             // rotation.y afterwards would erase the upright correction and lay him down again.
