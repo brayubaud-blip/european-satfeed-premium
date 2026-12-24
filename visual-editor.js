@@ -3116,8 +3116,9 @@
       message("Effets de l’animation enregistrés.");
     } catch (error) { message("Sauvegarde impossible : " + error.message); }
   });
-  $("#esp-draw-open-audio").addEventListener("click", () => switchTab("giveaway"));
   $("#esp-draw-open-ronaldo").addEventListener("click", () => switchTab("ronaldo"));
+  const drawAudioShortcut = $("#esp-draw-open-audio");
+  if (drawAudioShortcut) drawAudioShortcut.addEventListener("click", () => switchTab("giveaway"));
   $("#esp-giveaway-draw-preview").addEventListener("click", async event => {
     event.preventDefault();
     if (!(await checkOwner())) { showLogin(); return; }
