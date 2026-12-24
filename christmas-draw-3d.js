@@ -589,6 +589,13 @@
               rightUpperArm:bones["ValveBiped_Bip01_R_UpperArm"]||bones["mixamorig:RightArm"]||null,
               rightForearm:bones["ValveBiped_Bip01_R_Forearm"]||bones["mixamorig:RightForeArm"]||null,
               rightHand:bones["ValveBiped_Bip01_R_Hand"]||bones["mixamorig:RightHand"]||null,
+              leftUpperArm:bones["ValveBiped_Bip01_L_UpperArm"]||bones["mixamorig:LeftArm"]||null,
+              leftForearm:bones["ValveBiped_Bip01_L_Forearm"]||bones["mixamorig:LeftForeArm"]||null,
+              rightThigh:bones["ValveBiped_Bip01_R_Thigh"]||bones["mixamorig:RightUpLeg"]||null,
+              leftThigh:bones["ValveBiped_Bip01_L_Thigh"]||bones["mixamorig:LeftUpLeg"]||null,
+              rightCalf:bones["ValveBiped_Bip01_R_Calf"]||bones["mixamorig:RightLeg"]||null,
+              leftCalf:bones["ValveBiped_Bip01_L_Calf"]||bones["mixamorig:LeftLeg"]||null,
+              spine:bones["ValveBiped_Bip01_Spine"]||bones["mixamorig:Spine"]||null,
               loadedAt:performance.now()
             };
             // Add a tailored winter-pyjama jacket as a separate visual layer.
@@ -680,7 +687,7 @@
       const onTicketFront = () => {
         celebrationStart=performance.now();
         garlandRevealStarted=celebrationStart+2000;
-        // Keep Ronaldo seated; the winner reveal does not move the character.
+        setRonaldoState("celebrate",celebrationStart);
       };
       sceneRoot.addEventListener("esp:draw-ticket-front",onTicketFront);
       const onReveal = e => {
@@ -741,14 +748,57 @@
         // Procedural performance on the real FBX rig: seated cocoa idle, natural
         // glances/wave, reaction to the gift, stand-up, applause and SIUUU celebration.
         if(ronaldoRig){
-          // Do not apply unverified Euler rotations to the imported skin:
-          // the source rig's joint axes differ between GLB/FBX exports.
-          // This keeps Ronaldo's mesh and skeleton locked together and untouched
-          // by the gift's shake animation until a rig-correct performance is applied.
           if(ronaldoRig.root)ronaldoRig.root.position.y=ronaldoRig.baseY;
-          if(ronaldoRig.pajamaGroup&&ronaldoRig.chestBone){
-            ronaldoRig.chestBone.updateWorldMatrix(true,false);
-            ronaldoRig.pajamaGroup.position.copy(ronaldoRig.chestBone.getWorldPosition(new THREE.Vector3())).add(ronaldoRig.pajamaOffset);
+          const rig=ronaldoRig;
+          const age=(now-rig.loadedAt)/1000;
+          const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+          const setPose=(bone,angles,weight=1)=>{
+            if(!bone)return;
+            const key=bone.name,base=rig.baseRotations[key];
+            if(!base)return;
+            const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(angles[0]*weight,angles[1]*weight,angles[2]*weight,"XYZ"));
+            bone.quaternion.copy(base).multiply(q);
+          };
+          // Seated posture: knees bend forward and the torso relaxes into the sofa.
+          const celebrating=ronaldoState==="celebrate";
+          const standBlend=celebrating?smooth((now-ronaldoStateStarted-450)/1250):0;
+          const sitBlend=1-standBlend;
+          setPose(rig.rightThigh,[-1.02,0,.06],sitBlend);
+          setPose(rig.leftThigh,[-1.02,0,-.06],sitBlend);
+          setPose(rig.rightCalf,[1.18,0,0],sitBlend);
+          setPose(rig.leftCalf,[1.18,0,0],sitBlend);
+          setPose(rig.spine,[.08,0,0],sitBlend);
+          // Relaxed arm, then a slow reach and drink from the cup, returning it to the table.
+          const reach=smooth((age-3.1)/.9)*(1-smooth((age-7.15)/.85));
+          setPose(rig.rightUpperArm,[-.48,-.08,-.78],.72*reach);
+          setPose(rig.rightForearm,[-1.05,0,0],.78*reach);
+          setPose(rig.rightHand,[.12,0,.12],.55*reach);
+          const drink=smooth((age-4.15)/.8)*(1-smooth((age-6.25)/.8));
+          if(!celebrating){
+            const cupStart=new THREE.Vector3(-2.7,.51,1.35);
+            const mouth=new THREE.Vector3(-3.55,1.58,1.17);
+            const cupBlend=age<3.1?0:(age<4.2?smooth((age-3.1)/1.1):(age<6.4?1:(age<8?smooth((8-age)/1.6):0)));
+            mug.position.copy(cupStart).lerp(mouth,cupBlend);
+            mug.rotation.z=-.12*drink;
+          }
+          // Head follows the scene, then turns toward the viewer when the winner is shown.
+          setPose(rig.head,[.025,celebrating?-.22:-.025,celebrating?-.16:Math.sin(now*.0007)*.035],celebrating?1:.7);
+          // A gentle breathing/idle motion is layered on the spine.
+          if(!celebrating)setPose(rig.spine,[.08+Math.sin(now*.0018)*.012,0,0],sitBlend);
+          // On reveal he rises and applauds with both arms, independently of gift shake.
+          if(celebrating){
+            const clap=smooth((now-ronaldoStateStarted-1550)/500);
+            setPose(rig.rightUpperArm,[-.15,0,-1.05],clap);
+            setPose(rig.leftUpperArm,[-.15,0,1.05],clap);
+            setPose(rig.rightForearm,[-1.05,0,0],clap);
+            setPose(rig.leftForearm,[-1.05,0,0],clap);
+            const clapPulse=clap*(.5+.5*Math.sin((now-ronaldoStateStarted)*.012));
+            setPose(rig.rightUpperArm,[-.15,0,-1.05-clapPulse*.12],clap);
+            setPose(rig.leftUpperArm,[-.15,0,1.05+clapPulse*.12],clap);
+          }
+          if(rig.pajamaGroup&&rig.chestBone){
+            rig.chestBone.updateWorldMatrix(true,false);
+            rig.pajamaGroup.position.copy(rig.chestBone.getWorldPosition(new THREE.Vector3())).add(rig.pajamaOffset);
           }
         }
         // Quiet environmental motion keeps the room alive while the draw is idle.
