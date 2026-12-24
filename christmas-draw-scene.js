@@ -378,6 +378,7 @@
       if(!selectedRating || feedbackSubmit.disabled)return;
       event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
       submitPointerHandled=true;
+      window.setTimeout(()=>{submitPointerHandled=false;},700);
       submitFeedback();
     },true);
     feedbackSubmit.addEventListener("click",event=>{
