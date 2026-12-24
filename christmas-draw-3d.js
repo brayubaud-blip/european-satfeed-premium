@@ -82,15 +82,16 @@
       camera.lookAt(0, 2.65, -.7);
 
       const isCompact = window.matchMedia("(max-width: 700px)").matches;
-      const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:!isCompact, powerPreference:"high-performance" });
+      const isLowPower = isCompact || (Number(navigator.hardwareConcurrency)>0 && Number(navigator.hardwareConcurrency)<=4) || (Number(navigator.deviceMemory)>0 && Number(navigator.deviceMemory)<=4);
+      const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:!isLowPower, powerPreference:isLowPower?"low-power":"high-performance" });
       rendererRef = renderer;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCompact ? 1.2 : 1.6));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isLowPower ? 1 : 1.4));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.18;
-      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.enabled = !isLowPower;
       renderer.localClippingEnabled=true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = isLowPower ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
       renderer.setClearColor(0x000000, 0);
       renderer.setClearAlpha(0);
       renderer.autoClear=true;
@@ -99,7 +100,7 @@
       roomFrame.append(renderer.domElement);
 
       scene.add(new THREE.HemisphereLight(0xe5f5ff,0x382116,2.1));
-      const key = new THREE.DirectionalLight(0xffe6bd,3.2); key.position.set(-3,6,5); key.castShadow=true; key.shadow.mapSize.set(isCompact?768:1280,isCompact?768:1280); key.shadow.camera.left=-8; key.shadow.camera.right=8; key.shadow.camera.top=7; key.shadow.camera.bottom=-4; key.shadow.bias=-.00018; scene.add(key);
+      const key = new THREE.DirectionalLight(0xffe6bd,3.2); key.position.set(-3,6,5); key.castShadow=!isLowPower; key.shadow.mapSize.set(isCompact?512:1024,isCompact?512:1024); key.shadow.camera.left=-8; key.shadow.camera.right=8; key.shadow.camera.top=7; key.shadow.camera.bottom=-4; key.shadow.bias=-.00018; scene.add(key);
       const rim = new THREE.PointLight(0x9bd9ff,38,12); rim.position.set(-3,2,1); scene.add(rim);
       const warm = new THREE.PointLight(0xffbd62,32,12); warm.position.set(3,3,2); scene.add(warm);
 
@@ -611,7 +612,7 @@
       const resize=()=>{
         const w=Math.max(1,roomFrame.clientWidth),h=Math.max(1,roomFrame.clientHeight);
         const compact=w<700;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,compact?1.2:1.6));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,isLowPower?1:1.4));
         renderer.setSize(w,h,false);
         camera.aspect=w/h;
         // Keep the jar and gift centered without reserving space for a character.
@@ -716,6 +717,7 @@
 
       let raf=0,renderErrorLogged=false;
       const render=now=>{
+        if(isLowPower && lastRenderTime && now-lastRenderTime<32){raf=requestAnimationFrame(render);return;}
         if(!sceneRoot.isConnected){cancelAnimationFrame(raf);ro.disconnect();sceneRoot.removeEventListener("esp:draw-shake",onShake);sceneRoot.removeEventListener("esp:draw-reveal",onReveal);sceneRoot.removeEventListener("esp:draw-ticket-front",onTicketFront);renderer.dispose();return;}
         try {
         const frameDelta=lastRenderTime?Math.min(2.5,(now-lastRenderTime)/16.667):1;
