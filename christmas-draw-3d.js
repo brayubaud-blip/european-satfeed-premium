@@ -282,7 +282,6 @@
       }
       // Side table and small winter decorations.
       const table=new THREE.Mesh(new THREE.CylinderGeometry(.72,.78,.14,40),darkWood);table.position.set(-2.7,.43,1.35);scene.add(table);
-      // Mug, saucer and steam intentionally removed.
       // A framed winter landscape and a small wreath finish the back wall.
       const picture=new THREE.Group();picture.position.set(.45,2.72,-3.02);scene.add(picture);
       const frame=new THREE.Mesh(new THREE.BoxGeometry(1.05,.78,.12),darkWood);picture.add(frame);
@@ -494,7 +493,6 @@
         ticketCtx.font="bold 25px Georgia";ticketCtx.fillStyle="#65431a";ticketCtx.fillText("EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026",512,395);
         ticketTexture.needsUpdate=true;
       };
-      // Santa and all character loading/posing have been intentionally removed.
       // Keep public visual options independent from the character model.
       (async()=>{
         try{
