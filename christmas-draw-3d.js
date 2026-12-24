@@ -44,7 +44,8 @@
     stage.dataset.webglMounted = "loading";
     // Keep the existing room visible while WebGL and remote assets load.
     // It is replaced only after the first real WebGL frame has been rendered.
-    roomFrame.classList.remove("esp-webgl-fallback","esp-webgl-loading");
+    roomFrame.classList.remove("esp-webgl-loading");
+    roomFrame.classList.add("esp-webgl-fallback");
     if(!document.getElementById("esp-webgl-loading-style")){
       const loadingStyle=document.createElement("style");
       loadingStyle.id="esp-webgl-loading-style";
@@ -1066,7 +1067,7 @@
           renderer.domElement.style.opacity="1";
           stage.classList.add("esp-webgl-ready");
           roomFrame.classList.add("esp-webgl-room-ready");
-          roomFrame.classList.remove("esp-webgl-loading");
+          roomFrame.classList.remove("esp-webgl-loading","esp-webgl-fallback");
         }
         raf=requestAnimationFrame(render);
       };
