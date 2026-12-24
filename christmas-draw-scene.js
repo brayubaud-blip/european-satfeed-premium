@@ -95,9 +95,9 @@
       <div class="esp-draw-backdrop"></div>
       <div class="esp-audio-control" aria-label="Christmas music controls">
         <audio id="espChristmasAudio" preload="auto" loop></audio>
-        <button type="button" id="espAudioToggle" aria-label="Play or pause Christmas music" title="Play music">♫</button>
-        <button type="button" id="espAudioMute" aria-label="Mute Christmas music" aria-pressed="false" title="Mute">🔇</button>
-        <label class="esp-audio-volume" for="espAudioVolume"><span>VOL</span><input id="espAudioVolume" type="range" min="0" max="0.5" step="0.01" value="0.12" aria-label="Music volume"></label>
+        <button type="button" id="espAudioToggle" data-esp-no-edit aria-label="Play or pause Christmas music" title="Play music">♫</button>
+        <button type="button" id="espAudioMute" data-esp-no-edit aria-label="Mute Christmas music" aria-pressed="false" title="Mute">🔇</button>
+        <label class="esp-audio-volume" for="espAudioVolume"><span>VOL</span><input id="espAudioVolume" data-esp-no-edit type="range" min="0" max="0.5" step="0.01" value="0.12" aria-label="Music volume"></label>
       </div>
       <div class="esp-draw-room">
         <div class="esp-room-wall"></div><div class="esp-room-floor"></div>
