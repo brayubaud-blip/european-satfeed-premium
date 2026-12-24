@@ -43,6 +43,7 @@
     if (!stage || !roomFrame || stage.dataset.webglMounted) return;
     stage.dataset.webglMounted = "loading";
     // Hide the old CSS room immediately; keep its fallback available if WebGL fails.
+    roomFrame.classList.remove("esp-webgl-fallback");
     roomFrame.classList.add("esp-webgl-loading");
     if(!document.getElementById("esp-webgl-loading-style")){
       const loadingStyle=document.createElement("style");
@@ -1078,6 +1079,7 @@
       stage.dataset.webglMounted="fallback";
       sceneRoot.dataset.webgl3d="failed";
       roomFrame.classList.remove("esp-webgl-room-ready","esp-webgl-loading");
+      roomFrame.classList.add("esp-webgl-fallback");
       console.error("[Satfeed 3D draw] WebGL scene failed; retaining CSS fallback.",err);
     }
   }
