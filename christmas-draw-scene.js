@@ -55,7 +55,7 @@
     style.textContent = `
       .esp-draw-reveal .esp-close-button{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:opacity .35s ease}
       #esp-draw-scene.stage-continue-ready .esp-draw-reveal .esp-close-button{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
-      .esp-feedback-screen{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:22px;background:rgba(5,9,15,.985);color:#f7f8fb;overflow:auto}
+      .esp-feedback-screen{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:22px;background:rgba(5,9,15,.985);color:#f7f8fb;overflow:auto;pointer-events:auto!important}
       .esp-feedback-screen[hidden]{display:none!important}
       #esp-draw-scene.feedback-active .esp-feedback-screen{display:grid!important;visibility:visible!important;opacity:1!important}
       .esp-snowfall-layer{position:absolute;inset:0;z-index:36;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .55s ease}
@@ -70,12 +70,13 @@
       .esp-feedback-card p{color:#c3ccd8;font-size:14px;line-height:1.55}
       .esp-feedback-stars{display:flex;justify-content:center;gap:8px;margin:22px 0}
       .esp-feedback-stars button{border:0;background:transparent;color:#536174;font-size:clamp(34px,6vw,48px);cursor:pointer;padding:2px;transition:transform .15s,color .15s}
+      .esp-feedback-stars button{position:relative;z-index:2147483647;pointer-events:auto!important;touch-action:manipulation}
       .esp-feedback-stars button[aria-pressed="true"],.esp-feedback-stars button.is-active{color:#f4c96b}
       .esp-feedback-stars button:hover{transform:translateY(-3px)}
       .esp-feedback-card label{display:block;text-align:left;color:#e7edf5;font-size:11px;font-weight:800;letter-spacing:1px;margin:12px 0 7px}
       .esp-feedback-card label span{color:#8291a3;font-weight:500}
       .esp-feedback-card textarea{display:block;width:100%;resize:vertical;min-height:100px;padding:13px;border:1px solid #46566a;background:#08111c;color:#fff;font:14px/1.5 Arial,sans-serif;box-sizing:border-box}
-      .esp-feedback-submit{width:100%;margin-top:14px;padding:15px;border:0;background:#e8c879;color:#17130a;font-weight:900;letter-spacing:1px;cursor:pointer}
+      .esp-feedback-submit{position:relative;z-index:2147483647;pointer-events:auto!important;width:100%;margin-top:14px;padding:15px;border:0;background:#e8c879;color:#17130a;font-weight:900;letter-spacing:1px;cursor:pointer}
       .esp-feedback-submit:disabled{opacity:.42;cursor:not-allowed}
       .esp-feedback-private{display:block;margin-top:14px;color:#8796a8;font-size:10px;line-height:1.5}
       .esp-feedback-error{min-height:18px;margin:8px 0 0;color:#ff9e9e!important;font-size:12px!important}
@@ -279,16 +280,32 @@
     let selectedRating = 0;
     const feedbackTestNote = $("espFeedbackTestNote",scene);
     if (draw.preview) { feedbackTestNote.hidden = false; feedbackSubmit.textContent = "TEST SUBMISSION · NOT SAVED"; }
-    feedbackStars.forEach(star => star.addEventListener("click", () => {
-      selectedRating = Number(star.dataset.rating);
+    const chooseRating = value => {
+      selectedRating = Math.max(1,Math.min(5,Number(value)||0));
       feedbackStars.forEach(item => {
         const active = Number(item.dataset.rating) <= selectedRating;
         item.classList.toggle("is-active",active);
         item.setAttribute("aria-pressed",String(Number(item.dataset.rating)===selectedRating));
       });
-      feedbackSubmit.disabled = !selectedRating;
+      feedbackSubmit.disabled = false;
       feedbackError.textContent = "";
-    }));
+    };
+    // Use delegated pointer + click handling so the stars remain selectable even
+    // when the scene's decorative layers or browser pointer synthesis interfere.
+    const starsGroup=feedbackScreen.querySelector(".esp-feedback-stars");
+    starsGroup.style.position="relative";
+    starsGroup.style.zIndex="2147483647";
+    starsGroup.style.pointerEvents="auto";
+    starsGroup.addEventListener("pointerdown",event=>{
+      const star=event.target.closest("[data-rating]");
+      if(!star)return;
+      event.preventDefault();
+      chooseRating(star.dataset.rating);
+    },true);
+    starsGroup.addEventListener("click",event=>{
+      const star=event.target.closest("[data-rating]");
+      if(star)chooseRating(star.dataset.rating);
+    },true);
     const continueButton = $("espDrawClose", scene);
     continueButton.addEventListener("click", (event) => {
       event.preventDefault();
