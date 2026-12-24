@@ -1228,6 +1228,19 @@
         }
       }
     });
+    const mainBrandMark = document.querySelector(".header .brand-mark");
+    if (mainBrandMark && settings.logoUrl && !Object.keys(settings.logos || {}).some(key => findElement(key) === mainBrandMark)) {
+      const mainLogo = document.createElement("img");
+      mainLogo.src = settings.logoUrl;
+      mainLogo.alt = "European Satfeed Premium";
+      mainLogo.className = "esp-custom-logo";
+      mainLogo.style.cssText = "display:block;width:58px;height:58px;max-width:58px;max-height:58px;object-fit:contain";
+      mainBrandMark.replaceChildren(mainLogo);
+      const favicon = document.querySelector('link[rel="icon"]');
+      const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+      if (favicon) favicon.href = settings.logoUrl;
+      if (appleIcon) appleIcon.href = settings.logoUrl;
+    }
     applyHeroStampSettings();
     applyPremiumStampSettings();
     applyPaymentArtworkSettings();
@@ -2661,11 +2674,11 @@
     const key = element.dataset.espKey ||= elementKey(element);
     showMenu(`
       <h3>MODIFIER LE LOGO</h3>
-      <p class="esp-muted">Tu peux remplacer le logo texte par une image, ou revenir au logo ES+ d'origine.</p>
+      <p class="esp-muted">Choisis l’image principale du logo du site. Elle sera aussi utilisée comme icône du site.</p>
       <label>Nouvelle image du logo</label>
       <input type="file" id="esp-logo-file" accept="image/*">
       <button class="esp-btn primary" id="esp-logo-save">REMPLACER LE LOGO</button>
-      <button class="esp-btn" id="esp-logo-reset">REVENIR AU LOGO ES+ TEXTE</button>
+      <button class="esp-btn" id="esp-logo-reset">RETIRER L’IMAGE DU LOGO</button>
       <button class="esp-btn" id="esp-logo-cancel">ANNULER</button>
     `);
     $("#esp-logo-cancel").onclick = closeMenu;
@@ -2677,6 +2690,7 @@
         const url = await uploadImage(file);
         settings.logos ||= {};
         settings.logos[key] = url;
+        if (element.matches('.brand-mark')) settings.logoUrl = url;
         const img = document.createElement("img");
         img.src = url;
         img.alt = "European Satfeed Premium";
@@ -2698,7 +2712,8 @@
       try {
         await recordUndo("Restaurer le logo texte");
         delete settings.logos[key];
-        element.innerHTML = "ES<span>+</span>";
+        if (element.matches(".brand-mark")) delete settings.logoUrl;
+        element.replaceChildren();
         await saveSettings(true);
         closeMenu();
         message("Logo texte d'origine restauré.");
