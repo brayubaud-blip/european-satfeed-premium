@@ -197,6 +197,7 @@
       const started = window.ESPChristmasDrawScene.play({
         draw,
         participants: entries,
+        autoStart: true,
         onReveal: () => { /* Winner is already locked in the database. */ }
       });
       if (started === false) {
