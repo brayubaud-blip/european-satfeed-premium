@@ -334,11 +334,8 @@
       { transform: "rotate(0deg) translateY(0) scale(1)", offset: 1 }
     ], { duration: 4250, iterations: 2, easing: "cubic-bezier(.36,.07,.19,.97)" });
 
-    window.setTimeout(() => {
-      scene.classList.add("stage-spin");
-      sound("shake");
-    }, 500);
-
+    // No "SHAKE IT" anticipation during the jar sequence. The jar moves on its own;
+    // the gift stays completely still until the selected paper reaches it.
     // Open the jar, then let one selected slip float slowly into the gift.
     window.setTimeout(() => {
       jarMotion.cancel();
@@ -352,19 +349,23 @@
         { transform: "translateX(-50%) translate(-18px,-42px) rotate(-22deg)", opacity: 1, offset: .45 },
         { transform: "translateX(-50%) translate(-62px,-105px) rotate(-78deg)", opacity: 0 }
       ], { duration: 1100, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
-      sound("shake");
     }, 8500);
 
     window.setTimeout(() => {
       // Paper emerges from the jar mouth; the gift lid opens to receive it.
       winnerPaper.style.opacity = "1";
+      // The gift opens only when the selected paper reaches it.
+      giftLid.getAnimations().forEach(animation => animation.cancel());
+      giftLid.animate([
+        { transform: "translateY(0) rotateX(0deg)" },
+        { transform: "translateY(-42px) rotateX(88deg)" }
+      ], { duration: 650, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
       winnerPaper.animate([
         { opacity: 0, transform: "translate(0px,0px) rotate(-12deg) scale(1)" },
         { opacity: 1, transform: "translate(35px,-35px) rotate(85deg) scale(1)", offset: .2 },
         { opacity: 1, transform: "translate(125px,-5px) rotate(260deg) scale(1)", offset: .62 },
         { opacity: 1, transform: "translate(205px,72px) rotate(360deg) scale(1)" }
       ], { duration: 4500, easing: "cubic-bezier(.22,.65,.25,1)", fill: "forwards" });
-      // Keep the lid shut while the selected paper enters through the small hole.
     }, 9800);
 
     window.setTimeout(() => {
@@ -372,13 +373,17 @@
         { opacity: 1, transform: "translate(205px,72px) rotate(360deg) scale(.72)" },
         { opacity: 0, transform: "translate(210px,82px) rotate(390deg) scale(1)" }
       ], { duration: 450, easing: "ease-in", fill: "forwards" });
+      // Close the gift after the paper has entered. Only then may SHAKE IT appear.
+      giftLid.getAnimations().forEach(animation => animation.cancel());
+      giftLid.animate([
+        { transform: "translateY(-42px) rotateX(88deg)" },
+        { transform: "translateY(0) rotateX(0deg)" }
+      ], { duration: 700, easing: "cubic-bezier(.2,.8,.25,1)", fill: "forwards" });
       gift.animate([
         { transform: "translateY(0) scale(1)" },
         { transform: "translateY(-12px) scale(1.045)" },
         { transform: "translateY(0) scale(1)" }
       ], { duration: 650, easing: "ease-out" });
-      // No preliminary lid open/close: shake #3 owns the single reveal opening.
-      sound("shake");
     }, 14500);
 
     // Reveal the control only when the gift has finished its entrance and is fully closed.
@@ -401,7 +406,7 @@
       button.disabled = false;
       button.removeAttribute("disabled");
       scene.classList.add("stage-ready");
-    }, 2200);
+    }, 15300);
     // Listen only to SHAKE IT so CONTINUE can never be intercepted.
     button.addEventListener("click", event => {
       event.preventDefault();
