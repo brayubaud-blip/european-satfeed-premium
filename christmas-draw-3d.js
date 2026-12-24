@@ -404,12 +404,12 @@
         const edge=new THREE.Mesh(new THREE.BoxGeometry(.035,1.34,.035),brightGold);edge.position.set(x,.72,z);gift.add(edge);
       }
       const lowerTrim=new THREE.Mesh(new THREE.BoxGeometry(1.7,.045,1.48),gold);lowerTrim.position.set(0,.075,0);gift.add(lowerTrim);
-      const lidPivot = new THREE.Group(); lidPivot.position.set(0,1.43,.73); gift.add(lidPivot);
+      const lidPivot = new THREE.Group(); lidPivot.position.set(0,1.43,-.73); gift.add(lidPivot);
       // Front-edge hinge: the lid swings backward, away from the paper path and camera.
-      const lidBox = new THREE.Mesh(new THREE.BoxGeometry(1.88,.25,1.62),red); lidBox.position.set(0,.02,-.78); lidPivot.add(lidBox);
-      const lidRibbon = new THREE.Mesh(new THREE.BoxGeometry(.28,.27,1.65),brightGold); lidRibbon.position.set(0,.02,-.78); lidPivot.add(lidRibbon);
-      const topRibbon = new THREE.Mesh(new THREE.BoxGeometry(1.9,.035,.16),gold); topRibbon.position.set(0,.16,-.78); lidPivot.add(topRibbon);
-      const bow = new THREE.Group(); bow.position.set(0,.32,-.78); lidPivot.add(bow);
+      const lidBox = new THREE.Mesh(new THREE.BoxGeometry(1.88,.25,1.62),red); lidBox.position.set(0,.02,.78); lidPivot.add(lidBox);
+      const lidRibbon = new THREE.Mesh(new THREE.BoxGeometry(.28,.27,1.65),brightGold); lidRibbon.position.set(0,.02,.78); lidPivot.add(lidRibbon);
+      const topRibbon = new THREE.Mesh(new THREE.BoxGeometry(1.9,.035,.16),gold); topRibbon.position.set(0,.16,.78); lidPivot.add(topRibbon);
+      const bow = new THREE.Group(); bow.position.set(0,.32,.78); lidPivot.add(bow);
       for(const s of [-1,1]){
         const loop = new THREE.Mesh(new THREE.TorusGeometry(.23,.075,18,40,.95*Math.PI),brightGold);
         loop.rotation.z=s*.48; loop.scale.set(1,.72,1); loop.position.x=s*.19; bow.add(loop);
@@ -520,7 +520,8 @@
             // Including it in the bounds scales Ronaldo incorrectly and creates giant detached-looking parts.
             const helper=object.getObjectByName("CINEMA_4D_Editor");
             if(helper?.parent)helper.parent.remove(helper);
-            object.rotation.y=Math.PI/2;
+            // The GLB already contains its Z-up to Y-up skeleton transform.
+            // Do not rotate the character sideways a second time.
             object.updateMatrixWorld(true);
             object.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;}});
             object.updateMatrixWorld(true);
@@ -547,6 +548,7 @@
             Object.keys(bones).forEach(name=>{baseRotations[name]=bones[name].rotation.clone();});
             ronaldoRig={
               root:object,
+              baseY:object.position.y,
               bones,
               baseRotations,
               rightHand:bones["ValveBiped_Bip01_R_Hand"]||null,
@@ -588,10 +590,7 @@
       const onShake = e => {
         const requested=Math.max(Number(e.detail?.count)||0,Number(sceneRoot.dataset.shakes)||0,shakeCount+1);
         shakeCount=Math.min(3,requested);
-        // Ronaldo notices the gift, puts the cocoa down, then follows the present.
-        if(shakeCount===1)setRonaldoState("notice");
-        else if(shakeCount===2)setRonaldoState("tracking");
-        else if(shakeCount>=3)setRonaldoState("standing");
+        // SHAKE IT animates only the gift. Ronaldo must remain seated and still.
         // Restart a strong, visible physical impulse for every button press.
         shakeStarted=performance.now();
         if(shakeCount>=3){opening=true;closedAt=shakeStarted;}
@@ -600,7 +599,7 @@
       const onTicketFront = () => {
         celebrationStart=performance.now();
         garlandRevealStarted=celebrationStart+2000;
-        setRonaldoState("celebrate",celebrationStart);
+        // Keep Ronaldo seated; the winner reveal does not move the character.
       };
       sceneRoot.addEventListener("esp:draw-ticket-front",onTicketFront);
       const onReveal = e => {
@@ -642,9 +641,7 @@
         const requestedShakeCount=Math.min(3,Number(sceneRoot.dataset.shakes)||0);
         if(requestedShakeCount>shakeCount){
           shakeCount=requestedShakeCount;
-          if(shakeCount===1)setRonaldoState("notice",now);
-          else if(shakeCount===2)setRonaldoState("tracking",now);
-          else if(shakeCount>=3)setRonaldoState("standing",now);
+          // Gift shake counter must never drive Ronaldo's pose.
           shakeStarted=now;
           if(shakeCount>=3){opening=true;closedAt=now;}
         }
@@ -654,10 +651,15 @@
         // glances/wave, reaction to the gift, stand-up, applause and SIUUU celebration.
         if(ronaldoRig){
           const rig=ronaldoRig, bones=rig.bones, base=rig.baseRotations;
-          // The supplied GLB uses a Z-up export with a converted root matrix.
-          // Its local bone axes do not match the legacy FBX pose assumptions below.
-          // Keep the bind pose intact until a matching retargeted animation is supplied.
-          const bone=(short,x=0,y=0,z=0)=>{};
+          // The GLB root is already upright; pose only the two leg joints needed for sitting.
+          const bone=(short,x=0)=>{
+            const fullName="ValveBiped_Bip01_"+short;
+            const target=bones[fullName];
+            const original=base[fullName];
+            if(!target||!original)return;
+            target.rotation.copy(original);
+            target.rotation.x+=x;
+          };
           const actionAge=Math.max(0,(now-ronaldoStateStarted)/1000);
           const phase=(now-clockStart)/1000;
           const standing=ronaldoState==="standing"||ronaldoState==="celebrate";
@@ -683,14 +685,12 @@
             const original=base[name];
             if(original)bones[name].rotation.copy(original);
           });
-          // Seated lower-body pose; it smoothly straightens as Ronaldo stands.
-          const sit=1-standBlend;
-          bone("R_Thigh",-1.02*sit,0,-.04*sit);
-          bone("L_Thigh",-1.02*sit,0,.04*sit);
-          bone("R_Calf",1.18*sit);
-          bone("L_Calf",1.18*sit);
-          bone("R_Foot",-.12*sit);
-          bone("L_Foot",-.12*sit);
+          // A restrained seated pose: bend both thighs and knees on the local
+          // ValveBiped flexion axis; leave torso and arms in their authored Al Nassr pose.
+          bone("R_Thigh",-1.02);
+          bone("L_Thigh",-1.02);
+          bone("R_Calf",1.18);
+          bone("L_Calf",1.18);
           bone("Pelvis",-.04*sit,0,0);
           bone("Spine",-.06*sit,0,0);
           bone("Spine1",-.035*sit,0,0);
@@ -742,10 +742,8 @@
             }
           }
           if(ronaldoRig.root){
-            const targetY=.49+jump;
-            ronaldoRig.root.position.y=targetY;
-            const targetYaw=ronaldoState==="notice" ? 0.42 : Math.PI/2;
-            ronaldoRig.root.rotation.y=THREE.MathUtils.damp(ronaldoRig.root.rotation.y,targetYaw,3.8,Math.min(.05,frameDelta/60));
+            // Keep the character upright, grounded on the sofa, and independent of gift shakes.
+          ronaldoRig.root.position.y=ronaldoRig.baseY;
           }
           // Keep the cup safely on the side table; attaching it to this GLB's
           // converted hand bone caused the cup and saucer to jump in world space.
@@ -822,9 +820,9 @@
           jar.rotation.y=0;
           jar.rotation.x=0; jar.rotation.z=0;
           const lidP=Math.min(1,(ms-8500)/1100);
-          // The jar's own screw lid lifts from its rear hinge and swings BACK.
+          // Real hinged jar lid: pivot stays fixed to the rear rim while the lid swings fully backward.
           jarLidHinge.position.y=2.28+ease(lidP)*.08;
-          jarLidHinge.rotation.x=-ease(lidP)*1.02;
+          jarLidHinge.rotation.x=-ease(lidP)*2.15;
         }
         // The selected slip exits the jar, then the gift opens to receive it.
         if(ms>=9800 && ms<14500){
@@ -848,7 +846,7 @@
           paper.visible=true;
           const lidOpen=ease(Math.min(1,(ms-9800)/720));
           // Hinge is on the rear edge (z = -0.73): negative X lifts the front edge away from the paper path.
-          lidPivot.rotation.x=1.42*lidOpen;
+          lidPivot.rotation.x=-1.42*lidOpen;
           // One continuous physical arc: lift clear of the jar rim, travel above
           // the gift, align over its opening, then descend through the hole.
           const point=selectedSlipPath ? selectedSlipPath.getPoint(q) : start.clone();
@@ -864,7 +862,7 @@
           // Close the lid after the slip has landed, then bring the present slightly forward.
           paper.visible=false;
           const closeP=ease((ms-14500)/700);
-          lidPivot.rotation.x=1.42*(1-closeP);
+          lidPivot.rotation.x=-1.42*(1-closeP);
           gift.position.z=.42*closeP;
           gift.scale.setScalar(1+.045*closeP);
           if(closeP>=1&&!closedAt)closedAt=now;
