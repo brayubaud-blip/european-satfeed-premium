@@ -592,8 +592,8 @@
             placement.updateMatrixWorld(true);
             rigBounds=boundsOfRig();
             const rigCenter=rigBounds.getCenter(new THREE.Vector3());
-            // Sofa centre x=-4.72; cushion top is around y=.74.
-            placement.position.set(-4.72-rigCenter.x,.74-rigBounds.min.y,1.12-rigCenter.z);
+            // Sofa centre x=-4.72; actual cushion top is y≈.50 in world space.
+            placement.position.set(-4.72-rigCenter.x,.50-rigBounds.min.y,1.12-rigCenter.z);
             placement.userData.seatBaseY=placement.position.y;
             placement.updateMatrixWorld(true);
             // Snapshot every joint's bind-pose quaternion before any procedural
