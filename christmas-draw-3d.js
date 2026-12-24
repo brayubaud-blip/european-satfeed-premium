@@ -591,6 +591,50 @@
               rightHand:bones["ValveBiped_Bip01_R_Hand"]||bones["mixamorig:RightHand"]||null,
               loadedAt:performance.now()
             };
+            // Add a tailored winter-pyjama jacket as a separate visual layer.
+            // It sits over the imported football shirt, so the source GLB remains intact.
+            const pajamaGroup=new THREE.Group();
+            pajamaGroup.name="RonaldoChristmasPajamas";
+            const pajamaNavy=new THREE.MeshPhysicalMaterial({color:0x142b4a,roughness:.72,metalness:0,clearcoat:.18});
+            const pajamaTrim=new THREE.MeshStandardMaterial({color:0xe9dfc8,roughness:.62});
+            const pajamaGold=new THREE.MeshStandardMaterial({color:0xc9a45b,metalness:.45,roughness:.3});
+            const pajamaTorso=new THREE.Mesh(new THREE.BoxGeometry(.54,.66,.16),pajamaNavy);
+            pajamaTorso.position.set(0,-.02,.105);pajamaGroup.add(pajamaTorso);
+            // Soft shoulders and long sleeves give the overlay a recognisable pajama silhouette.
+            for(const side of [-1,1]){
+              const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.105,.085,.58,16),pajamaNavy);
+              sleeve.position.set(side*.315,-.045,.075);
+              sleeve.rotation.z=side*.16;
+              pajamaGroup.add(sleeve);
+              const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.075,16),pajamaTrim);
+              cuff.position.set(side*.36,-.335,.075);cuff.rotation.z=side*.16;pajamaGroup.add(cuff);
+            }
+            // Contrasting piping, open lapels and small buttons make it read as sleepwear.
+            const piping=new THREE.Mesh(new THREE.BoxGeometry(.025,.64,.018),pajamaTrim);
+            piping.position.set(0,-.02,.195);pajamaGroup.add(piping);
+            for(const side of [-1,1]){
+              const lapel=new THREE.Mesh(new THREE.BoxGeometry(.13,.25,.035),pajamaTrim);
+              lapel.position.set(side*.085,.235,.205);lapel.rotation.z=side*-.38;pajamaGroup.add(lapel);
+            }
+            for(let i=0;i<4;i++){
+              const button=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),pajamaGold);
+              button.position.set(.045,.17-i*.13,.205);pajamaGroup.add(button);
+            }
+            const pocket=new THREE.Mesh(new THREE.BoxGeometry(.13,.12,.025),pajamaTrim);
+            pocket.position.set(.15,-.13,.205);pajamaGroup.add(pocket);
+            const pocketLine=new THREE.Mesh(new THREE.BoxGeometry(.085,.012,.012),pajamaGold);
+            pocketLine.position.set(.15,-.095,.222);pajamaGroup.add(pocketLine);
+            pajamaGroup.visible=true;
+            scene.add(pajamaGroup);
+            const chestBone=bones["ValveBiped_Bip01_Spine2"]||bones["ValveBiped_Bip01_Spine1"]||bones["ValveBiped_Bip01_Spine"]||bones["mixamorig:Spine2"]||bones["mixamorig:Spine"]||pelvis;
+            ronaldoRig.pajamaGroup=pajamaGroup;
+            ronaldoRig.chestBone=chestBone;
+            ronaldoRig.pajamaOffset=new THREE.Vector3(0,.02,.02);
+            if(chestBone){
+              chestBone.updateWorldMatrix(true,false);
+              const chestWorld=chestBone.getWorldPosition(new THREE.Vector3());
+              pajamaGroup.position.copy(chestWorld).add(ronaldoRig.pajamaOffset);
+            }
             // The supplied FBX contains a rig. Its bundled take is not a complete
             // seated/celebration performance, so the scene drives the required actions
             // on the actual ValveBiped bones instead of pretending one generic clip does it.
@@ -702,6 +746,10 @@
           // This keeps Ronaldo's mesh and skeleton locked together and untouched
           // by the gift's shake animation until a rig-correct performance is applied.
           if(ronaldoRig.root)ronaldoRig.root.position.y=ronaldoRig.baseY;
+          if(ronaldoRig.pajamaGroup&&ronaldoRig.chestBone){
+            ronaldoRig.chestBone.updateWorldMatrix(true,false);
+            ronaldoRig.pajamaGroup.position.copy(ronaldoRig.chestBone.getWorldPosition(new THREE.Vector3())).add(ronaldoRig.pajamaOffset);
+          }
         }
         // Quiet environmental motion keeps the room alive while the draw is idle.
         fire.scale.y=.94+Math.sin(now*.012)*.09;
