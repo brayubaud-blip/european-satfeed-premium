@@ -763,7 +763,7 @@
           bulb.scale.setScalar(.9+pulse*.16);
         });
         revealBulbs.forEach((bulb,i)=>{
-          if(!garlandRevealStarted){
+          if(!garlandRevealStarted || now<garlandRevealStarted){
             bulb.material.emissive.setHex(0x5b4630);
             bulb.material.emissiveIntensity=.035;
             bulb.scale.setScalar(.82);
