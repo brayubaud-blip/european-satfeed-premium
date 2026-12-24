@@ -334,7 +334,8 @@
         if (comment) comment.focus({ preventScroll: true });
       });
     });
-    feedbackSubmit.addEventListener("click", async () => {
+    let submitPointerHandled=false;
+    const submitFeedback=async()=>{
       if(!selectedRating || feedbackSubmit.disabled)return;
       feedbackSubmit.disabled=true;
       feedbackSubmit.textContent=draw.preview?"TESTING…":"SENDING…";
@@ -372,7 +373,18 @@
         feedbackSubmit.disabled=false;
         feedbackSubmit.textContent="TRY AGAIN";
       }
-    });
+    };
+    feedbackSubmit.addEventListener("pointerdown",event=>{
+      if(!selectedRating || feedbackSubmit.disabled)return;
+      event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+      submitPointerHandled=true;
+      submitFeedback();
+    },true);
+    feedbackSubmit.addEventListener("click",event=>{
+      event.preventDefault();event.stopPropagation();
+      if(submitPointerHandled){submitPointerHandled=false;return;}
+      submitFeedback();
+    },true);
     const jar = $("espDrawJar", scene);
     const gift = $("espDrawGift", scene);
     const jarLid = scene.querySelector(".esp-jar-lid");
@@ -422,7 +434,7 @@
         { transform: "rotate(-7deg) translate(-9px,-7px)" },
         { transform: "rotate(2deg) translateY(0)" }
       ], { duration: 850, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
-      if (scene.dataset.webgl3d !== "ready") {
+      if (scene.dataset.webgl3d === "failed") {
         jarLid.animate([
           { transform: "translateX(-50%) translateY(0) rotate(0)", opacity: 1 },
           { transform: "translateX(-50%) translate(-18px,-42px) rotate(-22deg)", opacity: 1, offset: .45 },
@@ -435,7 +447,7 @@
       // Paper emerges from the jar mouth; the gift lid opens to receive it.
       // The WebGL scene owns the selected paper's real 3D path. Keep the
       // DOM paper only as a fallback when WebGL could not mount.
-      if (scene.dataset.webgl3d !== "ready") {
+      if (scene.dataset.webgl3d === "failed") {
         winnerPaper.style.opacity = "1";
         giftLid.getAnimations().forEach(animation => animation.cancel());
         giftLid.animate([
