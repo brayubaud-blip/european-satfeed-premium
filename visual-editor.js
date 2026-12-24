@@ -668,7 +668,9 @@
           <h3>IMPORTER LE MODÈLE</h3>
           <p class="esp-muted">Sélectionne le ZIP téléchargé depuis Sketchfab. Les fichiers FBX et textures seront envoyés dans le stockage du site.</p>
           <input id="esp-ronaldo-zip" type="file" accept=".zip,application/zip" hidden>
+          <input id="esp-ronaldo-glb" type="file" accept=".glb,model/gltf-binary,application/octet-stream" hidden>
           <button class="esp-btn primary" type="button" id="esp-ronaldo-pick">CHOISIR LE ZIP DE RONALDO</button>
+          <button class="esp-btn" type="button" id="esp-ronaldo-glb-pick">IMPORTER LE FICHIER GLB DE RONALDO</button>
           <p class="esp-muted" id="esp-ronaldo-status" aria-live="polite">Aucun modèle importé.</p>
           <progress id="esp-ronaldo-progress" value="0" max="100" style="display:none;width:100%;height:12px;margin-top:12px"></progress>
         </div>
@@ -2845,6 +2847,34 @@
   }
 
 
+  async function loadRonaldoGlb(file) {
+    const status = $("#esp-ronaldo-status");
+    const progress = $("#esp-ronaldo-progress");
+    if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
+    if (!file || !/\.glb$/i.test(file.name)) throw new Error("Sélectionne le fichier .glb de Ronaldo.");
+    if (file.size < 1000000 || file.size > 40 * 1024 * 1024) throw new Error("Le GLB doit peser entre 1 et 40 Mo.");
+    status.textContent = "Vérification du modèle 3D…";
+    progress.hidden = false; progress.style.display = "block"; progress.value = 8;
+    const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+    if (header[0] !== 0x67 || header[1] !== 0x6c || header[2] !== 0x54 || header[3] !== 0x46 || header[4] !== 0x54 || header[5] !== 0x02) {
+      throw new Error("Le fichier ne semble pas être un GLB glTF 2.0 valide.");
+    }
+    status.textContent = "Envoi du GLB vers le stockage du site…";
+    const path = "christmas/ronaldo/" + Date.now() + "-" + crypto.randomUUID() + ".glb";
+    const { error } = await db.storage.from(BUCKET).upload(path, file, {
+      cacheControl: "3600", upsert: false, contentType: "model/gltf-binary"
+    });
+    if (error) throw error;
+    const publicUrl = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    settings.christmasRonaldoModelUrl = publicUrl;
+    settings.christmasRonaldoTextures = {};
+    settings.christmasRonaldoModelName = file.name;
+    await saveSettings(true);
+    progress.value = 100;
+    status.textContent = "GLB de Ronaldo importé et enregistré ✓";
+    message("Modèle GLB de Ronaldo importé dans le stockage du site.");
+  }
+
   async function loadRonaldoZip(file) {
     const status = $("#esp-ronaldo-status");
     const progress = $("#esp-ronaldo-progress");
@@ -3203,6 +3233,15 @@
   });
 
   $("#esp-ronaldo-pick").addEventListener("click", () => $("#esp-ronaldo-zip").click());
+  $("#esp-ronaldo-glb-pick").addEventListener("click", () => $("#esp-ronaldo-glb").click());
+  $("#esp-ronaldo-glb").addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const status = $("#esp-ronaldo-status");
+    try { await loadRonaldoGlb(file); }
+    catch(error) { status.textContent = "Import impossible : " + (error.message || "Erreur inconnue"); message("Import Ronaldo impossible : " + (error.message || "Erreur inconnue")); }
+    finally { event.target.value = ""; }
+  });
   $("#esp-ronaldo-zip").addEventListener("change", async event => {
     const file=event.target.files?.[0];
     if(!file)return;
