@@ -496,6 +496,8 @@
       let cupIsHeld=false;
       let cupReleaseStarted=0;
       let cupReleaseFrom=null;
+      let resolveRonaldoReady, rejectRonaldoReady;
+      const ronaldoReady=new Promise((resolve,reject)=>{resolveRonaldoReady=resolve;rejectRonaldoReady=reject;});
       const setRonaldoState=(next,now=performance.now())=>{
         if(ronaldoState===next)return;
         ronaldoState=next;
@@ -508,7 +510,7 @@
       };
       (async()=>{
         try{
-          if(!window.supabase?.createClient)return;
+          if(!window.supabase?.createClient)throw new Error("Supabase client unavailable; Santa cannot be prepared before the draw.");
           const client=window.supabase.createClient("https://afipejmgjkigcbohsxkt.supabase.co","sb_publishable_MWi4yR-uw_TfrxJJrKdS1Q_783VTF6Z");
           const {data,error}=await client.from("site_settings").select("content").eq("id","public").maybeSingle();
           if(error)throw error;
@@ -520,7 +522,7 @@
           gift.visible = drawOptions.gift !== false;
           if (drawOptions.paper === false) jar.children.forEach(child => { if (child.geometry?.type === "IcosahedronGeometry") child.visible = false; });
           const modelUrl=visual.christmasRonaldoModelUrl;
-          if(!modelUrl)return;
+          if(!modelUrl)throw new Error("No Santa 3D model is configured in the owner settings.");
           const textures=visual.christmasRonaldoTextures||{};
           const isGlb=/\.glb(?:$|[?#])/i.test(modelUrl);
           const loaderModule=await import(isGlb
@@ -701,15 +703,16 @@
               if(idleClip&&idleClip.duration>0)ronaldoMixer.clipAction(idleClip).play();
             }
             ronaldoGroup.userData.ronaldoLoaded=true;
+            resolveRonaldoReady(true);
             console.info("[Satfeed 3D draw] Ronaldo FBX loaded.",{
               bones:Object.keys(bones).length,
               clips:object.animations?.map(clip=>clip.name)||[]
             });
-          },undefined,error=>console.error("[Satfeed 3D draw] Ronaldo FBX loading failed.",error));
-        }catch(error){console.error("[Satfeed 3D draw] Ronaldo model unavailable.",error);}
+          },undefined,error=>{console.error("[Satfeed 3D draw] Ronaldo FBX loading failed.",error);rejectRonaldoReady(error);});
+        }catch(error){console.error("[Satfeed 3D draw] Ronaldo model unavailable.",error);rejectRonaldoReady(error);}
       })();
       scene.traverse(object=>{if(object.isMesh&&!object.material?.transparent){object.castShadow=true;object.receiveShadow=true;}});
-      const clockStart = performance.now();
+      let clockStart = performance.now();
       let lastRenderTime=0;
       let shakeCount=0, opening=false, closedAt=0, shakeStarted=0;
       let celebrationStart=0;
@@ -1031,6 +1034,15 @@
         }
         raf=requestAnimationFrame(render);
       };
+      // Do not reveal or start the draw timeline until the owner-uploaded Santa
+      // has fully loaded, been normalized and had his rig prepared. This prevents
+      // the character popping into the room several seconds after the animation.
+      await Promise.race([
+        ronaldoReady,
+        new Promise((_,reject)=>setTimeout(()=>reject(new Error("Santa model preparation timed out.")),20000))
+      ]);
+      if(!sceneRoot.isConnected)return;
+      clockStart=performance.now();
       stage.dataset.webglMounted="ready";
       sceneRoot.dataset.webgl3d="ready";
       raf=requestAnimationFrame(render);
