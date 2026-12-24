@@ -315,24 +315,29 @@
       if(star)chooseRating(star.dataset.rating);
     },true);
     const continueButton = $("espDrawClose", scene);
-    continueButton.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      christmasAudio.pause();
+    const closeEntireScene = event => {
+      event?.preventDefault?.(); event?.stopPropagation?.(); event?.stopImmediatePropagation?.();
+      christmasAudio.pause(); christmasAudio.currentTime = 0;
+      scene.querySelectorAll("*").forEach(node => {
+        if (typeof node.getAnimations === "function") node.getAnimations().forEach(animation => animation.cancel());
+      });
+      scene.classList.remove("feedback-active","is-visible","stage-revealed","stage-name-revealed","stage-continue-ready");
+      scene.style.pointerEvents = "none"; scene.style.transition = "opacity .25s ease"; scene.style.opacity = "0";
+      window.setTimeout(() => { if (scene.isConnected) scene.remove(); }, 280);
+    };
+    const feedbackClose = $("espFeedbackClose",feedbackScreen);
+    feedbackClose.hidden = false;
+    feedbackClose.addEventListener("pointerdown",closeEntireScene,true);
+    feedbackClose.addEventListener("click",closeEntireScene,true);
+    continueButton.addEventListener("click", event => {
+      event.preventDefault(); event.stopPropagation(); christmasAudio.pause();
       const revealScreen = $("espDrawReveal", scene);
-      revealScreen.hidden = true;
-      revealScreen.style.display = "none";
-      feedbackScreen.hidden = false;
-      feedbackScreen.removeAttribute("hidden");
+      revealScreen.hidden = true; revealScreen.style.display = "none";
+      feedbackScreen.hidden = false; feedbackScreen.removeAttribute("hidden");
       feedbackScreen.setAttribute("aria-hidden", "false");
       scene.classList.add("feedback-active");
-      feedbackScreen.style.display = "grid";
-      feedbackScreen.style.visibility = "visible";
-      feedbackScreen.style.opacity = "1";
-      requestAnimationFrame(() => {
-        const comment = feedbackScreen.querySelector("textarea");
-        if (comment) comment.focus({ preventScroll: true });
-      });
+      feedbackScreen.style.display = "grid"; feedbackScreen.style.visibility = "visible"; feedbackScreen.style.opacity = "1";
+      requestAnimationFrame(() => { const comment = feedbackScreen.querySelector("textarea"); if (comment) comment.focus({ preventScroll: true }); });
     });
     let submitPointerHandled=false;
     const submitFeedback=async()=>{
@@ -362,20 +367,7 @@
         }
         const feedbackCard=feedbackScreen.querySelector(".esp-feedback-card");
         feedbackCard.innerHTML='<span class="esp-feedback-kicker">EUROPEAN SATFEED PREMIUM</span><div class="esp-feedback-thanks"><span class="esp-feedback-thanks-mark" aria-hidden="true">✓</span><h2>THANK YOU!</h2><p>'+"Your feedback has been recorded successfully. We appreciate your support."+'</p></div>';
-        const feedbackClose=$("espFeedbackClose",feedbackScreen);
-        feedbackClose.hidden=false;
         feedbackClose.focus({preventScroll:true});
-        const closeFeedbackScene=event=>{
-          event?.preventDefault();event?.stopPropagation();
-          christmasAudio.pause();
-          scene.classList.remove("feedback-active","is-visible","stage-revealed","stage-name-revealed","stage-continue-ready");
-          scene.style.pointerEvents="none";
-          scene.style.transition="opacity .25s ease";
-          scene.style.opacity="0";
-          window.setTimeout(()=>{if(scene.isConnected)scene.remove();},280);
-        };
-        feedbackClose.addEventListener("pointerdown",closeFeedbackScene,true);
-        feedbackClose.addEventListener("click",closeFeedbackScene,true);
       } catch(error) {
         feedbackError.style.color="#ff9e9e";
         feedbackError.textContent=error.message||"Sending failed. Please try again.";
