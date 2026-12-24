@@ -700,6 +700,7 @@
           <h3>AJOUTER LES CONTENUS</h3>
           <div class="esp-page-actions">
             
+            <button class="esp-btn primary" type="button" id="esp-draw-open-audio">＋ IMPORTER MP3</button>
             <button class="esp-btn" type="button" id="esp-draw-open-ronaldo">＋ IMPORTER CR7 3D</button>
           </div>
           <p class="esp-muted">Les deux boutons ouvrent directement les outils d’import déjà disponibles dans OWNER.</p>
@@ -3373,7 +3374,7 @@
     });
   }
   // Bouton OWNER visible dans l’en-tête, comme demandé.
-  const headerActions = $(".header-actions");
+  const headerActions = $(".header-actions") || $(".header");
   if (headerActions && !ownerEntry.isConnected) headerActions.prepend(ownerEntry);
 
   // Le seul accès OWNER est le bouton visible dans l’en-tête.
