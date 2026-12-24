@@ -259,7 +259,7 @@
       // Sofa belongs against the LEFT wall, opposite the fireplace. Its open/front side faces +X toward the coffee table and TV on the right.
       const sofaMat=mat(0x7d2632,.88), cushionMat=mat(0xb34b48,.9);
       const sofa=new THREE.Group();
-      sofa.position.set(-5.25,-.28,1.35);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
+      sofa.position.set(-4.25,-.28,1.35);sofa.rotation.y=Math.PI/2;sofa.scale.set(1,1.05,1);scene.add(sofa);
       const seat=new THREE.Mesh(new THREE.BoxGeometry(2.75,.48,.88),sofaMat);seat.position.y=.5;sofa.add(seat);
       const back=new THREE.Mesh(new THREE.BoxGeometry(2.75,1.2,.3),sofaMat);back.position.set(0,1.22,-.34);sofa.add(back);
       for(const x of [-1.3,1.3]){
@@ -519,7 +519,8 @@
             }
             // Place Ronaldo on the sofa cushion, not in front of it. The sofa
             // seat top is approximately y=0.49 in world coordinates.
-            object.position.x=-5.25;
+            // Bring the full sofa and Ronaldo inward so the character stays inside the camera frame.
+            object.position.x=-4.25;
             object.position.y=.49;
             object.position.z=1.35;
             object.rotation.y=Math.PI/2;
@@ -558,6 +559,8 @@
       let lastRenderTime=0;
       let shakeCount=0, opening=false, closedAt=0, shakeStarted=0;
       let celebrationStart=0;
+      let garlandRevealStarted=0;
+      const revealGarlandColors=[0xff2638,0x268cff,0xffd16a,0x35d879,0xff72c6,0xffefb5];
       // Snow is handled by the DOM snowfall layer, not glowing WebGL spheres.
       const duration=17000;
       const ease=t=>t*t*(3-2*t);
@@ -582,6 +585,7 @@
       sceneRoot.addEventListener("esp:draw-shake",onShake);
       const onTicketFront = () => {
         celebrationStart=performance.now();
+        garlandRevealStarted=celebrationStart;
         setRonaldoState("celebrate",celebrationStart);
       };
       sceneRoot.addEventListener("esp:draw-ticket-front",onTicketFront);
@@ -755,9 +759,19 @@
           bulb.scale.setScalar(.9+pulse*.16);
         });
         revealBulbs.forEach((bulb,i)=>{
-          const pulse=.5+.5*Math.sin(now*.0065+i*.83);
-          bulb.material.emissiveIntensity=.42+pulse*1.55+(celebrating?pulse*1.7:0);
-          bulb.scale.setScalar(.88+pulse*.38+(celebrating?pulse*.2:0));
+          if(!garlandRevealStarted){
+            bulb.material.emissive.setHex(0x5b4630);
+            bulb.material.emissiveIntensity=.035;
+            bulb.scale.setScalar(.82);
+            return;
+          }
+          // One coloured LED blinks at a time, beginning exactly at the winner reveal.
+          const elapsed=now-garlandRevealStarted;
+          const activeIndex=Math.floor(elapsed/155)%revealBulbs.length;
+          const active=i===activeIndex;
+          bulb.material.emissive.setHex(revealGarlandColors[i%revealGarlandColors.length]);
+          bulb.material.emissiveIntensity=active?1.05:0.045;
+          bulb.scale.setScalar(active?1.12:.84);
         });
         // Baubles gently sway and catch the firelight even before the winner is revealed.
         baubles.forEach(({ornament,phase,baseY})=>{
