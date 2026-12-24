@@ -663,14 +663,14 @@
       </section>
 
       <section id="esp-tab-ronaldo" hidden>
-        <div class="esp-page-head"><div><h3>RONALDO · MODÈLE 3D</h3><p class="esp-muted">Importe le ZIP du modèle riggé. Le site extrait le FBX et les textures puis les héberge automatiquement.</p></div></div>
+        <div class="esp-page-head"><div><h3>RONALDO · MODÈLE 3D</h3><p class="esp-muted">Importe directement le fichier GLB de Ronaldo. Aucun ZIP ni conversion nécessaire.</p></div></div>
         <div class="esp-panel">
-          <h3>IMPORTER LE MODÈLE</h3>
-          <p class="esp-muted">Sélectionne le ZIP téléchargé depuis Sketchfab. Les fichiers FBX et textures seront envoyés dans le stockage du site.</p>
+          <h3>IMPORTER LE MODÈLE GLB</h3>
+          <p class="esp-muted">Choisis le fichier .glb reçu : il sera envoyé directement dans le stockage du site et chargé après actualisation.</p>
           <input id="esp-ronaldo-zip" type="file" accept=".zip,application/zip" hidden>
           <input id="esp-ronaldo-glb" type="file" accept=".glb,model/gltf-binary,application/octet-stream" hidden>
-          <button class="esp-btn primary" type="button" id="esp-ronaldo-pick">CHOISIR LE ZIP DE RONALDO</button>
-          <button class="esp-btn" type="button" id="esp-ronaldo-glb-pick">IMPORTER LE FICHIER GLB DE RONALDO</button>
+          <button class="esp-btn primary" type="button" id="esp-ronaldo-glb-pick">＋ IMPORTER RONALDO (.GLB)</button>
+          <button class="esp-btn" type="button" id="esp-ronaldo-pick">ZIP SKETCHFAB (OPTIONNEL)</button>
           <p class="esp-muted" id="esp-ronaldo-status" aria-live="polite">Aucun modèle importé.</p>
           <progress id="esp-ronaldo-progress" value="0" max="100" style="display:none;width:100%;height:12px;margin-top:12px"></progress>
         </div>
