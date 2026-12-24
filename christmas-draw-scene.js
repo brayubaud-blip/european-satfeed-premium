@@ -89,7 +89,7 @@
     document.head.append(style);
   }
 
-  function play({ draw, participants = [], onReveal = () => {}, autoStart = true }) {
+  function play({ draw, participants = [], onReveal = () => {}, autoStart = false }) {
     if (!draw?.winner_name || $("esp-draw-scene")) return false;
     if (draw.preview && document.documentElement.dataset.espOwner !== "true") return false;
 
@@ -417,18 +417,15 @@
       if (!scene.isConnected || revealed || scene.dataset.drawFallback === "1" || scene.dataset.autoSequenceStarted === "1") return;
       scene.dataset.webglReady = "1";
       scene.dataset.autoSequenceStarted = "1";
-      // Start the reveal timeline only after WebGL has rendered its first frame.
-      // This prevents a slow CDN/module load from skipping the jar-to-gift flight.
+      // The room, jar, participant paper and paper flight play automatically.
+      // SHAKE IT is deliberately manual: never synthesize clicks or auto-open.
       window.setTimeout(() => {
         if (!scene.isConnected || revealed) return;
         button.disabled = false;
         button.removeAttribute("disabled");
+        button.setAttribute("aria-disabled", "false");
         scene.classList.add("stage-ready");
-        if (autoStart) {
-          [250, 1100, 2100].forEach(delay => window.setTimeout(() => {
-            if (scene.isConnected && !revealed && !button.disabled) button.click();
-          }, delay));
-        }
+        hint.textContent = "THE GIFT IS READY · PRESS SHAKE IT 3 TIMES";
       }, 15300);
     };
     scene.addEventListener("esp:draw-3d-ready", startAutomaticSequence, { once: true });
