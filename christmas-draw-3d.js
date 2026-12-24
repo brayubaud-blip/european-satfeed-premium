@@ -676,6 +676,10 @@
               if(idleClip&&idleClip.duration>0)ronaldoMixer.clipAction(idleClip).play();
             }
             ronaldoGroup.userData.ronaldoLoaded=true;
+            ronaldoGroup.userData.rigBoneCount=Object.keys(bones).length;
+            ronaldoGroup.userData.animationClipCount=object.animations?.length||0;
+            if(!object.animations?.length)console.warn("[Satfeed 3D draw] Santa FBX has no animation clips; procedural fallback motion is enabled.");
+            if(!Object.keys(bones).length)console.warn("[Satfeed 3D draw] Santa FBX has no skeleton bones; only whole-model fallback motion is available.");
             resolveRonaldoReady(true);
             console.info("[Satfeed 3D draw] Ronaldo FBX loaded.",{
               bones:Object.keys(bones).length,
@@ -869,6 +873,20 @@
             setPose(rig.rightUpperArm,[-.20,0,-.78-clapPulse*.07],clap);
             setPose(rig.leftUpperArm,[-.20,0,.78+clapPulse*.07],clap);
           }
+        }
+        // Visible fallback performance for FBX files whose skeleton aliases do not match
+        // the expected humanoid rig. This guarantees Santa is never a frozen statue:
+        // breathe, sway gently while seated, then rise during the reveal.
+        if(ronaldoRig && !ronaldoRig.proceduralSafe && ronaldoRig.placement){
+          const age=(now-ronaldoRig.loadedAt)/1000;
+          const stand=ronaldoState==="stand"||ronaldoState==="celebrate";
+          const p=Math.max(0,Math.min(1,(now-(ronaldoStandStarted||ronaldoStateStarted))/3000));
+          const standBlend=stand?p*p*(3-2*p):0;
+          ronaldoRig.placement.position.y=ronaldoRig.placement.userData.seatBaseY+.48*standBlend+Math.sin(now*.0017)*.018;
+          ronaldoGroup.rotation.y=Math.sin(now*.0008)*.025;
+          ronaldoGroup.rotation.z=Math.sin(now*.0013)*.012;
+          if(ronaldoState!=="celebrate")ronaldoGroup.position.y=Math.sin(now*.0021)*.018;
+          else ronaldoGroup.position.y=.025+Math.sin(now*.004)*.025;
         }
         // Quiet environmental motion keeps the room alive while the draw is idle.
         fire.scale.y=.94+Math.sin(now*.012)*.09;
