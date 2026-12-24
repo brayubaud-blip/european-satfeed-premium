@@ -799,12 +799,14 @@
           if(paper.position.y>1.52&&paper.material.clippingPlanes?.length)paper.material.clippingPlanes=[];
           const ballT=Math.min(1,Math.max(0,(p-.02)/.52));
           const ballEase=ease(ballT);
-          if(ballT<.64){
+          if(ballT<.92){
+            // Keep the sphere clipped to the gift aperture until its lower edge
+            // has cleared the lid plane; only then let it arc toward the viewer.
             giftBall.position.set(1.48,.52+ballEase*1.12,.42);
           }else{
-            const ballOut=ease((ballT-.64)/.36);
+            const ballOut=ease((ballT-.92)/.08);
             giftBall.material.clippingPlanes=[];
-            giftBall.position.set(1.48-ballOut*.72,1.64+ballOut*.42,.42+ballOut*1.7);
+            giftBall.position.set(1.48-ballOut*.72,1.61+ballOut*.45,.42+ballOut*1.7);
           }
           giftBall.rotation.set(q*4,q*5,q*3);
           if(p>.995)giftBall.visible=false;
@@ -879,13 +881,16 @@
           const reach=smooth((age-3.1)/.9)*(1-smooth((age-7.15)/.85));
           // Use restrained local rotations so differing FBX bone axes do not
           // turn the reach into the exaggerated straight-arm pose.
-          setPose(rig.rightUpperArm,[-.10,0,-.12],1-.72*reach);
+          const blendAngle=(a,b,t)=>a+(b-a)*t;
+          setPose(rig.rightUpperArm,[
+            blendAngle(-.10,-.18,reach),
+            blendAngle(0,-.02,reach),
+            blendAngle(-.12,-.26,reach)
+          ],1);
           setPose(rig.leftUpperArm,[-.10,0,.12],1);
-          setPose(rig.rightForearm,[-.25,0,0],1-.72*reach);
+          setPose(rig.rightForearm,[blendAngle(-.25,-.62,reach),0,0],1);
           setPose(rig.leftForearm,[-.25,0,0],1);
-          setPose(rig.rightUpperArm,[-.18,-.02,-.26],.72*reach);
-          setPose(rig.rightForearm,[-.62,0,0],.72*reach);
-          setPose(rig.rightHand,[.05,0,.04],.48*reach);
+          setPose(rig.rightHand,[.05*reach,0,.04*reach],1);
           const drink=smooth((age-4.15)/.8)*(1-smooth((age-6.25)/.8));
           const cupStart=new THREE.Vector3(-2.7,.51,1.35);
           if(!celebrating){
