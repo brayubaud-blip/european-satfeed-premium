@@ -71,6 +71,10 @@
       const THREE = await loadThree();
       threeModuleLoaded = true;
       if (!stage.isConnected) return;
+      if (sceneRoot.dataset.drawFallback === "1") {
+        roomFrame.classList.remove("esp-webgl-loading");
+        return;
+      }
       const scene = new THREE.Scene();
       // Frame the complete living room (not only the jar and gift in the foreground).
       const camera = new THREE.PerspectiveCamera(38, 1, .1, 120);
@@ -1046,7 +1050,7 @@
 
   const tryMountDrawScene = () => {
     const root=document.getElementById("esp-draw-scene");
-    if(!root || root.dataset.webgl3d) return;
+    if(!root || root.dataset.webgl3d || root.dataset.drawFallback === "1") return;
     // christmas-draw-scene.js inserts the root first, then fills it with the
     // room and stage markup. Do not mark it as loading until both exist:
     // otherwise the first observer callback permanently skips the 3D mount.
