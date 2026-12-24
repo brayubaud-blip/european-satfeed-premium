@@ -54,12 +54,13 @@
       if (!stage.isConnected) return;
       const scene = new THREE.Scene();
       // Frame the complete living room (not only the jar and gift in the foreground).
-      const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
+      const camera = new THREE.PerspectiveCamera(38, 1, .1, 120);
       camera.position.set(0, 2.7, 13.2);
       camera.lookAt(0, 2.65, -.7);
 
-      const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true, powerPreference:"high-performance" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+      const isCompact = window.matchMedia("(max-width: 700px)").matches;
+      const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:!isCompact, powerPreference:"high-performance" });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCompact ? 1.2 : 1.6));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.18;
@@ -71,7 +72,7 @@
       roomFrame.append(renderer.domElement);
 
       scene.add(new THREE.HemisphereLight(0xe5f5ff,0x382116,2.1));
-      const key = new THREE.DirectionalLight(0xffe6bd,3.2); key.position.set(-3,6,5); key.castShadow=true; key.shadow.mapSize.set(1536,1536); key.shadow.camera.left=-8; key.shadow.camera.right=8; key.shadow.camera.top=7; key.shadow.camera.bottom=-4; key.shadow.bias=-.00018; scene.add(key);
+      const key = new THREE.DirectionalLight(0xffe6bd,3.2); key.position.set(-3,6,5); key.castShadow=true; key.shadow.mapSize.set(isCompact?768:1280,isCompact?768:1280); key.shadow.camera.left=-8; key.shadow.camera.right=8; key.shadow.camera.top=7; key.shadow.camera.bottom=-4; key.shadow.bias=-.00018; scene.add(key);
       const rim = new THREE.PointLight(0x9bd9ff,38,12); rim.position.set(-3,2,1); scene.add(rim);
       const warm = new THREE.PointLight(0xffbd62,32,12); warm.position.set(3,3,2); scene.add(warm);
 
@@ -723,7 +724,12 @@
       const ease=t=>t*t*(3-2*t);
       const resize=()=>{
         const w=Math.max(1,roomFrame.clientWidth),h=Math.max(1,roomFrame.clientHeight);
-        renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+        const compact=w<700;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,compact?1.2:1.6));
+        renderer.setSize(w,h,false);
+        camera.aspect=w/h;
+        camera.fov=compact?Math.min(58,38+(700-w)*.035):38;
+        camera.updateProjectionMatrix();
       };
       resize();
       const ro = new ResizeObserver(resize); ro.observe(roomFrame);
@@ -777,7 +783,11 @@
           // A continuous curved flight toward the camera, with gentle deceleration
           // as the ticket reaches its readable foreground position.
           paper.position.copy(flight.getPoint(q));
-          paper.scale.setScalar(.82+q*.72);
+          const revealDistance=Math.max(.1,camera.position.z-6.25);
+          const mobileFit=camera.aspect<.82
+            ? (2*revealDistance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect*.88)/1.75
+            : 1.54;
+          paper.scale.setScalar(.82+q*(Math.max(.82,Math.min(1.54,mobileFit))-.82));
           paper.rotation.set((1-q)*.2,(1-q)*.14,(1-q)*.1+Math.sin(q*Math.PI)*.035);
           if(!switched&&p>.58){paper.material=ticketMat;switched=true;}
           if(p<1)requestAnimationFrame(unfold);
@@ -842,16 +852,27 @@
           if(rig.placement)rig.placement.position.y=rig.placement.userData.seatBaseY+.16*standBlend-.035*sitBlend;
           // Relaxed arm, then a slow reach and drink from the cup, returning it to the table.
           const reach=smooth((age-3.1)/.9)*(1-smooth((age-7.15)/.85));
-          setPose(rig.rightUpperArm,[-.48,-.08,-.78],.72*reach);
-          setPose(rig.rightForearm,[-1.05,0,0],.78*reach);
-          setPose(rig.rightHand,[.12,0,.12],.55*reach);
+          // Use restrained local rotations so differing FBX bone axes do not
+          // turn the reach into the exaggerated straight-arm pose.
+          setPose(rig.rightUpperArm,[-.24,-.04,-.38],.62*reach);
+          setPose(rig.rightForearm,[-.62,0,0],.66*reach);
+          setPose(rig.rightHand,[.05,0,.04],.4*reach);
           const drink=smooth((age-4.15)/.8)*(1-smooth((age-6.25)/.8));
+          const cupStart=new THREE.Vector3(-2.7,.51,1.35);
           if(!celebrating){
-            const cupStart=new THREE.Vector3(-2.7,.51,1.35);
-            const mouth=new THREE.Vector3(-3.55,1.58,1.17);
-            const cupBlend=age<3.1?0:(age<4.2?smooth((age-3.1)/1.1):(age<6.4?1:(age<8?smooth((8-age)/1.6):0)));
-            mug.position.copy(cupStart).lerp(mouth,cupBlend);
-            mug.rotation.z=-.12*drink;
+            const reachCup=smooth((age-3.1)/1.1);
+            const releaseCup=smooth((age-7.35)/.8);
+            let heldCup=cupStart.clone();
+            if(rig.rightHand && age>3.1){
+              rig.root.updateMatrixWorld(true);
+              heldCup.copy(rig.rightHand.getWorldPosition(new THREE.Vector3()));
+              heldCup.add(new THREE.Vector3(0,-.095,.035));
+            }
+            const cupTarget=rig.rightHand?heldCup:cupStart.clone();
+            const lift=age<3.1?0:(age<7.35?reachCup:1-releaseCup);
+            mug.position.copy(cupStart).lerp(cupTarget,lift);
+            if(age>=8.15)mug.position.copy(cupStart);
+            mug.rotation.set(0,0,-.10*drink);
           }
           // Head follows the scene, then turns toward the viewer when the winner is shown.
           setPose(rig.head,[.025,celebrating?-.22:-.025,celebrating?-.16:Math.sin(now*.0007)*.035],celebrating?1:.7);
