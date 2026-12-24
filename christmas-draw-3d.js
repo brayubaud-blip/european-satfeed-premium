@@ -490,7 +490,8 @@
           const visual=data?.content?.visual||{};
           Object.assign(drawOptions, visual.christmasDrawOptions || {});
           window.ESP_CHRISTMAS_DRAW_OPTIONS = {...drawOptions};
-          sceneRoot.dispatchEvent(new CustomEvent("esp:draw-options", {detail: drawOptions}));
+          const drawOverlay = sceneRoot.closest("#esp-draw-scene");
+          (drawOverlay || sceneRoot).dispatchEvent(new CustomEvent("esp:draw-options", {detail: drawOptions}));
           gift.visible = drawOptions.gift !== false;
           if (drawOptions.paper === false) jar.children.forEach(child => { if (child.geometry?.type === "IcosahedronGeometry") child.visible = false; });
           const modelUrl=visual.christmasRonaldoModelUrl;
