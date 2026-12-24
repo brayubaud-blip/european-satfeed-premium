@@ -1,9 +1,5 @@
-/* Safe fallback mark while the original photo asset is re-uploaded. */
-.header .brand-mark,.footer .brand-mark,.topbar .brand-mark{
- display:grid!important;place-items:center!important;
- width:48px!important;height:48px!important;min-width:48px!important;
- border:1px solid #eaff00!important;border-radius:11px!important;
- background:#102b49 url('/satfeed-logo.svg?v=3') center/cover no-repeat!important;
- color:transparent!important;font-size:0!important;overflow:hidden!important;
-}
+/* Use the owner's uploaded artwork; never invent an ES/ES+ monogram. */
+.header .brand-mark,.footer .brand-mark,.topbar .brand-mark{display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;border:0!important;color:transparent!important;font-size:0!important;overflow:hidden!important}
+.header .brand-mark .site-logo,.footer .brand-mark .site-logo,.topbar .brand-mark .site-logo{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+.header .brand-mark:not(:has(.site-logo)),.footer .brand-mark:not(:has(.site-logo)),.topbar .brand-mark:not(:has(.site-logo)){background:none!important;border:0!important}
 .header .brand-mark::before,.header .brand-mark::after,.footer .brand-mark::before,.footer .brand-mark::after,.topbar .brand-mark::before,.topbar .brand-mark::after{content:none!important;display:none!important}
