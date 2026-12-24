@@ -42,8 +42,8 @@
     const roomFrame = sceneRoot.querySelector(".esp-draw-room");
     if (!stage || !roomFrame || stage.dataset.webglMounted) return;
     stage.dataset.webglMounted = "loading";
-    // Keep the animated jar/gift stage visible while WebGL boots, but do not
-    // expose the obsolete flat room illustration during the transition.
+    // Keep the complete room visible immediately as the clean startup scene.
+    // WebGL replaces it only after its first successful frame.
     roomFrame.classList.add("esp-webgl-loading");
     roomFrame.classList.remove("esp-webgl-fallback","esp-webgl-room-ready");
     if(!document.getElementById("esp-webgl-loading-style")){
@@ -803,9 +803,9 @@
     } catch(err) {
       stage.dataset.webglMounted="fallback";
       sceneRoot.dataset.webgl3d="failed";
-      roomFrame.classList.remove("esp-webgl-room-ready","esp-webgl-fallback");
-      roomFrame.classList.add("esp-webgl-loading");
-      console.error("[Satfeed 3D draw] WebGL scene failed to initialize.",err);
+      roomFrame.classList.remove("esp-webgl-room-ready","esp-webgl-loading");
+      roomFrame.classList.add("esp-webgl-fallback");
+      console.error("[Satfeed 3D draw] WebGL scene failed; retaining the visible room scene.",err);
     }
   }
 
