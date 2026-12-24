@@ -320,7 +320,32 @@
       const artTexture=new THREE.CanvasTexture(artCanvas);artTexture.colorSpace=THREE.SRGBColorSpace;
       const pictureArt=new THREE.Mesh(new THREE.PlaneGeometry(.91,.64),new THREE.MeshBasicMaterial({map:artTexture}));
       pictureArt.position.z=.067;picture.add(pictureArt);
-      // The original NJR GOAT wall branding remains; no duplicate plaque is added.
+      // Restored NJR GOAT wall branding: a clearly readable framed plaque above the winter picture.
+      {
+        const sign = new THREE.Group();
+        sign.position.set(.45,4.12,-3.02);
+        scene.add(sign);
+        const frameMat = new THREE.MeshPhysicalMaterial({color:0xb98a3f,metalness:.78,roughness:.24,clearcoat:1});
+        const darkMat = new THREE.MeshStandardMaterial({color:0x101a20,roughness:.48,metalness:.22});
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(2.42,.66,.13),frameMat);
+        sign.add(frame);
+        const face = new THREE.Mesh(new THREE.BoxGeometry(2.30,.54,.035),darkMat);
+        face.position.z=.084;
+        sign.add(face);
+        const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=270;
+        const ctx=canvas.getContext("2d");
+        const gradient=ctx.createLinearGradient(0,0,1200,270);
+        gradient.addColorStop(0,"#101a20");gradient.addColorStop(.5,"#263b42");gradient.addColorStop(1,"#101a20");
+        ctx.fillStyle=gradient;ctx.fillRect(0,0,1200,270);
+        ctx.textAlign="center";ctx.textBaseline="middle";
+        ctx.shadowColor="rgba(238,194,105,.45)";ctx.shadowBlur=22;
+        ctx.fillStyle="#f2d18a";ctx.font="900 112px Arial";
+        ctx.fillText("NJR GOAT",600,135);
+        const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+        const lettering=new THREE.Mesh(new THREE.PlaneGeometry(2.24,.50),new THREE.MeshBasicMaterial({map:texture,transparent:false,toneMapped:false}));
+        lettering.position.z=.108;sign.add(lettering);
+        const glow=new THREE.PointLight(0xffd18a,3.2,3.8);glow.position.set(0,0,.42);sign.add(glow);
+      }
 
       // Wall-mounted television on the right-hand side, angled toward the seating area.
       const tv=new THREE.Group();tv.position.set(6.23,2.02,-.82);tv.rotation.y=-Math.PI/2;scene.add(tv);
@@ -904,8 +929,26 @@
               console.info("[Satfeed 3D draw] Collision-checked paper route ready.",{vaseBounds:vaseBounds.toArray(),safeY,slotScale,samples:161});
             } catch(pathError) {
               console.warn("[Satfeed 3D draw] Collision-safe paper path unavailable; hiding the slip rather than clipping through props.",pathError);
-              selectedSlipPath=null;
-              paper.visible=false;
+              // Safe deterministic fallback: lift straight above the measured vase bounds,
+              // cross to the gift at that clearance, then descend through its top aperture.
+              const fallbackY=vaseBounds.max.y+maxClearance+.24;
+              const fallbackPoints=[
+                selectedSlipStart.clone(),
+                new THREE.Vector3(selectedSlipStart.x,fallbackY,selectedSlipStart.z),
+                new THREE.Vector3(giftX,fallbackY,giftZ),
+                new THREE.Vector3(giftX,1.86,giftZ),
+                new THREE.Vector3(giftX,1.68,giftZ),
+                new THREE.Vector3(giftX,1.40,giftZ),
+                new THREE.Vector3(giftX,.78,giftZ)
+              ];
+              selectedSlipPath=new THREE.CurvePath();
+              for(let i=1;i<fallbackPoints.length;i++) selectedSlipPath.add(new THREE.LineCurve3(fallbackPoints[i-1],fallbackPoints[i]));
+              paper.userData.travelScale=.21;
+              paper.userData.maxTravelClearance=maxClearance;
+              paper.userData.vaseClearY=vaseBounds.max.y+maxClearance;
+              paper.userData.slotScale=.17;
+              paper.visible=true;
+              console.warn("[Satfeed 3D draw] Using deterministic high-clearance paper route.");
             }
           }
           const start=selectedSlipStart||new THREE.Vector3(-1.45,1.25,.1);
