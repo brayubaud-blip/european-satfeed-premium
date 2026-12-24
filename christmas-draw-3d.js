@@ -46,7 +46,7 @@
     if(!document.getElementById("esp-webgl-loading-style")){
       const loadingStyle=document.createElement("style");
       loadingStyle.id="esp-webgl-loading-style";
-      loadingStyle.textContent=".esp-draw-room.esp-webgl-loading>:not(.esp-draw-stage){visibility:hidden!important;opacity:0!important}.esp-draw-room.esp-webgl-loading .esp-draw-stage>:not(.esp-webgl-canvas){visibility:hidden!important;opacity:0!important}";
+      loadingStyle.textContent=".esp-draw-room.esp-webgl-loading .esp-draw-stage,.esp-draw-room.esp-webgl-room-ready .esp-draw-stage{visibility:hidden!important;opacity:0!important;pointer-events:none!important}.esp-draw-room.esp-webgl-loading>:not(.esp-draw-stage){visibility:hidden!important;opacity:0!important}";
       document.head.append(loadingStyle);
     }
     try {
@@ -594,13 +594,15 @@
             const rigCenter=rigBounds.getCenter(new THREE.Vector3());
             // Sofa centre x=-4.72; cushion top is around y=.74.
             placement.position.set(-4.72-rigCenter.x,.74-rigBounds.min.y,1.12-rigCenter.z);
+            placement.userData.seatBaseY=placement.position.y;
             placement.updateMatrixWorld(true);
             // Snapshot every joint's bind-pose quaternion before any procedural
             // performance is applied. This must exist before ronaldoRig is created;
             // otherwise the undefined reference aborts the GLB load callback.
-            const baseRotations={};
+            const baseRotations={},basePositions={};
             Object.entries(bones).forEach(([name,bone])=>{
               baseRotations[name]=bone.quaternion.clone();
+              basePositions[name]=bone.position.clone();
             });
             // Keep the character independent from gift shake transforms.
             ronaldoRig={
@@ -608,6 +610,9 @@
               baseY:object.position.y,
               bones,
               baseRotations,
+              basePositions,
+              placement,
+              pelvis:bones["ValveBiped_Bip01_Pelvis"]||bones["mixamorig:Hips"]||bones["Hips"]||null,
               head:bones["ValveBiped_Bip01_Head1"]||bones["mixamorig:Head"]||bones["Head"]||null,
               rightUpperArm:bones["ValveBiped_Bip01_R_UpperArm"]||bones["mixamorig:RightArm"]||null,
               rightForearm:bones["ValveBiped_Bip01_R_Forearm"]||bones["mixamorig:RightForeArm"]||null,
@@ -782,15 +787,25 @@
             const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(angles[0]*weight,angles[1]*weight,angles[2]*weight,"XYZ"));
             bone.quaternion.copy(base).multiply(q);
           };
-          // Seated posture: knees bend forward and the torso relaxes into the sofa.
+          const setBonePosition=(bone,offset,weight=1)=>{
+            if(!bone)return;
+            const base=rig.basePositions[bone.name];
+            if(!base)return;
+            bone.position.copy(base).add(new THREE.Vector3(offset[0]*weight,offset[1]*weight,offset[2]*weight));
+          };
+          // Full seated posture: lower hips, fold both thighs and knees,
+          // then blend the complete body into a standing posture on reveal.
           const celebrating=ronaldoState==="celebrate";
-          const standBlend=celebrating?smooth((now-ronaldoStateStarted-450)/1250):0;
+          const standBlend=celebrating?smooth((now-ronaldoStateStarted-250)/1550):0;
           const sitBlend=1-standBlend;
-          setPose(rig.rightThigh,[-1.02,0,.06],sitBlend);
-          setPose(rig.leftThigh,[-1.02,0,-.06],sitBlend);
-          setPose(rig.rightCalf,[1.18,0,0],sitBlend);
-          setPose(rig.leftCalf,[1.18,0,0],sitBlend);
-          setPose(rig.spine,[.08,0,0],sitBlend);
+          setBonePosition(rig.pelvis,[0,-.10,.10],sitBlend);
+          setPose(rig.pelvis,[-.16,0,0],sitBlend);
+          setPose(rig.rightThigh,[-1.42,0,.10],sitBlend);
+          setPose(rig.leftThigh,[-1.42,0,-.10],sitBlend);
+          setPose(rig.rightCalf,[1.62,0,0],sitBlend);
+          setPose(rig.leftCalf,[1.62,0,0],sitBlend);
+          setPose(rig.spine,[.18,0,0],sitBlend);
+          if(rig.placement)rig.placement.position.y=rig.placement.userData.seatBaseY-.035*sitBlend;
           // Relaxed arm, then a slow reach and drink from the cup, returning it to the table.
           const reach=smooth((age-3.1)/.9)*(1-smooth((age-7.15)/.85));
           setPose(rig.rightUpperArm,[-.48,-.08,-.78],.72*reach);
