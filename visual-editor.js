@@ -3275,8 +3275,7 @@
     message("Mode propriétaire activé. Clique directement sur un élément du site pour le modifier.");
   }
 
-  // Raccourci téléphone : appuyer cinq fois sur le logo ES+.
-  const brand = $(".brand");
+  // Accès propriétaire par le bouton OWNER visible dans l’en-tête.
   const ownerEntry = document.getElementById("esp-owner-entry") || document.createElement("button");
   ownerEntry.id = "esp-owner-entry";
   ownerEntry.type = "button";
