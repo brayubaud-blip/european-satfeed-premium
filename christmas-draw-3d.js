@@ -489,6 +489,8 @@
           if(error)throw error;
           const visual=data?.content?.visual||{};
           Object.assign(drawOptions, visual.christmasDrawOptions || {});
+          window.ESP_CHRISTMAS_DRAW_OPTIONS = {...drawOptions};
+          sceneRoot.dispatchEvent(new CustomEvent("esp:draw-options", {detail: drawOptions}));
           gift.visible = drawOptions.gift !== false;
           const modelUrl=visual.christmasRonaldoModelUrl;
           if(!modelUrl)return;
