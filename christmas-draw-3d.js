@@ -565,12 +565,12 @@
             const rigSize=rigBounds.getSize(new THREE.Vector3());
             const rigHeight=Math.max(.001,rigSize.y);
             placement.scale.setScalar(1.18/rigHeight);
+            placement.rotation.y=Math.PI/2;
             placement.updateMatrixWorld(true);
             rigBounds=boundsOfRig();
             const rigCenter=rigBounds.getCenter(new THREE.Vector3());
             // Sofa centre x=-4.72; cushion top is around y=.74.
             placement.position.set(-4.72-rigCenter.x,.74-rigBounds.min.y,1.12-rigCenter.z);
-            placement.rotation.y=Math.PI/2;
             placement.updateMatrixWorld(true);
             // Snapshot every joint's bind-pose quaternion before any procedural
             // performance is applied. This must exist before ronaldoRig is created;
