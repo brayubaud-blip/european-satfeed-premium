@@ -94,7 +94,7 @@
     scene.innerHTML = `
       <div class="esp-draw-backdrop"></div>
       <div class="esp-audio-control" aria-label="Christmas music controls">
-        <audio id="espChristmasAudio" preload="none" loop></audio>
+        <audio id="espChristmasAudio" preload="auto" loop></audio>
         <button type="button" id="espAudioToggle" aria-label="Play or pause Christmas music" title="Play music">♫</button>
         <button type="button" id="espAudioMute" aria-label="Mute Christmas music" aria-pressed="false" title="Mute">🔇</button>
         <label class="esp-audio-volume" for="espAudioVolume"><span>VOL</span><input id="espAudioVolume" type="range" min="0" max="0.5" step="0.01" value="0.12" aria-label="Music volume"></label>
@@ -144,19 +144,55 @@
     const initialVolume = Math.max(0,Math.min(.5,Number(window.ESP_CHRISTMAS_DRAW_VOLUME ?? .12)));
     audioVolume.value = String(initialVolume);
     christmasAudio.volume = initialVolume;
-    if (configuredMusicUrl) christmasAudio.src = configuredMusicUrl;
-    else {
+    if (configuredMusicUrl) {
+      christmasAudio.src = configuredMusicUrl;
+      christmasAudio.load();
+    } else {
       audioToggle.disabled = true;
       audioToggle.title = "Le propriétaire n’a pas encore ajouté le MP3";
     }
     let muted = false, previousVolume = initialVolume || .12;
+    let musicStarted = false;
+    const startDrawMusic = async () => {
+      if (!configuredMusicUrl || musicStarted || !christmasAudio.paused) return;
+      try {
+        await christmasAudio.play();
+        musicStarted = true;
+        audioToggle.classList.add("is-playing");
+        audioToggle.title = "Pause music";
+      } catch (error) {
+        // Browsers can block autoplay until the visitor interacts with the page.
+        // Retry on the very first real interaction, without requiring the visitor
+        // to find the small music control.
+        console.info("[Christmas music] Waiting for the first visitor interaction.", error);
+      }
+    };
+    if (configuredMusicUrl) {
+      startDrawMusic();
+      const unlockMusic = () => {
+        startDrawMusic();
+        if (musicStarted) {
+          scene.removeEventListener("pointerdown", unlockMusic, true);
+          scene.removeEventListener("keydown", unlockMusic, true);
+        }
+      };
+      scene.addEventListener("pointerdown", unlockMusic, true);
+      scene.addEventListener("keydown", unlockMusic, true);
+    }
     audioToggle.addEventListener("click", async () => {
       if (!configuredMusicUrl) return;
       if (christmasAudio.paused) {
-        try { await christmasAudio.play(); audioToggle.classList.add("is-playing"); }
-        catch (error) { console.warn("[Christmas music] Lecture impossible.", error); }
+        try {
+          await christmasAudio.play();
+          musicStarted = true;
+          audioToggle.classList.add("is-playing");
+          audioToggle.title = "Pause music";
+        } catch (error) { console.warn("[Christmas music] Lecture impossible.", error); }
       } else {
-        christmasAudio.pause(); audioToggle.classList.remove("is-playing");
+        christmasAudio.pause();
+        musicStarted = false;
+        audioToggle.classList.remove("is-playing");
+        audioToggle.title = "Play music";
       }
     });
     audioMute.addEventListener("click", () => {
