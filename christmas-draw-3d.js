@@ -388,10 +388,13 @@
         const leaf = new THREE.Mesh(new THREE.SphereGeometry(.11,12,8),new THREE.MeshStandardMaterial({color:i%2?0x5d8054:0x71885c,roughness:.9}));
         leaf.scale.set(1.7,.45,.65);leaf.position.set(Math.cos(a)*.28,1.82+(i%2)*.1,Math.sin(a)*.28);leaf.rotation.z=Math.cos(a)*.5;vase.add(leaf);
       }
-      vase.updateMatrixWorld(true);
+      vase.updateWorldMatrix(true,true);
       const vaseWorld = vase.getWorldPosition(new THREE.Vector3());
-      const vaseTopY = vaseWorld.y + 2.05;
-      const vaseFrontZ = vaseWorld.z + .43;
+      // Use the complete world-space bounds, including stems and leaves, rather
+      // than a guessed vase height/front edge. The paper route uses these bounds.
+      const vaseBounds = new THREE.Box3().setFromObject(vase);
+      const vaseTopY = vaseBounds.max.y;
+      const vaseFrontZ = vaseBounds.max.z;
 
       for(let i=0;i<3;i++){
         const x=(i-1)*.065;
@@ -669,15 +672,17 @@
           if(paper.position.y>1.52&&paper.material.clippingPlanes?.length)paper.material.clippingPlanes=[];
           const ballT=Math.min(1,Math.max(0,(p-.02)/.52));
           const ballEase=ease(ballT);
+          // A 0.38-diameter ball fits the 0.50 × 0.50 aperture with 0.06
+          // clearance. It rises fully above the lid, then clears the front wall
+          // in +Z before moving sideways; it never exits through a box wall.
           if(ballT<.92){
-            // Keep the sphere clipped to the gift aperture until its lower edge
-            // has cleared the lid plane; only then let it arc toward the viewer.
-            giftBall.position.set(1.48,.52+ballEase*1.12,.42);
+            giftBall.position.set(1.48,.52+ballEase*1.28,.42);
           }else{
             const ballOut=ease((ballT-.92)/.08);
             giftBall.material.clippingPlanes=[];
-            giftBall.position.set(1.48-ballOut*.72,1.61+ballOut*.45,.42+ballOut*1.7);
+            giftBall.position.set(1.48-ballOut*.72,1.80+ballOut*.25,.42+ballOut*1.70);
           }
+          if(giftBall.position.y>=1.74)giftBall.material.clippingPlanes=[];
           giftBall.rotation.set(q*4,q*5,q*3);
           if(p>.995)giftBall.visible=false;
           const revealDistance=Math.max(.1,camera.position.z-6.25);
@@ -817,26 +822,40 @@
             selectedSlip.visible=false;
             // Build the trajectory once, not every rendered frame.
             try {
-              const clearY = vaseTopY + .48;
-              const clearZ = vaseFrontZ + .62;
-              selectedSlipPath=new THREE.CatmullRomCurve3([
-                selectedSlipStart,
-                new THREE.Vector3(selectedSlipStart.x-.08,2.58,selectedSlipStart.z+.18),
-                new THREE.Vector3(vaseWorld.x-.42,clearY+.18,clearZ),
-                new THREE.Vector3(vaseWorld.x+.18,clearY+.42,clearZ+.18),
-                new THREE.Vector3(vaseWorld.x+.82,clearY+.34,clearZ+.2),
-                new THREE.Vector3(1.22,2.86,1.28),
-                new THREE.Vector3(1.48,2.36,.82),
-                new THREE.Vector3(1.48,1.72,.42),
-                new THREE.Vector3(1.48,1.34,.42),
-                new THREE.Vector3(1.48,.78,.42)
-              ],false,"centripetal",.35);
+              paper.geometry.computeBoundingBox();
+              const paperSize=paper.geometry.boundingBox.getSize(new THREE.Vector3()).multiplyScalar(.62);
+              const paperClearance=Math.hypot(paperSize.x,paperSize.y,paperSize.z)*.5+.14;
+              const safeY=vaseBounds.max.y+paperClearance+.2;
+              const giftX=gift.position.x, giftZ=gift.position.z;
+              // The paper rises vertically while still left of the vase, clears
+              // the complete vase AABB (stems included), crosses above it, then
+              // descends vertically through the measured centre of the gift slot.
+              const routePoints=[
+                selectedSlipStart.clone(),
+                new THREE.Vector3(selectedSlipStart.x,safeY,selectedSlipStart.z),
+                new THREE.Vector3(giftX,safeY,giftZ),
+                new THREE.Vector3(giftX,1.86,giftZ),
+                new THREE.Vector3(giftX,1.68,giftZ),
+                new THREE.Vector3(giftX,1.40,giftZ),
+                new THREE.Vector3(giftX,.78,giftZ)
+              ];
+              const safeRoute=new THREE.CurvePath();
+              for(let i=1;i<routePoints.length;i++)safeRoute.add(new THREE.LineCurve3(routePoints[i-1],routePoints[i]));
+              const expandedVase=vaseBounds.clone().expandByScalar(paperClearance);
+              for(let i=0;i<=160;i++){
+                const sample=safeRoute.getPoint(i/160);
+                if(expandedVase.containsPoint(sample))throw new Error("Paper route intersects expanded vase bounds.");
+              }
+              const slotWidth=.50, slotDepth=.50;
+              const slotScale=Math.min(.21,(slotWidth-.12)/Math.max(paperSize.x,paperSize.y),(slotDepth-.12)/Math.max(.01,paperSize.z));
+              if(!Number.isFinite(slotScale)||slotScale<=0)throw new Error("Gift aperture cannot fit the paper.");
+              paper.userData.slotScale=slotScale;
+              selectedSlipPath=safeRoute;
+              console.info("[Satfeed 3D draw] Collision-checked paper route ready.",{vaseBounds:vaseBounds.toArray(),safeY,slotScale,samples:161});
             } catch(pathError) {
-              console.warn("[Satfeed 3D draw] Paper path fallback:",pathError);
-              selectedSlipPath = new THREE.LineCurve3(
-                selectedSlipStart,
-                new THREE.Vector3(1.48,.78,.42)
-              );
+              console.warn("[Satfeed 3D draw] Collision-safe paper path unavailable; hiding the slip rather than clipping through props.",pathError);
+              selectedSlipPath=null;
+              paper.visible=false;
             }
           }
           const start=selectedSlipStart||new THREE.Vector3(-1.45,1.25,.1);
@@ -847,14 +866,22 @@
           // One continuous physical arc: lift clear of the jar rim, travel above
           // the gift, align over its opening, then descend through the hole.
           let point=start.clone();
-          try { point=selectedSlipPath ? selectedSlipPath.getPoint(q) : start.clone(); }
-          catch(pathFrameError) { console.warn("[Satfeed 3D draw] Paper path frame fallback:",pathFrameError); }
+          try {
+            if(selectedSlipPath)point=selectedSlipPath.getPoint(q);
+            else paper.visible=false;
+          } catch(pathFrameError) {
+            console.warn("[Satfeed 3D draw] Paper path frame fallback; slip hidden safely.",pathFrameError);
+            paper.visible=false;
+          }
           paper.position.copy(point);
-          // Keep the paper small and curled while airborne; flatten it slightly
-          // only as it enters the present, with no sudden size jump.
-          paper.scale.setScalar(.62+q*.12);
+          // Shrink and flatten before crossing the 0.50 × 0.50 opening. At the
+          // lid plane the paper is <=0.38 wide/high, leaving >=0.06 clearance.
+          const slotScale=paper.userData.slotScale||.21;
+          const slotProgress=THREE.MathUtils.clamp((1.78-point.y)/.20,0,1);
+          paper.scale.setScalar(.62+(slotScale-.62)*ease(slotProgress));
           paper.material.opacity=Math.max(0,1-ease(Math.max(0,(p-.975)/.025)));
-          paper.rotation.set(.16+Math.sin(q*Math.PI*2)*.18,Math.sin(q*Math.PI*3)*.22,(1-q)*-.38+Math.sin(q*Math.PI*2)*.12);
+          if(point.y<=1.78)paper.rotation.set(0,0,0);
+          else paper.rotation.set(.16+Math.sin(q*Math.PI*2)*.18,Math.sin(q*Math.PI*3)*.22,(1-q)*-.38+Math.sin(q*Math.PI*2)*.12);
           if(p>.992)paper.visible=false;
         } else if(ms>=14500 && ms<15200 && !opening){
           // The slip has fully crossed the top opening; close the lid instead of leaving it suspended.
