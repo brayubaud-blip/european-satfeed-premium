@@ -401,7 +401,7 @@
       button.disabled = false;
       button.removeAttribute("disabled");
       scene.classList.add("stage-ready");
-    }, 14500);
+    }, 2200);
     // Listen only to SHAKE IT so CONTINUE can never be intercepted.
     button.addEventListener("click", event => {
       event.preventDefault();
