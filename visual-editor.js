@@ -2871,8 +2871,9 @@
     settings.christmasRonaldoModelName = file.name;
     await saveSettings(true);
     progress.value = 100;
-    status.textContent = "GLB de Ronaldo importé et enregistré ✓";
-    message("Modèle GLB de Ronaldo importé dans le stockage du site.");
+    status.textContent = "GLB de Ronaldo importé et enregistré ✓ · Rechargement pour afficher le modèle…";
+    message("Modèle GLB de Ronaldo importé. Le site se recharge pour le charger dans la scène 3D.");
+    window.setTimeout(() => window.location.reload(), 1100);
   }
 
   async function loadRonaldoZip(file) {
