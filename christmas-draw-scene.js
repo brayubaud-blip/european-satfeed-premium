@@ -64,7 +64,11 @@
       .esp-snowflake::before{content:"❄";text-shadow:none}
       .esp-snowfall-layer.is-active .esp-snowflake{animation-play-state:running}
       @keyframes esp-snowfall{0%{transform:translate3d(0,-5vh,0) rotate(0deg);opacity:0}12%{opacity:.68}100%{transform:translate3d(var(--snow-drift),112vh,0) rotate(300deg);opacity:.18}}
-      .esp-feedback-card{width:min(560px,100%);padding:clamp(22px,4vw,42px);border:1px solid rgba(220,190,115,.48);background:linear-gradient(145deg,#172536,#0b1420);box-shadow:0 24px 80px #0009;text-align:center}
+      .esp-feedback-card{position:relative;width:min(560px,100%);padding:clamp(22px,4vw,42px);border:1px solid rgba(220,190,115,.48);background:linear-gradient(145deg,#172536,#0b1420);box-shadow:0 24px 80px #0009;text-align:center}
+      .esp-feedback-thanks{display:grid;gap:14px;justify-items:center;padding:24px 0}
+      .esp-feedback-thanks-mark{display:grid;place-items:center;width:64px;height:64px;border:1px solid #e8c879;border-radius:50%;color:#e8c879;font-size:30px}
+      .esp-feedback-close{position:fixed;top:20px;right:22px;z-index:2147483647;padding:11px 17px;border:1px solid rgba(232,200,121,.8);background:#101b28;color:#f5d98d;font-weight:800;letter-spacing:1px;cursor:pointer;box-shadow:0 8px 26px #0008}
+      .esp-feedback-close:hover{background:#e8c879;color:#17130a}
       .esp-feedback-kicker{font-size:10px;letter-spacing:3px;color:#e5c77e;font-weight:800}
       .esp-feedback-card h2{margin:14px 0 8px;font:700 clamp(24px,4vw,36px)/1.1 Georgia,serif;letter-spacing:1px}
       .esp-feedback-card p{color:#c3ccd8;font-size:14px;line-height:1.55}
@@ -115,7 +119,7 @@
         </div>
         <div class="esp-draw-controls" id="espDrawControls"><p id="espShakeHint">THE GIFT IS READY · 3 SHAKES TO OPEN</p><button type="button" class="esp-shake-button" id="espShakeButton" data-esp-no-edit>SHAKE IT! · 3</button></div>
         <div class="esp-draw-reveal" id="espDrawReveal"><span class="esp-reveal-kicker">♛ NJR GOAT PRESENTS</span><div class="esp-reveal-title">THE WINNER IS</div><div class="esp-reveal-name" id="espRevealName"></div><div class="esp-reveal-sub">EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026</div><button type="button" class="esp-close-button" id="espDrawClose" data-esp-no-edit>CONTINUE</button></div>
-      <section class="esp-feedback-screen" id="espFeedbackScreen" hidden aria-labelledby="espFeedbackTitle"><div class="esp-feedback-card"><span class="esp-feedback-kicker">EUROPEAN SATFEED PREMIUM</span><h2 id="espFeedbackTitle">HOW WAS THE ANIMATION?</h2><p>Your feedback helps us make the next experience even better.</p><p class="esp-feedback-test-note" id="espFeedbackTestNote" hidden>OWNER TEST MODE · You can test the form; nothing will be saved.</p><div class="esp-feedback-stars" role="group" aria-label="Choose a rating"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button></div><label for="espFeedbackComment">YOUR COMMENT <span>(OPTIONAL)</span></label><textarea id="espFeedbackComment" maxlength="800" rows="4" placeholder="What did you think? What could we improve?"></textarea><p class="esp-feedback-error" id="espFeedbackError" role="alert"></p><button type="button" class="esp-feedback-submit" id="espFeedbackSubmit" disabled>SUBMIT FEEDBACK</button><small class="esp-feedback-private">Your rating and comment are private and visible only to the site owner.</small></div></section>
+      <section class="esp-feedback-screen" id="espFeedbackScreen" hidden aria-labelledby="espFeedbackTitle"><div class="esp-feedback-card"><span class="esp-feedback-kicker">EUROPEAN SATFEED PREMIUM</span><h2 id="espFeedbackTitle">HOW WAS THE ANIMATION?</h2><p>Your feedback helps us make the next experience even better.</p><p class="esp-feedback-test-note" id="espFeedbackTestNote" hidden>OWNER TEST MODE · You can test the form; nothing will be saved.</p><div class="esp-feedback-stars" role="group" aria-label="Choose a rating"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button></div><label for="espFeedbackComment">YOUR COMMENT <span>(OPTIONAL)</span></label><textarea id="espFeedbackComment" maxlength="800" rows="4" placeholder="What did you think? What could we improve?"></textarea><p class="esp-feedback-error" id="espFeedbackError" role="alert"></p><button type="button" class="esp-feedback-submit" id="espFeedbackSubmit" disabled>SUBMIT FEEDBACK</button><small class="esp-feedback-private">Your rating and comment are private and visible only to the site owner.</small></div><button type="button" class="esp-feedback-close" id="espFeedbackClose" hidden>✕ CLOSE</button></section>
         <div class="esp-scene-vignette"></div><div class="esp-scene-footer">EUROPEAN SATFEED PREMIUM · ONE DRAW · ONE WINNER</div>
       </div>`;
     ensureFeedbackStyles();
@@ -350,10 +354,18 @@
           const result=await response.json().catch(()=>({}));
           if(!response.ok||!result.ok)throw new Error(result.error||"Could not send your feedback. Please try again.");
         }
-        feedbackSubmit.textContent=draw.preview?"TEST COMPLETE · NOT SAVED":"THANK YOU!";
-        feedbackError.style.color="#a9e5bd";
-        feedbackError.textContent=draw.preview?"Test completed. Your rating and comment were not saved anywhere.":"Thanks! Your feedback has been sent privately.";
-        window.setTimeout(()=>{scene.classList.remove("is-visible");window.setTimeout(()=>scene.remove(),850);},1100);
+        const feedbackCard=feedbackScreen.querySelector(".esp-feedback-card");
+        feedbackCard.innerHTML='<span class="esp-feedback-kicker">EUROPEAN SATFEED PREMIUM</span><div class="esp-feedback-thanks"><span class="esp-feedback-thanks-mark" aria-hidden="true">✓</span><h2>THANK YOU!</h2><p>'+(draw.preview?"Your test is complete. Nothing was saved.":"Your feedback has been sent successfully. We appreciate your support.")+'</p></div>';
+        const feedbackClose=$("espFeedbackClose",feedbackScreen);
+        feedbackClose.hidden=false;
+        feedbackClose.focus({preventScroll:true});
+        feedbackClose.addEventListener("click",()=>{
+          christmasAudio.pause();
+          scene.classList.remove("feedback-active","is-visible","stage-revealed","stage-name-revealed");
+          scene.style.transition="opacity .65s ease";
+          scene.style.opacity="0";
+          window.setTimeout(()=>scene.remove(),700);
+        },{once:true});
       } catch(error) {
         feedbackError.style.color="#ff9e9e";
         feedbackError.textContent=error.message||"Sending failed. Please try again.";
