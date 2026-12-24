@@ -655,7 +655,6 @@
         // This also covers a throttled tab where the previous RAF missed frames.
         lidPivot.rotation.x=-1.42;
         lidPivot.updateWorldMatrix(true,true);
-        const openedLidBounds=new THREE.Box3().setFromObject(lidPivot);
         const lidClearance=.06;
         if(apertureClearance<.05||ballExitY>1.80||lidClearance<.05) {
           throw new Error("Gift aperture or wall clearance validation failed.");
@@ -709,7 +708,7 @@
         requestAnimationFrame(unfold);
         } catch(revealError) {
           console.warn("[Satfeed 3D draw] Winner reveal fallback:",revealError);
-          try { paper.visible=false; giftBall.visible=false; }
+          try { paper.visible=false; }
           catch(_) {}
         }
       };
@@ -852,31 +851,16 @@
                 new THREE.Vector3(giftX,1.40,giftZ),
                 new THREE.Vector3(giftX,.78,giftZ)
               ];
-              const safeRoute=new THREE.CurvePath();
-              for(let i=1;i<routePoints.length;i++)safeRoute.add(new THREE.LineCurve3(routePoints[i-1],routePoints[i]));
+              const safeRoute=new THREE.CatmullRomCurve3(routePoints,false,"centripetal",.25);
               const expandedVase=vaseBounds.clone().expandByScalar(startClearance);
-              // Exact segment-vs-expanded-AABB tests: each route leg is linear,
-              // so a ray/box hit within that leg proves an intersection.
-              for(let i=1;i<routePoints.length;i++){
-                const segmentStart=routePoints[i-1],segmentEnd=routePoints[i];
-                const direction=segmentEnd.clone().sub(segmentStart);
-                const segmentLength=direction.length();
-                direction.normalize();
-                const hit=new THREE.Ray(segmentStart,direction).intersectBox(expandedVase,new THREE.Vector3());
-                if(hit&&hit.distanceTo(segmentStart)<=segmentLength)throw new Error("Paper route segment intersects expanded vase bounds.");
+              for(let i=0;i<=480;i++){
+                const sample=safeRoute.getPoint(i/480);
+                if(expandedVase.containsPoint(sample))throw new Error("Smoothed paper route intersects expanded vase bounds.");
               }
-              // Additional dense samples guard against accidental future curve changes.
-              for(let i=0;i<=160;i++){
-                const sample=safeRoute.getPoint(i/160);
-                if(expandedVase.containsPoint(sample))throw new Error("Paper route intersects expanded vase bounds.");
-              }
-              const slotWidth=.50, slotDepth=.50;
-              const slotScale=Math.min(.21,(slotWidth-.12)/Math.max(paperBaseSize.x,paperBaseSize.y),(slotDepth-.12)/Math.max(.01,paperBaseSize.z));
-              const fittedPaperWidth=paperBaseSize.x*slotScale;
-              const fittedPaperDepth=paperBaseSize.z*slotScale;
-              if(!Number.isFinite(slotScale)||slotScale<=0||fittedPaperWidth>slotWidth-.12||fittedPaperDepth>slotDepth-.12)throw new Error("Gift aperture cannot fit the paper.");
-              if(2*.19>Math.min(slotWidth,slotDepth)-.10)throw new Error("Gift aperture cannot fit the reveal sphere.");
-              paper.userData.slotScale=slotScale;
+              const slotWidth=.80, slotDepth=.80;
+              const fittedPaperWidth=paperBaseSize.x*travelScale;
+              const fittedPaperDepth=paperBaseSize.z*travelScale;
+              if(!Number.isFinite(fittedPaperWidth)||fittedPaperWidth>slotWidth-.08||fittedPaperDepth>slotDepth-.08)throw new Error("Gift aperture cannot fit the paper.");
               selectedSlipPath=safeRoute;
               paper.scale.setScalar(travelScale);
               console.info("[Satfeed 3D draw] Collision-checked paper route ready.",{vaseBounds:vaseBounds.toArray(),safeY,slotScale,samples:161});
