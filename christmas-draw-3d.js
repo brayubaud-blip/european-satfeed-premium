@@ -59,10 +59,8 @@
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.setClearColor(0x000000, 0);
       renderer.domElement.className = "esp-webgl-canvas";
-      Object.assign(renderer.domElement.style,{position:"absolute",inset:"0",width:"100%",height:"100%",zIndex:"6",pointerEvents:"none"});
+      Object.assign(renderer.domElement.style,{position:"absolute",inset:"0",width:"100%",height:"100%",zIndex:"6",pointerEvents:"none",opacity:"0",background:"transparent",transition:"opacity .16s ease"});
       roomFrame.append(renderer.domElement);
-      stage.classList.add("esp-webgl-ready");
-      roomFrame.classList.add("esp-webgl-room-ready");
 
       scene.add(new THREE.HemisphereLight(0xe5f5ff,0x382116,2.1));
       const key = new THREE.DirectionalLight(0xffe6bd,3.2); key.position.set(-3,6,5); key.castShadow=true; key.shadow.mapSize.set(1536,1536); key.shadow.camera.left=-8; key.shadow.camera.right=8; key.shadow.camera.top=7; key.shadow.camera.bottom=-4; key.shadow.bias=-.00018; scene.add(key);
@@ -496,13 +494,17 @@
               const scaledBounds=new THREE.Box3().setFromObject(object);
               object.position.y-=scaledBounds.min.y;
             }
-            object.position.x=-4.55;
-            object.position.z=1.25;
+            // Place Ronaldo on the sofa cushion, not in front of it. The sofa
+            // seat top is approximately y=0.49 in world coordinates.
+            object.position.x=-5.25;
+            object.position.y=.49;
+            object.position.z=1.35;
             object.rotation.y=Math.PI/2;
             ronaldoGroup.add(object);
             if(object.animations?.length){
               ronaldoMixer=new THREE.AnimationMixer(object);
-              ronaldoMixer.clipAction(object.animations[0]).play();
+              const seatedClip=object.animations.find(clip=>/sit|idle|rest|relax/i.test(clip.name));
+              if(seatedClip)ronaldoMixer.clipAction(seatedClip).play();
             }
             console.info("[Satfeed 3D draw] Ronaldo FBX loaded.",object.animations?.map(clip=>clip.name)||[]);
           },undefined,error=>console.error("[Satfeed 3D draw] Ronaldo FBX loading failed.",error));
@@ -672,17 +674,17 @@
         // Each click gives the 3D gift its own weighted shake, rebound and lift.
         if(shakeCount>0){
           const shakeAge=(now-shakeStarted)/1000;
-          const strength=[.28,.42,.62][Math.min(shakeCount-1,2)];
-          const fade=Math.exp(-shakeAge*2.35);
-          const wave=Math.sin(shakeAge*34);
-          const side=Math.sin(shakeAge*27+.55);
+          const strength=[.42,.62,.86][Math.min(shakeCount-1,2)];
+          const fade=Math.exp(-shakeAge*1.9);
+          const wave=Math.sin(shakeAge*39);
+          const side=Math.sin(shakeAge*31+.55);
           // A heavy present rocks on its base, slides and bounces more on each press.
-          gift.rotation.z=wave*strength*1.12*fade;
-          gift.rotation.x=Math.sin(shakeAge*25)*strength*.48*fade;
-          gift.rotation.y=side*strength*.34*fade;
-          gift.position.x=1.48+wave*strength*.34*fade;
-          gift.position.y=Math.abs(Math.sin(shakeAge*30))*strength*.42*fade;
-          gift.position.z=side*strength*.2*fade;
+          gift.rotation.z=wave*strength*1.35*fade;
+          gift.rotation.x=Math.sin(shakeAge*29)*strength*.62*fade;
+          gift.rotation.y=side*strength*.48*fade;
+          gift.position.x=1.48+wave*strength*.48*fade;
+          gift.position.y=Math.abs(Math.sin(shakeAge*34))*strength*.52*fade;
+          gift.position.z=side*strength*.28*fade;
           if(shakeAge>=1.65){
             gift.rotation.set(0,0,0);
             gift.position.set(1.48,0,0);
@@ -694,6 +696,14 @@
           gift.rotation.z+=Math.sin(t*18)*.012*(1-p);
         }
         renderer.render(scene,camera);
+        if(stage.dataset.firstFrameRendered!=="1"){
+          stage.dataset.firstFrameRendered="1";
+          // Reveal the WebGL layer only after its first completed frame. This
+          // prevents the brief unrendered/green canvas flash at test start.
+          renderer.domElement.style.opacity="1";
+          stage.classList.add("esp-webgl-ready");
+          roomFrame.classList.add("esp-webgl-room-ready");
+        }
         raf=requestAnimationFrame(render);
       };
       stage.dataset.webglMounted="ready";
