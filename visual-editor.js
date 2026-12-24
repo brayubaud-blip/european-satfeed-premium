@@ -3569,7 +3569,7 @@
   giveawayPreviewButton.className = "esp-context-action";
   giveawayPreviewButton.type = "button";
   giveawayPreviewButton.textContent = "TESTER L’ANIMATION";
-  giveawayPreviewButton.title = "Prévisualiser l’animation avec le faux gagnant CACA, sans modifier le vrai tirage";
+  giveawayPreviewButton.title = "Aperçu privé réservé au propriétaire : animation de test, aucun tirage réel";
   if (giveawaySection) giveawaySection.append(giveawayPreviewButton);
   giveawayPreviewButton.addEventListener("click", async event => {
     event.preventDefault();
