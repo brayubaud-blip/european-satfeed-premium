@@ -444,12 +444,16 @@
     // Capture the interaction at the scene level so decorative layers or other page handlers cannot swallow it.
     button.disabled = true;
     button.setAttribute("disabled", "disabled");
-    window.setTimeout(() => {
-      if (!scene.isConnected || revealed) return;
-      button.disabled = false;
-      button.removeAttribute("disabled");
-      scene.classList.add("stage-ready");
-    }, 15300);
+    const armShakeControl=()=>{
+      window.setTimeout(() => {
+        if (!scene.isConnected || revealed) return;
+        button.disabled = false;
+        button.removeAttribute("disabled");
+        scene.classList.add("stage-ready");
+      }, 15300);
+    };
+    if(scene.dataset.santaModelReady==="1") armShakeControl();
+    else scene.addEventListener("esp:draw-model-ready",armShakeControl,{once:true});
     // Listen only to SHAKE IT so CONTINUE can never be intercepted.
     button.addEventListener("click", event => {
       event.preventDefault();
