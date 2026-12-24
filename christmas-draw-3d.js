@@ -377,7 +377,7 @@
       const winnerIndex=visualNames.findIndex(name=>String(name).trim().toLowerCase()===winnerName.trim().toLowerCase());
       const selectedIndex=winnerIndex>=0?winnerIndex:0;
       const selectedSlip=slips[selectedIndex]||null;
-      let selectedSlipStart=null;
+      let selectedSlipStart=null,selectedSlipPath=null;
 
       // Gift: bevelled-looking physical box, separate hinged lid, raised satin ribbons and bow.
       const gift = new THREE.Group(); gift.position.set(1.48,0,.42); gift.visible = drawOptions.gift !== false; scene.add(gift);
@@ -834,6 +834,16 @@
             jar.updateMatrixWorld(true);
             selectedSlipStart=selectedSlip.getWorldPosition(new THREE.Vector3());
             selectedSlip.visible=false;
+            // Build the trajectory once, not every rendered frame.
+            selectedSlipPath=new THREE.CatmullRomCurve3([
+              selectedSlipStart,
+              new THREE.Vector3(selectedSlipStart.x-.08,2.52,selectedSlipStart.z+.02),
+              new THREE.Vector3(-.72,2.82,.02),
+              new THREE.Vector3(.55,2.66,-.08),
+              new THREE.Vector3(1.48,2.18,-.16),
+              new THREE.Vector3(1.48,1.78,-.16),
+              new THREE.Vector3(1.48,.91,-.12)
+            ],false,"centripetal",.35);
           }
           const start=selectedSlipStart||new THREE.Vector3(-1.45,1.25,.1);
           paper.visible=true;
@@ -841,16 +851,7 @@
           lidPivot.rotation.x=-1.28*lidOpen;
           // One continuous physical arc: lift clear of the jar rim, travel above
           // the gift, align over its opening, then descend through the hole.
-          const path=new THREE.CatmullRomCurve3([
-            start,
-            new THREE.Vector3(start.x-.08,2.52,start.z+.02),
-            new THREE.Vector3(-.72,2.82,.02),
-            new THREE.Vector3(.55,2.66,-.08),
-            new THREE.Vector3(1.48,2.18,-.16),
-            new THREE.Vector3(1.48,1.78,-.16),
-            new THREE.Vector3(1.48,.91,-.12)
-          ],false,"centripetal",.35);
-          const point=path.getPoint(q);
+          const point=selectedSlipPath ? selectedSlipPath.getPoint(q) : start.clone();
           paper.position.copy(point);
           // Keep the paper small and curled while airborne; flatten it slightly
           // only as it enters the present, with no sudden size jump.
