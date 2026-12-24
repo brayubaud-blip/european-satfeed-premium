@@ -649,6 +649,7 @@
               rightCalf:pickBone("ValveBiped_Bip01_R_Calf","mixamorig:RightLeg","mixamorigRightLeg","RightLeg","calf_r","shin_r"),
               leftCalf:pickBone("ValveBiped_Bip01_L_Calf","mixamorig:LeftLeg","mixamorigLeftLeg","LeftLeg","calf_l","shin_l"),
               spine:pickBone("ValveBiped_Bip01_Spine","mixamorig:Spine","mixamorigSpine","Spine","Spine1"),
+              proceduralSafe:Object.keys(bones).some(name=>/(mixamorig|ValveBiped|RightArm|LeftArm|RightUpLeg|LeftUpLeg)/i.test(name)),
               loadedAt:performance.now()
             };
             // Add a tailored winter-pyjama jacket as a separate visual layer.
@@ -821,14 +822,14 @@
           const age=(now-rig.loadedAt)/1000;
           const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
           const setPose=(bone,angles,weight=1)=>{
-            if(!bone)return;
+            if(!rig.proceduralSafe||!bone)return;
             const key=bone.name,base=rig.baseRotations[key];
             if(!base)return;
             const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(angles[0]*weight,angles[1]*weight,angles[2]*weight,"XYZ"));
             bone.quaternion.copy(base).multiply(q);
           };
           const setBonePosition=(bone,offset,weight=1)=>{
-            if(!bone)return;
+            if(!rig.proceduralSafe||!bone)return;
             const base=rig.basePositions[bone.name];
             if(!base)return;
             bone.position.copy(base).add(new THREE.Vector3(offset[0]*weight,offset[1]*weight,offset[2]*weight));
@@ -863,12 +864,12 @@
             const reachCup=smooth((age-3.1)/1.1);
             const releaseCup=smooth((age-7.35)/.8);
             let heldCup=cupStart.clone();
-            if(rig.rightHand && age>3.1){
+            if(rig.proceduralSafe && rig.rightHand && age>3.1){
               rig.root.updateMatrixWorld(true);
               heldCup.copy(rig.rightHand.getWorldPosition(new THREE.Vector3()));
               heldCup.add(new THREE.Vector3(0,-.095,.035));
             }
-            const cupTarget=rig.rightHand?heldCup:cupStart.clone();
+            const cupTarget=rig.proceduralSafe && rig.rightHand?heldCup:cupStart.clone();
             const lift=age<3.1?0:(age<7.35?reachCup:1-releaseCup);
             mug.position.copy(cupStart).lerp(cupTarget,lift);
             if(age>=8.15)mug.position.copy(cupStart);
