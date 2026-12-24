@@ -482,7 +482,7 @@
         <button data-tab="appearance">APPARENCE</button>
         <button data-tab="christmas">NOËL & SONS</button>
         <button data-tab="ronaldo">RONALDO 3D</button>
-        <button data-tab="giveaway">GIVEAWAY · AVIS</button>
+        <button data-tab="giveaway">GIVEAWAY · MUSIQUE & AVIS</button>
       </nav>
 
       <section id="esp-tab-catalogue">
@@ -624,10 +624,10 @@
 
       <section id="esp-tab-giveaway" hidden>
         <div class="esp-panel esp-draw-music-panel">
-          <h3>MUSIQUE DU TIRAGE ANIMÉ</h3>
-          <p class="esp-muted">Ajoute ici le MP3 proposé aux participants pendant le tirage.</p>
+          <h3>MUSIQUE DU GIVEAWAY</h3>
+          <p class="esp-muted">Importe le MP3 ici : il sera lancé dès le début de l’animation pour les participants (avec activation au premier clic si le navigateur bloque la lecture automatique).</p>
           <input id="esp-christmas-draw-audio-file" type="file" accept=".mp3,audio/mpeg" hidden>
-          <button type="button" class="esp-btn primary" id="esp-christmas-draw-audio-pick">CHOISIR UN FICHIER MP3</button>
+          <button type="button" class="esp-btn primary" id="esp-christmas-draw-audio-pick">＋ IMPORTER LA MUSIQUE (MP3)</button>
           <p class="esp-muted" id="esp-christmas-draw-audio-status">Aucun MP3 ajouté.</p>
           <button type="button" class="esp-btn" id="esp-christmas-draw-audio-remove">RETIRER LE MP3</button>
         </div>
@@ -2840,7 +2840,8 @@
       $("#esp-christmas-snow-enabled").checked = ce.snow !== false;
       $("#esp-christmas-garlands-enabled").checked = ce.garlands !== false;
       $("#esp-christmas-hats-enabled").checked = ce.hats !== false;
-      switchTab("catalogue");
+      switchTab("giveaway");
+      loadDrawFeedback();
     } catch (error) {
       message("Erreur de chargement ADMIN : " + error.message);
     }
