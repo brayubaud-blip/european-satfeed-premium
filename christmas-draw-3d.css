@@ -66,3 +66,8 @@
 @media(max-width:700px){
   #esp-draw-scene .esp-draw-room{height:100dvh;min-height:100svh;max-height:100dvh}
 }
+
+/* Keep the legacy room hidden until the actual rigged Santa has rendered. */
+#esp-draw-scene .esp-draw-room.esp-webgl-loading{background:radial-gradient(ellipse at 50% 42%,#624338 0%,#30221f 58%,#171316 100%)!important}
+#esp-draw-scene .esp-draw-room.esp-webgl-loading>*{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#esp-draw-scene .esp-draw-room.esp-webgl-room-ready>.esp-webgl-canvas{visibility:visible!important;opacity:1!important}
