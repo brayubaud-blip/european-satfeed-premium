@@ -42,6 +42,13 @@
     const roomFrame = sceneRoot.querySelector(".esp-draw-room");
     if (!stage || !roomFrame || stage.dataset.webglMounted) return;
     stage.dataset.webglMounted = "loading";
+    roomFrame.classList.add("esp-webgl-loading");
+    if(!document.getElementById("esp-webgl-loading-style")){
+      const loadingStyle=document.createElement("style");
+      loadingStyle.id="esp-webgl-loading-style";
+      loadingStyle.textContent=".esp-draw-room.esp-webgl-loading>:not(.esp-draw-stage){visibility:hidden!important;opacity:0!important}.esp-draw-room.esp-webgl-loading .esp-draw-stage>:not(.esp-webgl-canvas){visibility:hidden!important;opacity:0!important}";
+      document.head.append(loadingStyle);
+    }
     try {
       const THREE = await loadThree();
       if (!stage.isConnected) return;
@@ -399,11 +406,13 @@
       ];
       shellParts.forEach(([geometry,x,y,z])=>{const part=new THREE.Mesh(geometry,red);part.position.set(x,y,z);part.castShadow=true;part.receiveShadow=true;giftShell.add(part);});
       // A small dark entry opening on the lid-facing top of the gift.
-      const entryHole = new THREE.Mesh(
+      // Dark well is placed at the bottom; the top aperture itself stays empty
+      // so the selected paper can physically pass through it.
+      const entryWell = new THREE.Mesh(
         new THREE.CylinderGeometry(.235,.235,.018,48),
         new THREE.MeshStandardMaterial({color:0x050506,roughness:1})
       );
-      entryHole.position.set(0,1.405,0); gift.add(entryHole);
+      entryWell.position.set(0,.14,0); gift.add(entryWell);
       const entryRim = new THREE.Mesh(
         new THREE.TorusGeometry(.235,.022,12,48),
         brightGold
@@ -972,6 +981,7 @@
           renderer.domElement.style.opacity="1";
           stage.classList.add("esp-webgl-ready");
           roomFrame.classList.add("esp-webgl-room-ready");
+          roomFrame.classList.remove("esp-webgl-loading");
         }
         raf=requestAnimationFrame(render);
       };
@@ -981,7 +991,7 @@
     } catch(err) {
       stage.dataset.webglMounted="fallback";
       sceneRoot.dataset.webgl3d="failed";
-      roomFrame.classList.remove("esp-webgl-room-ready");
+      roomFrame.classList.remove("esp-webgl-room-ready","esp-webgl-loading");
       console.error("[Satfeed 3D draw] WebGL scene failed; retaining CSS fallback.",err);
     }
   }
