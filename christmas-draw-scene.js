@@ -1,7 +1,7 @@
 /* EUROPEAN SATFEED PREMIUM — CINEMATIC CHRISTMAS DRAW */
 (() => {
   "use strict";
-  const SEEN_KEY = "esp-giveaway-reveal-giveaway-2026-12-25";
+  const SEEN_KEY = "esp-giveaway-reveal-giveaway-2026-12-24";
   const $ = (id, root = document) => root === document ? document.getElementById(id) : root.querySelector("#" + id);
 
   function compact(draw) {
@@ -90,7 +90,8 @@
   }
 
   function play({ draw, participants = [], onReveal = () => {} }) {
-    if (!draw?.winner_name || $("esp-draw-scene")) return;
+    if (!draw?.winner_name || $("esp-draw-scene")) return false;
+    if (draw.preview && document.documentElement.dataset.espOwner !== "true") return false;
 
     const scene = document.createElement("div");
     scene.id = "esp-draw-scene";
@@ -318,6 +319,7 @@
     const closeEntireScene = event => {
       event?.preventDefault?.(); event?.stopPropagation?.(); event?.stopImmediatePropagation?.();
       christmasAudio.pause(); christmasAudio.currentTime = 0;
+      if (!draw.preview) { try { localStorage.setItem(SEEN_KEY, "1"); } catch (_) {} }
       scene.querySelectorAll("*").forEach(node => {
         if (typeof node.getAnimations === "function") node.getAnimations().forEach(animation => animation.cancel());
       });
@@ -542,8 +544,9 @@
   }
 
   function preview() {
+    if (document.documentElement.dataset.espOwner !== "true") return false;
     const names = ["azek","Devilzz","blanco","Mystic","aepcunha","zezzofa","Frenkie","Garna","Catire","ryn","passawith","mati","Tommy","Kmcompshd","Ariyan","Ae.Vortex","Wzr","Sakur","Vinzi","mist"].map(name=>({name}));
-    play({ draw: { winner_name: "caca", preview: true }, participants: names, onReveal: () => {} });
+    return play({ draw: { winner_name: "TEST WINNER", preview: true }, participants: names, onReveal: () => {} });
   }
 
   window.ESPChristmasDrawScene = { play, compact, preview };
