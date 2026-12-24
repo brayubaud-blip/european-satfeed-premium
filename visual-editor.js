@@ -531,7 +531,6 @@
         <button data-tab="site">ÉDITER LE SITE</button>
         <button data-tab="appearance">APPARENCE</button>
         <button data-tab="christmas">NOËL & SONS</button>
-        <button data-tab="ronaldo">RONALDO 3D</button>
         <button data-tab="giveaway">GIVEAWAY · MUSIQUE</button>
         <button data-tab="feedback">AVIS DU SITE</button>
         <button data-tab="draw">ANIMATION & QUESTIONNAIRE</button>
@@ -703,9 +702,8 @@
           <div class="esp-page-actions">
             
             <button class="esp-btn primary" type="button" id="esp-draw-open-audio">＋ IMPORTER MP3</button>
-            <button class="esp-btn" type="button" id="esp-draw-open-ronaldo">＋ IMPORTER CR7 3D</button>
           </div>
-          <p class="esp-muted">Les deux boutons ouvrent directement les outils d’import déjà disponibles dans OWNER.</p>
+          <p class="esp-muted">Le test reste privé et ne déclenche jamais le tirage officiel.</p>
         </div>
         <div class="esp-panel">
           <h3>APERÇU COMPLET & QUESTIONNAIRE</h3>
@@ -736,10 +734,6 @@
   if (giveawayToolsSection && liveGiveawaySection) {
     giveawayToolsSection.hidden = false;
     ownerGiveawayTools.append(giveawayToolsSection);
-    if (ronaldoToolsSection) {
-      ronaldoToolsSection.hidden = false;
-      ownerGiveawayTools.append(ronaldoToolsSection);
-    }
     liveGiveawaySection.append(ownerGiveawayTools);
   }
   const ownerFeedbackTools = document.createElement("div");
@@ -2987,7 +2981,7 @@
       button.classList.toggle("active", button.dataset.tab === tab);
     });
 
-    ["catalogue", "hidden", "site", "appearance", "christmas", "ronaldo", "giveaway", "feedback", "draw"].forEach(name => {
+    ["catalogue", "hidden", "site", "appearance", "christmas", "giveaway", "feedback", "draw"].forEach(name => {
       const section = $(`#esp-tab-${name}`);
       if (section) section.hidden = name !== tab;
     });
@@ -3219,7 +3213,6 @@
       message("Effets de l’animation enregistrés.");
     } catch (error) { message("Sauvegarde impossible : " + error.message); }
   });
-  $("#esp-draw-open-ronaldo").addEventListener("click", () => switchTab("ronaldo"));
   const drawAudioShortcut = $("#esp-draw-open-audio");
   if (drawAudioShortcut) drawAudioShortcut.addEventListener("click", () => switchTab("giveaway"));
   $("#esp-giveaway-draw-preview").addEventListener("click", async event => {
