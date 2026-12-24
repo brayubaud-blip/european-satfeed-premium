@@ -44,7 +44,8 @@
     stage.dataset.webglMounted = "loading";
     // Keep the animated jar/gift stage visible while WebGL boots, but do not
     // expose the obsolete flat room illustration during the transition.
-    roomFrame.classList.remove("esp-webgl-loading","esp-webgl-fallback");
+    roomFrame.classList.add("esp-webgl-loading");
+    roomFrame.classList.remove("esp-webgl-fallback","esp-webgl-room-ready");
     if(!document.getElementById("esp-webgl-loading-style")){
       const loadingStyle=document.createElement("style");
       loadingStyle.id="esp-webgl-loading-style";
@@ -475,11 +476,17 @@
       morphGeometry.setAttribute("uv",new THREE.BufferAttribute(uvs,2));
       morphGeometry.setIndex(indices);morphGeometry.computeVertexNormals();
       morphGeometry.userData.flatPositions=flatPositions;
-      const giftAperturePlane=new THREE.Plane(new THREE.Vector3(0,1,0),-1.43);
-      const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false,clippingPlanes:[giftAperturePlane]});
+      const giftAperturePlanes=[
+        new THREE.Plane(new THREE.Vector3(0,1,0),-1.43),
+        new THREE.Plane(new THREE.Vector3(1,0,0),-1.14),
+        new THREE.Plane(new THREE.Vector3(-1,0,0),1.82),
+        new THREE.Plane(new THREE.Vector3(0,0,1),-.18),
+        new THREE.Plane(new THREE.Vector3(0,0,-1),.66)
+      ];
+      const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false,clippingPlanes:giftAperturePlanes});
       const paper=new THREE.Mesh(morphGeometry,selectedPaperMat);
       paper.position.set(1.48,.48,.42);paper.visible=false;scene.add(paper);
-      const giftBallMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.95,clippingPlanes:[giftAperturePlane]});
+      const giftBallMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.95,clippingPlanes:giftAperturePlanes});
       const giftBall=new THREE.Mesh(new THREE.IcosahedronGeometry(.19,2),giftBallMat);
       giftBall.position.set(1.48,.52,.42);giftBall.visible=false;scene.add(giftBall);
       const ticketCanvas=document.createElement("canvas");ticketCanvas.width=1024;ticketCanvas.height=512;
@@ -508,34 +515,8 @@
       ronaldoGroup.visible=false;
       ronaldoGroup.name="SatfeedCristianoRonaldo";
       scene.add(ronaldoGroup);
-      // Frame-one seated Santa proxy, measured against sofa seat top (y=.46).
-      const santaFallback=new THREE.Group();
-      santaFallback.name="SantaImmediateSeatedFallback";
-      santaFallback.position.set(-4.92,.46,1.17);
-      santaFallback.rotation.y=Math.PI/2;
-      scene.add(santaFallback);
-      const santaRed=new THREE.MeshStandardMaterial({color:0x9f1727,roughness:.82});
-      const santaTrim=new THREE.MeshStandardMaterial({color:0xf1e8d8,roughness:.95});
-      const santaSkin=new THREE.MeshStandardMaterial({color:0xd9a17c,roughness:.88});
-      const santaBoot=new THREE.MeshStandardMaterial({color:0x211b1b,roughness:.9});
-      const santaPart=(geo,material,pos,scale,rot=[0,0,0],parent=santaFallback)=>{
-        const mesh=new THREE.Mesh(geo,material);mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.set(...rot);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
-      };
-      santaPart(new THREE.SphereGeometry(1,24,20),santaRed,[0,.58,.12],[.36,.54,.27]);
-      santaPart(new THREE.SphereGeometry(1,20,16),santaTrim,[0,.14,.12],[.34,.12,.25]);
-      santaPart(new THREE.SphereGeometry(1,24,20),santaSkin,[0,1.38,.12],[.205,.23,.20]);
-      santaPart(new THREE.SphereGeometry(1,20,16),santaTrim,[0,1.25,.20],[.22,.19,.16]);
-      santaPart(new THREE.ConeGeometry(.19,.42,24),santaRed,[0,1.68,.12],[1,1,1],[0,0,.08]);
-      santaPart(new THREE.SphereGeometry(.055,16,12),santaTrim,[0,1.88,.12],[1,1,1]);
-      for(const side of [-1,1]){
-        santaPart(new THREE.CapsuleGeometry(.115,.48,6,12),santaRed,[side*.19,.13,.28],[1,1,1],[Math.PI/2,0,0]);
-        santaPart(new THREE.CapsuleGeometry(.075,.43,6,12),santaRed,[side*.19,-.16,.70],[1,1,1],[.12,0,0]);
-        santaPart(new THREE.SphereGeometry(.11,16,12),santaBoot,[side*.19,-.43,.83],[1.35,.55,1.8]);
-        santaPart(new THREE.CapsuleGeometry(.085,.42,6,12),santaRed,[side*.34,.98,.12],[1,1,1],[0,0,side*.30]);
-      }
-      const fallbackHand=new THREE.Group();fallbackHand.position.set(.39,.83,.16);fallbackHand.name="SantaRightHand";santaFallback.add(fallbackHand);
-      santaFallback.userData.rightHand=fallbackHand;
-      fallbackHand.add(mug);mug.position.set(0,-.055,.035);
+      // No proxy character: the real owner-uploaded FBX is required before frame one.
+      mug.visible=false;
       let ronaldoMixer=null;
       let ronaldoRig=null;
       let ronaldoState="idle";
@@ -653,7 +634,7 @@
             // The seated pose is applied afterwards, so it naturally occupies less height.
             const rigSize=rigBounds.getSize(new THREE.Vector3());
             const rigHeight=Math.max(.001,rigSize.y);
-            placement.scale.setScalar(2.22/rigHeight);
+            placement.scale.setScalar(1.78/rigHeight);
             placement.updateMatrixWorld(true);
             rigBounds=boundsOfRig();
             const rigCenter=rigBounds.getCenter(new THREE.Vector3());
@@ -707,6 +688,7 @@
               disableProceduralPose:false,
               loadedAt:performance.now()
             };
+            if(ronaldoRig.rightHand){ronaldoRig.root.updateMatrixWorld(true);ronaldoRig.rightHand.attach(mug);mug.position.set(0,-.055,.035);mug.visible=true;}
             // The supplied FBX contains a rig. Its bundled take is not a complete
             // seated/celebration performance, so the scene drives the required actions
             // on the actual ValveBiped bones instead of pretending one generic clip does it.
@@ -715,8 +697,9 @@
               const idleClip=object.animations.find(clip=>/idle|sit|rest|relax/i.test(clip.name));
               if(idleClip&&idleClip.duration>0)ronaldoMixer.clipAction(idleClip).play();
             }
-            santaFallback.visible=false;
             ronaldoGroup.visible=true;
+            sceneRoot.dataset.santaModelReady="1";
+            sceneRoot.dispatchEvent(new CustomEvent("esp:draw-model-ready"));
             ronaldoGroup.userData.ronaldoLoaded=true;
             ronaldoGroup.userData.rigBoneCount=Object.keys(bones).length;
             ronaldoGroup.userData.animationClipCount=object.animations?.length||0;
@@ -896,25 +879,22 @@
           const reach=smooth((age-3.1)/.9)*(1-smooth((age-7.15)/.85));
           // Use restrained local rotations so differing FBX bone axes do not
           // turn the reach into the exaggerated straight-arm pose.
-          setPose(rig.rightUpperArm,[-.16,0,-.16],1-.72*reach);
-          setPose(rig.leftUpperArm,[-.16,0,.16],1);
-          setPose(rig.rightForearm,[-.38,0,0],1-.72*reach);
-          setPose(rig.leftForearm,[-.38,0,0],1);
-          setPose(rig.rightUpperArm,[-.24,-.035,-.34],.72*reach);
-          setPose(rig.rightForearm,[-.72,0,0],.72*reach);
-          setPose(rig.rightHand,[.07,0,.05],.48*reach);
+          setPose(rig.rightUpperArm,[-.10,0,-.12],1-.72*reach);
+          setPose(rig.leftUpperArm,[-.10,0,.12],1);
+          setPose(rig.rightForearm,[-.25,0,0],1-.72*reach);
+          setPose(rig.leftForearm,[-.25,0,0],1);
+          setPose(rig.rightUpperArm,[-.18,-.02,-.26],.72*reach);
+          setPose(rig.rightForearm,[-.62,0,0],.72*reach);
+          setPose(rig.rightHand,[.05,0,.04],.48*reach);
           const drink=smooth((age-4.15)/.8)*(1-smooth((age-6.25)/.8));
           const cupStart=new THREE.Vector3(-2.7,.51,1.35);
           if(!celebrating){
             if(age<3.1){
-              const hand=rig.rightHand||santaFallback.userData.rightHand;
+              const hand=rig.rightHand;
               if(hand){
                 if(mug.parent!==hand)hand.attach(mug);
                 mug.position.set(0,-.055,.035);
-              }else{
-                if(mug.parent!==scene)scene.attach(mug);
-                mug.position.set(-4.53,1.28,1.30);
-              }
+              }else{mug.visible=false;}
               mugAttachedToHand=true;
               mugReleaseWorld=null;
             }else if(age<7.35&&rig.rightHand){
@@ -946,7 +926,7 @@
             mug.rotation.set(0,0,-.10*drink);
           }
           // Head follows the scene, then turns toward the viewer when the winner is shown.
-          setPose(rig.head,[.025,celebrating?-.22:-.025,celebrating?-.16:Math.sin(now*.0007)*.035],celebrating?1:.7);
+          setPose(rig.head,[.015,celebrating?-.18:-.018,celebrating?-.12:Math.sin(now*.0007)*.025],celebrating?1:.7);
           // A gentle breathing/idle motion is layered on the spine.
           if(!celebrating)setPose(rig.spine,[.08+Math.sin(now*.0018)*.012,0,0],sitBlend);
           // On reveal he rises and applauds with both arms, independently of gift shake.
@@ -960,19 +940,6 @@
             setPose(rig.rightUpperArm,[-.20,0,-.78-clapPulse*.07],clap);
             setPose(rig.leftUpperArm,[-.20,0,.78+clapPulse*.07],clap);
           }
-        }
-        // Visible fallback performance for FBX files whose skeleton aliases do not match
-        // the expected humanoid rig. This guarantees Santa is never a frozen statue:
-        // breathe, sway gently while seated, then rise during the reveal.
-        if(ronaldoRig && !ronaldoRig.proceduralSafe && ronaldoRig.placement){
-          const age=(now-ronaldoRig.loadedAt)/1000;
-          const stand=ronaldoState==="stand"||ronaldoState==="celebrate";
-          const p=Math.max(0,Math.min(1,(now-(ronaldoStandStarted||ronaldoStateStarted))/3000));
-          const standBlend=stand?p*p*(3-2*p):0;
-          ronaldoRig.placement.position.y=ronaldoRig.placement.userData.seatBaseY;
-          ronaldoGroup.rotation.y=0;
-          ronaldoGroup.rotation.z=0;
-          ronaldoGroup.position.y=0;
         }
         // Quiet environmental motion keeps the room alive while the draw is idle.
         fire.scale.y=.94+Math.sin(now*.012)*.09;
@@ -1148,19 +1115,20 @@
         }
         raf=requestAnimationFrame(render);
       };
-      // Render the room immediately. Santa is a remote FBX and must never hold
-      // the whole scene behind a black/empty screen while the asset downloads.
+      // Gate the animation and first visible frame on the actual rigged FBX.
+      // There is deliberately no substitute character or old-room reveal.
+      await ronaldoReady;
+      if(!sceneRoot.isConnected)return;
       clockStart=performance.now();
       stage.dataset.webglMounted="ready";
       sceneRoot.dataset.webgl3d="ready";
-      ronaldoReady.catch(error=>console.warn("[Satfeed 3D draw] Santa will remain on the safe seated fallback while the FBX is unavailable.",error));
       raf=requestAnimationFrame(render);
     } catch(err) {
       stage.dataset.webglMounted="fallback";
       sceneRoot.dataset.webgl3d="failed";
-      roomFrame.classList.remove("esp-webgl-room-ready","esp-webgl-loading");
-      roomFrame.classList.add("esp-webgl-fallback");
-      console.error("[Satfeed 3D draw] WebGL scene failed; retaining CSS fallback.",err);
+      roomFrame.classList.remove("esp-webgl-room-ready","esp-webgl-fallback");
+      roomFrame.classList.add("esp-webgl-loading");
+      console.error("[Satfeed 3D draw] Draw held because the real Santa/WebGL scene is not ready.",err);
     }
   }
 
