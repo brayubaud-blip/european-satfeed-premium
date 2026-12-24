@@ -143,10 +143,15 @@
     if (busy) return;
     busy = true;
     try {
-      const [rows, draws] = await Promise.all([
+      const [rows, draws, settingsRows] = await Promise.all([
         get("/site_giveaway_entries?select=id,name,created_at&order=created_at.asc"),
-        get("/site_giveaway_draws?select=id,winner_name,drawn_at,scheduled_at&id=eq." + encodeURIComponent(DRAW_ID) + "&limit=1")
+        get("/site_giveaway_draws?select=id,winner_name,drawn_at,scheduled_at&id=eq." + encodeURIComponent(DRAW_ID) + "&limit=1"),
+        get("/site_settings?select=content&id=eq.public&limit=1")
       ]);
+      // Bridge the MP3 saved in OWNER → Giveaway into the public draw scene.
+      const visual = Array.isArray(settingsRows) ? settingsRows[0]?.content?.visual : null;
+      window.ESP_CHRISTMAS_DRAW_MUSIC_URL = visual?.christmasDrawMusicUrl || "";
+      window.ESP_CHRISTMAS_DRAW_VOLUME = Number(visual?.christmasDrawMusicVolume ?? 0.12);
       renderEntries(rows);
       let draw = Array.isArray(draws) ? draws[0] : null;
 
