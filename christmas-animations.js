@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const API="https://afipejmgjkigcbohsxkt.supabase.co/rest/v1";
-  const KEY="sb_publishable_MWi4y4R-uw_TfrxJJrKdS1Q_783VTF6Z";
+  const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmaXBlam1namtpZ2Nib2hzeGt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1NzIxMDUsImV4cCI6MjEwOTE0ODEwNX0.x_zXjpjsW44XvOgAmDUzNC3MiGldECcnCJ-rOaOu5Qw";
   const PLAYLIST_ID="7l4sdtYsHVypensTVz8rb3";
   const $=id=>document.getElementById(id);
   let music={enabled:true},effects={snow:true,garlands:true};
