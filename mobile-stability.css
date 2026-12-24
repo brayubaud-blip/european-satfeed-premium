@@ -34,3 +34,6 @@ img,video,canvas,svg{max-width:100%}
   }
   input,select,textarea{max-width:100%}
 }
+
+/* Preserve native vertical scrolling on mobile; suppress horizontal drift only. */
+@media(max-width:768px){html,body{height:auto!important;min-height:100%!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;touch-action:pan-y}body{position:static!important}main{display:block!important;height:auto!important;min-height:0!important;overflow:visible!important}#esp-draw-scene{position:fixed;inset:0;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}#esp-draw-scene .esp-draw-room{height:100dvh;min-height:100svh;max-height:100dvh}}
