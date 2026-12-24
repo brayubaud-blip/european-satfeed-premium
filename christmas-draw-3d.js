@@ -37,6 +37,7 @@
   }
 
   async function mount(sceneRoot) {
+    const drawOptions = window.ESP_CHRISTMAS_DRAW_OPTIONS || {};
     const stage = sceneRoot.querySelector(".esp-draw-stage");
     const roomFrame = sceneRoot.querySelector(".esp-draw-room");
     if (!stage || !roomFrame || stage.dataset.webglMounted) return;
@@ -370,7 +371,7 @@
         ball.scale.set(.92,.78,.9);
         ball.position.set((seeded(i*7)-.5)*.72,.24+seeded(i*11)*1.48,(seeded(i*17)-.5)*.68);
         ball.rotation.set(seeded(i*19)*6,seeded(i*23)*6,seeded(i*29)*6);
-        jar.add(ball);slips.push(ball);
+        if(drawOptions.paper !== false) jar.add(ball);slips.push(ball);
         slipVelocities.push(new THREE.Vector3((seeded(i*31)-.5)*.018,(seeded(i*37)-.5)*.012,(seeded(i*41)-.5)*.018));
       });
       const winnerIndex=visualNames.findIndex(name=>String(name).trim().toLowerCase()===winnerName.trim().toLowerCase());
@@ -379,7 +380,7 @@
       let selectedSlipStart=null;
 
       // Gift: bevelled-looking physical box, separate hinged lid, raised satin ribbons and bow.
-      const gift = new THREE.Group(); gift.position.set(1.48,0,0); scene.add(gift);
+      const gift = new THREE.Group(); gift.position.set(1.48,0,0); gift.visible = drawOptions.gift !== false; scene.add(gift);
       const body = new THREE.Mesh(new THREE.BoxGeometry(1.72,1.35,1.5),red);
       body.position.y=.72; gift.add(body);
       // A small dark entry opening on the lid-facing top of the gift.
@@ -584,6 +585,7 @@
         // The third shake already started the single lid-opening animation.
         // Revealing the ticket must not restart the lid a second time.
         celebrationStart=0;
+        if(drawOptions.ticket === false) return;
         paper.visible=true;
         const start=performance.now();
         const from=paper.geometry.attributes.position.array.slice();
