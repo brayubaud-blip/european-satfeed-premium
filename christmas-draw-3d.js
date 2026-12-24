@@ -68,6 +68,7 @@
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.18;
       renderer.shadowMap.enabled = true;
+      renderer.localClippingEnabled=true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.setClearColor(0x080b12, 0);
       renderer.domElement.className = "esp-webgl-canvas";
@@ -282,7 +283,7 @@
       // Side table and small winter decorations.
       const table=new THREE.Mesh(new THREE.CylinderGeometry(.72,.78,.14,40),darkWood);table.position.set(-2.7,.43,1.35);scene.add(table);
       // A ceramic mug of hot chocolate, saucer, handle and gently curling steam.
-      const mug=new THREE.Group();mug.position.set(-2.7,.51,1.35);scene.add(mug);
+      const mug=new THREE.Group();mug.position.set(-4.65,1.22,1.17);scene.add(mug);
       const ceramic=new THREE.MeshPhysicalMaterial({color:0xf0e3d0,roughness:.2,clearcoat:.9});
       const mugBody=new THREE.Mesh(new THREE.CylinderGeometry(.155,.12,.27,32),ceramic);mugBody.position.y=.135;mug.add(mugBody);
       const cocoa=new THREE.Mesh(new THREE.CircleGeometry(.145,32),mat(0x4a2418,.28));cocoa.rotation.x=-Math.PI/2;cocoa.position.y=.273;mug.add(cocoa);
@@ -475,15 +476,17 @@
       morphGeometry.setAttribute("uv",new THREE.BufferAttribute(uvs,2));
       morphGeometry.setIndex(indices);morphGeometry.computeVertexNormals();
       morphGeometry.userData.flatPositions=flatPositions;
-      const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false});
+      const giftAperturePlane=new THREE.Plane(new THREE.Vector3(0,1,0),-1.43);
+      const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false,clippingPlanes:[giftAperturePlane]});
       const paper=new THREE.Mesh(morphGeometry,selectedPaperMat);
-      // Start inside the box, directly beneath the circular top aperture.
-      // Opaque gift walls occlude it until it rises through the opening.
-      paper.position.set(1.48,.55,.42);paper.visible=false;scene.add(paper);
+      paper.position.set(1.48,.48,.42);paper.visible=false;scene.add(paper);
+      const giftBallMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.95,clippingPlanes:[giftAperturePlane]});
+      const giftBall=new THREE.Mesh(new THREE.IcosahedronGeometry(.19,2),giftBallMat);
+      giftBall.position.set(1.48,.52,.42);giftBall.visible=false;scene.add(giftBall);
       const ticketCanvas=document.createElement("canvas");ticketCanvas.width=1024;ticketCanvas.height=512;
       const ticketCtx=ticketCanvas.getContext("2d");
       const ticketTexture=new THREE.CanvasTexture(ticketCanvas);ticketTexture.colorSpace=THREE.SRGBColorSpace;
-      const ticketMat=new THREE.MeshBasicMaterial({map:ticketTexture,side:THREE.DoubleSide,toneMapped:false,transparent:false});
+      const ticketMat=new THREE.MeshBasicMaterial({map:ticketTexture,side:THREE.DoubleSide,toneMapped:false,transparent:false,clippingPlanes:[giftAperturePlane]});
       const drawTicket=winner=>{
         const g=ticketCtx.createLinearGradient(0,0,1024,512);
         g.addColorStop(0,"#8b5a16");g.addColorStop(.28,"#f7d77c");g.addColorStop(.55,"#c18a2e");g.addColorStop(.8,"#ffe7a0");g.addColorStop(1,"#8a5b18");
@@ -503,8 +506,36 @@
       };
       // Load the owner-uploaded, rigged Ronaldo model from the public Supabase Storage bucket.
       const ronaldoGroup=new THREE.Group();
+      ronaldoGroup.visible=false;
       ronaldoGroup.name="SatfeedCristianoRonaldo";
       scene.add(ronaldoGroup);
+      // Frame-one seated Santa proxy, measured against sofa seat top (y=.46).
+      const santaFallback=new THREE.Group();
+      santaFallback.name="SantaImmediateSeatedFallback";
+      santaFallback.position.set(-4.92,.46,1.17);
+      santaFallback.rotation.y=Math.PI/2;
+      scene.add(santaFallback);
+      const santaRed=new THREE.MeshStandardMaterial({color:0x9f1727,roughness:.82});
+      const santaTrim=new THREE.MeshStandardMaterial({color:0xf1e8d8,roughness:.95});
+      const santaSkin=new THREE.MeshStandardMaterial({color:0xd9a17c,roughness:.88});
+      const santaBoot=new THREE.MeshStandardMaterial({color:0x211b1b,roughness:.9});
+      const santaPart=(geo,material,pos,scale,rot=[0,0,0],parent=santaFallback)=>{
+        const mesh=new THREE.Mesh(geo,material);mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.set(...rot);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+      };
+      santaPart(new THREE.SphereGeometry(1,24,20),santaRed,[0,.78,-.12],[.36,.52,.27]);
+      santaPart(new THREE.SphereGeometry(1,20,16),santaTrim,[0,.48,-.10],[.34,.12,.25]);
+      santaPart(new THREE.SphereGeometry(1,24,20),santaSkin,[0,1.38,-.08],[.205,.23,.20]);
+      santaPart(new THREE.SphereGeometry(1,20,16),santaTrim,[0,1.25,.075],[.22,.19,.16]);
+      santaPart(new THREE.ConeGeometry(.19,.42,24),santaRed,[0,1.68,-.08],[1,1,1],[0,0,.08]);
+      santaPart(new THREE.SphereGeometry(.055,16,12),santaTrim,[0,1.88,-.08],[1,1,1]);
+      for(const side of [-1,1]){
+        santaPart(new THREE.CapsuleGeometry(.115,.48,6,12),santaRed,[side*.19,.43,.28],[1,1,1],[Math.PI/2,0,0]);
+        santaPart(new THREE.CapsuleGeometry(.075,.43,6,12),santaRed,[side*.19,.23,.70],[1,1,1],[.12,0,0]);
+        santaPart(new THREE.SphereGeometry(.11,16,12),santaBoot,[side*.19,.105,.83],[1.35,.55,1.8]);
+        santaPart(new THREE.CapsuleGeometry(.085,.42,6,12),santaRed,[side*.34,.98,-.015],[1,1,1],[0,0,side*.30]);
+      }
+      const fallbackHand=new THREE.Group();fallbackHand.position.set(.39,.83,.16);fallbackHand.name="SantaRightHand";santaFallback.add(fallbackHand);
+      santaFallback.userData.rightHand=fallbackHand;
       let ronaldoMixer=null;
       let ronaldoRig=null;
       let ronaldoState="idle";
@@ -622,19 +653,19 @@
             // The seated pose is applied afterwards, so it naturally occupies less height.
             const rigSize=rigBounds.getSize(new THREE.Vector3());
             const rigHeight=Math.max(.001,rigSize.y);
-            placement.scale.setScalar(2.0/rigHeight);
+            placement.scale.setScalar(2.22/rigHeight);
             placement.updateMatrixWorld(true);
             rigBounds=boundsOfRig();
             const rigCenter=rigBounds.getCenter(new THREE.Vector3());
             // Keep the feet on the room floor, not floating at cushion height.
             // The seated hip/knee pose then settles the pelvis onto the sofa cushion.
-            placement.position.set(-4.72-rigCenter.x,-rigBounds.min.y,1.12-rigCenter.z);
+            placement.position.set(-4.92-rigCenter.x,-rigBounds.min.y,1.17-rigCenter.z);
             // Put the hips over the sofa cushion instead of leaving a standing-height
             // pelvis above the seat. The target is measured from the actual FBX rig.
             if(pelvis){
               placement.updateMatrixWorld(true);
               const pelvisPoint=pelvis.getWorldPosition(new THREE.Vector3());
-              if(Number.isFinite(pelvisPoint.y)&&pelvisPoint.y>.05)placement.position.y+=.78-pelvisPoint.y;
+              if(Number.isFinite(pelvisPoint.y)&&pelvisPoint.y>.05)placement.position.y+=.76-pelvisPoint.y;
             }
             placement.userData.seatBaseY=placement.position.y;
             placement.updateMatrixWorld(true);
@@ -684,6 +715,8 @@
               const idleClip=object.animations.find(clip=>/idle|sit|rest|relax/i.test(clip.name));
               if(idleClip&&idleClip.duration>0)ronaldoMixer.clipAction(idleClip).play();
             }
+            santaFallback.visible=false;
+            ronaldoGroup.visible=true;
             ronaldoGroup.userData.ronaldoLoaded=true;
             ronaldoGroup.userData.rigBoneCount=Object.keys(bones).length;
             ronaldoGroup.userData.animationClipCount=object.animations?.length||0;
@@ -752,6 +785,9 @@
         celebrationStart=0;
         if(drawOptions.ticket === false) return;
         paper.visible=true;
+        giftBall.visible=true;
+        giftBall.position.set(1.48,.52,.42);
+        giftBall.material.clippingPlanes=[giftAperturePlane];
         const start=performance.now();
         const from=paper.geometry.attributes.position.array.slice();
         const to=paper.geometry.userData.flatPositions;
@@ -777,6 +813,17 @@
           // A continuous curved flight toward the camera, with gentle deceleration
           // as the ticket reaches its readable foreground position.
           paper.position.copy(flight.getPoint(q));
+          const ballT=Math.min(1,Math.max(0,(p-.02)/.52));
+          const ballEase=ease(ballT);
+          if(ballT<.64){
+            giftBall.position.set(1.48,.52+ballEase*1.12,.42);
+          }else{
+            const ballOut=ease((ballT-.64)/.36);
+            giftBall.material.clippingPlanes=[];
+            giftBall.position.set(1.48-ballOut*.72,1.64+ballOut*.42,.42+ballOut*1.7);
+          }
+          giftBall.rotation.set(q*4,q*5,q*3);
+          if(p>.995)giftBall.visible=false;
           const revealDistance=Math.max(.1,camera.position.z-6.25);
           const mobileFit=camera.aspect<.82
             ? (2*revealDistance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect*.88)/1.75
@@ -859,9 +906,15 @@
           const cupStart=new THREE.Vector3(-2.7,.51,1.35);
           if(!celebrating){
             if(age<3.1){
-              if(mug.parent!==scene)scene.attach(mug);
-              mugAttachedToHand=false;
-              mug.position.copy(cupStart);
+              const hand=rig.rightHand||santaFallback.userData.rightHand;
+              if(hand){
+                if(mug.parent!==hand)hand.attach(mug);
+                mug.position.set(0,-.055,.035);
+              }else{
+                if(mug.parent!==scene)scene.attach(mug);
+                mug.position.set(-4.53,1.28,1.30);
+              }
+              mugAttachedToHand=true;
               mugReleaseWorld=null;
             }else if(age<7.35&&rig.rightHand){
               // The cup becomes a real child of the hand bone while being held.
