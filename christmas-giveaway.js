@@ -14,7 +14,7 @@
   const SEEN_KEY = "esp-giveaway-reveal-giveaway-2026-12-24";
   const INTRO_START = DRAW_AT.getTime() - 60000;
   const INTRO_ID = "esp-midnight-intro";
-  let introTimer = 0, introFinished = false;
+  let introTimer = 0, introFinished = false, lastMidnightRefreshAt = 0;
   const $ = (id) => document.getElementById(id);
 
   function ensureMidnightIntro() {
@@ -61,7 +61,12 @@
         }
       }
       introFinished = true;
-      if (!winnerShown && count === 20 && !busy) refresh();
+      // Retry once per second after midnight until the database winner is visible.
+      // Avoid issuing five identical refreshes per second while the overlay timer ticks at 200 ms.
+      if (!winnerShown && count === 20 && !busy && now - lastMidnightRefreshAt >= 1000) {
+        lastMidnightRefreshAt = now;
+        refresh();
+      }
       return;
     }
     if (now < INTRO_START || count !== 20 || winnerShown || introFinished) return;
