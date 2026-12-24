@@ -414,7 +414,7 @@
     button.disabled = true;
     button.setAttribute("disabled", "disabled");
     const startAutomaticSequence = () => {
-      if (!scene.isConnected || revealed || scene.dataset.autoSequenceStarted === "1") return;
+      if (!scene.isConnected || revealed || scene.dataset.drawFallback === "1" || scene.dataset.autoSequenceStarted === "1") return;
       scene.dataset.autoSequenceStarted = "1";
       // Start the reveal timeline only after WebGL has rendered its first frame.
       // This prevents a slow CDN/module load from skipping the jar-to-gift flight.
