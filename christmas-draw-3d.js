@@ -694,7 +694,9 @@
             if(chestBone){
               chestBone.updateWorldMatrix(true,false);
               const chestWorld=chestBone.getWorldPosition(new THREE.Vector3());
-              pajamaGroup.position.copy(chestWorld).add(ronaldoRig.pajamaOffset);
+              const chestRotation=chestBone.getWorldQuaternion(new THREE.Quaternion());
+              pajamaGroup.position.copy(chestWorld).add(ronaldoRig.pajamaOffset.clone().applyQuaternion(chestRotation));
+              pajamaGroup.quaternion.copy(chestRotation);
             }
             // The supplied FBX contains a rig. Its bundled take is not a complete
             // seated/celebration performance, so the scene drives the required actions
@@ -882,17 +884,20 @@
           // On reveal he rises and applauds with both arms, independently of gift shake.
           if(celebrating){
             const clap=smooth((now-ronaldoStateStarted-1550)/500);
-            setPose(rig.rightUpperArm,[-.15,0,-1.05],clap);
-            setPose(rig.leftUpperArm,[-.15,0,1.05],clap);
-            setPose(rig.rightForearm,[-1.05,0,0],clap);
-            setPose(rig.leftForearm,[-1.05,0,0],clap);
+            setPose(rig.rightUpperArm,[-.18,0,-.58],clap);
+            setPose(rig.leftUpperArm,[-.18,0,.58],clap);
+            setPose(rig.rightForearm,[-.68,0,0],clap);
+            setPose(rig.leftForearm,[-.68,0,0],clap);
             const clapPulse=clap*(.5+.5*Math.sin((now-ronaldoStateStarted)*.012));
-            setPose(rig.rightUpperArm,[-.15,0,-1.05-clapPulse*.12],clap);
-            setPose(rig.leftUpperArm,[-.15,0,1.05+clapPulse*.12],clap);
+            setPose(rig.rightUpperArm,[-.18,0,-.58-clapPulse*.06],clap);
+            setPose(rig.leftUpperArm,[-.18,0,.58+clapPulse*.06],clap);
           }
           if(rig.pajamaGroup&&rig.chestBone){
             rig.chestBone.updateWorldMatrix(true,false);
-            rig.pajamaGroup.position.copy(rig.chestBone.getWorldPosition(new THREE.Vector3())).add(rig.pajamaOffset);
+            const chestWorld=rig.chestBone.getWorldPosition(new THREE.Vector3());
+            const chestRotation=rig.chestBone.getWorldQuaternion(new THREE.Quaternion());
+            rig.pajamaGroup.position.copy(chestWorld).add(rig.pajamaOffset.clone().applyQuaternion(chestRotation));
+            rig.pajamaGroup.quaternion.copy(chestRotation);
           }
         }
         // Quiet environmental motion keeps the room alive while the draw is idle.
