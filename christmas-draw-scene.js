@@ -358,19 +358,22 @@
 
     window.setTimeout(() => {
       // Paper emerges from the jar mouth; the gift lid opens to receive it.
-      winnerPaper.style.opacity = "1";
-      // The gift opens only when the selected paper reaches it.
-      giftLid.getAnimations().forEach(animation => animation.cancel());
-      giftLid.animate([
-        { transform: "translateY(0) rotateX(0deg)" },
-        { transform: "translateY(-42px) rotateX(88deg)" }
-      ], { duration: 650, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
-      winnerPaper.animate([
-        { opacity: 0, transform: "translate(0px,0px) rotate(-12deg) scale(1)" },
-        { opacity: 1, transform: "translate(35px,-35px) rotate(85deg) scale(1)", offset: .2 },
-        { opacity: 1, transform: "translate(125px,-5px) rotate(260deg) scale(1)", offset: .62 },
-        { opacity: 1, transform: "translate(205px,72px) rotate(360deg) scale(1)" }
-      ], { duration: 4500, easing: "cubic-bezier(.22,.65,.25,1)", fill: "forwards" });
+      // The WebGL scene owns the selected paper's real 3D path. Keep the
+      // DOM paper only as a fallback when WebGL could not mount.
+      if (scene.dataset.webgl3d !== "ready") {
+        winnerPaper.style.opacity = "1";
+        giftLid.getAnimations().forEach(animation => animation.cancel());
+        giftLid.animate([
+          { transform: "translateY(0) rotateX(0deg)" },
+          { transform: "translateY(-42px) rotateX(88deg)" }
+        ], { duration: 720, easing: "cubic-bezier(.15,.8,.25,1)", fill: "forwards" });
+        winnerPaper.animate([
+          { opacity: 0, transform: "translate(0px,0px) rotate(-12deg) scale(.72)" },
+          { opacity: 1, transform: "translate(25px,-105px) rotate(35deg) scale(.82)", offset: .24 },
+          { opacity: 1, transform: "translate(125px,-145px) rotate(175deg) scale(.78)", offset: .68 },
+          { opacity: 1, transform: "translate(205px,-92px) rotate(350deg) scale(.72)" }
+        ], { duration: 5200, easing: "cubic-bezier(.22,.65,.25,1)", fill: "forwards" });
+      }
     }, 9800);
 
     window.setTimeout(() => {
@@ -488,7 +491,7 @@
           onReveal(draw);
         }, 1250);
       }
-    });
+    }, true);
 
   }
 
