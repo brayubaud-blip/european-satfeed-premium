@@ -799,9 +799,11 @@
         // The jar rotates while the crumpled slips tumble, collide and rebound inside the glass.
         if(ms<8500){
           const p=Math.min(1,ms/8500);
-          jar.rotation.y=p*Math.PI*3.1;
-          jar.rotation.x=.035+Math.sin(t*1.9)*.035;
-          jar.rotation.z=Math.sin(t*1.25)*.018;
+          // Keep the jar upright: only a restrained weighted wobble, so the
+          // chosen slip exits through the open mouth instead of being spun through glass.
+          jar.rotation.y=Math.sin(t*1.35)*.095;
+          jar.rotation.x=.018+Math.sin(t*1.9)*.028;
+          jar.rotation.z=Math.sin(t*1.25)*.014;
           jar.position.y=.05+Math.sin(t*2.2)*.025;
           const dt=Math.min(.04,(now-(render.lastNow||now))/1000);render.lastNow=now;
           slips.forEach((s,i)=>{
@@ -818,7 +820,7 @@
             s.rotation.x+=v.z*.09+.006;s.rotation.y+=v.x*.08+.008;s.rotation.z+=v.y*.06;
           });
         } else {
-          jar.rotation.y=Math.PI*3.1;
+          jar.rotation.y=0;
           jar.rotation.x=0; jar.rotation.z=0;
           const lidP=Math.min(1,(ms-8500)/1100);
           lid.position.y=2.28+ease(lidP)*.6;
@@ -827,27 +829,35 @@
         }
         // The selected slip exits the jar, then the gift opens to receive it.
         if(ms>=9800 && ms<14500){
-          const p=Math.min(1,(ms-9800)/4500),q=ease(p);
+          const p=Math.min(1,(ms-9800)/5200),q=ease(p);
           if(!selectedSlipStart&&selectedSlip){
             jar.updateMatrixWorld(true);
             selectedSlipStart=selectedSlip.getWorldPosition(new THREE.Vector3());
             selectedSlip.visible=false;
           }
-          const start=selectedSlipStart||new THREE.Vector3(-1.45,1.1,.1);
+          const start=selectedSlipStart||new THREE.Vector3(-1.45,1.25,.1);
           paper.visible=true;
-          const lidOpen=ease(Math.min(1,(ms-9800)/650));
+          const lidOpen=ease(Math.min(1,(ms-9800)/720));
           lidPivot.rotation.x=-1.28*lidOpen;
-          // Fly above the open gift first, then descend through its open top.
-          const entryX=1.48,entryY=1.92,entryZ=-.18;
-          const targetX=1.48,targetY=.82,targetZ=-.12;
-          const first=ease(Math.min(1,p/.58)),second=ease(Math.max(0,(p-.58)/.42));
-          const midX=start.x+(entryX-start.x)*first;
-          const midY=start.y+(entryY-start.y)*first+Math.sin(first*Math.PI)*.5;
-          const midZ=start.z+(entryZ-start.z)*first;
-          paper.position.set(midX+(targetX-midX)*second,midY+(targetY-midY)*second,midZ+(targetZ-midZ)*second);
-          paper.scale.setScalar(.9);paper.material.opacity=Math.max(0,1-second);
-          paper.rotation.set(p*4.2,p*6.4,p*5.2);
-          if(p>.97)paper.visible=false;
+          // One continuous physical arc: lift clear of the jar rim, travel above
+          // the gift, align over its opening, then descend through the hole.
+          const path=new THREE.CatmullRomCurve3([
+            start,
+            new THREE.Vector3(start.x-.08,2.52,start.z+.02),
+            new THREE.Vector3(-.72,2.82,.02),
+            new THREE.Vector3(.55,2.66,-.08),
+            new THREE.Vector3(1.48,2.18,-.16),
+            new THREE.Vector3(1.48,1.78,-.16),
+            new THREE.Vector3(1.48,.91,-.12)
+          ],false,"centripetal",.35);
+          const point=path.getPoint(q);
+          paper.position.copy(point);
+          // Keep the paper small and curled while airborne; flatten it slightly
+          // only as it enters the present, with no sudden size jump.
+          paper.scale.setScalar(.62+q*.12);
+          paper.material.opacity=Math.max(0,1-ease(Math.max(0,(p-.9)/.1)));
+          paper.rotation.set(.16+Math.sin(q*Math.PI*2)*.18,Math.sin(q*Math.PI*3)*.22,(1-q)*-.38+Math.sin(q*Math.PI*2)*.12);
+          if(p>.985)paper.visible=false;
         } else if(ms>=14500 && ms<15200 && !opening){
           // Close the lid after the slip has landed, then bring the present slightly forward.
           paper.visible=false;
