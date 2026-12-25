@@ -12,6 +12,22 @@
   } catch (_) {}
   const $ = (id, root = document) => root === document ? document.getElementById(id) : root.querySelector("#" + id);
 
+  // Capture the first trusted interaction anywhere on the page, not only on
+  // SHAKE IT. Retain it if it happens before the draw opens.
+  let firstDocumentGestureCaptured = false;
+  let drawAudioGestureCallback = null;
+  const firstDocumentGestureTypes = ["pointerdown", "touchstart", "keydown"];
+  const captureFirstDocumentGesture = event => {
+    if (firstDocumentGestureCaptured || !event?.isTrusted) return;
+    firstDocumentGestureCaptured = true;
+    firstDocumentGestureTypes.forEach(type => document.removeEventListener(type, captureFirstDocumentGesture, true));
+    console.info("[Christmas music] First global document gesture captured.", { event: event.type });
+    if (typeof drawAudioGestureCallback === "function") drawAudioGestureCallback(event);
+  };
+  firstDocumentGestureTypes.forEach(type => {
+    document.addEventListener(type, captureFirstDocumentGesture, { once: true, capture: true });
+  });
+
   function compact(draw) {
     const box = $("giveawayResult");
     if (!box) return;
@@ -303,7 +319,7 @@
     }
     let musicStarted = false;
     let musicStartPending = false;
-    let musicGestureGranted = false;
+    let musicGestureGranted = firstDocumentGestureCaptured;
     const startDrawMusic = async () => {
       if (!configuredMusicUrl || muted) return false;
       if (musicStarted || musicStartPending || !christmasAudio.paused) return true;
@@ -332,24 +348,21 @@
         musicStartPending = false;
       }
     };
-    // Attempt immediately, then retry on each genuine user activation until
-    // playback actually succeeds. Do not consume the gesture on a failed play().
-    const musicGestureEvents = ["pointerdown","touchstart","click","keydown"];
-    const removeMusicGestureListeners = () => {
-      musicGestureEvents.forEach(type => document.removeEventListener(type,retryMusicFromGesture,true));
-    };
+    // The global capture listener is installed as soon as this script loads.
+    // It catches the first page gesture even before the draw exists.
     const retryMusicFromGesture = event => {
-      if (musicStarted || muted || !event?.isTrusted) return;
+      if (musicStarted || muted) return;
+      if (event && event.isTrusted === false) return;
       musicGestureGranted = true;
-      console.info("[Christmas music] User activation captured; retrying MP3 playback.", {event:event.type,src:configuredMusicUrl,readyState:christmasAudio.readyState});
-      startDrawMusic();
+      console.info("[Christmas music] Global user activation captured; attempting MP3 playback.", {event:event?.type || "previous-page-gesture",src:configuredMusicUrl,readyState:christmasAudio.readyState});
+      void startDrawMusic();
     };
-    musicGestureEvents.forEach(type => document.addEventListener(type,retryMusicFromGesture,true));
+    drawAudioGestureCallback = retryMusicFromGesture;
+    if (firstDocumentGestureCaptured) retryMusicFromGesture({ isTrusted: true, type: "previous-page-gesture" });
     christmasAudio.addEventListener("playing", () => {
       musicStarted = true;
       audioToggle.classList.add("is-playing");
       audioToggle.title = "Pause music";
-      removeMusicGestureListeners();
       console.info("[Christmas music] MP3 playback confirmed.", {src:christmasAudio.currentSrc,volume:christmasAudio.volume,muted:christmasAudio.muted});
     });
     christmasAudio.addEventListener("canplay", () => {
@@ -472,14 +485,18 @@
     feedbackClose.addEventListener("pointerdown",closeEntireScene,true);
     feedbackClose.addEventListener("click",closeEntireScene,true);
     const activateContinue = event => {
-      event?.preventDefault?.();
-      event?.stopPropagation?.();
-      if (!scene.isConnected || scene.dataset.closed === "1" || continueButton.dataset.activated === "1") return;
-      console.info("[Christmas draw] CONTINUE click handler executed; opening the questionnaire.", {
+      console.info("[Christmas draw] CONTINUE click handler executed.", {
+        event:event?.type || "unknown",
         target:event?.target?.id || event?.target?.className || event?.target?.tagName || "unknown",
         buttonConnected:continueButton.isConnected,
         feedbackScreenPresent:!!feedbackScreen
       });
+      event?.preventDefault?.();
+      event?.stopPropagation?.();
+      if (!scene.isConnected || scene.dataset.closed === "1" || continueButton.dataset.activated === "1") {
+        console.warn("[Christmas draw] CONTINUE ignored by guard.", {connected:scene.isConnected,closed:scene.dataset.closed,alreadyActivated:continueButton.dataset.activated});
+        return;
+      }
       continueButton.dataset.activated = "1";
       christmasAudio.pause();
       const revealScreen = $("espDrawReveal", scene);
@@ -502,9 +519,24 @@
     // CONTINUE is activated only by its own button. Never infer a click from
     // screen coordinates: that rectangle can overlap SHAKE IT on some layouts.
     Object.assign(continueButton.style, { pointerEvents: "auto", zIndex: "2147483647", position: "absolute", bottom: "4%", left: "50%", transform: "translateX(-50%)" });
-    continueButton.addEventListener("pointerdown", activateContinue, { capture: true });
-    continueButton.addEventListener("touchstart", activateContinue, { capture: true, passive: false });
+    // Keep a real click listener on the button. Avoid preventDefault on
+    // pointerdown/touchstart, which can suppress the synthesized mobile click.
     continueButton.addEventListener("click", activateContinue, { capture: true });
+    // If a transparent layer sits above the button, recover only clicks whose
+    // coordinates fall inside CONTINUE's visible rectangle.
+    document.addEventListener("click", event => {
+      if (!scene.isConnected || scene.dataset.closed === "1" || continueButton.dataset.activated === "1") return;
+      if (event.target?.closest?.("#espDrawClose")) return;
+      const rect = continueButton.getBoundingClientRect();
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right &&
+        event.clientY >= rect.top && event.clientY <= rect.bottom;
+      if (inside && rect.width > 0 && rect.height > 0) {
+        console.warn("[Christmas draw] CONTINUE click recovered from an intercepting overlay.", {
+          interceptedBy:event.target?.id || event.target?.className || event.target?.tagName || "unknown"
+        });
+        activateContinue(event);
+      }
+    }, true);
     let submitPointerHandled=false;
     const submitFeedback=async()=>{
       if(feedbackSubmit.disabled)return;
