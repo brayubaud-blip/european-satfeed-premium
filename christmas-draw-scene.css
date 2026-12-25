@@ -98,3 +98,15 @@
 @media(prefers-reduced-motion:reduce){
   #esp-draw-scene .esp-reveal-name{animation:none!important;opacity:1!important;transform:none!important}
 }
+
+/* RELEASE V5 — prevent duplicate DOM prop/text layers over the 3D ticket */
+#esp-draw-scene.esp-webgl-active .esp-draw-props{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#esp-draw-scene.esp-webgl-active .esp-njr-mark{opacity:0!important;visibility:hidden!important}
+#esp-draw-scene .esp-draw-reveal{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:opacity .18s ease,visibility .18s ease}
+#esp-draw-scene.stage-name-revealed .esp-draw-reveal{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#esp-draw-scene .esp-draw-reveal .esp-reveal-kicker{display:none!important}
+#esp-draw-scene .esp-draw-reveal .esp-reveal-title{font-size:clamp(30px,5vw,58px)!important;font-weight:1000!important;color:#fff4d2!important;text-shadow:0 2px 12px #000,0 0 22px #e9bd62!important}
+#esp-draw-scene .esp-draw-reveal .esp-reveal-name{font-size:clamp(58px,10vw,124px)!important;font-weight:1000!important;color:#fff0ad!important;border:2px solid #ffe6a0!important;border-radius:12px!important;background:linear-gradient(110deg,rgba(87,54,10,.88),rgba(255,215,120,.24),rgba(87,54,10,.88))!important;box-shadow:0 0 38px #ebb85077!important}
+#esp-draw-scene.esp-webgl-initializing .esp-draw-room{opacity:1!important;transition:opacity .18s ease!important}
+#esp-draw-scene.esp-webgl-initializing .esp-draw-stage{visibility:visible!important;opacity:1!important}
+@media(max-width:640px){#esp-draw-scene .esp-draw-reveal .esp-reveal-title{font-size:clamp(28px,8vw,42px)!important}#esp-draw-scene .esp-draw-reveal .esp-reveal-name{font-size:clamp(48px,13vw,72px)!important;max-width:95vw!important}}
