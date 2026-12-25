@@ -334,7 +334,7 @@
     };
     // Attempt immediately, then retry on each genuine user activation until
     // playback actually succeeds. Do not consume the gesture on a failed play().
-    const musicGestureEvents = ["click","keydown"];
+    const musicGestureEvents = ["pointerdown","touchstart","click","keydown"];
     const removeMusicGestureListeners = () => {
       musicGestureEvents.forEach(type => document.removeEventListener(type,retryMusicFromGesture,true));
     };
@@ -502,6 +502,8 @@
     // CONTINUE is activated only by its own button. Never infer a click from
     // screen coordinates: that rectangle can overlap SHAKE IT on some layouts.
     Object.assign(continueButton.style, { pointerEvents: "auto", zIndex: "2147483647", position: "absolute", bottom: "4%", left: "50%", transform: "translateX(-50%)" });
+    continueButton.addEventListener("pointerdown", activateContinue, { capture: true });
+    continueButton.addEventListener("touchstart", activateContinue, { capture: true, passive: false });
     continueButton.addEventListener("click", activateContinue, { capture: true });
     let submitPointerHandled=false;
     const submitFeedback=async()=>{
