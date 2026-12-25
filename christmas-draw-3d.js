@@ -1003,16 +1003,9 @@
       // Never show a 2D room fallback. If WebGL fails, reveal the authoritative
       // database winner as a readable static card instead of breaking midnight.
       fallback.style.display="none";
-      const reveal=sceneRoot.querySelector("#espDrawReveal");
-      const revealName=sceneRoot.querySelector("#espRevealName");
-      if(reveal&&revealName){
-        revealName.textContent=sceneRoot.dataset.selectedWinner||"";
-        reveal.style.setProperty("visibility","visible","important");
-        reveal.style.setProperty("opacity","1","important");
-        reveal.style.setProperty("pointer-events","auto","important");
-        sceneRoot.classList.add("stage-revealed","stage-name-revealed","stage-continue-ready");
-        sceneRoot.dispatchEvent(new CustomEvent("esp:draw-3d-failed"));
-      }
+      // Keep the real 2D scene alive as a graceful fallback on devices where
+      // WebGL is unavailable. The scene controller continues the same reveal.
+      sceneRoot.dispatchEvent(new CustomEvent("esp:draw-3d-failed"));
       const diagnostics = {
         errorName: err?.name || "Error",
         errorMessage: err?.message || String(err),
