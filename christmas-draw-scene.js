@@ -475,7 +475,7 @@
       scene.dataset.shakes = String(shakes);
       scene.dispatchEvent(new CustomEvent("esp:draw-shake",{detail:{count:shakes}}));
 
-      sound("shake");
+      // No automatic sound: visitors choose whether to enable music.
       if (shakes < 3) {
         window.setTimeout(() => {
           if (!scene.isConnected || revealed) return;
@@ -497,7 +497,7 @@
             if (!scene.isConnected) return;
             scene.classList.add("stage-revealed");
             scene.dispatchEvent(new CustomEvent("esp:draw-ticket-front"));
-            sound("reveal");
+      // No automatic sound: visitors choose whether to enable music.
             // The ticket stays fully readable before the winner title appears.
             window.setTimeout(() => {
               if (!scene.isConnected) return;
