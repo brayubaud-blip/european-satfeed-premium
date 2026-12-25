@@ -146,31 +146,28 @@
     }
     if (now < ANIMATION_START) return;
 
-    // Owner mode is trusted only when the OWNER editor has explicitly set
-    // data-esp-owner after verifying the exact account AND this device.
-    // The session fallback is bounded so an auth/storage delay cannot stall
-    // public visitors' animation startup.
-    let ownerSession = document.documentElement.dataset.espOwner === "true";
+    // Wait for the OWNER editor's full account + enrolled-device verification.
+    // A Supabase account session alone is NOT enough to classify a visitor as OWNER.
     console.info("[CLOSE V11] Owner gate check started.", {
-      verifiedOwnerFlag: ownerSession,
+      verifiedOwnerFlag: document.documentElement.dataset.espOwner === "true",
+      ownerVerificationReady: !!window.ESP_OWNER_READY,
       supabaseClientAvailable: !!window.ESP_SUPABASE_CLIENT
     });
-    if (!ownerSession && window.ESP_SUPABASE_CLIENT?.auth?.getSession) {
+    if (window.ESP_OWNER_READY && typeof window.ESP_OWNER_READY.then === "function") {
       try {
-        const sessionCheck = window.ESP_SUPABASE_CLIENT.auth.getSession().then(({ data, error }) => {
-          if (error) throw error;
-          return data?.session?.user?.id === "1f2e7add-fe3d-4792-8c8c-9708e584b9d6";
-        });
-        ownerSession = await Promise.race([
-          sessionCheck,
-          new Promise(resolve => setTimeout(() => resolve(false), 1200))
+        await Promise.race([
+          window.ESP_OWNER_READY,
+          new Promise(resolve => setTimeout(resolve, 1800))
         ]);
       } catch (error) {
-        console.warn("[CLOSE V11] Owner session lookup failed; treating this as a public visitor.", error);
-        ownerSession = false;
+        console.warn("[CLOSE V11] Owner verification did not complete; using the verified DOM flag only.", error);
       }
     }
-    console.info("[CLOSE V11] Owner gate decision.", { ownerSession });
+    const ownerSession = document.documentElement.dataset.espOwner === "true";
+    console.info("[CLOSE V11] Owner gate decision.", {
+      ownerSession,
+      verifiedOwnerFlag: ownerSession
+    });
     if (ownerSession) {
       console.info("[CLOSE V11] Owner session detected; public winner animation auto-launch skipped.");
       return;
