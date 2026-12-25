@@ -332,19 +332,25 @@
         musicStartPending = false;
       }
     };
-    // Attempt at mount. Every first real gesture is eligible for an unlock;
-    // if the file is still buffering, canplay retries without waiting for SHAKE IT.
-    const musicGestureEvents = ["pointerdown","touchstart","click","keydown"];
-    const retryMusicFromGesture = event => {
-      if (musicGestureGranted || musicStarted || muted) return;
-      musicGestureGranted = true;
+    // Attempt immediately, then retry on each genuine user activation until
+    // playback actually succeeds. Do not consume the gesture on a failed play().
+    const musicGestureEvents = ["click","keydown"];
+    const removeMusicGestureListeners = () => {
       musicGestureEvents.forEach(type => document.removeEventListener(type,retryMusicFromGesture,true));
-      console.info("[Christmas music] First document gesture captured; retrying playback.", {event:event?.type,src:configuredMusicUrl});
+    };
+    const retryMusicFromGesture = event => {
+      if (musicStarted || muted || !event?.isTrusted) return;
+      musicGestureGranted = true;
+      console.info("[Christmas music] User activation captured; retrying MP3 playback.", {event:event.type,src:configuredMusicUrl,readyState:christmasAudio.readyState});
       startDrawMusic();
     };
-    // Capture the first interaction anywhere on the page, not only SHAKE IT.
-    musicGestureEvents.forEach(type => {
-      document.addEventListener(type,retryMusicFromGesture,{once:true,capture:true,passive:type!=="keydown"});
+    musicGestureEvents.forEach(type => document.addEventListener(type,retryMusicFromGesture,true));
+    christmasAudio.addEventListener("playing", () => {
+      musicStarted = true;
+      audioToggle.classList.add("is-playing");
+      audioToggle.title = "Pause music";
+      removeMusicGestureListeners();
+      console.info("[Christmas music] MP3 playback confirmed.", {src:christmasAudio.currentSrc,volume:christmasAudio.volume,muted:christmasAudio.muted});
     });
     christmasAudio.addEventListener("canplay", () => {
       if (musicGestureGranted && !musicStarted && !muted) startDrawMusic();
@@ -475,7 +481,6 @@
         feedbackScreenPresent:!!feedbackScreen
       });
       continueButton.dataset.activated = "1";
-      window.removeEventListener("click",captureContinueClick,true);
       christmasAudio.pause();
       const revealScreen = $("espDrawReveal", scene);
       revealScreen.hidden = true;
@@ -494,20 +499,9 @@
         if (comment) comment.focus({ preventScroll: true });
       });
     };
-    // Keep a direct listener and a window-capture fallback. The latter still
-    // sees the click if a decorative/stacking overlay becomes the event target.
+    // CONTINUE is activated only by its own button. Never infer a click from
+    // screen coordinates: that rectangle can overlap SHAKE IT on some layouts.
     Object.assign(continueButton.style, { pointerEvents: "auto", zIndex: "2147483647", position: "absolute", bottom: "4%", left: "50%", transform: "translateX(-50%)" });
-    const captureContinueClick = event => {
-      if (!continueButton.isConnected || continueButton.dataset.activated === "1") return;
-      const target = event.target instanceof Element ? event.target : null;
-      const rect = continueButton.getBoundingClientRect();
-      const hitByTarget = !!target?.closest("#espDrawClose");
-      const hitByPosition = rect.width > 0 && rect.height > 0 &&
-        event.clientX >= rect.left && event.clientX <= rect.right &&
-        event.clientY >= rect.top && event.clientY <= rect.bottom;
-      if (hitByTarget || hitByPosition) activateContinue(event);
-    };
-    window.addEventListener("click", captureContinueClick, true);
     continueButton.addEventListener("click", activateContinue, { capture: true });
     let submitPointerHandled=false;
     const submitFeedback=async()=>{
