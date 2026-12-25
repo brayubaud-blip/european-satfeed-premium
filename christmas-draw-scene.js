@@ -1,7 +1,7 @@
 /* EUROPEAN SATFEED PREMIUM — CINEMATIC CHRISTMAS DRAW */
 (() => {
   "use strict";
-  const CLOSE_KEY = "esp-giveaway-animation-closed-v9-fix-2026-12-25";
+  const CLOSE_KEY = "esp-giveaway-animation-closed-v10-fix-2026-12-25";
   // One-time correction reset: clear the previous v3 marker for this release.
   // Once a visitor closes v4, both markers are written and future visits stay closed.
   try {
@@ -12,20 +12,36 @@
   } catch (_) {}
   const $ = (id, root = document) => root === document ? document.getElementById(id) : root.querySelector("#" + id);
 
-  // Capture the first trusted interaction anywhere on the page, not only on
-  // SHAKE IT. Retain it if it happens before the draw opens.
+  // Keep listening until playback really succeeds. A gesture that happens
+  // before the draw/audio element exists must NEVER consume the unlock.
   let firstDocumentGestureCaptured = false;
   let drawAudioGestureCallback = null;
   const firstDocumentGestureTypes = ["pointerdown", "touchstart", "keydown"];
-  const captureFirstDocumentGesture = event => {
+  const captureFirstDocumentGesture = async event => {
     if (firstDocumentGestureCaptured || !event?.isTrusted) return;
+    const audio = document.getElementById("espChristmasAudio");
+    console.log("[Christmas music] GLOBAL GESTURE HANDLER FIRED.", {
+      event: event.type,
+      audioExistsInDOM: !!audio,
+      preload: audio?.preload || null,
+      readyState: audio?.readyState ?? null,
+      callbackReady: typeof drawAudioGestureCallback === "function"
+    });
+    if (typeof drawAudioGestureCallback !== "function") {
+      console.log("[Christmas music] Gesture retained: draw audio is not mounted yet; listener stays active.");
+      return;
+    }
+    const started = await drawAudioGestureCallback(event);
+    if (!started) {
+      console.warn("[Christmas music] Playback did not start; global listeners remain active for the NEXT gesture.");
+      return;
+    }
     firstDocumentGestureCaptured = true;
     firstDocumentGestureTypes.forEach(type => document.removeEventListener(type, captureFirstDocumentGesture, true));
-    console.info("[Christmas music] First global document gesture captured.", { event: event.type });
-    if (typeof drawAudioGestureCallback === "function") drawAudioGestureCallback(event);
+    console.log("[Christmas music] GLOBAL PLAYBACK UNLOCK CONFIRMED; listeners removed.");
   };
   firstDocumentGestureTypes.forEach(type => {
-    document.addEventListener(type, captureFirstDocumentGesture, { once: true, capture: true });
+    document.addEventListener(type, captureFirstDocumentGesture, { capture: true, passive: true });
   });
 
   function compact(draw) {
@@ -319,7 +335,7 @@
     }
     let musicStarted = false;
     let musicStartPending = false;
-    let musicGestureGranted = firstDocumentGestureCaptured;
+    let musicGestureGranted = false;
     const startDrawMusic = async () => {
       if (!configuredMusicUrl || muted) return false;
       if (musicStarted || musicStartPending || !christmasAudio.paused) return true;
@@ -348,17 +364,30 @@
         musicStartPending = false;
       }
     };
-    // The global capture listener is installed as soon as this script loads.
-    // It catches the first page gesture even before the draw exists.
+    // Called synchronously from the trusted global gesture handler. Keep
+    // returning false on failure so the next pointer/touch/key gesture retries.
     const retryMusicFromGesture = event => {
-      if (musicStarted || muted) return;
-      if (event && event.isTrusted === false) return;
+      if (musicStarted || muted || !christmasAudio.isConnected || !configuredMusicUrl) return false;
+      if (event && event.isTrusted === false) return false;
       musicGestureGranted = true;
-      console.info("[Christmas music] Global user activation captured; attempting MP3 playback.", {event:event?.type || "previous-page-gesture",src:configuredMusicUrl,readyState:christmasAudio.readyState});
-      void startDrawMusic();
+      christmasAudio.preload = "auto";
+      console.log("[Christmas music] Calling audio.play() from GLOBAL gesture handler.", {
+        event: event?.type || "unknown",
+        audioExistsInDOM: christmasAudio.isConnected,
+        preload: christmasAudio.preload,
+        src: configuredMusicUrl,
+        readyState: christmasAudio.readyState
+      });
+      return startDrawMusic();
     };
     drawAudioGestureCallback = retryMusicFromGesture;
-    if (firstDocumentGestureCaptured) retryMusicFromGesture({ isTrusted: true, type: "previous-page-gesture" });
+    // Real browser-side HTTP check; the console reports the actual response
+    // status seen by this visitor's Edge browser.
+    if (configuredMusicUrl) {
+      fetch(configuredMusicUrl, { method: "HEAD", cache: "no-store" })
+        .then(response => console.log("[Christmas music] MP3 HTTP status:", response.status, "URL:", configuredMusicUrl))
+        .catch(error => console.error("[Christmas music] MP3 HTTP check failed:", configuredMusicUrl, error));
+    }
     christmasAudio.addEventListener("playing", () => {
       musicStarted = true;
       audioToggle.classList.add("is-playing");
