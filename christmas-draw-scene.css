@@ -122,3 +122,16 @@
 #esp-draw-scene.esp-webgl-active .esp-draw-reveal .esp-reveal-name{display:none!important;visibility:hidden!important;opacity:0!important}
 #esp-draw-scene.stage-continue-ready .esp-draw-reveal .esp-close-button{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:absolute!important;bottom:4%!important;left:50%!important;transform:translateX(-50%)!important;z-index:20!important}
 #esp-draw-scene:not(.is-visible){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+
+
+/* RELEASE V10 — keep the winner action above every decorative scene layer. */
+#esp-draw-scene.stage-continue-ready .esp-draw-reveal,
+#esp-draw-scene.stage-name-revealed .esp-draw-reveal{
+  z-index:2147483646!important;
+  pointer-events:auto!important;
+}
+#esp-draw-scene.stage-continue-ready .esp-draw-reveal .esp-close-button{
+  z-index:2147483647!important;
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+}
