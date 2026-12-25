@@ -237,3 +237,9 @@ body.esp-christmas-mode:before{
   #giveawayResult .esp-compact-result::before{left:0}
   #giveawayResult .esp-compact-result::after{right:0}
 }
+
+/* Official winner card — public Giveaway section */
+#giveawayResult .esp-compact-result{display:grid!important;justify-items:center!important;gap:12px!important;padding:clamp(18px,3vw,34px)!important;text-align:center!important;border:1px solid rgba(255,224,151,.75)!important;border-radius:14px!important;background:linear-gradient(110deg,rgba(87,54,10,.5),rgba(255,215,120,.16),rgba(87,54,10,.5))!important;box-shadow:0 0 34px rgba(235,184,80,.22)!important}
+#giveawayResult .esp-compact-result strong{display:block!important;font:1000 clamp(42px,8vw,88px)/1 Georgia,serif!important;letter-spacing:1px!important;color:#fff0ad!important;text-shadow:0 3px 0 #80501a,0 7px 22px #000,0 0 30px #ffd36d,0 0 60px #d99a32!important}
+#giveawayResult .esp-compact-result small{font-weight:900!important;letter-spacing:1.5px!important;text-transform:uppercase!important;color:#ffe7a0!important}
+@media(max-width:640px){#giveawayResult .esp-compact-result strong{font-size:clamp(38px,11vw,62px)!important}}
