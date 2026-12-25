@@ -58,6 +58,7 @@
     // Keep the complete room visible immediately as the clean startup scene.
     // WebGL replaces it only after its first successful frame.
     roomFrame.classList.add("esp-webgl-loading");
+    sceneRoot.classList.add("esp-webgl-initializing");
     roomFrame.classList.remove("esp-webgl-fallback","esp-webgl-room-ready");
     if(!document.getElementById("esp-webgl-loading-style")){
       const loadingStyle=document.createElement("style");
@@ -971,6 +972,8 @@
           renderer.domElement.style.opacity="1";
           stage.classList.add("esp-webgl-ready");
           roomFrame.classList.add("esp-webgl-room-ready");
+          sceneRoot.classList.remove("esp-webgl-initializing");
+          sceneRoot.classList.add("esp-webgl-active");
           roomFrame.classList.remove("esp-webgl-loading","esp-webgl-fallback");
           sceneRoot.dispatchEvent(new CustomEvent("esp:draw-3d-ready"));
           if(sceneRoot.dataset.drawFallback==="1"){
