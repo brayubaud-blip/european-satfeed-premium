@@ -986,12 +986,7 @@
       try { rendererRef?.dispose?.(); rendererRef?.domElement?.remove?.(); } catch (_) {}
       roomFrame.classList.remove("esp-webgl-room-ready","esp-webgl-loading");
       roomFrame.classList.add("esp-webgl-fallback");
-      // Never reveal the old 2D room/animation when WebGL fails.
-      roomFrame.querySelectorAll(":scope > .esp-draw-stage,:scope > .esp-draw-controls").forEach(node=>{
-        node.style.setProperty("visibility","hidden","important");
-        node.style.setProperty("opacity","0","important");
-        node.style.setProperty("pointer-events","none","important");
-      });
+      // Keep the lightweight CSS stage and controls visible when WebGL cannot start.
       let fallback=roomFrame.querySelector(".esp-webgl-unavailable");
       if(!fallback){
         fallback=document.createElement("div");
@@ -1000,8 +995,7 @@
         fallback.textContent="La scène 3D ne peut pas démarrer sur cet appareil. Le résultat officiel reste disponible ci-dessous.";
         roomFrame.append(fallback);
       }
-      // Never show a 2D room fallback. If WebGL fails, reveal the authoritative
-      // database winner as a readable static card instead of breaking midnight.
+      // The visible CSS room is the graceful fallback; hide only the diagnostic overlay.
       fallback.style.display="none";
       // Keep the real 2D scene alive as a graceful fallback on devices where
       // WebGL is unavailable. The scene controller continues the same reveal.
