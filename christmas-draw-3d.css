@@ -43,3 +43,8 @@
 @keyframes espGiftLidOpen{to{transform:rotate(-32deg) translate(-10px,-22px)}}
 @media(max-width:700px){#esp-draw-scene .esp-draw-stage{width:100%;height:42%;bottom:14%}#esp-draw-scene .esp-draw-props{gap:4%;padding:0 3% 3%}#esp-draw-scene .esp-draw-jar{height:clamp(130px,35vw,210px)}#esp-draw-scene .esp-draw-gift{height:clamp(110px,29vw,175px)}}
 @media(prefers-reduced-motion:reduce){#esp-draw-scene.is-visible .esp-draw-paper,#esp-draw-scene.stage-ready .esp-draw-gift{animation:none!important}}
+
+/* Keep the paper positioned against the whole stage so it visibly travels from jar to gift. */
+#esp-draw-scene .esp-draw-jar{position:static!important}
+#esp-draw-scene .esp-draw-props{position:relative}
+#esp-draw-scene .esp-draw-paper{z-index:10}
