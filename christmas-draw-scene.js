@@ -493,7 +493,7 @@
     });
     // If the 3D script itself fails to load, preserve a readable winner result.
     window.setTimeout(() => {
-      if (scene.isConnected && scene.dataset.webglReady !== "1" && scene.dataset.drawFallback !== "1") {
+      if (scene.isConnected && scene.dataset.webglReady !== "1" && scene.dataset.drawFallback !== "1" && scene.dataset.drawFallback !== "static") {
         scene.dispatchEvent(new CustomEvent("esp:draw-3d-failed"));
       }
     }, 24000);
