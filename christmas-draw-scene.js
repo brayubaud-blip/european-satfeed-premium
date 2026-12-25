@@ -483,6 +483,9 @@
       if (!scene.isConnected || scene.dataset.closed === "1") return;
       if (revealed || button.disabled || shakes >= 3) return;
       shakes++;
+      // The first deliberate SHAKE IT press is a real user gesture, so it can
+      // unlock the configured soundtrack even when the browser blocks autoplay.
+      if (shakes === 1) startDrawMusic();
       const thisShake = Math.min(shakes - 1, 2);
       const left = Math.max(0, 3 - shakes);
       // One press equals exactly one shake. Lock briefly so the three
