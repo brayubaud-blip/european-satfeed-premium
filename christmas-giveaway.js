@@ -102,7 +102,17 @@
 
   async function renderWinner(draw) {
     const now = Date.now();
-    if (!draw?.winner_name || now < DRAW_AT.getTime()) return;
+    console.info("[CLOSE V11] renderWinner entered.", {
+      hasWinner: !!draw?.winner_name,
+      winner: draw?.winner_name || null,
+      drawTimeReached: now >= DRAW_AT.getTime(),
+      animationWindowOpen: now >= ANIMATION_START && now < ANIMATION_END_EXCLUSIVE,
+      closeFlag: (() => { try { return localStorage.getItem("esp-giveaway-animation-closed-v11-2026-12-25") === "1"; } catch (_) { return "unavailable"; } })()
+    });
+    if (!draw?.winner_name || now < DRAW_AT.getTime()) {
+      console.warn("[CLOSE V11] renderWinner stopped: winner missing or draw time not reached.");
+      return;
+    }
     winnerShown = true;
     const box = $("giveawayResult");
     const status = $("giveawayStatus");
@@ -136,18 +146,31 @@
     }
     if (now < ANIMATION_START) return;
 
-    // Owner sessions must never auto-open the public animation. Check both
-    // the verified owner-mode flag and the persisted Supabase auth session.
+    // Owner mode is trusted only when the OWNER editor has explicitly set
+    // data-esp-owner after verifying the exact account AND this device.
+    // The session fallback is bounded so an auth/storage delay cannot stall
+    // public visitors' animation startup.
     let ownerSession = document.documentElement.dataset.espOwner === "true";
-    try {
-      const client = window.ESP_SUPABASE_CLIENT;
-      if (!ownerSession && client?.auth?.getSession) {
-        const { data } = await client.auth.getSession();
-        ownerSession = data?.session?.user?.id === "1f2e7add-fe3d-4792-8c8c-9708e584b9d6";
+    console.info("[CLOSE V11] Owner gate check started.", {
+      verifiedOwnerFlag: ownerSession,
+      supabaseClientAvailable: !!window.ESP_SUPABASE_CLIENT
+    });
+    if (!ownerSession && window.ESP_SUPABASE_CLIENT?.auth?.getSession) {
+      try {
+        const sessionCheck = window.ESP_SUPABASE_CLIENT.auth.getSession().then(({ data, error }) => {
+          if (error) throw error;
+          return data?.session?.user?.id === "1f2e7add-fe3d-4792-8c8c-9708e584b9d6";
+        });
+        ownerSession = await Promise.race([
+          sessionCheck,
+          new Promise(resolve => setTimeout(() => resolve(false), 1200))
+        ]);
+      } catch (error) {
+        console.warn("[CLOSE V11] Owner session lookup failed; treating this as a public visitor.", error);
+        ownerSession = false;
       }
-    } catch (error) {
-      console.warn("[CLOSE V11] Owner session check unavailable; verified DOM owner flag remains authoritative.", error);
     }
+    console.info("[CLOSE V11] Owner gate decision.", { ownerSession });
     if (ownerSession) {
       console.info("[CLOSE V11] Owner session detected; public winner animation auto-launch skipped.");
       return;
@@ -165,17 +188,24 @@
       animationWindowOpen: now >= ANIMATION_START && now < ANIMATION_END_EXCLUSIVE
     });
     if (window.ESPChristmasDrawScene) {
+      console.info("[CLOSE V11] Calling ESPChristmasDrawScene.play() for public visitor.", {
+        winner: draw.winner_name,
+        sceneControllerReady: typeof window.ESPChristmasDrawScene.play === "function"
+      });
       const started = window.ESPChristmasDrawScene.play({
         draw,
         participants: entries,
         autoStart: false,
         onReveal: () => { /* Winner is already locked in the database. */ }
       });
+      console.info("[CLOSE V11] Scene play() result.", { started });
       if (started === false) {
+        console.error("[CLOSE V11] Scene controller refused to mount; static winner remains visible.");
         box.hidden = false;
         box.textContent = "THE WINNER · " + draw.winner_name;
       }
     } else {
+      console.error("[CLOSE V11] Scene controller is missing; cannot mount public animation.");
       box.hidden = false;
       box.textContent = "THE WINNER · " + draw.winner_name;
     }
@@ -235,6 +265,15 @@
       }
       renderEntries(rows);
       let draw = Array.isArray(draws) ? draws[0] : null;
+      if (!drawRequested && !window.__ESP_CLOVELEVEN_DRAW_STATUS_LOGGED) {
+        window.__ESP_CLOVELEVEN_DRAW_STATUS_LOGGED = true;
+        console.info("[CLOSE V11] Initial draw data loaded.", {
+          participantCount: count,
+          drawRecordFound: !!draw,
+          winnerAvailable: !!draw?.winner_name,
+          sceneControllerReady: typeof window.ESPChristmasDrawScene?.play === "function"
+        });
+      }
 
       if (Date.now() >= DRAW_AT.getTime() && count === 20 && !draw?.winner_name) {
         const attempt = await triggerDraw();

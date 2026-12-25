@@ -193,7 +193,10 @@
       console.warn("[CLOSE V11] Scene mount skipped: missing winner or scene already exists.");
       return false;
     }
-    if (draw.preview && document.documentElement.dataset.espOwner !== "true") return false;
+    if (draw.preview && document.documentElement.dataset.espOwner !== "true") {
+      console.warn("[CLOSE V11] Scene mount skipped: preview draw requested outside verified OWNER mode.");
+      return false;
+    }
 
     const drawOpenedAt = performance.now();
     const scene = document.createElement("div");
