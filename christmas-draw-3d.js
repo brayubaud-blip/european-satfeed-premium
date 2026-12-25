@@ -62,7 +62,7 @@
     if(!document.getElementById("esp-webgl-loading-style")){
       const loadingStyle=document.createElement("style");
       loadingStyle.id="esp-webgl-loading-style";
-      loadingStyle.textContent=".esp-draw-room.esp-webgl-room-ready>.esp-draw-stage{visibility:hidden!important;opacity:0!important;pointer-events:none!important}";
+      loadingStyle.textContent=".esp-draw-room.esp-webgl-loading>.esp-draw-stage,.esp-draw-room.esp-webgl-room-ready>.esp-draw-stage{visibility:hidden!important;opacity:0!important;pointer-events:none!important}";
       document.head.append(loadingStyle);
     }
     let rendererRef = null;
