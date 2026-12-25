@@ -3519,7 +3519,10 @@
   loadSettings().catch(error => {
     console.warn("SITE SETTINGS :", error.message);
   });
-  checkOwner().catch(error => {
+  // Publish complete OWNER verification for dependent features.
+  // This resolves only after exact-account and enrolled-device checks finish.
+  window.ESP_OWNER_READY = checkOwner().catch(error => {
     console.warn("ADMIN :", error.message);
+    return false;
   });
 })();
