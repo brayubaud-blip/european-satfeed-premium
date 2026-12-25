@@ -184,6 +184,15 @@
     if (status) status.textContent = tr("winnerAnnounced", "WINNER ANNOUNCED");
     if (!box) return;
 
+    // Always publish the authoritative winner immediately, even while the intro
+    // animation is running or if the visitor has already seen it on this device.
+    if (window.ESPChristmasDrawScene?.compact) {
+      window.ESPChristmasDrawScene.compact(draw);
+    } else {
+      box.hidden = false;
+      box.textContent = "THE WINNER · " + String(draw.winner_name);
+    }
+
     // After 28 Jan (Paris), late visitors get only the static result, never the animation.
     if (now >= ANIMATION_END_EXCLUSIVE) {
       box.hidden = false;
@@ -194,10 +203,7 @@
 
     let alreadySeen = false;
     try { alreadySeen = localStorage.getItem(SEEN_KEY) === "1"; } catch (_) {}
-    if (alreadySeen) {
-      window.ESPChristmasDrawScene?.compact(draw);
-      return;
-    }
+    if (alreadySeen) return;
     if (window.ESPChristmasDrawScene) {
       const started = window.ESPChristmasDrawScene.play({
         draw,
