@@ -146,30 +146,19 @@
     }
     if (now < ANIMATION_START) return;
 
-    // Wait for the OWNER editor's full account + enrolled-device verification.
-    // A Supabase account session alone is NOT enough to classify a visitor as OWNER.
-    console.info("[CLOSE V11] Owner gate check started.", {
-      verifiedOwnerFlag: document.documentElement.dataset.espOwner === "true",
-      ownerVerificationReady: !!window.ESP_OWNER_READY,
-      supabaseClientAvailable: !!window.ESP_SUPABASE_CLIENT
-    });
-    if (window.ESP_OWNER_READY && typeof window.ESP_OWNER_READY.then === "function") {
-      try {
-        await Promise.race([
-          window.ESP_OWNER_READY,
-          new Promise(resolve => setTimeout(resolve, 1800))
-        ]);
-      } catch (error) {
-        console.warn("[CLOSE V11] Owner verification did not complete; using the verified DOM flag only.", error);
-      }
-    }
-    const ownerSession = document.documentElement.dataset.espOwner === "true";
+    // Suppress the public animation only while the OWNER editor is actively open.
+    // A valid owner login/session alone must not hide the public giveaway scene.
+    const verifiedOwnerFlag = document.documentElement.dataset.espOwner === "true";
+    const ownerEditorOpen = !!document.querySelector("#esp-admin.open") ||
+      document.body.classList.contains("esp-editing");
+    const ownerSession = verifiedOwnerFlag && ownerEditorOpen;
     console.info("[CLOSE V11] Owner gate decision.", {
       ownerSession,
-      verifiedOwnerFlag: ownerSession
+      verifiedOwnerFlag,
+      ownerEditorOpen
     });
     if (ownerSession) {
-      console.info("[CLOSE V11] Owner session detected; public winner animation auto-launch skipped.");
+      console.info("[CLOSE V11] OWNER editor is active; public winner animation auto-launch skipped.");
       return;
     }
     try {
