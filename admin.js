@@ -326,7 +326,9 @@ function fillVisualForm() {
   $("logoText").value = visual.logoText || "EUROPEAN SATFEED PREMIUM";
   $("accentColor").value = visual.accentColor || "#e8ff38";
   $("backgroundColor").value = visual.backgroundColor || "#080b12";
-  $("logoUrl").value = visual.logoUrl || "";\n  const logoPreview = $("logoFilePreview");\n  if (logoPreview) { logoPreview.src = visual.logoUrl || ""; logoPreview.hidden = !visual.logoUrl; }
+  $("logoUrl").value = visual.logoUrl || "";
+  const logoPreview = $("logoFilePreview");
+  if (logoPreview) { logoPreview.src = visual.logoUrl || ""; logoPreview.hidden = !visual.logoUrl; }
   $("backgroundUrl").value = visual.backgroundUrl || "";
 
   $("heroTitle").value = texts.heroTitle || "";
@@ -642,7 +644,8 @@ function resetCatalogueForm() {
   $("itemPosition").value = "0";
   $("itemPublished").checked = true;
   $("coverUrl").value = "";
-  $("coverFile").value = "";\n  if ($("logoFile")) $("logoFile").value = "";
+  $("coverFile").value = "";
+  if ($("logoFile")) $("logoFile").value = "";
   $("coverPreview").src = "";
   $("coverPreview").alt = "Aperçu de la couverture";
   $("catalogueFormTitle").textContent = "Ajouter un élément";
