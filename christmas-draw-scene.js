@@ -1,15 +1,14 @@
 /* EUROPEAN SATFEED PREMIUM — CINEMATIC CHRISTMAS DRAW */
 (() => {
   "use strict";
-  const CLOSE_KEY = "esp-giveaway-animation-closed-v10-fix-2026-12-25";
-  // One-time correction reset: clear the previous v3 marker for this release.
-  // Once a visitor closes v4, both markers are written and future visits stay closed.
+  // CLOSE V10 correction phase: clear old close markers so every visitor
+  // can replay the animation while the experience is being validated.
   try {
-    if (localStorage.getItem(CLOSE_KEY) !== "1") {
-      localStorage.removeItem("esp-giveaway-animation-closed-v4-2027-01-28");
-      localStorage.removeItem("esp-giveaway-animation-closed-v3-2027-01-28");
-    }
+    localStorage.removeItem("esp-giveaway-animation-closed-v10-fix-2026-12-25");
+    localStorage.removeItem("esp-giveaway-animation-closed-v4-2027-01-28");
+    localStorage.removeItem("esp-giveaway-animation-closed-v3-2027-01-28");
   } catch (_) {}
+  console.log("[CLOSE V10] christmas-draw-scene.js loaded; scene controller ready.");
   const $ = (id, root = document) => root === document ? document.getElementById(id) : root.querySelector("#" + id);
 
   // Keep listening until playback really succeeds. A gesture that happens
@@ -176,7 +175,15 @@
   }
 
   function play({ draw, participants = [], onReveal = () => {}, autoStart = false }) {
-    if (!draw?.winner_name || $("esp-draw-scene")) return false;
+    console.log("[CLOSE V10] play() called; mounting Christmas draw scene.", {
+      winner: draw?.winner_name || null,
+      existingScene: !!$("esp-draw-scene"),
+      autoStart
+    });
+    if (!draw?.winner_name || $("esp-draw-scene")) {
+      console.warn("[CLOSE V10] Scene mount skipped: missing winner or scene already exists.");
+      return false;
+    }
     if (draw.preview && document.documentElement.dataset.espOwner !== "true") return false;
 
     const drawOpenedAt = performance.now();
@@ -253,6 +260,7 @@
       revealName.style.setProperty("padding", "15px 18px", "important");
     }
     document.body.append(scene);
+    console.log("[CLOSE V10] Christmas draw scene mounted in document.", { connected: scene.isConnected, sceneId: scene.id });
 
     // Lightweight DOM snow, independent from WebGL; it begins at the ticket-front cue.
     const snowLayer = document.createElement("div");
@@ -506,7 +514,6 @@
     const closeEntireScene = event => {
       event?.preventDefault?.(); event?.stopPropagation?.(); event?.stopImmediatePropagation?.();
       christmasAudio.pause(); christmasAudio.currentTime = 0;
-      if (!draw.preview) { try { localStorage.setItem(CLOSE_KEY, "1"); localStorage.setItem("esp-giveaway-animation-closed-v3-2027-01-28", "1"); } catch (_) {} }
       scene.dataset.closed = "1";
       scene.querySelectorAll("*").forEach(node => {
         if (typeof node.getAnimations === "function") node.getAnimations().forEach(animation => animation.cancel());
