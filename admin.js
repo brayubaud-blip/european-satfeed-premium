@@ -203,6 +203,7 @@ async function initializeAdmin() {
   if (isInitialized) {
     await loadSettings();
     await loadCatalogue();
+    await loadDrawFeedback();
     return;
   }
 
@@ -211,10 +212,53 @@ async function initializeAdmin() {
   try {
     await loadSettings();
     await loadCatalogue();
+    await loadDrawFeedback();
     showPage("dashboard");
   } catch (error) {
     console.error("Erreur d'initialisation :", error);
     alert("Une erreur est survenue pendant le chargement de l'administration. Consulte la console du navigateur.");
+  }
+}
+
+
+async function loadDrawFeedback() {
+  const statsNode = $("drawFeedbackStats");
+  const rowsNode = $("drawFeedbackRows");
+  if (!statsNode || !rowsNode) return;
+  statsNode.textContent = "Chargement des avis…";
+  rowsNode.textContent = "";
+  try {
+    const { data: sessionData, error: sessionError } = await db.auth.getSession();
+    if (sessionError) throw sessionError;
+    const token = sessionData.session?.access_token;
+    if (!token) throw new Error("Session propriétaire expirée. Reconnecte-toi.");
+    const response = await fetch(SUPABASE_URL + "/functions/v1/christmas-draw-feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_KEY, "Authorization": "Bearer " + token },
+      body: JSON.stringify({ action: "owner-reviews" }),
+      cache: "no-store"
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || "Impossible de charger les avis.");
+    const reviews = Array.isArray(result.reviews) ? result.reviews : [];
+    const average = Number(result.stats?.average || 0);
+    statsNode.textContent = reviews.length ? reviews.length + " avis reçus · moyenne " + average.toFixed(1) + "/5" : "Aucun avis reçu pour le moment.";
+    if (!reviews.length) {
+      rowsNode.textContent = "Les prochains avis envoyés après l’animation apparaîtront ici.";
+      return;
+    }
+    rowsNode.innerHTML = reviews.map(review => {
+      const rating = Math.max(0, Math.min(5, Number(review.rating) || 0));
+      const stars = "★".repeat(rating) + "☆".repeat(5 - rating);
+      const date = review.created_at ? new Date(review.created_at).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" }) : "";
+      return '<article style="padding:13px 0;border-top:1px solid var(--line)">' +
+        '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong style="color:#e8c879">' + stars + '</strong><small class="muted">' + escapeHtml(date) + '</small></div>' +
+        '<p style="margin:8px 0 0;white-space:pre-wrap">' + escapeHtml(review.comment || "Aucun commentaire écrit.") + '</p></article>';
+    }).join("");
+  } catch (error) {
+    console.error("[Draw feedback]", error);
+    statsNode.textContent = "Erreur de chargement";
+    rowsNode.textContent = error.message || "Impossible de charger les avis.";
   }
 }
 
@@ -837,6 +881,7 @@ function previewCover() {
 ========================================= */
 
 function bindEvents() {
+  $("refreshDrawFeedback")?.addEventListener("click", loadDrawFeedback);
   // Connexion et déconnexion
   $("loginForm").addEventListener("submit", login);
   $("logoutBtn").addEventListener("click", logout);
