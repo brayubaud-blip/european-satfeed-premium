@@ -38,11 +38,14 @@
     }
     firstDocumentGestureCaptured = true;
     firstDocumentGestureTypes.forEach(type => document.removeEventListener(type, captureFirstDocumentGesture, true));
+    document.removeEventListener("click", captureFirstDocumentGesture, false);
     console.log("[Christmas music] GLOBAL PLAYBACK UNLOCK CONFIRMED; listeners removed.");
   };
   firstDocumentGestureTypes.forEach(type => {
     document.addEventListener(type, captureFirstDocumentGesture, { capture: true, passive: true });
   });
+  // Bubble click executes after the page button handler, so a click that opens the draw can unlock the audio mounted by that handler.
+  document.addEventListener("click", captureFirstDocumentGesture, { capture: false, passive: true });
 
   function compact(draw) {
     const box = $("giveawayResult");
