@@ -2,6 +2,13 @@
 (() => {
   "use strict";
   const CLOSE_KEY = "esp-giveaway-animation-closed-v4-2027-01-28";
+  // One-time correction reset: clear the previous v3 marker for this release.
+  // Once a visitor closes v4, both markers are written and future visits stay closed.
+  try {
+    if (localStorage.getItem(CLOSE_KEY) !== "1") {
+      localStorage.removeItem("esp-giveaway-animation-closed-v3-2027-01-28");
+    }
+  } catch (_) {}
   const $ = (id, root = document) => root === document ? document.getElementById(id) : root.querySelector("#" + id);
 
   function compact(draw) {
@@ -428,7 +435,7 @@
     const closeEntireScene = event => {
       event?.preventDefault?.(); event?.stopPropagation?.(); event?.stopImmediatePropagation?.();
       christmasAudio.pause(); christmasAudio.currentTime = 0;
-      if (!draw.preview) { try { localStorage.setItem(CLOSE_KEY, "1"); } catch (_) {} }
+      if (!draw.preview) { try { localStorage.setItem(CLOSE_KEY, "1"); localStorage.setItem("esp-giveaway-animation-closed-v3-2027-01-28", "1"); } catch (_) {} }
       scene.dataset.closed = "1";
       scene.querySelectorAll("*").forEach(node => {
         if (typeof node.getAnimations === "function") node.getAnimations().forEach(animation => animation.cancel());
