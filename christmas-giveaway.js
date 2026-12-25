@@ -11,79 +11,9 @@
   // Animation window: 24 Dec 2026 00:00 through 28 Jan 2027 inclusive (Paris time).
   const ANIMATION_START = new Date("2026-12-23T23:00:00Z").getTime();
   const ANIMATION_END_EXCLUSIVE = new Date("2027-01-28T23:00:00Z").getTime();
-  const SEEN_KEY = "esp-giveaway-reveal-giveaway-2026-12-24";
-  const INTRO_START = DRAW_AT.getTime() - 60000;
-  const INTRO_ID = "esp-midnight-intro";
-  let introTimer = 0, introFinished = false, lastMidnightRefreshAt = 0;
+  const CLOSE_KEY = "esp-giveaway-animation-closed-v2-2027-01-28";
   const $ = (id) => document.getElementById(id);
 
-  function ensureMidnightIntro() {
-    if (document.getElementById("esp-midnight-intro-style")) return;
-    const style = document.createElement("style");
-    style.id = "esp-midnight-intro-style";
-    style.textContent = `
-      #esp-midnight-intro{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;padding:24px;background:rgba(5,9,16,.68);backdrop-filter:blur(13px) saturate(.72);-webkit-backdrop-filter:blur(13px) saturate(.72);color:#fff;text-align:center;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease;pointer-events:none}
-      #esp-midnight-intro[hidden]{display:none!important}
-      #esp-midnight-intro.is-finished{opacity:0;visibility:hidden}
-      #esp-midnight-intro:before,#esp-midnight-intro:after{content:"";position:absolute;inset:-35%;pointer-events:none}
-      #esp-midnight-intro:before{background:radial-gradient(ellipse at 50% 45%,rgba(197,151,66,.22),transparent 42%),radial-gradient(ellipse at 15% 15%,rgba(35,91,125,.18),transparent 38%);animation:espMidnightGlow 8s ease-in-out infinite alternate}
-      #esp-midnight-intro:after{inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.055) 50%,transparent 65%);transform:translateX(-100%);animation:espMidnightSweep 5s ease-in-out infinite}
-      #esp-midnight-intro .esp-midnight-content{position:relative;z-index:1;width:min(900px,100%);padding:clamp(28px,6vw,72px) 18px;border:1px solid rgba(232,201,133,.25);border-radius:28px;background:linear-gradient(145deg,rgba(13,25,39,.84),rgba(8,13,22,.72));box-shadow:0 30px 110px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08)}
-      #esp-midnight-intro .esp-midnight-kicker{display:block;color:#e5c27c;font:700 11px/1.5 Arial,sans-serif;letter-spacing:.34em;text-transform:uppercase}
-      #esp-midnight-intro .esp-midnight-title{margin:18px 0 8px;font:800 clamp(25px,5vw,48px)/1.04 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 5px 30px rgba(0,0,0,.4)}
-      #esp-midnight-intro .esp-midnight-sub{color:rgba(240,242,246,.7);font:500 12px/1.6 Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase}
-      #esp-midnight-intro .esp-midnight-timer{margin:clamp(18px,4vw,36px) 0 12px;font:900 clamp(88px,21vw,220px)/.88 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:-.075em;font-variant-numeric:tabular-nums;color:#fff4d8;text-shadow:0 0 22px rgba(239,195,103,.28),0 0 70px rgba(197,151,66,.18)}
-      #esp-midnight-intro .esp-midnight-rule{width:min(310px,65%);height:1px;margin:22px auto;background:linear-gradient(90deg,transparent,#d9b66f,transparent)}
-      #esp-midnight-intro .esp-midnight-footer{color:#d7c7a6;font:700 10px/1.6 Arial,sans-serif;letter-spacing:.3em;text-transform:uppercase}
-      @keyframes espMidnightGlow{to{transform:scale(1.08) rotate(3deg);opacity:.7}}
-      @keyframes espMidnightSweep{0%,30%{transform:translateX(-100%)}75%,100%{transform:translateX(100%)}}
-      @media(max-width:600px){#esp-midnight-intro{padding:14px}#esp-midnight-intro .esp-midnight-content{border-radius:20px}}
-      @media(prefers-reduced-motion:reduce){#esp-midnight-intro:before,#esp-midnight-intro:after{animation:none}}
-    `;
-    document.head.append(style);
-  }
-
-  function updateMidnightIntro(now = Date.now()) {
-    if (count !== 20 || winnerShown) {
-      document.getElementById(INTRO_ID)?.remove();
-      return;
-    }
-    if (now >= DRAW_AT.getTime()) {
-      if (introTimer) { clearInterval(introTimer); introTimer = 0; }
-      const overlay = document.getElementById(INTRO_ID);
-      if (overlay) {
-        const timer = document.getElementById("espMidnightTimer");
-        if (timer) timer.textContent = "00:00";
-        overlay.classList.add("is-finished");
-        if (!overlay.dataset.removeScheduled) {
-          overlay.dataset.removeScheduled = "1";
-          window.setTimeout(() => overlay.remove(), 650);
-        }
-      }
-      introFinished = true;
-      // Retry once per second after midnight until the database winner is visible.
-      // Avoid issuing five identical refreshes per second while the overlay timer ticks at 200 ms.
-      if (!winnerShown && count === 20 && !busy && now - lastMidnightRefreshAt >= 1000) {
-        lastMidnightRefreshAt = now;
-        refresh();
-      }
-      return;
-    }
-    if (now < INTRO_START || count !== 20 || winnerShown || introFinished) return;
-    ensureMidnightIntro();
-    let overlay = document.getElementById(INTRO_ID);
-    if (!overlay) {
-      overlay = document.createElement("div");
-      overlay.id = INTRO_ID;
-      overlay.setAttribute("aria-hidden", "true");
-      overlay.innerHTML = '<div class="esp-midnight-content"><span class="esp-midnight-kicker">EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026</span><div class="esp-midnight-title">THE DRAW BEGINS IN</div><div class="esp-midnight-sub">ONE DRAW · ONE WINNER · 20 PARTICIPANTS</div><div class="esp-midnight-timer" id="espMidnightTimer">01:00</div><div class="esp-midnight-rule"></div><div class="esp-midnight-footer">THE FINAL MOMENT IS HERE</div></div>';
-      document.body.append(overlay);
-    }
-    const left = Math.max(0, DRAW_AT.getTime() - now);
-    const seconds = Math.ceil(left / 1000);
-    const timer = document.getElementById("espMidnightTimer");
-    if (timer) timer.textContent = String(Math.floor(seconds / 60)).padStart(2,"0") + ":" + String(seconds % 60).padStart(2,"0");
-  }
   let entries = [], count = 0, busy = false, winnerShown = false, drawRequested = false, participantsExpanded = false, settingsWarningLogged = false;
 
   const tr = (key, fallback) => window.ESP_T ? window.ESP_T(key) : fallback;
@@ -167,8 +97,6 @@
     const caption = box.querySelector(".esp-countdown-caption");
     if (caption && left > 0 && finalMinute) caption.textContent = "FINAL COUNTDOWN · THE DRAW STARTS IN";
     if (caption && left === 0) caption.textContent = "MIDNIGHT · THE CHRISTMAS DRAW";
-    // The full-screen intro is independent from the ordinary Giveaway countdown.
-    updateMidnightIntro(Date.now());
     // Do not wait for the next five-second participant poll at midnight.
     if (left === 0 && !busy && !winnerShown) refresh();
   }
@@ -212,7 +140,7 @@
     // The public experience is shown once per device. Closing it is final;
     // refreshing the page must never restart the draw.
     let alreadySeen = false;
-    try { alreadySeen = localStorage.getItem(SEEN_KEY) === "1"; } catch (_) {}
+    try { alreadySeen = localStorage.getItem(CLOSE_KEY) === "1"; } catch (_) {}
     if (alreadySeen) return;
     if (window.ESPChristmasDrawScene) {
       const started = window.ESPChristmasDrawScene.play({
@@ -306,8 +234,6 @@
 
   function start() {
     refresh();
-    updateMidnightIntro(Date.now());
-    introTimer = window.setInterval(() => updateMidnightIntro(Date.now()), 200);
     window.setInterval(refresh, 5000);
     window.setInterval(updateCountdown, 1000);
   }
