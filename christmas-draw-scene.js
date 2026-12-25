@@ -1,7 +1,7 @@
 /* EUROPEAN SATFEED PREMIUM — CINEMATIC CHRISTMAS DRAW */
 (() => {
   "use strict";
-  const CLOSE_KEY = "esp-giveaway-animation-closed-v7-fix-2026-12-25";
+  const CLOSE_KEY = "esp-giveaway-animation-closed-v8-fix-2026-12-25";
   // One-time correction reset: clear the previous v3 marker for this release.
   // Once a visitor closes v4, both markers are written and future visits stay closed.
   try {
@@ -275,42 +275,32 @@
     const audioToggle = $("espAudioToggle", scene);
     const audioVolume = $("espAudioVolume", scene);
     const audioMute = $("espAudioMute", scene);
-    const configuredMusicUrl = window.ESP_CHRISTMAS_DRAW_MUSIC_URL || "";
+    const configuredMusicUrl = String(window.ESP_CHRISTMAS_DRAW_MUSIC_URL || "").trim();
     const initialVolume = Math.max(0,Math.min(.5,Number(window.ESP_CHRISTMAS_DRAW_VOLUME ?? .12)));
     audioVolume.value = String(initialVolume);
+    christmasAudio.preload = "auto";
     christmasAudio.volume = initialVolume;
-    let audioReadyPromise = Promise.resolve(!configuredMusicUrl);
+    christmasAudio.muted = false;
+    let muted = false, previousVolume = initialVolume || .12;
     if (configuredMusicUrl) {
-      christmasAudio.preload = "auto";
-      christmasAudio.src = configuredMusicUrl;
-      christmasAudio.load();
-      // Preload before the draw can start. canplaythrough is preferred; canplay
-      // is accepted as a practical fallback on mobile browsers and streaming hosts.
-      audioReadyPromise = new Promise(resolve => {
-        let settled = false;
-        const finish = ready => {
-          if (settled) return;
-          settled = true;
-          christmasAudio.removeEventListener("canplaythrough", onReady);
-          christmasAudio.removeEventListener("canplay", onReady);
-          christmasAudio.removeEventListener("error", onError);
-          resolve(ready);
-        };
-        const onReady = () => finish(true);
-        const onError = () => finish(false);
-        if (christmasAudio.readyState >= 3) finish(true);
-        else {
-          christmasAudio.addEventListener("canplaythrough", onReady, { once: true });
-          christmasAudio.addEventListener("canplay", onReady, { once: true });
-          christmasAudio.addEventListener("error", onError, { once: true });
-          window.setTimeout(() => finish(christmasAudio.readyState >= 2), 10000);
-        }
-      });
+      try {
+        christmasAudio.src = configuredMusicUrl;
+        christmasAudio.load();
+        console.info("[Christmas music] Audio preload started.", {src:configuredMusicUrl,volume:christmasAudio.volume,muted:christmasAudio.muted});
+      } catch (error) {
+        console.error("[Christmas music] Audio source/load failed.", {src:configuredMusicUrl,error});
+      }
+      christmasAudio.addEventListener("loadedmetadata", () => {
+        console.info("[Christmas music] Audio metadata loaded.", {src:christmasAudio.currentSrc,duration:christmasAudio.duration});
+      }, { once:true });
+      christmasAudio.addEventListener("error", () => {
+        console.error("[Christmas music] Audio file failed to load.", {src:christmasAudio.currentSrc || configuredMusicUrl,mediaError:christmasAudio.error?.code,networkState:christmasAudio.networkState});
+      }, { once:true });
     } else {
       audioToggle.disabled = true;
       audioToggle.title = "Le propriétaire n’a pas encore ajouté le MP3";
+      console.warn("[Christmas music] No audio URL was available when the draw opened.");
     }
-    let muted = false, previousVolume = initialVolume || .12;
     let musicStarted = false;
     let musicStartPending = false;
     let musicGestureGranted = false;
@@ -332,7 +322,11 @@
         audioToggle.title = "Pause music";
         return true;
       } catch (error) {
-        console.info("[Christmas music] Autoplay unavailable; retrying when the browser permits playback.", error);
+        if (error?.name === "NotAllowedError") {
+          console.info("[Christmas music] Edge blocked autoplay before a user gesture; waiting for the first document interaction.", error);
+        } else {
+          console.warn("[Christmas music] Playback attempt failed.", error);
+        }
         return false;
       } finally {
         musicStartPending = false;
@@ -340,14 +334,18 @@
     };
     // Attempt at mount. Every first real gesture is eligible for an unlock;
     // if the file is still buffering, canplay retries without waiting for SHAKE IT.
-    const retryMusicFromGesture = () => {
-      if (musicStarted || muted) return;
+    const musicGestureEvents = ["pointerdown","touchstart","click","keydown"];
+    const retryMusicFromGesture = event => {
+      if (musicGestureGranted || musicStarted || muted) return;
       musicGestureGranted = true;
+      musicGestureEvents.forEach(type => document.removeEventListener(type,retryMusicFromGesture,true));
+      console.info("[Christmas music] First document gesture captured; retrying playback.", {event:event?.type,src:configuredMusicUrl});
       startDrawMusic();
     };
-    window.addEventListener("pointerdown", retryMusicFromGesture, { capture: true, passive: true });
-    window.addEventListener("touchstart", retryMusicFromGesture, { capture: true, passive: true });
-    window.addEventListener("keydown", retryMusicFromGesture, { capture: true });
+    // Capture the first interaction anywhere on the page, not only SHAKE IT.
+    musicGestureEvents.forEach(type => {
+      document.addEventListener(type,retryMusicFromGesture,{once:true,capture:true,passive:type!=="keydown"});
+    });
     christmasAudio.addEventListener("canplay", () => {
       if (musicGestureGranted && !musicStarted && !muted) startDrawMusic();
     });
@@ -471,7 +469,13 @@
       event?.preventDefault?.();
       event?.stopPropagation?.();
       if (!scene.isConnected || scene.dataset.closed === "1" || continueButton.dataset.activated === "1") return;
+      console.info("[Christmas draw] CONTINUE click handler executed; opening the questionnaire.", {
+        target:event?.target?.id || event?.target?.className || event?.target?.tagName || "unknown",
+        buttonConnected:continueButton.isConnected,
+        feedbackScreenPresent:!!feedbackScreen
+      });
       continueButton.dataset.activated = "1";
+      window.removeEventListener("click",captureContinueClick,true);
       christmasAudio.pause();
       const revealScreen = $("espDrawReveal", scene);
       revealScreen.hidden = true;
@@ -490,8 +494,20 @@
         if (comment) comment.focus({ preventScroll: true });
       });
     };
-    // Use the native click activation (including mobile's synthesized click).
-    Object.assign(continueButton.style, { pointerEvents: "auto", zIndex: "2147483000", position: "absolute", bottom: "4%", left: "50%", transform: "translateX(-50%)" });
+    // Keep a direct listener and a window-capture fallback. The latter still
+    // sees the click if a decorative/stacking overlay becomes the event target.
+    Object.assign(continueButton.style, { pointerEvents: "auto", zIndex: "2147483647", position: "absolute", bottom: "4%", left: "50%", transform: "translateX(-50%)" });
+    const captureContinueClick = event => {
+      if (!continueButton.isConnected || continueButton.dataset.activated === "1") return;
+      const target = event.target instanceof Element ? event.target : null;
+      const rect = continueButton.getBoundingClientRect();
+      const hitByTarget = !!target?.closest("#espDrawClose");
+      const hitByPosition = rect.width > 0 && rect.height > 0 &&
+        event.clientX >= rect.left && event.clientX <= rect.right &&
+        event.clientY >= rect.top && event.clientY <= rect.bottom;
+      if (hitByTarget || hitByPosition) activateContinue(event);
+    };
+    window.addEventListener("click", captureContinueClick, true);
     continueButton.addEventListener("click", activateContinue, { capture: true });
     let submitPointerHandled=false;
     const submitFeedback=async()=>{

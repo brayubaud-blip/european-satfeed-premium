@@ -836,12 +836,13 @@
             selectedSlipStart=selectedSlip.getWorldPosition(new THREE.Vector3());
             selectedSlip.visible=false;
             // Build the trajectory once, not every rendered frame.
+            paper.geometry.computeBoundingBox();
+            const paperBaseSize=paper.geometry.boundingBox.getSize(new THREE.Vector3());
+            const travelScale=PAPER_SCALE;
+            const startClearance=Math.hypot(paperBaseSize.x*travelScale,paperBaseSize.y*travelScale,paperBaseSize.z*travelScale)*.5+.12;
+            // Keep clearance in the render-frame scope so the safe fallback can use it.
+            const maxClearance=Math.hypot(paperBaseSize.x*.62,paperBaseSize.y*.62,paperBaseSize.z*.62)*.5+.2;
             try {
-              paper.geometry.computeBoundingBox();
-              const paperBaseSize=paper.geometry.boundingBox.getSize(new THREE.Vector3());
-              const travelScale=PAPER_SCALE;
-              const startClearance=Math.hypot(paperBaseSize.x*travelScale,paperBaseSize.y*travelScale,paperBaseSize.z*travelScale)*.5+.12;
-              const maxClearance=Math.hypot(paperBaseSize.x*.62,paperBaseSize.y*.62,paperBaseSize.z*.62)*.5+.2;
               const safeY=vaseBounds.max.y+maxClearance+.2;
               paper.userData.travelScale=travelScale;
               paper.userData.maxTravelClearance=maxClearance;
@@ -876,7 +877,7 @@
               if(!Number.isFinite(fittedPaperWidth)||fittedPaperWidth>slotWidth-.08||fittedPaperDepth>slotDepth-.08)throw new Error("Gift aperture cannot fit the paper.");
               selectedSlipPath=safeRoute;
               paper.scale.setScalar(travelScale);
-              console.info("[Satfeed 3D draw] Collision-checked paper route ready.",{vaseBounds:vaseBounds.toArray(),safeY,travelScale,samples:481});
+              console.info("[Satfeed 3D draw] Collision-checked paper route ready.",{vaseBounds:{min:vaseBounds.min.toArray(),max:vaseBounds.max.toArray()},safeY,travelScale,samples:481});
             } catch(pathError) {
               console.warn("[Satfeed 3D draw] Collision-safe paper path unavailable; hiding the slip rather than clipping through props.",pathError);
               // Safe deterministic fallback: lift straight above the measured vase bounds,

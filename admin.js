@@ -21,7 +21,8 @@ const DEFAULT_CATEGORIES = [
 
 const $ = (id) => document.getElementById(id);
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.ESP_SUPABASE_CLIENT ||
+  (window.ESP_SUPABASE_CLIENT = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY));
 
 let catalogue = [];
 let settings = {};

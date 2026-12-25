@@ -51,7 +51,12 @@
     return;
   }
 
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // The fallback loader can re-inject this file if the CDN resolves late.
+  // Make initialization idempotent and share one Auth client across site scripts.
+  if (window.__ESP_VISUAL_EDITOR_INITIALIZED) return;
+  window.__ESP_VISUAL_EDITOR_INITIALIZED = true;
+  const db = window.ESP_SUPABASE_CLIENT ||
+    (window.ESP_SUPABASE_CLIENT = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY));
 
   const DEVICE_DB = "esp-owner-device-v1";
   const DEVICE_STORE = "keys";

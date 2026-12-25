@@ -11,7 +11,7 @@
   // Animation window: 24 Dec 2026 00:00 through 28 Jan 2027 inclusive (Paris time).
   const ANIMATION_START = new Date("2026-12-23T23:00:00Z").getTime();
   const ANIMATION_END_EXCLUSIVE = new Date("2027-01-28T23:00:00Z").getTime();
-  const CLOSE_KEY = "esp-giveaway-animation-closed-v7-fix-2026-12-25";
+  const CLOSE_KEY = "esp-giveaway-animation-closed-v8-fix-2026-12-25";
   const $ = (id) => document.getElementById(id);
 
   let entries = [], count = 0, busy = false, winnerShown = false, drawRequested = false, participantsExpanded = false, settingsWarningLogged = false;
@@ -202,9 +202,15 @@
           settingsWarningLogged = true;
         }
       }
+      // A failed optional settings read must not erase a valid URL already
+      // loaded by the owner editor. Only update globals after a real row arrives.
       const visual = Array.isArray(settingsRows) ? settingsRows[0]?.content?.visual : null;
-      window.ESP_CHRISTMAS_DRAW_MUSIC_URL = visual?.christmasDrawMusicUrl || "";
-      window.ESP_CHRISTMAS_DRAW_VOLUME = Number(visual?.christmasDrawMusicVolume ?? 0.12);
+      if (visual && typeof visual === "object") {
+        window.ESP_CHRISTMAS_DRAW_MUSIC_URL = typeof visual.christmasDrawMusicUrl === "string"
+          ? visual.christmasDrawMusicUrl.trim()
+          : "";
+        window.ESP_CHRISTMAS_DRAW_VOLUME = Number(visual.christmasDrawMusicVolume ?? 0.12);
+      }
       renderEntries(rows);
       let draw = Array.isArray(draws) ? draws[0] : null;
 
