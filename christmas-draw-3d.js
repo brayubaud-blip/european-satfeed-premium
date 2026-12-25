@@ -1017,7 +1017,7 @@
 
   const tryMountDrawScene = () => {
     const root=document.getElementById("esp-draw-scene");
-    if(!root || root.dataset.webgl3d || root.dataset.drawFallback === "1") return;
+    if(!root || root.dataset.webgl3d || root.dataset.drawFallback === "1" || root.dataset.drawFallback === "static") return;
     // christmas-draw-scene.js inserts the root first, then fills it with the
     // room and stage markup. Do not mark it as loading until both exist:
     // otherwise the first observer callback permanently skips the 3D mount.
