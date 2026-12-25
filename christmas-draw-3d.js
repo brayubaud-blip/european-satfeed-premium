@@ -691,12 +691,9 @@
           // Keep aperture clipping until the complete curled sheet clears the lid.
           if(clearOfGiftTop&&paper.material.clippingPlanes?.length)paper.material.clippingPlanes=[];
           // Keep the paper as one continuous object; no secondary ball animation.
-          const revealDistance=Math.max(.1,camera.position.z-6.25);
-          const mobileFit=camera.aspect<.82
-            ? (2*revealDistance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect*.94)/1.75
-            : 1.9;
-          const fitProgress=clearOfGiftTop?q:0;
-          paper.scale.setScalar(.9+fitProgress*(Math.max(.82,Math.min(1.9,mobileFit))-.82));
+          // Keep one physical scale throughout the flight. The ticket only
+          // gains area by unfolding the same sheet, never by scaling up near camera.
+          paper.scale.setScalar(1);
           if(!clearOfGiftTop)paper.rotation.set(0,0,0);
           else paper.rotation.set((1-q)*.2,(1-q)*.14,(1-q)*.1+Math.sin(q*Math.PI)*.035);
           if(!switched&&p>.58){paper.material=ticketMat;switched=true;}
