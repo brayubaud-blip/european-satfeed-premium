@@ -592,7 +592,7 @@
       (async()=>{
         try{
           if(!window.supabase?.createClient)return;
-          const client=window.supabase.createClient("https://afipejmgjkigcbohsxkt.supabase.co","sb_publishable_MWi4yR-uw_TfrxJJrKdS1Q_783VTF6Z");
+          const client=window.ESP_SUPABASE_CLIENT||(window.ESP_SUPABASE_CLIENT=window.supabase.createClient("https://afipejmgjkigcbohsxkt.supabase.co","sb_publishable_MWi4yR-uw_TfrxJJrKdS1Q_783VTF6Z"));
           const {data,error}=await client.from("site_settings").select("content").eq("id","public").maybeSingle();
           if(error)throw error;
           const visual=data?.content?.visual||{};
