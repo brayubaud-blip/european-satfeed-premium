@@ -111,7 +111,12 @@
         <div class="esp-njr-mark"><span>♛</span><strong>NJR GOAT</strong><small>THE CHRISTMAS DRAW</small></div>
 
         <!-- Empty mount point for the WebGL renderer; retired DOM 2D props removed. -->
-        <div class="esp-draw-stage" aria-hidden="true"></div>
+        <div class="esp-draw-stage" aria-hidden="true">
+          <div class="esp-draw-props">
+            <div class="esp-draw-jar"><span class="esp-jar-rim"></span><span class="esp-jar-label">SATFEED</span><i class="esp-draw-paper"></i></div>
+            <div class="esp-draw-gift"><span class="esp-gift-lid"></span><span class="esp-gift-box"><i></i><b></b></span><span class="esp-gift-bow">✦</span></div>
+          </div>
+        </div>
         <div class="esp-draw-controls" id="espDrawControls"><p id="espShakeHint">THE GIFT IS READY · 3 SHAKES TO OPEN</p><button type="button" class="esp-shake-button" id="espShakeButton" data-esp-no-edit>SHAKE IT! · 3</button></div>
         <div class="esp-draw-reveal" id="espDrawReveal"><span class="esp-reveal-kicker">♛ NJR GOAT PRESENTS</span><div class="esp-reveal-title">THE WINNER IS</div><div class="esp-reveal-name" id="espRevealName"></div><div class="esp-reveal-sub">EUROPEAN SATFEED PREMIUM · CHRISTMAS 2026</div><button type="button" class="esp-close-button" id="espDrawClose" data-esp-no-edit>CONTINUE</button></div>
       <section class="esp-feedback-screen" id="espFeedbackScreen" hidden aria-labelledby="espFeedbackTitle"><div class="esp-feedback-card"><span class="esp-feedback-kicker">EUROPEAN SATFEED PREMIUM</span><h2 id="espFeedbackTitle">HOW WAS THE ANIMATION?</h2><p>Your feedback helps us make the next experience even better.</p><p class="esp-feedback-test-note" id="espFeedbackTestNote" hidden>OWNER TEST MODE · Feedback is not saved.</p><div class="esp-feedback-stars" role="group" aria-label="Choose a rating"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button></div><label for="espFeedbackComment">YOUR COMMENT <span>(OPTIONAL)</span></label><textarea id="espFeedbackComment" maxlength="800" rows="4" placeholder="What did you think? What could we improve?"></textarea><p class="esp-feedback-error" id="espFeedbackError" role="alert"></p><button type="button" class="esp-feedback-submit" id="espFeedbackSubmit" disabled>SUBMIT FEEDBACK</button><small class="esp-feedback-private">Your rating and comment are private and visible only to the site owner.</small></div><button type="button" class="esp-feedback-close" id="espFeedbackClose" hidden>✕ CLOSE</button></section>
@@ -202,18 +207,8 @@
         console.info("[Christmas music] Waiting for the first visitor interaction.", error);
       }
     };
-    if (configuredMusicUrl) {
-      startDrawMusic();
-      const unlockMusic = () => {
-        startDrawMusic();
-        if (musicStarted) {
-          scene.removeEventListener("pointerdown", unlockMusic, true);
-          scene.removeEventListener("keydown", unlockMusic, true);
-        }
-      };
-      scene.addEventListener("pointerdown", unlockMusic, true);
-      scene.addEventListener("keydown", unlockMusic, true);
-    }
+    // Music is strictly opt-in: no autoplay and no "first interaction" unlock.
+    // The visitor must press the visible music button themselves.
     audioToggle.addEventListener("click", async () => {
       if (!configuredMusicUrl) return;
       if (christmasAudio.paused) {
@@ -440,9 +435,10 @@
           button.setAttribute("aria-disabled", "false");
           hint.textContent = "THE GIFT IS READY · PRESS SHAKE IT 3 TIMES";
         }
-      }, 15300);
+      }, 5000);
     };
-    scene.addEventListener("esp:draw-3d-ready", startAutomaticSequence, { once: true });
+    window.setTimeout(startAutomaticSequence, 1600);
+    scene.addEventListener("esp:draw-shake", event => { scene.dataset.shakes = String(event.detail?.count || 0); });
     scene.addEventListener("esp:draw-3d-failed", () => {
       scene.dataset.drawFallback = "1";
       const revealName = $("espRevealName",scene);
