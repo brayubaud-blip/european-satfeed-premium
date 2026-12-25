@@ -29,6 +29,7 @@ jobs:
       - name: Resolve account ID locally
         shell: bash
         env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
           account_id="${CLOUDFLARE_ACCOUNT_ID:-}"
@@ -53,4 +54,3 @@ jobs:
         run: npx --yes wrangler@4 deploy --config wrangler.jsonc
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
