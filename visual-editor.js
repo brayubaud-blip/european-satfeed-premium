@@ -2838,36 +2838,59 @@
     const distributionBox = $("#esp-feedback-distribution");
     const reviewsBox = $("#esp-feedback-reviews");
     if (!status || !statsBox || !distributionBox || !reviewsBox) return;
-    status.textContent = "Vérification de l’appareil propriétaire…";
+    status.textContent = "Chargement des avis publiés…";
     statsBox.innerHTML = ""; distributionBox.innerHTML = ""; reviewsBox.innerHTML = "";
+    console.info("[Reviews admin] Loading published rows from site_premium_ratings.");
     try {
       if (!(await checkOwner())) throw new Error("Accès propriétaire refusé.");
-      const privateKey = await getLocalDeviceKey();
-      if (!privateKey) throw new Error("Clé de cet appareil introuvable. Reconnecte-toi depuis ton PC OWNER.");
-      const challengeResult = await db.functions.invoke("christmas-draw-feedback",{body:{action:"owner-challenge"}});
-      if (challengeResult.error) throw challengeResult.error;
-      const challenge = challengeResult.data;
-      if (challenge && challenge.error) throw new Error(challenge.error);
-      const messageToSign = "draw-feedback|" + OWNER_UID + "|" + challenge.challenge_id + "|" + challenge.nonce;
-      const signature = bytesToBase64(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},privateKey,new TextEncoder().encode(messageToSign)));
-      const listResult = await db.functions.invoke("christmas-draw-feedback",{body:{action:"owner-list",challenge_id:challenge.challenge_id,nonce:challenge.nonce,signature}});
-      if (listResult.error) throw listResult.error;
-      const data = listResult.data;
-      if (data && data.error) throw new Error(data.error);
-      const reviews = Array.isArray(data.reviews) ? data.reviews : [];
-      const summary = data.stats || {count:reviews.length,average:0,percentage:0,distribution:[]};
-      const cards = [[String(summary.percentage||0)+"%","NOTE GLOBALE"],[Number(summary.average||0).toFixed(2)+"/5","MOYENNE DES ÉTOILES"],[String(summary.count||0),"AVIS REÇUS"]];
-      statsBox.innerHTML = cards.map(function(card){return '<div class="esp-feedback-stat"><strong>'+escapeHTML(card[0])+'</strong><span>'+escapeHTML(card[1])+'</span></div>';}).join("");
-      const distribution = Array.isArray(summary.distribution) ? summary.distribution : [];
-      distributionBox.innerHTML = distribution.map(function(item){var count=Number(item.count)||0;var percent=summary.count?Math.round(count/summary.count*100):0;return '<div class="esp-feedback-row"><strong>'+Number(item.star)+' ★</strong><div class="esp-feedback-bar"><i style="width:'+percent+'%"></i></div><span>'+count+'</span></div>';}).join("") || '<p class="esp-muted">Aucune note pour le moment.</p>';
-      reviewsBox.innerHTML = reviews.length ? reviews.map(function(item){
-        var date=item.created_at?new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(item.created_at)):"";
-        var rating=Math.max(0,Math.min(5,Number(item.rating)||0));
-        var stars="★".repeat(rating)+"☆".repeat(5-rating);
-        return '<article class="esp-feedback-review"><div class="esp-feedback-review-head"><span>'+stars+'</span><time>'+escapeHTML(date)+'</time></div><p>'+escapeHTML(item.comment||"Aucun commentaire écrit.")+'</p></article>';
-      }).join("") : '<p class="esp-muted">Aucun avis reçu pour le moment.</p>';
-      status.textContent = "Données privées chargées · appareil OWNER vérifié.";
-    } catch (error) { status.textContent = "Impossible de charger les avis : " + (error.message || "Erreur inconnue"); }
+      const endpoint = new URL("https://afipejmgjkigcbohsxkt.supabase.co/rest/v1/site_premium_ratings");
+      endpoint.searchParams.set("select", "id,telegram_username,rating,review_text,created_at,published");
+      endpoint.searchParams.set("published", "eq.true");
+      endpoint.searchParams.set("order", "created_at.desc");
+      endpoint.searchParams.set("limit", "500");
+      const publicKey = "sb_publishable_MWi4yR-uw_TfrxJJrKdS1Q_783VTF6Z";
+      console.info("[Reviews admin] Supabase request:", endpoint.toString());
+      const response = await fetch(endpoint, {
+        method: "GET",
+        headers: { apikey: publicKey, Authorization: "Bearer " + publicKey, Accept: "application/json" },
+        cache: "no-store"
+      });
+      console.info("[Reviews admin] Supabase SELECT HTTP status:", response.status);
+      if (!response.ok) {
+        const body = await response.text();
+        console.error("[Reviews admin] Supabase SELECT error body:", body);
+        throw new Error("site_premium_ratings HTTP " + response.status + ": " + body.slice(0, 500));
+      }
+      const reviews = await response.json();
+      console.info("[Reviews admin] Supabase rows received:", { count: reviews.length, newestFirst: true });
+      const count = reviews.length;
+      const average = count ? reviews.reduce((sum, item) => sum + (Number(item.rating) || 0), 0) / count : 0;
+      const distribution = [5,4,3,2,1].map(star => ({ star, count: reviews.filter(item => Math.round(Number(item.rating) || 0) === star).length }));
+      const percentage = count ? Math.round(reviews.filter(item => Number(item.rating) >= 4).length / count * 100) : 0;
+      const summary = { count, average, percentage, distribution };
+      const cards = [[String(summary.percentage) + "%","NOTE GLOBALE"],[summary.average.toFixed(2)+"/5","MOYENNE DES ÉTOILES"],[String(summary.count),"AVIS REÇUS"]];
+      statsBox.innerHTML = cards.map(card => '<div class="esp-feedback-stat"><strong>'+escapeHTML(card[0])+'</strong><span>'+escapeHTML(card[1])+'</span></div>').join("");
+      distributionBox.innerHTML = distribution.map(item => {
+        const percent = count ? Math.round(item.count / count * 100) : 0;
+        return '<div class="esp-feedback-row"><strong>'+item.star+' ★</strong><div class="esp-feedback-bar"><i style="width:'+percent+'%"></i></div><span>'+item.count+'</span></div>';
+      }).join("") || '<p class="esp-muted">Aucune note pour le moment.</p>';
+      reviewsBox.innerHTML = reviews.length ? reviews.map(item => {
+        const date = item.created_at ? new Intl.DateTimeFormat("fr-FR",{dateStyle:"medium",timeStyle:"short"}).format(new Date(item.created_at)) : "";
+        const rating = Math.max(0,Math.min(5,Math.round(Number(item.rating)||0)));
+        const stars = "★".repeat(rating)+"☆".repeat(5-rating);
+        return '<article class="esp-feedback-review"><div class="esp-feedback-review-head"><span>'+stars+'</span><time>'+escapeHTML(date)+'</time></div><strong>'+escapeHTML(item.telegram_username || "Acheteur")+'</strong><p>'+escapeHTML(item.review_text || "Aucun commentaire écrit.")+'</p></article>';
+      }).join("") : '<p class="esp-muted">Aucun avis publié pour le moment.</p>';
+      status.textContent = count + " avis publiés chargés · tri du plus récent au plus ancien.";
+      console.info("[Reviews admin] DOM rendered:", {
+        stats: statsBox.children.length,
+        distribution: distributionBox.children.length,
+        comments: reviewsBox.children.length,
+        reviewCount: count
+      });
+    } catch (error) {
+      status.textContent = "Impossible de charger les avis : " + (error.message || "Erreur inconnue");
+      console.error("[Reviews admin] Load/render failed:", error);
+    }
   }
   function switchTab(tab) {
     currentTab = tab;
