@@ -311,24 +311,25 @@
     }
     let muted = false, previousVolume = initialVolume || .12;
     let musicStarted = false;
+    let musicStartPending = false;
     const startDrawMusic = async () => {
       if (!configuredMusicUrl) return false;
-      if (musicStarted || !christmasAudio.paused) return true;
+      if (musicStarted || musicStartPending || !christmasAudio.paused) return true;
+      musicStartPending = true;
       try {
-        // Call play() synchronously inside the SHAKE IT user gesture. The
-        // visual sequence waits for actual playback, so buffering cannot put
-        // the soundtrack hundreds of milliseconds behind the animation.
+        // Attempt playback immediately and retry on the first permitted gesture.
+        // Never reset the 3D clock here: audio unlock must not replay the intro.
         const playback = christmasAudio.play();
-        // Rebase the 3D intro on the exact moment the browser confirms audio playback.
         await playback;
-        scene.dispatchEvent(new CustomEvent("esp:draw-audio-start"));
         musicStarted = true;
         audioToggle.classList.add("is-playing");
         audioToggle.title = "Pause music";
         return true;
       } catch (error) {
-        console.info("[Christmas music] Playback unavailable; starting the visual sequence from the same tap.", error);
+        console.info("[Christmas music] Autoplay unavailable; waiting for the first permitted gesture.", error);
         return false;
+      } finally {
+        musicStartPending = false;
       }
     };
     // Attempt soundtrack playback as soon as the scene is mounted. If the
@@ -338,8 +339,6 @@
     };
     scene.addEventListener("pointerdown", retryMusicFromGesture, { capture: true, passive: true });
     scene.addEventListener("keydown", retryMusicFromGesture, { capture: true });
-    document.addEventListener("pointerdown", retryMusicFromGesture, { capture: true, passive: true, once: true });
-    document.addEventListener("keydown", retryMusicFromGesture, { capture: true, once: true });
     document.addEventListener("pointerdown", retryMusicFromGesture, { capture: true, passive: true, once: true });
     document.addEventListener("keydown", retryMusicFromGesture, { capture: true, once: true });
     startDrawMusic();
@@ -455,16 +454,27 @@
     feedbackClose.hidden = false;
     feedbackClose.addEventListener("pointerdown",closeEntireScene,true);
     feedbackClose.addEventListener("click",closeEntireScene,true);
-    continueButton.addEventListener("click", event => {
-      event.preventDefault(); event.stopPropagation(); christmasAudio.pause();
+    const activateContinue = event => {
+      event?.preventDefault?.();
+      event?.stopPropagation?.();
+      event?.stopImmediatePropagation?.();
+      if (!scene.isConnected || scene.dataset.closed === "1" || continueButton.dataset.activated === "1") return;
+      continueButton.dataset.activated = "1";
+      christmasAudio.pause();
       const revealScreen = $("espDrawReveal", scene);
       revealScreen.hidden = true; revealScreen.style.display = "none";
       feedbackScreen.hidden = false; feedbackScreen.removeAttribute("hidden");
       feedbackScreen.setAttribute("aria-hidden", "false");
       scene.classList.add("feedback-active");
-      feedbackScreen.style.display = "grid"; feedbackScreen.style.visibility = "visible"; feedbackScreen.style.opacity = "1";
+      feedbackScreen.style.display = "grid";
+      feedbackScreen.style.visibility = "visible";
+      feedbackScreen.style.opacity = "1";
       requestAnimationFrame(() => { const comment = feedbackScreen.querySelector("textarea"); if (comment) comment.focus({ preventScroll: true }); });
-    });
+    };
+    // Put CONTINUE above decorative layers and handle touch before page-level delegates.
+    Object.assign(continueButton.style, { pointerEvents: "auto", zIndex: "2147483000", position: "absolute", bottom: "4%", left: "50%", transform: "translateX(-50%)" });
+    continueButton.addEventListener("pointerdown", activateContinue, { capture: true });
+    continueButton.addEventListener("click", activateContinue, { capture: true });
     let submitPointerHandled=false;
     const submitFeedback=async()=>{
       if(feedbackSubmit.disabled)return;
