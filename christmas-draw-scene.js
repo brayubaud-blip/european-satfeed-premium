@@ -578,7 +578,7 @@
       }
     }, 24000);
     // Listen only to SHAKE IT so CONTINUE can never be intercepted.
-    const handleShake = event => {
+    const handleShake = async event => {
       event?.preventDefault?.();
       event?.stopPropagation?.();
       if (!scene.isConnected || scene.dataset.closed === "1") return;
