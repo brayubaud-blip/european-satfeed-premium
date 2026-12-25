@@ -209,9 +209,7 @@
     }
     if (now < ANIMATION_START) return;
 
-    let alreadySeen = false;
-    try { alreadySeen = localStorage.getItem(SEEN_KEY) === "1"; } catch (_) {}
-    if (alreadySeen) return;
+    // Replay the official public animation after refresh; the saved flag no longer hides it.
     if (window.ESPChristmasDrawScene) {
       const started = window.ESPChristmasDrawScene.play({
         draw,
