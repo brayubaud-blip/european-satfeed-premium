@@ -1,7 +1,7 @@
 /* EUROPEAN SATFEED PREMIUM — CINEMATIC CHRISTMAS DRAW */
 (() => {
   "use strict";
-  const SEEN_KEY = "esp-giveaway-reveal-giveaway-2026-12-24";
+  const CLOSE_KEY = "esp-giveaway-animation-closed-v2-2027-01-28";
   const $ = (id, root = document) => root === document ? document.getElementById(id) : root.querySelector("#" + id);
 
   function compact(draw) {
@@ -331,7 +331,7 @@
     const closeEntireScene = event => {
       event?.preventDefault?.(); event?.stopPropagation?.(); event?.stopImmediatePropagation?.();
       christmasAudio.pause(); christmasAudio.currentTime = 0;
-      if (!draw.preview) { try { localStorage.setItem(SEEN_KEY, "1"); } catch (_) {} }
+      if (!draw.preview) { try { localStorage.setItem(CLOSE_KEY, "1"); } catch (_) {} }
       scene.dataset.closed = "1";
       scene.querySelectorAll("*").forEach(node => {
         if (typeof node.getAnimations === "function") node.getAnimations().forEach(animation => animation.cancel());
@@ -452,9 +452,32 @@
     scene.addEventListener("esp:draw-3d-ready", startAutomaticSequence, { once: true });
     scene.addEventListener("esp:draw-shake", event => { scene.dataset.shakes = String(event.detail?.count || 0); });
     scene.addEventListener("esp:draw-3d-failed", () => {
-      scene.dataset.drawFallback = "1";
-      scene.classList.add("esp-css-draw-fallback");
-      startAutomaticSequence();
+      // WebGL failure is a static-result fallback only. Never expose the retired 2D scene.
+      scene.dataset.drawFallback = "static";
+      scene.classList.remove("esp-css-draw-fallback");
+      const room = scene.querySelector(".esp-draw-room");
+      const stage = scene.querySelector(".esp-draw-stage");
+      const controls = scene.querySelector(".esp-draw-controls");
+      const reveal = scene.querySelector("#espDrawReveal");
+      if (stage) stage.hidden = true;
+      if (controls) controls.hidden = true;
+      if (reveal) {
+        reveal.hidden = false;
+        reveal.style.display = "grid";
+        reveal.style.visibility = "visible";
+        reveal.style.opacity = "1";
+      }
+      const name = scene.querySelector("#espRevealName");
+      if (name) name.textContent = String(draw.winner_name || "Ae.Vortex");
+      const close = scene.querySelector("#espDrawClose");
+      if (close) {
+        close.textContent = "CLOSE";
+        close.style.visibility = "visible";
+        close.style.opacity = "1";
+        close.style.pointerEvents = "auto";
+        close.addEventListener("click", closeEntireScene, true);
+      }
+      room?.classList.remove("esp-webgl-loading","esp-webgl-room-ready","esp-webgl-fallback");
     }, { once: true });
     scene.addEventListener("esp:draw-shake", () => {
       const props = scene.querySelector(".esp-draw-props");
@@ -471,9 +494,7 @@
     // If the 3D script itself fails to load, preserve a readable winner result.
     window.setTimeout(() => {
       if (scene.isConnected && scene.dataset.webglReady !== "1" && scene.dataset.drawFallback !== "1") {
-        scene.dataset.drawFallback = "1";
-        scene.classList.add("esp-css-draw-fallback");
-        startAutomaticSequence();
+        scene.dispatchEvent(new CustomEvent("esp:draw-3d-failed"));
       }
     }, 24000);
     // Listen only to SHAKE IT so CONTINUE can never be intercepted.
@@ -532,7 +553,6 @@
           }, 3600);
           // No fireworks or oversized glowing particles.
 
-          if (!draw.preview) { try { localStorage.setItem(SEEN_KEY, "1"); } catch (_) {} }
           onReveal(draw);
         }, 1250);
       }
