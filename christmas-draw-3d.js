@@ -842,12 +842,12 @@
             const startClearance=Math.hypot(paperBaseSize.x*travelScale,paperBaseSize.y*travelScale,paperBaseSize.z*travelScale)*.5+.12;
             // Keep clearance in the render-frame scope so the safe fallback can use it.
             const maxClearance=Math.hypot(paperBaseSize.x*.62,paperBaseSize.y*.62,paperBaseSize.z*.62)*.5+.2;
+            const giftX=gift.position.x, giftZ=gift.position.z;
             try {
               const safeY=vaseBounds.max.y+maxClearance+.2;
               paper.userData.travelScale=travelScale;
               paper.userData.maxTravelClearance=maxClearance;
               paper.userData.vaseClearY=vaseBounds.max.y+maxClearance;
-              const giftX=gift.position.x, giftZ=gift.position.z;
               // The paper rises vertically while still left of the vase, clears
               // the complete vase AABB (stems included), crosses above it, then
               // descends vertically through the measured centre of the gift slot.
