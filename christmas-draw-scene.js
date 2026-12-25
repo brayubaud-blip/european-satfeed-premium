@@ -156,6 +156,47 @@
       </div>`;
     ensureFeedbackStyles();
     ensureWinnerStyles();
+    const revealPanel = scene.querySelector("#espDrawReveal");
+    const revealKicker = revealPanel?.querySelector(".esp-reveal-kicker");
+    const revealTitle = revealPanel?.querySelector(".esp-reveal-title");
+    const revealName = scene.querySelector("#espRevealName");
+    const revealSub = revealPanel?.querySelector(".esp-reveal-sub");
+    if (revealPanel) {
+      revealPanel.style.setProperty("color", "#fff4d2", "important");
+      revealPanel.style.setProperty("text-align", "center", "important");
+    }
+    for (const [node, size] of [[revealKicker, "clamp(13px,2.2vw,18px)"], [revealTitle, "clamp(22px,4.2vw,38px)"], [revealSub, "clamp(11px,1.8vw,15px)"]]) {
+      if (!node) continue;
+      node.style.setProperty("color", "#f4d58c", "important");
+      node.style.setProperty("font-size", size, "important");
+      node.style.setProperty("font-weight", "900", "important");
+      node.style.setProperty("letter-spacing", "2px", "important");
+      node.style.setProperty("text-transform", "uppercase", "important");
+      node.style.setProperty("text-shadow", "0 2px 12px #000", "important");
+    }
+    if (revealName) {
+      revealName.style.setProperty("display", "block", "important");
+      revealName.style.setProperty("width", "fit-content", "important");
+      revealName.style.setProperty("max-width", "92vw", "important");
+      revealName.style.setProperty("margin", "24px auto", "important");
+      revealName.style.setProperty("padding", "18px 30px", "important");
+      revealName.style.setProperty("font-family", "Georgia,serif", "important");
+      revealName.style.setProperty("font-size", "clamp(42px,10vw,104px)", "important");
+      revealName.style.setProperty("font-weight", "900", "important");
+      revealName.style.setProperty("line-height", "1", "important");
+      revealName.style.setProperty("letter-spacing", "3px", "important");
+      revealName.style.setProperty("color", "#fff0ad", "important");
+      revealName.style.setProperty("text-shadow", "0 3px 0 #80501a,0 6px 24px #000,0 0 28px #ffd36d,0 0 64px #d99a32", "important");
+      revealName.style.setProperty("text-transform", "none", "important");
+      revealName.style.setProperty("border", "1px solid rgba(255,224,151,.9)", "important");
+      revealName.style.setProperty("background", "linear-gradient(110deg,rgba(255,226,157,.04),rgba(255,211,113,.2),rgba(255,226,157,.04))", "important");
+      revealName.style.setProperty("box-shadow", "0 0 32px rgba(235,184,80,.28),inset 0 0 24px rgba(255,221,145,.1)", "important");
+      revealName.style.setProperty("overflow-wrap", "anywhere", "important");
+    }
+    if (window.matchMedia("(max-width: 600px)").matches && revealName) {
+      revealName.style.setProperty("font-size", "clamp(36px,11vw,60px)", "important");
+      revealName.style.setProperty("padding", "15px 18px", "important");
+    }
     document.body.append(scene);
 
     // Lightweight DOM snow, independent from WebGL; it begins at the ticket-front cue.
