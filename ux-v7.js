@@ -54,7 +54,7 @@
     const button=$("#esp-giveaway-admin-draw");if(!button||button.dataset.drawing==="1")return;
     button.dataset.drawing="1";button.disabled=true;button.textContent="DRAWING…";
     try{
-      const client=window.supabase?.createClient?.(SUPABASE_URL,SUPABASE_KEY);
+      const client=window.ESP_SUPABASE_CLIENT || (window.ESP_SUPABASE_CLIENT = window.supabase?.createClient?.(SUPABASE_URL,SUPABASE_KEY));
       if(!client)throw new Error("Supabase indisponible.");
       const {data:sessionData}=await client.auth.getSession();
       if(sessionData?.session?.user?.id!=="1f2e7add-fe3d-4792-8c8c-9708e584b9d6")throw new Error("Accès propriétaire requis.");
