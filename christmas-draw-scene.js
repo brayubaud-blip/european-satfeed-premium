@@ -1,7 +1,7 @@
 /* EUROPEAN SATFEED PREMIUM — CINEMATIC CHRISTMAS DRAW */
 (() => {
   "use strict";
-  const CLOSE_KEY = "esp-giveaway-animation-closed-v7-2026-12-25";
+  const CLOSE_KEY = "esp-giveaway-animation-closed-v7-fix-2026-12-25";
   // One-time correction reset: clear the previous v3 marker for this release.
   // Once a visitor closes v4, both markers are written and future visits stay closed.
   try {
@@ -144,6 +144,7 @@
     if (!draw?.winner_name || $("esp-draw-scene")) return false;
     if (draw.preview && document.documentElement.dataset.espOwner !== "true") return false;
 
+    const drawOpenedAt = performance.now();
     const scene = document.createElement("div");
     scene.id = "esp-draw-scene";
     scene.setAttribute("role", "dialog");
@@ -312,13 +313,18 @@
     let muted = false, previousVolume = initialVolume || .12;
     let musicStarted = false;
     let musicStartPending = false;
+    let musicGestureGranted = false;
     const startDrawMusic = async () => {
-      if (!configuredMusicUrl) return false;
+      if (!configuredMusicUrl || muted) return false;
       if (musicStarted || musicStartPending || !christmasAudio.paused) return true;
       musicStartPending = true;
       try {
-        // Attempt playback immediately and retry on the first permitted gesture.
-        // Never reset the 3D clock here: audio unlock must not replay the intro.
+        // If autoplay was denied, seek to the elapsed scene time on the first
+        // permitted gesture so the soundtrack joins the animation in progress.
+        if (musicGestureGranted && christmasAudio.currentTime === 0 && Number.isFinite(christmasAudio.duration) && christmasAudio.duration > 0) {
+          const elapsed = Math.max(0, (performance.now() - drawOpenedAt) / 1000);
+          christmasAudio.currentTime = Math.min(elapsed, Math.max(0, christmasAudio.duration - .25));
+        }
         const playback = christmasAudio.play();
         await playback;
         musicStarted = true;
@@ -326,21 +332,28 @@
         audioToggle.title = "Pause music";
         return true;
       } catch (error) {
-        console.info("[Christmas music] Autoplay unavailable; waiting for the first permitted gesture.", error);
+        console.info("[Christmas music] Autoplay unavailable; retrying when the browser permits playback.", error);
         return false;
       } finally {
         musicStartPending = false;
       }
     };
-    // Attempt soundtrack playback as soon as the scene is mounted. If the
-    // browser blocks autoplay, retry from the visitor's first real gesture.
+    // Attempt at mount. Every first real gesture is eligible for an unlock;
+    // if the file is still buffering, canplay retries without waiting for SHAKE IT.
     const retryMusicFromGesture = () => {
-      if (!musicStarted && christmasAudio.paused && !muted) startDrawMusic();
+      if (musicStarted || muted) return;
+      musicGestureGranted = true;
+      startDrawMusic();
     };
-    scene.addEventListener("pointerdown", retryMusicFromGesture, { capture: true, passive: true });
-    scene.addEventListener("keydown", retryMusicFromGesture, { capture: true });
-    document.addEventListener("pointerdown", retryMusicFromGesture, { capture: true, passive: true, once: true });
-    document.addEventListener("keydown", retryMusicFromGesture, { capture: true, once: true });
+    window.addEventListener("pointerdown", retryMusicFromGesture, { capture: true, passive: true });
+    window.addEventListener("touchstart", retryMusicFromGesture, { capture: true, passive: true });
+    window.addEventListener("keydown", retryMusicFromGesture, { capture: true });
+    christmasAudio.addEventListener("canplay", () => {
+      if (musicGestureGranted && !musicStarted && !muted) startDrawMusic();
+    });
+    christmasAudio.addEventListener("canplaythrough", () => {
+      if (musicGestureGranted && !musicStarted && !muted) startDrawMusic();
+    });
     startDrawMusic();
     audioToggle.addEventListener("click", async () => {
       if (!configuredMusicUrl) return;
@@ -457,23 +470,28 @@
     const activateContinue = event => {
       event?.preventDefault?.();
       event?.stopPropagation?.();
-      event?.stopImmediatePropagation?.();
       if (!scene.isConnected || scene.dataset.closed === "1" || continueButton.dataset.activated === "1") return;
       continueButton.dataset.activated = "1";
       christmasAudio.pause();
       const revealScreen = $("espDrawReveal", scene);
-      revealScreen.hidden = true; revealScreen.style.display = "none";
-      feedbackScreen.hidden = false; feedbackScreen.removeAttribute("hidden");
+      revealScreen.hidden = true;
+      revealScreen.style.display = "none";
+      feedbackScreen.hidden = false;
+      feedbackScreen.removeAttribute("hidden");
       feedbackScreen.setAttribute("aria-hidden", "false");
       scene.classList.add("feedback-active");
       feedbackScreen.style.display = "grid";
       feedbackScreen.style.visibility = "visible";
       feedbackScreen.style.opacity = "1";
-      requestAnimationFrame(() => { const comment = feedbackScreen.querySelector("textarea"); if (comment) comment.focus({ preventScroll: true }); });
+      feedbackScreen.style.pointerEvents = "auto";
+      feedbackScreen.style.zIndex = "2147483647";
+      requestAnimationFrame(() => {
+        const comment = feedbackScreen.querySelector("textarea");
+        if (comment) comment.focus({ preventScroll: true });
+      });
     };
-    // Put CONTINUE above decorative layers and handle touch before page-level delegates.
+    // Use the native click activation (including mobile's synthesized click).
     Object.assign(continueButton.style, { pointerEvents: "auto", zIndex: "2147483000", position: "absolute", bottom: "4%", left: "50%", transform: "translateX(-50%)" });
-    continueButton.addEventListener("pointerdown", activateContinue, { capture: true });
     continueButton.addEventListener("click", activateContinue, { capture: true });
     let submitPointerHandled=false;
     const submitFeedback=async()=>{
@@ -602,11 +620,9 @@
       if (name) name.textContent = String(draw.winner_name || "Ae.Vortex");
       const close = scene.querySelector("#espDrawClose");
       if (close) {
-        close.textContent = "CLOSE";
         close.style.visibility = "visible";
         close.style.opacity = "1";
         close.style.pointerEvents = "auto";
-        close.addEventListener("click", closeEntireScene, true);
       }
       room?.classList.remove("esp-webgl-loading","esp-webgl-room-ready","esp-webgl-fallback");
     }, { once: true });
