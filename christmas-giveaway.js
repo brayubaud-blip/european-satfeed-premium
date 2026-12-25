@@ -11,7 +11,6 @@
   // Animation window: 24 Dec 2026 00:00 through 28 Jan 2027 inclusive (Paris time).
   const ANIMATION_START = new Date("2026-12-23T23:00:00Z").getTime();
   const ANIMATION_END_EXCLUSIVE = new Date("2027-01-28T23:00:00Z").getTime();
-  const CLOSE_KEY = "esp-giveaway-animation-closed-v10-fix-2026-12-25";
   const $ = (id) => document.getElementById(id);
 
   let entries = [], count = 0, busy = false, winnerShown = false, drawRequested = false, participantsExpanded = false, settingsWarningLogged = false;
@@ -137,11 +136,13 @@
     }
     if (now < ANIMATION_START) return;
 
-    // The public experience is shown once per device. Closing it is final;
-    // refreshing the page must never restart the draw.
-    let alreadySeen = false;
-    try { alreadySeen = localStorage.getItem(CLOSE_KEY) === "1"; } catch (_) {}
-    if (alreadySeen) return;
+    // Correction phase: replay for every visitor, including devices with an
+    // earlier CLOSE V10 marker.
+    try { localStorage.removeItem("esp-giveaway-animation-closed-v10-fix-2026-12-25"); } catch (_) {}
+    console.log("[CLOSE V10] Winner animation requested at page load.", {
+      winner: draw.winner_name,
+      animationWindowOpen: now >= ANIMATION_START && now < ANIMATION_END_EXCLUSIVE
+    });
     if (window.ESPChristmasDrawScene) {
       const started = window.ESPChristmasDrawScene.play({
         draw,
