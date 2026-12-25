@@ -259,9 +259,33 @@
     const initialVolume = Math.max(0,Math.min(.5,Number(window.ESP_CHRISTMAS_DRAW_VOLUME ?? .12)));
     audioVolume.value = String(initialVolume);
     christmasAudio.volume = initialVolume;
+    let audioReadyPromise = Promise.resolve(!configuredMusicUrl);
     if (configuredMusicUrl) {
+      christmasAudio.preload = "auto";
       christmasAudio.src = configuredMusicUrl;
       christmasAudio.load();
+      // Preload before the draw can start. canplaythrough is preferred; canplay
+      // is accepted as a practical fallback on mobile browsers and streaming hosts.
+      audioReadyPromise = new Promise(resolve => {
+        let settled = false;
+        const finish = ready => {
+          if (settled) return;
+          settled = true;
+          christmasAudio.removeEventListener("canplaythrough", onReady);
+          christmasAudio.removeEventListener("canplay", onReady);
+          christmasAudio.removeEventListener("error", onError);
+          resolve(ready);
+        };
+        const onReady = () => finish(true);
+        const onError = () => finish(false);
+        if (christmasAudio.readyState >= 3) finish(true);
+        else {
+          christmasAudio.addEventListener("canplaythrough", onReady, { once: true });
+          christmasAudio.addEventListener("canplay", onReady, { once: true });
+          christmasAudio.addEventListener("error", onError, { once: true });
+          window.setTimeout(() => finish(christmasAudio.readyState >= 2), 10000);
+        }
+      });
     } else {
       audioToggle.disabled = true;
       audioToggle.title = "Le propriétaire n’a pas encore ajouté le MP3";
@@ -269,17 +293,21 @@
     let muted = false, previousVolume = initialVolume || .12;
     let musicStarted = false;
     const startDrawMusic = async () => {
-      if (!configuredMusicUrl || musicStarted || !christmasAudio.paused) return;
+      if (!configuredMusicUrl) return false;
+      if (musicStarted || !christmasAudio.paused) return true;
       try {
-        await christmasAudio.play();
+        // Call play() synchronously inside the SHAKE IT user gesture. The
+        // visual sequence waits for actual playback, so buffering cannot put
+        // the soundtrack hundreds of milliseconds behind the animation.
+        const playback = christmasAudio.play();
+        await Promise.all([audioReadyPromise, playback]);
         musicStarted = true;
         audioToggle.classList.add("is-playing");
         audioToggle.title = "Pause music";
+        return true;
       } catch (error) {
-        // Browsers can block autoplay until the visitor interacts with the page.
-        // Retry on the very first real interaction, without requiring the visitor
-        // to find the small music control.
-        console.info("[Christmas music] Waiting for the first visitor interaction.", error);
+        console.info("[Christmas music] Playback unavailable; starting the visual sequence from the same tap.", error);
+        return false;
       }
     };
     // Music is strictly opt-in: no autoplay and no "first interaction" unlock.
@@ -555,10 +583,16 @@
       event?.stopPropagation?.();
       if (!scene.isConnected || scene.dataset.closed === "1") return;
       if (revealed || button.disabled || shakes >= 3) return;
+      // The first tap starts the soundtrack from the user gesture. The actual
+      // shake counter/visual begins only when playback is ready (or rejected),
+      // keeping audio and animation on one shared start instant.
+      if (shakes === 0) {
+        button.disabled = true;
+        button.setAttribute("aria-disabled", "true");
+        await startDrawMusic();
+        if (!scene.isConnected || scene.dataset.closed === "1" || revealed) return;
+      }
       shakes++;
-      // The first deliberate SHAKE IT press is a real user gesture, so it can
-      // unlock the configured soundtrack even when the browser blocks autoplay.
-      if (shakes === 1) startDrawMusic();
       const thisShake = Math.min(shakes - 1, 2);
       const left = Math.max(0, 3 - shakes);
       // One press equals exactly one shake. Lock briefly so the three
