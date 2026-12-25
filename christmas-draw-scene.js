@@ -413,8 +413,9 @@
       if (!scene.isConnected || revealed || scene.dataset.drawFallback === "1" || scene.dataset.autoSequenceStarted === "1") return;
       scene.dataset.webglReady = "1";
       scene.dataset.autoSequenceStarted = "1";
-      // The room, jar and paper flight play first. Then the official draw
-      // performs three timed shakes automatically; OWNER preview uses the same path.
+      // Wait for the full room/paper intro before starting the automatic reveal.
+      // WebGL takes about 15.2s; the lightweight CSS fallback takes about 4.7s.
+      const introDuration = scene.dataset.drawFallback === "1" ? 5200 : 16000;
       window.setTimeout(() => {
         if (!scene.isConnected || revealed) return;
         scene.classList.add("stage-ready");
@@ -437,21 +438,17 @@
         }
       }, 5000);
     };
-    window.setTimeout(startAutomaticSequence, 1600);
+    scene.addEventListener("esp:draw-3d-ready", startAutomaticSequence, { once: true });
     scene.addEventListener("esp:draw-shake", event => { scene.dataset.shakes = String(event.detail?.count || 0); });
     scene.addEventListener("esp:draw-3d-failed", () => {
       scene.dataset.drawFallback = "1";
-      const revealName = $("espRevealName",scene);
-      if (revealName) revealName.textContent = draw.winner_name;
-      scene.classList.add("stage-revealed","stage-name-revealed","stage-continue-ready");
+      startAutomaticSequence();
     }, { once: true });
     // If the 3D script itself fails to load, preserve a readable winner result.
     window.setTimeout(() => {
       if (scene.isConnected && scene.dataset.webglReady !== "1" && scene.dataset.drawFallback !== "1") {
         scene.dataset.drawFallback = "1";
-        const revealName = $("espRevealName",scene);
-        if (revealName) revealName.textContent = draw.winner_name;
-        scene.classList.add("stage-revealed","stage-name-revealed","stage-continue-ready");
+        startAutomaticSequence();
       }
     }, 20000);
     // Listen only to SHAKE IT so CONTINUE can never be intercepted.
