@@ -554,21 +554,9 @@
     // Keep a real click listener on the button. Avoid preventDefault on
     // pointerdown/touchstart, which can suppress the synthesized mobile click.
     continueButton.addEventListener("click", activateContinue, { capture: true });
-    // If a transparent layer sits above the button, recover only clicks whose
-    // coordinates fall inside CONTINUE's visible rectangle.
-    document.addEventListener("click", event => {
-      if (!scene.isConnected || scene.dataset.closed === "1" || continueButton.dataset.activated === "1") return;
-      if (event.target?.closest?.("#espDrawClose")) return;
-      const rect = continueButton.getBoundingClientRect();
-      const inside = event.clientX >= rect.left && event.clientX <= rect.right &&
-        event.clientY >= rect.top && event.clientY <= rect.bottom;
-      if (inside && rect.width > 0 && rect.height > 0) {
-        console.warn("[Christmas draw] CONTINUE click recovered from an intercepting overlay.", {
-          interceptedBy:event.target?.id || event.target?.className || event.target?.tagName || "unknown"
-        });
-        activateContinue(event);
-      }
-    }, true);
+    // No document-level coordinate recovery: it could mistake a SHAKE IT
+    // click for CONTINUE while the hidden reveal button still has a layout box.
+    // CONTINUE is intentionally activated only by its own real button click.
     let submitPointerHandled=false;
     const submitFeedback=async()=>{
       if(feedbackSubmit.disabled)return;
