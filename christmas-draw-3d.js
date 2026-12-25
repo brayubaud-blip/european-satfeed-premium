@@ -77,10 +77,10 @@
         return;
       }
       const scene = new THREE.Scene();
-      // Frame the complete living room (not only the jar and gift in the foreground).
+      // Restore the earlier close framing on the jar, vase, gift and ticket.
       const camera = new THREE.PerspectiveCamera(38, 1, .1, 120);
-      camera.position.set(0, 3.35, 20.5);
-      camera.lookAt(0, 2.45, -.55);
+      camera.position.set(0, 2.7, 13.2);
+      camera.lookAt(0, 2.65, -.7);
 
       const isCompact = window.matchMedia("(max-width: 700px)").matches;
       const isLowPower = isCompact || (Number(navigator.hardwareConcurrency)>0 && Number(navigator.hardwareConcurrency)<=4) || (Number(navigator.deviceMemory)>0 && Number(navigator.deviceMemory)<=4);
@@ -607,12 +607,8 @@
       scene.traverse(object=>{if(object.isMesh&&!object.material?.transparent){object.castShadow=true;object.receiveShadow=true;}});
       let clockStart = performance.now();
       let lastRenderTime=0;
-      // If autoplay is blocked, the first accepted user gesture starts both
-      // the soundtrack and the 3D intro from one shared time origin.
-      sceneRoot.addEventListener("esp:draw-audio-start",()=>{
-        clockStart=performance.now();
-        lastRenderTime=0;
-      },{once:true});
+      // Audio unlock never resets the scene clock: the opening sequence must
+      // continue from its current frame and must not replay when SHAKE IT is tapped.
       let shakeCount=0, opening=false, closedAt=0, shakeStarted=0;
       let celebrationStart=0;
       let garlandRevealStarted=0;
