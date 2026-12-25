@@ -26,9 +26,10 @@ jobs:
         with:
           node-version: 22
 
-      - name: Resolve account ID locally
+      - name: Resolve Cloudflare account
         shell: bash
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
@@ -44,13 +45,24 @@ jobs:
             ')"
           fi
           if [ -z "$account_id" ]; then
-            echo "::error::Cloudflare account ID is not present in wrangler.jsonc or the existing CLOUDFLARE_ACCOUNT_ID repository variable. API account listing is intentionally disabled; Wrangler cannot deploy without the account ID."
-            exit 1
+            if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+              echo "::error::CLOUDFLARE_API_TOKEN is empty."
+              exit 1
+            fi
+            response="$(curl --fail --silent --show-error \
+              --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts")"
+            account_id="$(printf '%s' "$response" | jq -r 'if .success == true then (.result[0].id // empty) else empty end')"
+            if [ -z "$account_id" ]; then
+              echo "::error::Cloudflare did not return an accessible account ID. The token needs Account: Read permission."
+              printf '%s' "$response" | jq -c '{success,errors}' || true
+              exit 1
+            fi
           fi
           echo "CLOUDFLARE_ACCOUNT_ID=$account_id" >> "$GITHUB_ENV"
-          echo "Cloudflare account ID loaded locally."
+          echo "Cloudflare account ID resolved."
 
-      - name: Deploy to Cloudflare
+      - name: Deploy to Cloudflare with Wrangler
         run: npx --yes wrangler@4 deploy --config wrangler.jsonc
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
