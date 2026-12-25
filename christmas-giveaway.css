@@ -253,3 +253,17 @@ body.esp-christmas-mode:before{
 /* V7 — emphasize the existing public winner label without adding another name element. */
 #espChristmasLockLabel{display:block!important;flex:1 1 100%!important;width:100%!important;box-sizing:border-box!important;margin:14px 0!important;padding:clamp(16px,3vw,28px)!important;border:1px solid rgba(255,221,143,.9)!important;border-radius:16px!important;background:linear-gradient(115deg,#182b3c,#263d4c 48%,#182b3c)!important;color:#ffe7a0!important;font:900 clamp(32px,7vw,68px)/1.05 Georgia,serif!important;text-align:center!important;text-shadow:0 2px 0 #784a17,0 5px 16px #000,0 0 25px #ffd36b,0 0 48px #c88c2e!important;box-shadow:inset 0 0 0 2px #ffe4a018,0 0 32px #dca64245!important;overflow-wrap:anywhere!important}
 @media(max-width:640px){#espChristmasLockLabel{font-size:clamp(29px,9vw,48px)!important;padding:16px 10px!important}}
+
+
+/* V8 correction: keep the official-winner label refined, not oversized. */
+#espChristmasLockLabel{
+  display:block!important;flex:1 1 100%!important;width:100%!important;box-sizing:border-box!important;
+  margin:5px 0 2px!important;padding:0 8px!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  color:#f2d89e!important;text-align:center!important;
+  font:800 15px/1.35 "DM Sans",Arial,sans-serif!important;letter-spacing:1.1px!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.32)!important;overflow-wrap:anywhere!important;
+}
+#espChristmasThreshold{gap:7px 12px!important}
+#espChristmasThreshold>span{font-size:17px!important}
+@media(max-width:640px){#espChristmasLockLabel{font-size:13px!important;letter-spacing:.8px!important;padding:0 4px!important}}
