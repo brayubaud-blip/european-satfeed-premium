@@ -410,7 +410,7 @@
     button.disabled = true;
     button.setAttribute("disabled", "disabled");
     const startAutomaticSequence = () => {
-      if (!scene.isConnected || revealed || scene.dataset.drawFallback === "1" || scene.dataset.autoSequenceStarted === "1") return;
+      if (!scene.isConnected || revealed || scene.dataset.autoSequenceStarted === "1") return;
       scene.dataset.webglReady = "1";
       scene.dataset.autoSequenceStarted = "1";
       // Wait for the full room/paper intro before starting the automatic reveal.
