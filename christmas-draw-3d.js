@@ -547,7 +547,8 @@
       }
       // One fixed scale is used from jar exit through the ticket reveal.
       // At 0.42 the flattened sheet fits the 0.80-unit gift aperture.
-      const PAPER_SCALE = 0.42;
+      const PAPER_SCALE = 0.42; // Constant scale for the jar-to-gift route and aperture fit.
+      const TICKET_REVEAL_SCALE = 0.9; // Restore the previous readable display size.
       const morphGeometry=new THREE.BufferGeometry();
       morphGeometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
       morphGeometry.setAttribute("uv",new THREE.BufferAttribute(uvs,2));
@@ -650,6 +651,9 @@
         celebrationStart=0;
         if(drawOptions.ticket === false) return;
         paper.visible=true;
+        // Restore the previous full-size ticket as it exits the gift, then
+        // hold this exact scale for the complete camera-facing reveal.
+        paper.scale.setScalar(TICKET_REVEAL_SCALE);
         paper.material.clippingPlanes=giftAperturePlanes.slice();
         // The same paper mesh continues into the ticket reveal; no duplicate sphere.
         const ballRadius=.19, apertureWidth=.80, apertureDepth=.80;
@@ -693,10 +697,9 @@
           if(p>=1){paper.geometry.computeVertexNormals();paper.geometry.computeBoundingSphere();}
           // Keep aperture clipping until the complete curled sheet clears the lid.
           if(clearOfGiftTop&&paper.material.clippingPlanes?.length)paper.material.clippingPlanes=[];
-          // Keep the paper as one continuous object; no secondary ball animation.
-          // Keep one physical scale throughout the flight. The ticket only
-          // gains area by unfolding the same sheet, never by scaling up near camera.
-          paper.scale.setScalar(PAPER_SCALE);
+          // Keep one full display scale for the entire ticket flight. The sheet
+          // gains area only by unfolding; it never shrinks as it approaches camera.
+          paper.scale.setScalar(TICKET_REVEAL_SCALE);
           if(!clearOfGiftTop)paper.rotation.set(0,0,0);
           else paper.rotation.set((1-q)*.2,(1-q)*.14,(1-q)*.1+Math.sin(q*Math.PI)*.035);
           if(!switched&&p>.58){paper.material=ticketMat;switched=true;}
