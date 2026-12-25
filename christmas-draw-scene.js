@@ -332,6 +332,7 @@
       event?.preventDefault?.(); event?.stopPropagation?.(); event?.stopImmediatePropagation?.();
       christmasAudio.pause(); christmasAudio.currentTime = 0;
       if (!draw.preview) { try { localStorage.setItem(SEEN_KEY, "1"); } catch (_) {} }
+      scene.dataset.closed = "1";
       scene.querySelectorAll("*").forEach(node => {
         if (typeof node.getAnimations === "function") node.getAnimations().forEach(animation => animation.cancel());
       });
@@ -433,32 +434,19 @@
     button.disabled = true;
     button.setAttribute("disabled", "disabled");
     const startAutomaticSequence = () => {
-      if (!scene.isConnected || revealed || scene.dataset.autoSequenceStarted === "1") return;
+      if (!scene.isConnected || scene.dataset.closed === "1" || revealed || scene.dataset.autoSequenceStarted === "1") return;
       scene.dataset.webglReady = "1";
       scene.dataset.autoSequenceStarted = "1";
-      // Wait for the full room/paper intro before starting the automatic reveal.
-      // WebGL takes about 15.2s; the lightweight CSS fallback takes about 4.7s.
+      // Wait for the full room/paper intro. The visitor then presses SHAKE IT;
+      // no automatic shakes are scheduled in the public experience.
       const introDuration = scene.dataset.drawFallback === "1" ? 5200 : 16000;
       window.setTimeout(() => {
-        if (!scene.isConnected || revealed) return;
+        if (!scene.isConnected || scene.dataset.closed === "1" || revealed) return;
         scene.classList.add("stage-ready");
-        if (autoStart) {
-          // The same guarded handler is used for automatic and manual shakes.
-          // Unlock it before scheduling the first automatic press; each shake
-          // then applies its normal short lock and re-enables before the next.
-          button.disabled = false;
-          button.removeAttribute("disabled");
-          button.setAttribute("aria-disabled", "false");
-          hint.textContent = "THE MOMENT HAS ARRIVED · OPENING…";
-          [0, 1150, 2300].forEach(delay => window.setTimeout(() => {
-            if (scene.isConnected && !revealed) handleShake();
-          }, delay));
-        } else {
-          button.disabled = false;
-          button.removeAttribute("disabled");
-          button.setAttribute("aria-disabled", "false");
-          hint.textContent = "THE GIFT IS READY · PRESS SHAKE IT 3 TIMES";
-        }
+        button.disabled = false;
+        button.removeAttribute("disabled");
+        button.setAttribute("aria-disabled", "false");
+        hint.textContent = "THE GIFT IS READY · PRESS SHAKE IT 3 TIMES";
       }, introDuration);
     };
     scene.addEventListener("esp:draw-3d-ready", startAutomaticSequence, { once: true });
@@ -487,12 +475,12 @@
         scene.classList.add("esp-css-draw-fallback");
         startAutomaticSequence();
       }
-    }, 12000);
+    }, 24000);
     // Listen only to SHAKE IT so CONTINUE can never be intercepted.
     const handleShake = event => {
       event?.preventDefault?.();
       event?.stopPropagation?.();
-      if (!scene.isConnected) return;
+      if (!scene.isConnected || scene.dataset.closed === "1") return;
       if (revealed || button.disabled || shakes >= 3) return;
       shakes++;
       const thisShake = Math.min(shakes - 1, 2);
