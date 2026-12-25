@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="giveaway-auto.css?v=20261201-1">
   <link rel="stylesheet" href="giveaway-v8.css?v=20261201-1">
   <link rel="stylesheet" href="christmas-giveaway.css?v=20261225-12">
-  <link rel="stylesheet" href="christmas-draw-scene.css?v=20261225-13">
+  <link rel="stylesheet" href="christmas-draw-scene.css?v=20261225-14">
   <link rel="stylesheet" href="christmas-draw-3d.css?v=20261225-05">
   <link rel="stylesheet" href="restore-v9.css?v=20261212-12">
   <link rel="stylesheet" href="christmas-effects.css?v=20261212-2">
@@ -297,24 +297,80 @@
     <script>
       (() => {
         const section = document.getElementById("reviews");
+        const grid = section?.querySelector(".reviews-grid");
         const button = document.getElementById("reviewsShowMore");
-        if (!section || !button) return;
-        const cards = [...section.querySelectorAll(".review-card")];
-        cards.forEach((card, index) => { if (index >= 4) card.hidden = true; });
-        if (cards.length <= 4) button.hidden = true;
+        if (!section || !grid || !button) return;
         let expanded = false;
-        button.addEventListener("click", () => {
-          expanded = !expanded;
-          cards.forEach((card, index) => {
-            card.hidden = !expanded && index >= 4;
-          });
+        const applyVisibility = () => {
+          const cards = [...grid.querySelectorAll(".review-card")];
+          cards.forEach((card, index) => { card.hidden = !expanded && index >= 4; });
+          button.hidden = cards.length <= 4;
           const label = button.querySelector("[data-i18n]");
           if (label) {
             label.dataset.i18n = expanded ? "closeLabel" : "showMore";
             label.textContent = window.ESP_T ? window.ESP_T(label.dataset.i18n) : (expanded ? "CLOSE" : "SHOW MORE");
           }
+        };
+        button.addEventListener("click", () => {
+          expanded = !expanded;
+          applyVisibility();
           if (!expanded) section.scrollIntoView({ behavior: "smooth", block: "start" });
         });
+
+        const SUPABASE_URL = "https://afipejmgjkigcbohsxkt.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_MWi4yR-uw_TfrxJJrKdS1Q_783VTF6Z";
+        async function loadSavedReviews() {
+          const url = new URL(SUPABASE_URL + "/rest/v1/site_premium_ratings");
+          url.searchParams.set("select", "id,telegram_username,rating,review_text,created_at");
+          url.searchParams.set("published", "eq.true");
+          url.searchParams.set("order", "created_at.desc");
+          url.searchParams.set("limit", "100");
+          console.info("[Reviews] Loading published buyer reviews from Supabase.", url.toString());
+          try {
+            const response = await fetch(url, {
+              headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, Accept: "application/json" },
+              cache: "no-store"
+            });
+            console.info("[Reviews] Supabase SELECT HTTP status:", response.status);
+            if (!response.ok) throw new Error("site_premium_ratings SELECT failed: HTTP " + response.status);
+            const rows = await response.json();
+            console.info("[Reviews] Supabase SELECT result:", { count: rows.length, rows });
+            if (!Array.isArray(rows) || !rows.length) {
+              console.warn("[Reviews] No published rows returned; keeping the built-in review cards.");
+              applyVisibility();
+              return;
+            }
+            const cards = rows.map(row => {
+              const card = document.createElement("article");
+              card.className = "review-card";
+              const top = document.createElement("div");
+              top.className = "review-card-top";
+              const mark = document.createElement("span");
+              mark.className = "review-mark";
+              mark.textContent = String(row.telegram_username || "SATFEED BUYER").replace(/^@/, "@");
+              const kind = document.createElement("span");
+              kind.textContent = "BUYER FEEDBACK";
+              top.append(mark, kind);
+              const quote = document.createElement("blockquote");
+              quote.textContent = String(row.review_text || "").replace(/https?:\/\/\S+/g, "").trim();
+              if (Number.isFinite(Number(row.rating)) && row.rating !== null && row.rating !== "") {
+                const rating = document.createElement("small");
+                rating.className = "review-rating";
+                rating.textContent = "★".repeat(Math.max(1, Math.min(5, Math.round(Number(row.rating)))));
+                card.append(top, rating, quote);
+              } else card.append(top, quote);
+              return card;
+            });
+            grid.replaceChildren(...cards);
+            expanded = false;
+            applyVisibility();
+          } catch (error) {
+            console.error("[Reviews] Supabase reviews could not be loaded; keeping built-in cards.", error);
+            applyVisibility();
+          }
+        }
+        applyVisibility();
+        loadSavedReviews();
       })();
     </script>
 
@@ -444,10 +500,10 @@
   <script src="catalogue-failsafe.js?v=20261203-1"></script>
   <script src="script.js?v=20261224-12"></script>
   
-  <script src="christmas-draw-scene.js?v=20261225-27"></script>
+  <script src="christmas-draw-scene.js?v=20261225-28"></script>
   <script type="module" src="christmas-draw-3d.js?v=20261225-19"></script>
   <script src="visual-editor.js?v=20261225-05"></script>
-  <script src="christmas-giveaway.js?v=20261225-19"></script>
+  <script src="christmas-giveaway.js?v=20261225-20"></script>
   <script src="christmas-animations.js?v=20261224-28"></script>
 
   <script src="ux-v7.js?v=20261225-2"></script>

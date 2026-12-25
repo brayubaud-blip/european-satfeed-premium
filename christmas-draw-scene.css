@@ -111,11 +111,11 @@
 @media(max-width:640px){#esp-draw-scene .esp-draw-reveal .esp-reveal-title{font-size:clamp(28px,8vw,42px)!important}#esp-draw-scene .esp-draw-reveal .esp-reveal-name{font-size:clamp(48px,13vw,72px)!important;max-width:95vw!important}}
 
 /* RELEASE V6 — keep NJR GOAT branding and let the 3D ticket own the winner name. */
-#esp-draw-scene.esp-webgl-active .esp-njr-mark{top:28%!important;visibility:visible!important;opacity:1!important}
+#esp-draw-scene.esp-webgl-active .esp-njr-mark{top:20%!important;visibility:visible!important;opacity:1!important}
 #esp-draw-scene.esp-webgl-active.stage-name-revealed .esp-reveal-title,#esp-draw-scene.esp-webgl-active.stage-name-revealed .esp-reveal-name,#esp-draw-scene.esp-webgl-active.stage-name-revealed .esp-reveal-kicker,#esp-draw-scene.esp-webgl-active.stage-name-revealed .esp-reveal-sub{display:none!important}
 #esp-draw-scene.esp-webgl-active .esp-draw-reveal{background:transparent!important}
 #esp-draw-scene.esp-webgl-active .esp-draw-reveal .esp-close-button{margin-top:auto!important;position:absolute!important;bottom:4%!important}
-@media(max-width:700px){#esp-draw-scene .esp-njr-mark{top:28%!important}#esp-draw-scene .esp-njr-mark strong{font-size:clamp(25px,7vw,39px)!important;letter-spacing:3px!important}}
+@media(max-width:700px){#esp-draw-scene .esp-njr-mark{top:20%!important}#esp-draw-scene .esp-njr-mark strong{font-size:clamp(25px,7vw,39px)!important;letter-spacing:3px!important}}
 
 
 /* V7 — keep the winner name exclusively on the 3D ticket; preserve the original room framing and wall branding. */

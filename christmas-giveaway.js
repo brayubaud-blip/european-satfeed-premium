@@ -100,7 +100,7 @@
     if (left === 0 && !busy && !winnerShown) refresh();
   }
 
-  function renderWinner(draw) {
+  async function renderWinner(draw) {
     const now = Date.now();
     if (!draw?.winner_name || now < DRAW_AT.getTime()) return;
     winnerShown = true;
@@ -136,10 +136,31 @@
     }
     if (now < ANIMATION_START) return;
 
-    // Correction phase: replay for every visitor, including devices with an
-    // earlier CLOSE V10 marker.
-    try { localStorage.removeItem("esp-giveaway-animation-closed-v10-fix-2026-12-25"); } catch (_) {}
-    console.log("[CLOSE V10] Winner animation requested at page load.", {
+    // Owner sessions must never auto-open the public animation. Check both
+    // the verified owner-mode flag and the persisted Supabase auth session.
+    let ownerSession = document.documentElement.dataset.espOwner === "true";
+    try {
+      const client = window.ESP_SUPABASE_CLIENT;
+      if (!ownerSession && client?.auth?.getSession) {
+        const { data } = await client.auth.getSession();
+        ownerSession = data?.session?.user?.id === "1f2e7add-fe3d-4792-8c8c-9708e584b9d6";
+      }
+    } catch (error) {
+      console.warn("[CLOSE V11] Owner session check unavailable; verified DOM owner flag remains authoritative.", error);
+    }
+    if (ownerSession) {
+      console.info("[CLOSE V11] Owner session detected; public winner animation auto-launch skipped.");
+      return;
+    }
+    try {
+      if (localStorage.getItem("esp-giveaway-animation-closed-v11-2026-12-25") === "1") {
+        console.info("[CLOSE V11] Previously closed by this visitor; animation auto-launch skipped.");
+        return;
+      }
+    } catch (error) {
+      console.warn("[CLOSE V11] Could not read visitor close marker; animation remains available.", error);
+    }
+    console.log("[CLOSE V11] Winner animation requested at page load.", {
       winner: draw.winner_name,
       animationWindowOpen: now >= ANIMATION_START && now < ANIMATION_END_EXCLUSIVE
     });
@@ -221,7 +242,7 @@
         const latest = await get("/site_giveaway_draws?select=id,winner_name,drawn_at,scheduled_at&id=eq." + encodeURIComponent(DRAW_ID) + "&limit=1");
         draw = Array.isArray(latest) ? latest[0] : null;
       }
-      if (draw?.winner_name) renderWinner(draw);
+      if (draw?.winner_name) await renderWinner(draw);
     } catch (error) {
       console.warn("[Christmas giveaway] Temporarily unavailable; retrying safely.", error);
       const countNode = $("giveawayCount");

@@ -1,14 +1,23 @@
 /* EUROPEAN SATFEED PREMIUM — CINEMATIC CHRISTMAS DRAW */
 (() => {
   "use strict";
-  // CLOSE V10 correction phase: clear old close markers so every visitor
-  // can replay the animation while the experience is being validated.
+  // CLOSE V11: migrate old close markers ONCE, then respect the visitor's
+  // permanent local close choice across every later page refresh.
+  const CLOSE_V11_KEY = "esp-giveaway-animation-closed-v11-2026-12-25";
+  const CLOSE_V11_MIGRATION_KEY = "esp-giveaway-animation-v11-migrated-2026-12-25";
   try {
-    localStorage.removeItem("esp-giveaway-animation-closed-v10-fix-2026-12-25");
-    localStorage.removeItem("esp-giveaway-animation-closed-v4-2027-01-28");
-    localStorage.removeItem("esp-giveaway-animation-closed-v3-2027-01-28");
-  } catch (_) {}
-  console.log("[CLOSE V10] christmas-draw-scene.js loaded; scene controller ready.");
+    if (localStorage.getItem(CLOSE_V11_MIGRATION_KEY) !== "1") {
+      localStorage.removeItem("esp-giveaway-animation-closed-v10-fix-2026-12-25");
+      localStorage.removeItem("esp-giveaway-animation-closed-v4-2027-01-28");
+      localStorage.removeItem("esp-giveaway-animation-closed-v3-2027-01-28");
+      localStorage.setItem(CLOSE_V11_MIGRATION_KEY, "1");
+    }
+  } catch (error) {
+    console.warn("[CLOSE V11] Could not migrate local close markers.", error);
+  }
+  console.log("[CLOSE V11] christmas-draw-scene.js loaded; scene controller ready.", {
+    alreadyClosed: (() => { try { return localStorage.getItem(CLOSE_V11_KEY) === "1"; } catch (_) { return false; } })()
+  });
   const $ = (id, root = document) => root === document ? document.getElementById(id) : root.querySelector("#" + id);
 
   // Keep listening until playback really succeeds. A gesture that happens
@@ -175,13 +184,13 @@
   }
 
   function play({ draw, participants = [], onReveal = () => {}, autoStart = false }) {
-    console.log("[CLOSE V10] play() called; mounting Christmas draw scene.", {
+    console.log("[CLOSE V11] play() called; mounting Christmas draw scene.", {
       winner: draw?.winner_name || null,
       existingScene: !!$("esp-draw-scene"),
       autoStart
     });
     if (!draw?.winner_name || $("esp-draw-scene")) {
-      console.warn("[CLOSE V10] Scene mount skipped: missing winner or scene already exists.");
+      console.warn("[CLOSE V11] Scene mount skipped: missing winner or scene already exists.");
       return false;
     }
     if (draw.preview && document.documentElement.dataset.espOwner !== "true") return false;
@@ -260,7 +269,7 @@
       revealName.style.setProperty("padding", "15px 18px", "important");
     }
     document.body.append(scene);
-    console.log("[CLOSE V10] Christmas draw scene mounted in document.", { connected: scene.isConnected, sceneId: scene.id });
+    console.log("[CLOSE V11] Christmas draw scene mounted in document.", { connected: scene.isConnected, sceneId: scene.id });
 
     // Lightweight DOM snow, independent from WebGL; it begins at the ticket-front cue.
     const snowLayer = document.createElement("div");
@@ -346,34 +355,53 @@
     }
     let musicStarted = false;
     let musicStartPending = false;
+    let musicStartPromise = null;
     let musicGestureGranted = false;
-    const startDrawMusic = async () => {
-      if (!configuredMusicUrl || muted) return false;
-      if (musicStarted || musicStartPending || !christmasAudio.paused) return true;
+    const startDrawMusic = () => {
+      if (!configuredMusicUrl || muted) return Promise.resolve(false);
+      if (musicStarted || !christmasAudio.paused) return Promise.resolve(true);
+      // Every event from one physical click shares the SAME pending promise.
+      // A pending play() must never be mistaken for successful playback.
+      if (musicStartPromise) return musicStartPromise;
       musicStartPending = true;
-      try {
-        // If autoplay was denied, seek to the elapsed scene time on the first
-        // permitted gesture so the soundtrack joins the animation in progress.
-        if (musicGestureGranted && christmasAudio.currentTime === 0 && Number.isFinite(christmasAudio.duration) && christmasAudio.duration > 0) {
-          const elapsed = Math.max(0, (performance.now() - drawOpenedAt) / 1000);
-          christmasAudio.currentTime = Math.min(elapsed, Math.max(0, christmasAudio.duration - .25));
+      musicStartPromise = (async () => {
+        try {
+          if (musicGestureGranted && christmasAudio.currentTime === 0 && Number.isFinite(christmasAudio.duration) && christmasAudio.duration > 0) {
+            const elapsed = Math.max(0, (performance.now() - drawOpenedAt) / 1000);
+            christmasAudio.currentTime = Math.min(elapsed, Math.max(0, christmasAudio.duration - .25));
+          }
+          console.info("[Christmas music] Calling audio.play().", {
+            audioExistsInDOM: christmasAudio.isConnected,
+            preload: christmasAudio.preload,
+            src: configuredMusicUrl,
+            readyState: christmasAudio.readyState,
+            networkState: christmasAudio.networkState,
+            muted: christmasAudio.muted,
+            volume: christmasAudio.volume
+          });
+          await christmasAudio.play();
+          musicStarted = true;
+          audioToggle.classList.add("is-playing");
+          audioToggle.title = "Pause music";
+          console.info("[Christmas music] audio.play() resolved successfully.");
+          return true;
+        } catch (error) {
+          console.error("[Christmas music] audio.play() rejected.", {
+            name: error?.name || "Error",
+            message: error?.message || String(error),
+            code: error?.code ?? null,
+            readyState: christmasAudio.readyState,
+            networkState: christmasAudio.networkState,
+            mediaError: christmasAudio.error?.code ?? null,
+            src: christmasAudio.currentSrc || configuredMusicUrl
+          }, error);
+          return false;
+        } finally {
+          musicStartPending = false;
+          musicStartPromise = null;
         }
-        const playback = christmasAudio.play();
-        await playback;
-        musicStarted = true;
-        audioToggle.classList.add("is-playing");
-        audioToggle.title = "Pause music";
-        return true;
-      } catch (error) {
-        if (error?.name === "NotAllowedError") {
-          console.info("[Christmas music] Edge blocked autoplay before a user gesture; waiting for the first document interaction.", error);
-        } else {
-          console.warn("[Christmas music] Playback attempt failed.", error);
-        }
-        return false;
-      } finally {
-        musicStartPending = false;
-      }
+      })();
+      return musicStartPromise;
     };
     // Called synchronously from the trusted global gesture handler. Keep
     // returning false on failure so the next pointer/touch/key gesture retries.
@@ -513,6 +541,12 @@
     const continueButton = $("espDrawClose", scene);
     const closeEntireScene = event => {
       event?.preventDefault?.(); event?.stopPropagation?.(); event?.stopImmediatePropagation?.();
+      try {
+        localStorage.setItem(CLOSE_V11_KEY, "1");
+        console.info("[CLOSE V11] Visitor close choice saved permanently on this browser.");
+      } catch (error) {
+        console.error("[CLOSE V11] Could not persist visitor close choice.", error);
+      }
       christmasAudio.pause(); christmasAudio.currentTime = 0;
       scene.dataset.closed = "1";
       scene.querySelectorAll("*").forEach(node => {
