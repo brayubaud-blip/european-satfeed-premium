@@ -102,15 +102,19 @@
 
   async function renderWinner(draw) {
     const now = Date.now();
-    console.info("[CLOSE V11] renderWinner entered.", {
+    if (window.ESPChristmasDrawScene?.isClosed?.()) {
+      console.info("[CLOSE V13] renderWinner blocked: visitor close lock is active.");
+      return;
+    }
+    console.info("[CLOSE V13] renderWinner entered.", {
       hasWinner: !!draw?.winner_name,
       winner: draw?.winner_name || null,
       drawTimeReached: now >= DRAW_AT.getTime(),
       animationWindowOpen: now >= ANIMATION_START && now < ANIMATION_END_EXCLUSIVE,
-      closeFlag: (() => { try { return localStorage.getItem("esp-giveaway-animation-closed-v11-2026-12-25") === "1"; } catch (_) { return "unavailable"; } })()
+      closeFlag: (() => { try { return localStorage.getItem("esp-giveaway-animation-closed-v13-2026-12-25") === "1"; } catch (_) { return "unavailable"; } })()
     });
     if (!draw?.winner_name || now < DRAW_AT.getTime()) {
-      console.warn("[CLOSE V11] renderWinner stopped: winner missing or draw time not reached.");
+      console.warn("[CLOSE V13] renderWinner stopped: winner missing or draw time not reached.");
       return;
     }
     winnerShown = true;
@@ -152,29 +156,29 @@
     const ownerEditorOpen = !!document.querySelector("#esp-admin.open") ||
       document.body.classList.contains("esp-editing");
     const ownerSession = verifiedOwnerFlag && ownerEditorOpen;
-    console.info("[CLOSE V11] Owner gate decision.", {
+    console.info("[CLOSE V13] Owner gate decision.", {
       ownerSession,
       verifiedOwnerFlag,
       ownerEditorOpen
     });
     if (ownerSession) {
-      console.info("[CLOSE V11] OWNER editor is active; public winner animation auto-launch skipped.");
+      console.info("[CLOSE V13] OWNER editor is active; public winner animation auto-launch skipped.");
       return;
     }
     try {
-      if (localStorage.getItem("esp-giveaway-animation-closed-v11-2026-12-25") === "1") {
-        console.info("[CLOSE V11] Previously closed by this visitor; animation auto-launch skipped.");
+      if (localStorage.getItem("esp-giveaway-animation-closed-v13-2026-12-25") === "1") {
+        console.info("[CLOSE V13] Previously closed by this visitor; animation auto-launch skipped.");
         return;
       }
     } catch (error) {
-      console.warn("[CLOSE V11] Could not read visitor close marker; animation remains available.", error);
+      console.warn("[CLOSE V13] Could not read visitor close marker; animation remains available.", error);
     }
-    console.log("[CLOSE V11] Winner animation requested at page load.", {
+    console.log("[CLOSE V13] Winner animation requested at page load.", {
       winner: draw.winner_name,
       animationWindowOpen: now >= ANIMATION_START && now < ANIMATION_END_EXCLUSIVE
     });
     if (window.ESPChristmasDrawScene) {
-      console.info("[CLOSE V11] Calling ESPChristmasDrawScene.play() for public visitor.", {
+      console.info("[CLOSE V13] Calling ESPChristmasDrawScene.play() for public visitor.", {
         winner: draw.winner_name,
         sceneControllerReady: typeof window.ESPChristmasDrawScene.play === "function"
       });
@@ -184,14 +188,14 @@
         autoStart: false,
         onReveal: () => { /* Winner is already locked in the database. */ }
       });
-      console.info("[CLOSE V11] Scene play() result.", { started });
+      console.info("[CLOSE V13] Scene play() result.", { started });
       if (started === false) {
-        console.error("[CLOSE V11] Scene controller refused to mount; static winner remains visible.");
+        console.error("[CLOSE V13] Scene controller refused to mount; static winner remains visible.");
         box.hidden = false;
         box.textContent = "THE WINNER · " + draw.winner_name;
       }
     } else {
-      console.error("[CLOSE V11] Scene controller is missing; cannot mount public animation.");
+      console.error("[CLOSE V13] Scene controller is missing; cannot mount public animation.");
       box.hidden = false;
       box.textContent = "THE WINNER · " + draw.winner_name;
     }
@@ -253,7 +257,7 @@
       let draw = Array.isArray(draws) ? draws[0] : null;
       if (!drawRequested && !window.__ESP_CLOVELEVEN_DRAW_STATUS_LOGGED) {
         window.__ESP_CLOVELEVEN_DRAW_STATUS_LOGGED = true;
-        console.info("[CLOSE V11] Initial draw data loaded.", {
+        console.info("[CLOSE V13] Initial draw data loaded.", {
           participantCount: count,
           drawRecordFound: !!draw,
           winnerAvailable: !!draw?.winner_name,
