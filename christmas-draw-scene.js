@@ -450,7 +450,7 @@
         scene.dataset.drawFallback = "1";
         startAutomaticSequence();
       }
-    }, 20000);
+    }, 12000);
     // Listen only to SHAKE IT so CONTINUE can never be intercepted.
     const handleShake = event => {
       event?.preventDefault?.();
