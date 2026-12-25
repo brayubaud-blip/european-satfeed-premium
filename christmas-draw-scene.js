@@ -2,7 +2,7 @@
 (() => {
   "use strict";
   // CLOSE V12: one-time reset for every browser, then persist each visitor's CLOSE choice.
-  const CLOSE_V12_KEY = "esp-giveaway-animation-closed-v13-2026-12-25";
+  const CLOSE_V13_KEY = "esp-giveaway-animation-closed-v13-2026-12-25";
   const CLOSE_V12_MIGRATION_KEY = "esp-giveaway-animation-v13-migrated-2026-12-25";
   try {
     if (localStorage.getItem(CLOSE_V12_MIGRATION_KEY) !== "1") {
@@ -19,7 +19,7 @@
     console.warn("[CLOSE V13] Could not migrate local close markers.", error);
   }
   console.log("[CLOSE V13] christmas-draw-scene.js loaded; scene controller ready.", {
-    alreadyClosed: (() => { try { return localStorage.getItem(CLOSE_V12_KEY) === "1"; } catch (_) { return false; } })()
+    alreadyClosed: (() => { try { return localStorage.getItem(CLOSE_V13_KEY) === "1"; } catch (_) { return false; } })()
   });
   const $ = (id, root = document) => root === document ? document.getElementById(id) : root.querySelector("#" + id);
 
@@ -563,8 +563,11 @@
     const closeEntireScene = event => {
       event?.preventDefault?.(); event?.stopPropagation?.(); event?.stopImmediatePropagation?.();
       try {
-        localStorage.setItem(CLOSE_V12_KEY, "1");
-        console.info("[CLOSE V13] Visitor close choice saved permanently on this browser.");
+        localStorage.setItem(CLOSE_V13_KEY, "1");
+        console.info("[CLOSE V13] Visitor close choice saved BEFORE overlay dismissal.", {
+          key: CLOSE_V13_KEY,
+          stored: localStorage.getItem(CLOSE_V13_KEY) === "1"
+        });
       } catch (error) {
         console.error("[CLOSE V13] Could not persist visitor close choice.", error);
       }
