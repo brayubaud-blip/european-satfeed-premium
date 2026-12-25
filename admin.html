@@ -133,6 +133,14 @@
           <p class="help">Les changements enregistrés dans les paramètres sont stockés dans Supabase. Certains réglages nécessitent aussi leur prise en charge par le site public pour être visibles.</p>
         </div>
         <div class="panel">
+          <div class="row between">
+            <h2>Avis du tirage de Noël</h2>
+            <button class="btn secondary small" id="refreshDrawFeedback" type="button">ACTUALISER</button>
+          </div>
+          <div id="drawFeedbackStats" class="muted">Chargement des avis…</div>
+          <div id="drawFeedbackRows" class="muted" style="margin-top:12px">Chargement…</div>
+        </div>
+        <div class="panel">
           <h2>Dernières archives</h2>
           <div id="recentList" class="muted">Chargement…</div>
         </div>
@@ -262,6 +270,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="admin.js?v=20261222-2"></script>
+<script src="admin.js?v=20261225-03"></script>
 </body>
 </html>
