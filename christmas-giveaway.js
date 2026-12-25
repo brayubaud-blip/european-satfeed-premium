@@ -11,7 +11,7 @@
   // Animation window: 24 Dec 2026 00:00 through 28 Jan 2027 inclusive (Paris time).
   const ANIMATION_START = new Date("2026-12-23T23:00:00Z").getTime();
   const ANIMATION_END_EXCLUSIVE = new Date("2027-01-28T23:00:00Z").getTime();
-  const CLOSE_KEY = "esp-giveaway-animation-closed-v7-2026-12-25";
+  const CLOSE_KEY = "esp-giveaway-animation-closed-v7-fix-2026-12-25";
   const $ = (id) => document.getElementById(id);
 
   let entries = [], count = 0, busy = false, winnerShown = false, drawRequested = false, participantsExpanded = false, settingsWarningLogged = false;
