@@ -25,11 +25,23 @@
     box.replaceChildren(wrap);
   }
 
+  let drawAudioContext = null;
+  function unlockDrawSound() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      drawAudioContext ||= new Ctx();
+      if (drawAudioContext.state === "suspended") drawAudioContext.resume();
+    } catch (e) { console.info("[Christmas draw audio] Audio context unlock unavailable.", e); }
+  }
+
   function sound(type) {
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
-      const ctx = new Ctx();
+      drawAudioContext ||= new Ctx();
+      const ctx = drawAudioContext;
+      if (ctx.state === "suspended") ctx.resume();
       const notes = type === "reveal" ? [523.25, 659.25, 783.99, 1046.5] : [196, 261.63, 329.63];
       notes.forEach((hz, i) => {
         const osc = ctx.createOscillator();
@@ -44,7 +56,6 @@
         osc.start(ctx.currentTime + delay);
         osc.stop(ctx.currentTime + delay + .5);
       });
-      window.setTimeout(() => ctx.close(), 1800);
     } catch (e) { console.warn("[Christmas draw audio]", e); }
   }
 
@@ -587,6 +598,7 @@
       // shake counter/visual begins only when playback is ready (or rejected),
       // keeping audio and animation on one shared start instant.
       if (shakes === 0) {
+        unlockDrawSound();
         button.disabled = true;
         button.setAttribute("aria-disabled", "true");
         await startDrawMusic();
