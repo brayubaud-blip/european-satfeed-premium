@@ -29,7 +29,6 @@ jobs:
       - name: Resolve account ID locally
         shell: bash
         env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
           account_id="${CLOUDFLARE_ACCOUNT_ID:-}"
