@@ -1,7 +1,7 @@
 /* EUROPEAN SATFEED PREMIUM — CINEMATIC CHRISTMAS DRAW */
 (() => {
   "use strict";
-  const CLOSE_KEY = "esp-giveaway-animation-closed-v6-2026-12-25";
+  const CLOSE_KEY = "esp-giveaway-animation-closed-v7-2026-12-25";
   // One-time correction reset: clear the previous v3 marker for this release.
   // Once a visitor closes v4, both markers are written and future visits stay closed.
   try {
@@ -338,6 +338,8 @@
     };
     scene.addEventListener("pointerdown", retryMusicFromGesture, { capture: true, passive: true });
     scene.addEventListener("keydown", retryMusicFromGesture, { capture: true });
+    document.addEventListener("pointerdown", retryMusicFromGesture, { capture: true, passive: true, once: true });
+    document.addEventListener("keydown", retryMusicFromGesture, { capture: true, once: true });
     document.addEventListener("pointerdown", retryMusicFromGesture, { capture: true, passive: true, once: true });
     document.addEventListener("keydown", retryMusicFromGesture, { capture: true, once: true });
     startDrawMusic();

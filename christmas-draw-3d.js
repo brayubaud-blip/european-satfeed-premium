@@ -627,10 +627,9 @@
         renderer.setSize(w,h,false);
         camera.aspect=w/h;
         // Keep the jar and gift centered without reserving space for a character.
-        camera.position.x=0;
-        camera.lookAt(0,2.55,-.7);
-        camera.fov=compact?72:38;
-        camera.position.z=compact?Math.max(20.5,13/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect)*1.12):20.5;
+        camera.position.x=compact?-.35:0;
+        camera.lookAt(compact?-.35:0,2.65,-.7);
+        camera.fov=compact?Math.min(58,42+(700-w)*.04):38;
         camera.updateProjectionMatrix();
       };
       resize();
