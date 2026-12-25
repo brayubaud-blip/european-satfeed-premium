@@ -209,12 +209,16 @@
     }
     if (now < ANIMATION_START) return;
 
-    // Replay the official public animation after refresh; the saved flag no longer hides it.
+    // The public experience is shown once per device. Closing it is final;
+    // refreshing the page must never restart the draw.
+    let alreadySeen = false;
+    try { alreadySeen = localStorage.getItem(SEEN_KEY) === "1"; } catch (_) {}
+    if (alreadySeen) return;
     if (window.ESPChristmasDrawScene) {
       const started = window.ESPChristmasDrawScene.play({
         draw,
         participants: entries,
-        autoStart: true,
+        autoStart: false,
         onReveal: () => { /* Winner is already locked in the database. */ }
       });
       if (started === false) {
