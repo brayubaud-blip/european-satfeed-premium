@@ -319,7 +319,9 @@
         // visual sequence waits for actual playback, so buffering cannot put
         // the soundtrack hundreds of milliseconds behind the animation.
         const playback = christmasAudio.play();
+        // Rebase the 3D intro on the exact moment the browser confirms audio playback.
         await playback;
+        scene.dispatchEvent(new CustomEvent("esp:draw-audio-start"));
         musicStarted = true;
         audioToggle.classList.add("is-playing");
         audioToggle.title = "Pause music";

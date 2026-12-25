@@ -607,6 +607,12 @@
       scene.traverse(object=>{if(object.isMesh&&!object.material?.transparent){object.castShadow=true;object.receiveShadow=true;}});
       let clockStart = performance.now();
       let lastRenderTime=0;
+      // If autoplay is blocked, the first accepted user gesture starts both
+      // the soundtrack and the 3D intro from one shared time origin.
+      sceneRoot.addEventListener("esp:draw-audio-start",()=>{
+        clockStart=performance.now();
+        lastRenderTime=0;
+      },{once:true});
       let shakeCount=0, opening=false, closedAt=0, shakeStarted=0;
       let celebrationStart=0;
       let garlandRevealStarted=0;
