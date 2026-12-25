@@ -545,6 +545,9 @@
         uvs[uv]=u;uvs[uv+1]=v;
         if(x<cols&&y<rows){const a=k,b=k+1,d=k+cols+1,e=d+1;indices.push(a,b,d,b,e,d);}
       }
+      // One fixed scale is used from jar exit through the ticket reveal.
+      // At 0.42 the flattened sheet fits the 0.80-unit gift aperture.
+      const PAPER_SCALE = 0.42;
       const morphGeometry=new THREE.BufferGeometry();
       morphGeometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
       morphGeometry.setAttribute("uv",new THREE.BufferAttribute(uvs,2));
@@ -560,7 +563,7 @@
       ];
       const selectedPaperMat=new THREE.MeshStandardMaterial({map:makePaperTexture(THREE,winnerName.slice(0,18)||"WINNER"),roughness:.94,side:THREE.DoubleSide,transparent:true,opacity:1,depthWrite:false});
       const paper=new THREE.Mesh(morphGeometry,selectedPaperMat);
-      paper.position.set(1.48,.48,.42);paper.visible=false;scene.add(paper);
+      paper.position.set(1.48,.48,.42);paper.scale.setScalar(PAPER_SCALE);paper.visible=false;scene.add(paper);
       // One continuous selected-paper mesh; no second ball is created.
       const ticketCanvas=document.createElement("canvas");ticketCanvas.width=1024;ticketCanvas.height=512;
       const ticketCtx=ticketCanvas.getContext("2d");
@@ -693,7 +696,7 @@
           // Keep the paper as one continuous object; no secondary ball animation.
           // Keep one physical scale throughout the flight. The ticket only
           // gains area by unfolding the same sheet, never by scaling up near camera.
-          paper.scale.setScalar(1);
+          paper.scale.setScalar(PAPER_SCALE);
           if(!clearOfGiftTop)paper.rotation.set(0,0,0);
           else paper.rotation.set((1-q)*.2,(1-q)*.14,(1-q)*.1+Math.sin(q*Math.PI)*.035);
           if(!switched&&p>.58){paper.material=ticketMat;switched=true;}
@@ -830,7 +833,7 @@
             try {
               paper.geometry.computeBoundingBox();
               const paperBaseSize=paper.geometry.boundingBox.getSize(new THREE.Vector3());
-              const travelScale=.21;
+              const travelScale=PAPER_SCALE;
               const startClearance=Math.hypot(paperBaseSize.x*travelScale,paperBaseSize.y*travelScale,paperBaseSize.z*travelScale)*.5+.12;
               const maxClearance=Math.hypot(paperBaseSize.x*.62,paperBaseSize.y*.62,paperBaseSize.z*.62)*.5+.2;
               const safeY=vaseBounds.max.y+maxClearance+.2;
@@ -841,9 +844,14 @@
               // The paper rises vertically while still left of the vase, clears
               // the complete vase AABB (stems included), crosses above it, then
               // descends vertically through the measured centre of the gift slot.
+              const arcFrontZ=Math.max(selectedSlipStart.z,giftZ,vaseBounds.max.z)+Math.max(.35,maxClearance*.35);
+              const arcFrontX=(selectedSlipStart.x+giftX)*.5;
               const routePoints=[
                 selectedSlipStart.clone(),
                 new THREE.Vector3(selectedSlipStart.x,safeY,selectedSlipStart.z),
+                // Smooth front/overhead arc clears the vase before turning toward
+                // the gift; the descending leg is centred on the measured slot.
+                new THREE.Vector3(arcFrontX,safeY+.28,arcFrontZ),
                 new THREE.Vector3(giftX,safeY,giftZ),
                 new THREE.Vector3(giftX,1.86,giftZ),
                 new THREE.Vector3(giftX,1.68,giftZ),
@@ -868,9 +876,11 @@
               // Safe deterministic fallback: lift straight above the measured vase bounds,
               // cross to the gift at that clearance, then descend through its top aperture.
               const fallbackY=vaseBounds.max.y+maxClearance+.24;
+              const fallbackArcZ=Math.max(selectedSlipStart.z,giftZ,vaseBounds.max.z)+Math.max(.35,maxClearance*.35);
               const fallbackPoints=[
                 selectedSlipStart.clone(),
                 new THREE.Vector3(selectedSlipStart.x,fallbackY,selectedSlipStart.z),
+                new THREE.Vector3((selectedSlipStart.x+giftX)*.5,fallbackY+.28,fallbackArcZ),
                 new THREE.Vector3(giftX,fallbackY,giftZ),
                 new THREE.Vector3(giftX,1.86,giftZ),
                 new THREE.Vector3(giftX,1.68,giftZ),
@@ -906,7 +916,7 @@
           // plates; the paper is fully hidden below the top plane inside the box.
           paper.material.clippingPlanes=point.y<=1.86?giftAperturePlanes.slice():[];
           // Preserve the same paper scale throughout the complete jar-to-gift flight.
-          paper.scale.setScalar(paper.userData.travelScale||.21);
+          paper.scale.setScalar(PAPER_SCALE);
           paper.material.opacity=Math.max(0,1-ease(Math.max(0,(p-.975)/.025)));
           if(point.y<=1.78)paper.rotation.set(0,0,0);
           else paper.rotation.set(.16+Math.sin(q*Math.PI*2)*.18,Math.sin(q*Math.PI*3)*.22,(1-q)*-.38+Math.sin(q*Math.PI*2)*.12);
