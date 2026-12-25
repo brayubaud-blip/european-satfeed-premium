@@ -403,7 +403,10 @@
     christmasAudio.addEventListener("canplaythrough", () => {
       if (musicGestureGranted && !musicStarted && !muted) startDrawMusic();
     });
-    startDrawMusic();
+    // Do not attempt autoplay while mounting the scene. A pending autoplay
+    // rejection could otherwise make the first real user gesture look successful
+    // and consume the global unlock listener before playback actually starts.
+    // Playback is started only from a trusted document gesture or the audio button.
     audioToggle.addEventListener("click", async () => {
       if (!configuredMusicUrl) return;
       if (christmasAudio.paused) {
