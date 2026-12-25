@@ -1,7 +1,7 @@
 /* EUROPEAN SATFEED PREMIUM — CINEMATIC CHRISTMAS DRAW */
 (() => {
   "use strict";
-  const CLOSE_KEY = "esp-giveaway-animation-closed-v3-2027-01-28";
+  const CLOSE_KEY = "esp-giveaway-animation-closed-v4-2027-01-28";
   const $ = (id, root = document) => root === document ? document.getElementById(id) : root.querySelector("#" + id);
 
   function compact(draw) {
@@ -311,7 +311,7 @@
         // visual sequence waits for actual playback, so buffering cannot put
         // the soundtrack hundreds of milliseconds behind the animation.
         const playback = christmasAudio.play();
-        await Promise.all([audioReadyPromise, playback]);
+        await playback;
         musicStarted = true;
         audioToggle.classList.add("is-playing");
         audioToggle.title = "Pause music";
@@ -321,8 +321,14 @@
         return false;
       }
     };
-    // Music is strictly opt-in: no autoplay and no "first interaction" unlock.
-    // The visitor must press the visible music button themselves.
+    // Attempt soundtrack playback as soon as the scene is mounted. If the
+    // browser blocks autoplay, retry from the visitor's first real gesture.
+    const retryMusicFromGesture = () => {
+      if (!musicStarted && christmasAudio.paused && !muted) startDrawMusic();
+    };
+    scene.addEventListener("pointerdown", retryMusicFromGesture, { capture: true, passive: true });
+    scene.addEventListener("keydown", retryMusicFromGesture, { capture: true });
+    startDrawMusic();
     audioToggle.addEventListener("click", async () => {
       if (!configuredMusicUrl) return;
       if (christmasAudio.paused) {
@@ -558,6 +564,9 @@
         reveal.style.visibility = "visible";
         reveal.style.opacity = "1";
       }
+      // The static fallback must reveal the winner too; normal 3D classes
+      // otherwise leave the name at opacity: 0.
+      scene.classList.add("stage-revealed", "stage-name-revealed", "stage-continue-ready");
       const name = scene.querySelector("#espRevealName");
       if (name) name.textContent = String(draw.winner_name || "Ae.Vortex");
       const close = scene.querySelector("#espDrawClose");
@@ -601,7 +610,8 @@
         unlockDrawSound();
         button.disabled = true;
         button.setAttribute("aria-disabled", "true");
-        await startDrawMusic();
+        // Never hold the visual shake while the soundtrack buffers.
+        startDrawMusic();
         if (!scene.isConnected || scene.dataset.closed === "1" || revealed) return;
       }
       shakes++;
