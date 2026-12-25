@@ -180,7 +180,15 @@
     const box = $("giveawayResult");
     const status = $("giveawayStatus");
     const countdown = $("espChristmasCountdown");
+    const threshold = $("espChristmasThreshold");
+    const totalLabel = $("espChristmasTotalLabel");
+    const lockLabel = $("espChristmasLockLabel");
+    const description = $("christmasDescription");
     if (countdown) countdown.hidden = true;
+    if (threshold) threshold.hidden = false;
+    if (totalLabel) totalLabel.textContent = tr("winnerAnnounced", "WINNER ANNOUNCED");
+    if (lockLabel) lockLabel.textContent = "OFFICIAL WINNER · " + String(draw.winner_name);
+    if (description) description.textContent = "The official Christmas draw is complete. Congratulations to " + String(draw.winner_name) + ".";
     if (status) status.textContent = tr("winnerAnnounced", "WINNER ANNOUNCED");
     if (!box) return;
 
