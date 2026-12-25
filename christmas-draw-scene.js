@@ -1,7 +1,7 @@
 /* EUROPEAN SATFEED PREMIUM — CINEMATIC CHRISTMAS DRAW */
 (() => {
   "use strict";
-  const CLOSE_KEY = "esp-giveaway-animation-closed-v2-2027-01-28";
+  const CLOSE_KEY = "esp-giveaway-animation-closed-v3-2027-01-28";
   const $ = (id, root = document) => root === document ? document.getElementById(id) : root.querySelector("#" + id);
 
   function compact(draw) {
@@ -109,7 +109,15 @@
       .esp-feedback-error{min-height:18px;margin:8px 0 0;color:#ff9e9e!important;font-size:12px!important}
       @media(max-width:600px){.esp-feedback-screen{padding:12px}.esp-feedback-card{padding:22px 17px}}
     `;
-          style.textContent += "\n.esp-draw-reveal .esp-reveal-name{display:block;position:relative;margin:clamp(18px,3.8vh,38px) auto;padding:clamp(15px,2.4vh,26px) clamp(18px,4vw,42px);width:fit-content;max-width:min(92vw,1000px);font:900 clamp(34px,8.5vw,88px)/1.02 Georgia,serif;letter-spacing:clamp(1px,.35vw,4px);color:#fff1b7;text-transform:none;text-shadow:0 2px 0 #80501a,0 5px 18px #000,0 0 24px #f4c65e,0 0 54px #d99a32;overflow-wrap:anywhere;filter:drop-shadow(0 10px 24px #0009)}\n      .esp-draw-reveal .esp-reveal-name::before{content:\"\";position:absolute;inset:0;border:1px solid rgba(255,224,151,.8);background:linear-gradient(110deg,rgba(255,226,157,.04),rgba(255,211,113,.18),rgba(255,226,157,.04));box-shadow:0 0 28px rgba(235,184,80,.2),inset 0 0 24px rgba(255,221,145,.08);pointer-events:none}\n      #esp-draw-scene.stage-name-revealed .esp-reveal-name{animation:espWinnerNameReveal 1.15s cubic-bezier(.16,1,.3,1) both}\n      @keyframes espWinnerNameReveal{0%{opacity:0;transform:translateY(22px) scale(.82);filter:blur(8px)}65%{opacity:1;transform:translateY(-3px) scale(1.035)}100%{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 10px 24px #0009)}}\n      @media(max-width:600px){.esp-draw-reveal .esp-reveal-name{font-size:clamp(30px,10vw,54px);padding:14px 16px;max-width:94vw}}\n";
+
+    document.head.append(style);
+  }
+
+  function ensureWinnerStyles() {
+    if (document.getElementById("esp-winner-highlight-styles")) return;
+    const style = document.createElement("style");
+    style.id = "esp-winner-highlight-styles";
+    style.textContent = "\n.esp-draw-reveal .esp-reveal-name{display:block;position:relative;margin:clamp(18px,3.8vh,38px) auto;padding:clamp(15px,2.4vh,26px) clamp(18px,4vw,42px);width:fit-content;max-width:min(92vw,1000px);font:900 clamp(34px,8.5vw,88px)/1.02 Georgia,serif;letter-spacing:clamp(1px,.35vw,4px);color:#fff1b7;text-transform:none;text-shadow:0 2px 0 #80501a,0 5px 18px #000,0 0 24px #f4c65e,0 0 54px #d99a32;overflow-wrap:anywhere;filter:drop-shadow(0 10px 24px #0009)}\n      .esp-draw-reveal .esp-reveal-name::before{content:\"\";position:absolute;inset:0;border:1px solid rgba(255,224,151,.8);background:linear-gradient(110deg,rgba(255,226,157,.04),rgba(255,211,113,.18),rgba(255,226,157,.04));box-shadow:0 0 28px rgba(235,184,80,.2),inset 0 0 24px rgba(255,221,145,.08);pointer-events:none}\n      #esp-draw-scene.stage-name-revealed .esp-reveal-name{animation:espWinnerNameReveal 1.15s cubic-bezier(.16,1,.3,1) both}\n      @keyframes espWinnerNameReveal{0%{opacity:0;transform:translateY(22px) scale(.82);filter:blur(8px)}65%{opacity:1;transform:translateY(-3px) scale(1.035)}100%{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 10px 24px #0009)}}\n      @media(max-width:600px){.esp-draw-reveal .esp-reveal-name{font-size:clamp(30px,10vw,54px);padding:14px 16px;max-width:94vw}}\n";
     document.head.append(style);
   }
 
@@ -147,6 +155,7 @@
         <div class="esp-scene-vignette"></div><div class="esp-scene-footer">EUROPEAN SATFEED PREMIUM · ONE DRAW · ONE WINNER</div>
       </div>`;
     ensureFeedbackStyles();
+    ensureWinnerStyles();
     document.body.append(scene);
 
     // Lightweight DOM snow, independent from WebGL; it begins at the ticket-front cue.
