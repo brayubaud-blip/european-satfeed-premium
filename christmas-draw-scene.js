@@ -2,10 +2,12 @@
 (() => {
   "use strict";
   // CLOSE V12: one-time reset for every browser, then persist each visitor's CLOSE choice.
-  const CLOSE_V12_KEY = "esp-giveaway-animation-closed-v12-2026-12-25";
-  const CLOSE_V12_MIGRATION_KEY = "esp-giveaway-animation-v12-migrated-2026-12-25";
+  const CLOSE_V12_KEY = "esp-giveaway-animation-closed-v13-2026-12-25";
+  const CLOSE_V12_MIGRATION_KEY = "esp-giveaway-animation-v13-migrated-2026-12-25";
   try {
     if (localStorage.getItem(CLOSE_V12_MIGRATION_KEY) !== "1") {
+      localStorage.removeItem("esp-giveaway-animation-closed-v12-2026-12-25");
+      localStorage.removeItem("esp-giveaway-animation-v12-migrated-2026-12-25");
       localStorage.removeItem("esp-giveaway-animation-closed-v11-2026-12-25");
       localStorage.removeItem("esp-giveaway-animation-v11-migrated-2026-12-25");
       localStorage.removeItem("esp-giveaway-animation-closed-v10-fix-2026-12-25");
@@ -14,9 +16,9 @@
       localStorage.setItem(CLOSE_V12_MIGRATION_KEY, "1");
     }
   } catch (error) {
-    console.warn("[CLOSE V12] Could not migrate local close markers.", error);
+    console.warn("[CLOSE V13] Could not migrate local close markers.", error);
   }
-  console.log("[CLOSE V12] christmas-draw-scene.js loaded; scene controller ready.", {
+  console.log("[CLOSE V13] christmas-draw-scene.js loaded; scene controller ready.", {
     alreadyClosed: (() => { try { return localStorage.getItem(CLOSE_V12_KEY) === "1"; } catch (_) { return false; } })()
   });
   const $ = (id, root = document) => root === document ? document.getElementById(id) : root.querySelector("#" + id);
@@ -55,6 +57,11 @@
   });
   // Bubble click executes after the page button handler, so a click that opens the draw can unlock the audio mounted by that handler.
   document.addEventListener("click", captureFirstDocumentGesture, { capture: false, passive: true });
+
+  function isVisitorCloseLocked() {
+    try { return localStorage.getItem("esp-giveaway-animation-closed-v13-2026-12-25") === "1"; }
+    catch (error) { console.error("[CLOSE V13] Could not read close lock.", error); return true; }
+  }
 
   function compact(draw) {
     const box = $("giveawayResult");
@@ -185,17 +192,21 @@
   }
 
   function play({ draw, participants = [], onReveal = () => {}, autoStart = false }) {
-    console.log("[CLOSE V12] play() called; mounting Christmas draw scene.", {
+    if (!draw?.preview && isVisitorCloseLocked()) {
+      console.info("[CLOSE V13] play() blocked: visitor has already closed the animation.");
+      return false;
+    }
+    console.log("[CLOSE V13] play() called; mounting Christmas draw scene.", {
       winner: draw?.winner_name || null,
       existingScene: !!$("esp-draw-scene"),
       autoStart
     });
     if (!draw?.winner_name || $("esp-draw-scene")) {
-      console.warn("[CLOSE V12] Scene mount skipped: missing winner or scene already exists.");
+      console.warn("[CLOSE V13] Scene mount skipped: missing winner or scene already exists.");
       return false;
     }
     if (draw.preview && document.documentElement.dataset.espOwner !== "true") {
-      console.warn("[CLOSE V12] Scene mount skipped: preview draw requested outside verified OWNER mode.");
+      console.warn("[CLOSE V13] Scene mount skipped: preview draw requested outside verified OWNER mode.");
       return false;
     }
 
@@ -273,7 +284,7 @@
       revealName.style.setProperty("padding", "15px 18px", "important");
     }
     document.body.append(scene);
-    console.log("[CLOSE V12] Christmas draw scene mounted in document.", { connected: scene.isConnected, sceneId: scene.id });
+    console.log("[CLOSE V13] Christmas draw scene mounted in document.", { connected: scene.isConnected, sceneId: scene.id });
 
     // Lightweight DOM snow, independent from WebGL; it begins at the ticket-front cue.
     const snowLayer = document.createElement("div");
@@ -553,9 +564,9 @@
       event?.preventDefault?.(); event?.stopPropagation?.(); event?.stopImmediatePropagation?.();
       try {
         localStorage.setItem(CLOSE_V12_KEY, "1");
-        console.info("[CLOSE V12] Visitor close choice saved permanently on this browser.");
+        console.info("[CLOSE V13] Visitor close choice saved permanently on this browser.");
       } catch (error) {
-        console.error("[CLOSE V12] Could not persist visitor close choice.", error);
+        console.error("[CLOSE V13] Could not persist visitor close choice.", error);
       }
       christmasAudio.pause(); christmasAudio.currentTime = 0;
       scene.dataset.closed = "1";
@@ -860,5 +871,5 @@
       return false;
     }
   };
-  window.ESPChristmasDrawScene = { play: safePlay, compact, preview: safePreview };
+  window.ESPChristmasDrawScene = { play: safePlay, compact, preview: safePreview, isClosed: isVisitorCloseLocked };
 })();
