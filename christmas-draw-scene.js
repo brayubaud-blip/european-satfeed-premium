@@ -1,7 +1,7 @@
 /* EUROPEAN SATFEED PREMIUM — CINEMATIC CHRISTMAS DRAW */
 (() => {
   "use strict";
-  const CLOSE_KEY = "esp-giveaway-animation-closed-v5-2027-01-28";
+  const CLOSE_KEY = "esp-giveaway-animation-closed-v6-2027-01-28";
   // One-time correction reset: clear the previous v3 marker for this release.
   // Once a visitor closes v4, both markers are written and future visits stay closed.
   try {

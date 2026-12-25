@@ -101,7 +101,6 @@
 
 /* RELEASE V5 — prevent duplicate DOM prop/text layers over the 3D ticket */
 #esp-draw-scene.esp-webgl-active .esp-draw-props{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-#esp-draw-scene.esp-webgl-active .esp-njr-mark{opacity:0!important;visibility:hidden!important}
 #esp-draw-scene .esp-draw-reveal{visibility:hidden!important;opacity:0!important;pointer-events:none!important;transition:opacity .18s ease,visibility .18s ease}
 #esp-draw-scene.stage-name-revealed .esp-draw-reveal{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 #esp-draw-scene .esp-draw-reveal .esp-reveal-kicker{display:none!important}
@@ -110,3 +109,10 @@
 #esp-draw-scene.esp-webgl-initializing .esp-draw-room{opacity:1!important;transition:opacity .18s ease!important}
 #esp-draw-scene.esp-webgl-initializing .esp-draw-stage{visibility:visible!important;opacity:1!important}
 @media(max-width:640px){#esp-draw-scene .esp-draw-reveal .esp-reveal-title{font-size:clamp(28px,8vw,42px)!important}#esp-draw-scene .esp-draw-reveal .esp-reveal-name{font-size:clamp(48px,13vw,72px)!important;max-width:95vw!important}}
+
+/* RELEASE V6 — keep NJR GOAT branding and let the 3D ticket own the winner name. */
+#esp-draw-scene.esp-webgl-active .esp-njr-mark{visibility:visible!important;opacity:1!important}
+#esp-draw-scene.esp-webgl-active.stage-name-revealed .esp-reveal-title,#esp-draw-scene.esp-webgl-active.stage-name-revealed .esp-reveal-name,#esp-draw-scene.esp-webgl-active.stage-name-revealed .esp-reveal-kicker,#esp-draw-scene.esp-webgl-active.stage-name-revealed .esp-reveal-sub{display:none!important}
+#esp-draw-scene.esp-webgl-active .esp-draw-reveal{background:transparent!important}
+#esp-draw-scene.esp-webgl-active .esp-draw-reveal .esp-close-button{margin-top:auto!important;position:absolute!important;bottom:4%!important}
+@media(max-width:700px){#esp-draw-scene .esp-njr-mark{top:3.5%!important}#esp-draw-scene .esp-njr-mark strong{font-size:clamp(25px,7vw,39px)!important;letter-spacing:3px!important}}
