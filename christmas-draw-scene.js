@@ -1,7 +1,7 @@
 /* EUROPEAN SATFEED PREMIUM — CINEMATIC CHRISTMAS DRAW */
 (() => {
   "use strict";
-  const CLOSE_KEY = "esp-giveaway-animation-closed-v6-2027-01-28";
+  const CLOSE_KEY = "esp-giveaway-animation-closed-v6-2026-12-25";
   // One-time correction reset: clear the previous v3 marker for this release.
   // Once a visitor closes v4, both markers are written and future visits stay closed.
   try {
@@ -338,6 +338,8 @@
     };
     scene.addEventListener("pointerdown", retryMusicFromGesture, { capture: true, passive: true });
     scene.addEventListener("keydown", retryMusicFromGesture, { capture: true });
+    document.addEventListener("pointerdown", retryMusicFromGesture, { capture: true, passive: true, once: true });
+    document.addEventListener("keydown", retryMusicFromGesture, { capture: true, once: true });
     startDrawMusic();
     audioToggle.addEventListener("click", async () => {
       if (!configuredMusicUrl) return;
@@ -525,7 +527,14 @@
     scene.dataset.selectedWinner = String(draw.winner_name || "");
     // No DOM jar, paper, gift or lid remains: the 3D module owns every prop.
     // Oversized ambient sparkles removed; only subtle snowfall remains.
-    requestAnimationFrame(() => scene.classList.add("is-visible"));
+    // Show the draw only after the first complete WebGL frame is ready.
+    // The preloader stays fully invisible; visitors never see a still jar/gift screen.
+    scene.addEventListener("esp:draw-3d-ready", () => {
+      requestAnimationFrame(() => { if(scene.isConnected) scene.classList.add("is-visible"); });
+    }, { once: true });
+    scene.addEventListener("esp:draw-3d-failed", () => {
+      requestAnimationFrame(() => { if(scene.isConnected) scene.classList.add("is-visible"); });
+    }, { once: true });
 
     // The WebGL scene owns the jar, floating paper and gift animation.
     // Do not start the old DOM animation in parallel.

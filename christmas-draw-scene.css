@@ -116,3 +116,12 @@
 #esp-draw-scene.esp-webgl-active .esp-draw-reveal{background:transparent!important}
 #esp-draw-scene.esp-webgl-active .esp-draw-reveal .esp-close-button{margin-top:auto!important;position:absolute!important;bottom:4%!important}
 @media(max-width:700px){#esp-draw-scene .esp-njr-mark{top:3.5%!important}#esp-draw-scene .esp-njr-mark strong{font-size:clamp(25px,7vw,39px)!important;letter-spacing:3px!important}}
+
+/* V6 FINAL — invisible preload; first visible frame is the fully rendered 3D room. */
+#esp-draw-scene:not(.is-visible){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#esp-draw-scene.esp-webgl-active .esp-draw-reveal .esp-reveal-name{display:none!important;visibility:hidden!important;opacity:0!important}
+#esp-draw-scene.esp-webgl-active .esp-draw-reveal .esp-reveal-title{display:none!important}
+#esp-draw-scene.esp-webgl-active .esp-draw-reveal .esp-reveal-kicker{display:none!important}
+#esp-draw-scene.esp-webgl-active .esp-draw-reveal .esp-reveal-sub{display:none!important}
+#esp-draw-scene.esp-webgl-active .esp-njr-mark{display:block!important;visibility:visible!important;opacity:1!important}
+#esp-draw-scene.esp-webgl-loading .esp-draw-stage,#esp-draw-scene.esp-webgl-initializing .esp-draw-stage{visibility:hidden!important;opacity:0!important}

@@ -59,3 +59,7 @@ body{overflow-x:hidden}
 html{scroll-behavior:smooth;scroll-padding-top:76px}body{-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto}main,section,.section,.latest-section,.reviews-section,.giveaway-section{scroll-margin-top:76px}
 @media(max-width:760px){html,body{min-height:100%;height:auto;overflow-x:clip!important;overflow-y:auto!important}main,section,.section,.latest-section,.reviews-section,.giveaway-section{max-width:100%;min-width:0}.section-head,.latest-row,.giveaway-shell{min-width:0}.section-head p,.latest-copy p,.feature p,.faq-list p{line-height:1.65}.feature,.review-card,.giveaway-card{min-width:0;overflow-wrap:anywhere}button,a{touch-action:manipulation}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* V6 final mobile layout stability */
+html{scroll-behavior:smooth;scroll-padding-top:72px}body{-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto}@media(max-width:760px){html,body{height:auto;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}main,section,.section{min-width:0;max-width:100%}button,a{touch-action:manipulation}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
