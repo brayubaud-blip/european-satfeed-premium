@@ -83,6 +83,29 @@
       .esp-feedback-submit{position:relative;z-index:2147483647;pointer-events:auto!important;width:100%;margin-top:14px;padding:15px;border:0;background:#e8c879;color:#17130a;font-weight:900;letter-spacing:1px;cursor:pointer}
       .esp-feedback-submit:disabled{opacity:.42;cursor:not-allowed}
       .esp-feedback-private{display:block;margin-top:14px;color:#8796a8;font-size:10px;line-height:1.5}
+      #esp-draw-scene.esp-css-draw-fallback .esp-draw-stage{visibility:visible!important;opacity:1!important}
+      #esp-draw-scene.esp-css-draw-fallback .esp-draw-props{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:clamp(12px,5vw,70px);width:100%;height:100%;padding-bottom:7%}
+      #esp-draw-scene.esp-css-draw-fallback .esp-draw-jar{position:relative;flex:0 0 clamp(92px,18vw,190px);height:clamp(145px,27vw,250px);border:4px solid rgba(218,237,235,.78);border-top-width:7px;border-radius:20px 20px 34px 34px;background:linear-gradient(90deg,rgba(218,240,238,.18),rgba(255,255,255,.52) 18%,rgba(150,202,198,.12) 76%,rgba(255,255,255,.3));box-shadow:inset 0 0 25px #e8ffff35,0 18px 36px #0008;animation:esp-fallback-jar-float 3.6s ease-in-out infinite}
+      #esp-draw-scene.esp-css-draw-fallback .esp-jar-rim{position:absolute;left:-9px;right:-9px;top:-12px;height:17px;border:4px solid #d5e7dc;border-radius:50%;background:linear-gradient(#f7f1df,#aabfb3)}
+      #esp-draw-scene.esp-css-draw-fallback .esp-jar-label{position:absolute;left:8%;right:8%;top:48%;padding:8px 2px;background:#d9c18c;color:#59472d;text-align:center;font:900 12px Georgia;letter-spacing:3px}
+      #esp-draw-scene.esp-css-draw-fallback .esp-draw-paper{position:absolute;left:36%;bottom:18%;width:30%;height:26%;border:2px solid #bca77d;background:linear-gradient(135deg,#fff8e6,#d7c69e);box-shadow:0 4px 12px #0006;transform:rotate(-12deg)}
+      #esp-draw-scene.esp-css-draw-fallback .esp-draw-gift{position:relative;flex:0 0 clamp(108px,21vw,220px);height:clamp(110px,21vw,205px);display:flex;align-items:flex-end;justify-content:center}
+      #esp-draw-scene.esp-css-draw-fallback .esp-gift-box{position:relative;display:block;width:100%;height:72%;border:3px solid #e8c879;border-radius:7px;background:linear-gradient(90deg,#7c1424,#c22a39 45%,#7d1424);box-shadow:0 18px 34px #0009,inset 0 0 25px #fff2}
+      #esp-draw-scene.esp-css-draw-fallback .esp-gift-box i{position:absolute;left:42%;top:0;bottom:0;width:16%;background:linear-gradient(90deg,#f8e3a2,#b88a3c,#fff0bd)}
+      #esp-draw-scene.esp-css-draw-fallback .esp-gift-box b{position:absolute;left:0;right:0;top:42%;height:16%;background:linear-gradient(#fff0bd,#b88a3c,#f8e3a2)}
+      #esp-draw-scene.esp-css-draw-fallback .esp-gift-lid{position:absolute;z-index:2;left:-5%;top:15%;width:110%;height:24%;border:3px solid #f1d38b;border-radius:6px;background:linear-gradient(90deg,#861728,#d33a49,#861728);transform-origin:12% 100%;box-shadow:0 8px 16px #0008}
+      #esp-draw-scene.esp-css-draw-fallback .esp-gift-bow{position:absolute;z-index:3;top:0;left:50%;transform:translateX(-50%);color:#ffe7a4;font-size:clamp(36px,6vw,64px);text-shadow:0 0 18px #f4d68a}
+      #esp-draw-scene.esp-css-draw-fallback .esp-draw-props.is-shaking{animation:esp-fallback-shake .38s ease-in-out}
+      #esp-draw-scene.esp-css-draw-fallback .esp-draw-paper.is-flying{z-index:9;animation:esp-fallback-paper-flight 3.6s cubic-bezier(.2,.8,.2,1) forwards}
+      #esp-draw-scene.esp-css-draw-fallback .esp-draw-gift.is-opening .esp-gift-lid{animation:esp-fallback-lid-open 1.15s ease-out forwards}
+      #esp-draw-scene.esp-css-draw-fallback .esp-draw-gift.is-opening .esp-gift-bow{animation:esp-fallback-bow-pop 1s ease-out forwards}
+      @keyframes esp-fallback-jar-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+      @keyframes esp-fallback-shake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-12px) rotate(-1.5deg)}45%{transform:translateX(11px) rotate(1.5deg)}70%{transform:translateX(-7px) rotate(-.8deg)}}
+      @keyframes esp-fallback-paper-flight{0%{left:36%;bottom:18%;width:30%;height:26%;transform:rotate(-12deg) scale(1);opacity:1}55%{left:145%;bottom:40%;width:38%;height:30%;transform:rotate(350deg) scale(1.08);opacity:1}100%{left:65%;bottom:55%;width:48%;height:35%;transform:rotate(720deg) scale(1.12);opacity:1}}
+      @keyframes esp-fallback-lid-open{0%{transform:rotate(0)}100%{transform:rotate(-105deg) translateY(-10px)}}
+      @keyframes esp-fallback-bow-pop{0%{transform:translate(-50%,0) scale(1)}100%{transform:translate(-50%,-34px) scale(1.3);opacity:.2}}
+      @media(max-width:700px){#esp-draw-scene.esp-css-draw-fallback .esp-draw-stage{width:100%;height:47%;bottom:12%}#esp-draw-scene.esp-css-draw-fallback .esp-draw-props{gap:10px;padding-bottom:4%}#esp-draw-scene.esp-css-draw-fallback .esp-draw-jar{flex-basis:clamp(88px,27vw,140px);height:clamp(140px,40vw,190px)}#esp-draw-scene.esp-css-draw-fallback .esp-draw-gift{flex-basis:clamp(105px,32vw,155px);height:clamp(108px,35vw,165px)}}
+
       .esp-feedback-error{min-height:18px;margin:8px 0 0;color:#ff9e9e!important;font-size:12px!important}
       @media(max-width:600px){.esp-feedback-screen{padding:12px}.esp-feedback-card{padding:22px 17px}}
     `;
@@ -436,18 +459,32 @@
           button.setAttribute("aria-disabled", "false");
           hint.textContent = "THE GIFT IS READY · PRESS SHAKE IT 3 TIMES";
         }
-      }, 5000);
+      }, introDuration);
     };
     scene.addEventListener("esp:draw-3d-ready", startAutomaticSequence, { once: true });
     scene.addEventListener("esp:draw-shake", event => { scene.dataset.shakes = String(event.detail?.count || 0); });
     scene.addEventListener("esp:draw-3d-failed", () => {
       scene.dataset.drawFallback = "1";
+      scene.classList.add("esp-css-draw-fallback");
       startAutomaticSequence();
     }, { once: true });
+    scene.addEventListener("esp:draw-shake", () => {
+      const props = scene.querySelector(".esp-draw-props");
+      if (!props || scene.dataset.drawFallback !== "1") return;
+      props.classList.remove("is-shaking");
+      void props.offsetWidth;
+      props.classList.add("is-shaking");
+    });
+    scene.addEventListener("esp:draw-reveal", () => {
+      if (scene.dataset.drawFallback !== "1") return;
+      scene.querySelector(".esp-draw-paper")?.classList.add("is-flying");
+      scene.querySelector(".esp-draw-gift")?.classList.add("is-opening");
+    });
     // If the 3D script itself fails to load, preserve a readable winner result.
     window.setTimeout(() => {
       if (scene.isConnected && scene.dataset.webglReady !== "1" && scene.dataset.drawFallback !== "1") {
         scene.dataset.drawFallback = "1";
+        scene.classList.add("esp-css-draw-fallback");
         startAutomaticSequence();
       }
     }, 12000);
