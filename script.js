@@ -318,40 +318,12 @@
       payWithPaypal:"PAYER AVEC PAYPAL",
       paypalContact:"Contacter @Njr_edit_10 sur Telegram",
       checkoutNote:"Après le paiement, suis les instructions pour rejoindre le groupe privé.",
-      christmasEyebrow:"🎄 ÉDITION SPÉCIALE DE NOËL · 2026",
-      christmasHeading:"GIVEAWAY<br><span class=\"yellow\">DE NOËL</span>",
-      christmasDescription:"Un membre chanceux remportera un accès gratuit à European Satfeed Premium. Le tirage aura lieu à minuit, le 25 décembre, avec les 20 participants confirmés.",
-      countdownCaption:"COMPTE À REBOURS AVANT LE TIRAGE",
-      days:"JOURS", hours:"H", minutes:"MIN", seconds:"SEC",
-      thresholdUnlocked:"20 / 20 PARTICIPANTS",
-      countdownUnlocked:"COMPTE À REBOURS DÉBLOQUÉ",
-      joinTeaserChannel:"REJOINDRE LE CANAL TEASER ↗",
-      christmasCardTitle:"🎄 GIVEAWAY DE NOËL",
-      winFreePremium:"GAGNE UN ACCÈS PREMIUM",
-      oneWinner:"Un gagnant · Un accès offert",
-      participantsLabel:"✧ PARTICIPANTS",
       visitorsTotal:"VISITEURS AU TOTAL",
       onlineNow:"EN LIGNE",
       footballFootage:"VIDÉOS DE FOOTBALL",
       madeForEditors:"CONÇU POUR LES MONTEURS",
       compsFoldersClips:"COMPS / DOSSIERS / CLIPS",
-      giveawayMilestone:"OBJECTIF DU GIVEAWAY",
-      giveawayCopy:"Le tirage de Noël aura lieu le 25 décembre à 00 h 00 (heure de Paris). Le compte à rebours est activé dès que le 20 participants sont confirmés.",
-      goGiveaway:"VOIR LE GIVEAWAY ↓",
       buyerFeedback:"AVIS D'ACHETEUR",
-      participantsEmpty:"Les participants apparaîtront ici.",
-      participantsNeeded:"participant(s) supplémentaire(s) nécessaire(s) pour débloquer le compte à rebours",
-      countdownUnlocked:"COMPTE À REBOURS DÉBLOQUÉ",
-      waitingForParticipants:"EN ATTENTE DES 20 PARTICIPANTS",
-      drawMomentReached:"LE TIRAGE COMMENCE · SÉLECTION DU GAGNANT",
-      winnerAnnounced:"GAGNANT ANNONCÉ",
-      winnerLabel:"🎄 LE GAGNANT",
-      giftTitle:"TON CADEAU DE NOËL",
-      giftClicks:"Trois clics. Un gagnant.",
-      openGift:"OUVRIR LE CADEAU",
-      openGiftLeft:"OUVRIR LE CADEAU · {n} RESTANT(S)",
-      revealing:"RÉVÉLATION…",
-      drawDate:"25 DÉCEMBRE 2026",
       homeNav:"Accueil", telegramLink:"TELEGRAM", closeLabel:"FERMER", openMenuLabel:"Ouvrir le menu", closeMenuLabel:"Fermer le menu", brandHomeLabel:"Accueil European Satfeed Premium", footerTagline:"BIBLIOTHÈQUE DE FOOTBALL PREMIUM", footerInfoLabel:"Informations sur le site European Satfeed", dropNumber:"NOUVEAUTÉ / 001"
     },
     en: {
@@ -433,26 +405,10 @@
       checkoutDescription:"One payment gives you access to the Premium collection on Telegram.",
       payWithPayhip:"PAY WITH PAYHIP", secureCheckout:"Secure checkout · €4.50",
       payWithPaypal:"PAY WITH PAYPAL", paypalContact:"Contact @Njr_edit_10 on Telegram",
-      checkoutNote:"After paying, follow the instructions to join the private group.",
-      christmasEyebrow:"🎄 CHRISTMAS SPECIAL · 2026",
-      christmasHeading:"CHRISTMAS<br><span class=\"yellow\">GIVEAWAY</span>",
-      christmasDescription:"One lucky editor will win free European Satfeed Premium. The draw takes place at midnight on 25 December, once all 20 confirmed participants are included.",
-      countdownCaption:"COUNTDOWN TO THE DRAW", days:"DAYS", hours:"HRS", minutes:"MIN", seconds:"SEC",
-      thresholdUnlocked:"20 / 20 PARTICIPANTS", countdownUnlocked:"COUNTDOWN UNLOCKED",
-      joinTeaserChannel:"JOIN THE TEASER CHANNEL ↗", christmasCardTitle:"🎄 CHRISTMAS GIVEAWAY",
-      winFreePremium:"WIN FREE PREMIUM", oneWinner:"One winner · One free access",
-      participantsLabel:"✧ PARTICIPANTS", visitorsTotal:"VISITORS TOTAL", onlineNow:"ONLINE NOW",
+      checkoutNote:"After paying, follow the instructions to join the private group.", visitorsTotal:"VISITORS TOTAL", onlineNow:"ONLINE NOW",
       footballFootage:"FOOTBALL FOOTAGE", madeForEditors:"MADE FOR EDITORS",
       compsFoldersClips:"COMPS / FOLDERS / CLIPS", homeNav:"Home", telegramLink:"TELEGRAM",
-      closeLabel:"CLOSE", openMenuLabel:"Open menu", closeMenuLabel:"Close menu", brandHomeLabel:"European Satfeed Premium home", footerTagline:"PREMIUM FOOTBALL LIBRARY", footerInfoLabel:"European Satfeed site information", dropNumber:"DROP / 001",
-      participantsEmpty:"Participants will appear here.",
-      participantsNeeded:"more participant(s) needed to unlock the countdown",
-      waitingForParticipants:"WAITING FOR ALL 20 PARTICIPANTS",
-      drawMomentReached:"DRAW MOMENT REACHED · SELECTING WINNER",
-      winnerAnnounced:"WINNER ANNOUNCED", winnerLabel:"🎄 THE WINNER",
-      giftTitle:"YOUR CHRISTMAS GIFT", giftClicks:"Three clicks. One winner.",
-      openGift:"OPEN THE GIFT", openGiftLeft:"OPEN THE GIFT · {n} LEFT",
-      revealing:"REVEALING…", drawDate:"25 DECEMBER 2026"
+      closeLabel:"CLOSE", openMenuLabel:"Open menu", closeMenuLabel:"Close menu", brandHomeLabel:"European Satfeed Premium home", footerTagline:"PREMIUM FOOTBALL LIBRARY", footerInfoLabel:"European Satfeed site information", dropNumber:"DROP / 001"
     },
     es: {
       topline:"CULTURA DEL FÚTBOL. ARCHIVADA.", navArchive:"Archivo", navLatest:"Últimas novedades",
@@ -698,56 +654,38 @@
     fr: {
       cardArchive:"ARCHIVE FOOTBALL", includedPremium:"INCLUS AVEC PREMIUM", video:"VIDÉO",
       viewCoverPrefix:"Agrandir la cover : ", itemsShown:"contenu(s) affiché(s).", unclassified:"NON CLASSÉ", foldersLabel:"DOSSIERS",
-      giveawayMilestone:"OBJECTIF GIVEAWAY", giveawayCopy:"Le premier giveaway est terminé. Félicitations à notre gagnant ! Le prochain tirage spécial arrive le 25 décembre.",
-      goGiveaway:"ALLER AU GIVEAWAY ↓", giveawayLabel:"GIVEAWAY PRÉCÉDENT", giveawayNotOpen:"PAS ENCORE OUVERT",
-      adminAdded:"TON NOM EST AJOUTÉ PAR L'ADMIN", adminAddedDesc:"Réponds au message du giveaway dans le canal Telegram avec ton nom. Après vérification, il apparaîtra ici.",
       participants:"PARTICIPANTS", noParticipants:"Aucun participant ajouté pour le moment.", drawWinner:"TIRER LE GAGNANT",
-      membersOnly:"RÉSERVÉ AUX MEMBRES", buyerFeedback:"AVIS D'ACHETEUR", giveawayTitle:"LE PREMIER TIRAGE EST TERMINÉ", giveawayPrize:"UN GAGNANT.<br><span class=\"yellow\">UN ACCÈS PREMIUM OFFERT.</span>", giveawayRule1:"Réponds à l'annonce du giveaway dans le canal avec ton nom.", giveawayRule2:"Ton nom sera ajouté à la liste des participants par l'admin.", giveawayRule3:"Reste actif sur le site et attends le tirage.", giveawayEnded:"TERMINÉ", giveawayEndedSub:"LE GAGNANT A ÉTÉ ANNONCÉ", giveawayCopy:"Le premier giveaway est terminé. Félicitations à notre gagnant ! Le prochain tirage spécial arrive le 25 décembre.", christmasNext:"PROCHAIN RENDEZ-VOUS · 25 DÉCEMBRE 2026", christmasTitle:"GIVEAWAY DE NOËL 🎄", christmasCopy:"Une nouvelle chance de gagner Premium. Rejoins le canal teaser et participe au sondage.", pollPrompt:"VOTER DANS LE SONDAGE TEASER ↗", winnerDatePrefix:"TIRAGE EFFECTUÉ LE", winner:"GAGNANT"
+      membersOnly:"RÉSERVÉ AUX MEMBRES", buyerFeedback:"AVIS D'ACHETEUR"
     },
     en: {
       cardArchive:"FOOTBALL ARCHIVE", includedPremium:"INCLUDED WITH PREMIUM", video:"VIDEO",
       viewCoverPrefix:"View cover: ", itemsShown:"item(s) shown.", unclassified:"UNCLASSIFIED", foldersLabel:"FOLDERS",
-      giveawayMilestone:"GIVEAWAY MILESTONE", giveawayCopy:"The first giveaway is over. Congratulations to our winner! The next special draw is coming on 25 December.",
-      goGiveaway:"GO TO THE GIVEAWAY ↓", giveawayLabel:"PREVIOUS GIVEAWAY", giveawayNotOpen:"NOT OPEN YET",
-      adminAdded:"YOUR NAME IS ADDED BY THE ADMIN", adminAddedDesc:"Reply to the giveaway message in the Telegram channel with your name. Once verified, it will appear here.",
       participants:"PARTICIPANTS", noParticipants:"No participants added yet.", drawWinner:"DRAW WINNER",
-      membersOnly:"MEMBERS ONLY", buyerFeedback:"BUYER FEEDBACK", giveawayTitle:"THE FIRST DRAW IS COMPLETE", giveawayPrize:"ONE WINNER.<br><span class=\"yellow\">ONE FREE PREMIUM.</span>", giveawayRule1:"Reply to the giveaway announcement in the channel with your name.", giveawayRule2:"Your name will be added to the participant list by the admin.", giveawayRule3:"Stay active on the site and wait for the draw.", giveawayEnded:"COMPLETED", giveawayEndedSub:"THE WINNER HAS BEEN ANNOUNCED", giveawayCopy:"The first giveaway is over. Congratulations to our winner! The next special draw is coming on 25 December.", christmasNext:"UP NEXT · 25 DECEMBER 2026", christmasTitle:"CHRISTMAS GIVEAWAY 🎄", christmasCopy:"A new chance to win free Premium access. Join the teaser channel and take part in the poll.", pollPrompt:"VOTE IN THE TEASER POLL ↗", winnerDatePrefix:"DRAWN ON", winner:"WINNER"
+      membersOnly:"MEMBERS ONLY", buyerFeedback:"BUYER FEEDBACK"
     },
     es: {
       cardArchive:"ARCHIVO DE FÚTBOL", includedPremium:"INCLUIDO CON PREMIUM", video:"VÍDEO",
       viewCoverPrefix:"Ampliar cover: ", itemsShown:"elemento(s) mostrados.", unclassified:"SIN CLASIFICAR", foldersLabel:"CARPETAS",
-      giveawayMilestone:"OBJETIVO DEL GIVEAWAY", giveawayCopy:"Al llegar a 30 compradores, una persona del canal recibirá acceso Premium gratis. Mantente activo en el sitio y no te pierdas el giveaway.",
-      goGiveaway:"IR AL GIVEAWAY ↓", giveawayLabel:"SORTEO ANTERIOR", giveawayNotOpen:"AÚN NO ABIERTO",
-      adminAdded:"TU NOMBRE LO AÑADE EL ADMIN", adminAddedDesc:"Responde al mensaje del giveaway en el canal de Telegram con tu nombre. Una vez verificado, aparecerá aquí.",
       participants:"PARTICIPANTES", noParticipants:"Todavía no hay participantes.", drawWinner:"ELEGIR GANADOR",
-      membersOnly:"SOLO PARA MIEMBROS", buyerFeedback:"OPINIONES DE COMPRADORES", giveawayTitle:"EL PRIMER SORTEO HA TERMINADO", giveawayPrize:"UN GANADOR.<br><span class=\"yellow\">PREMIUM GRATIS.</span>", giveawayRule1:"Responde al anuncio del giveaway en el canal con tu nombre.", giveawayRule2:"El admin añadirá tu nombre a la lista de participantes.", giveawayRule3:"Mantente activo en el sitio y espera el sorteo.", giveawayEnded:"FINALIZADO", giveawayEndedSub:"EL GANADOR YA FUE ANUNCIADO", giveawayCopy:"El primer giveaway ha terminado. ¡Felicidades al ganador! El próximo sorteo especial será el 25 de diciembre.", christmasNext:"PRÓXIMA CITA · 25 DE DICIEMBRE DE 2026", christmasTitle:"SORTEO DE NAVIDAD 🎄", christmasCopy:"Una nueva oportunidad de ganar Premium. Únete al canal teaser y participa en la encuesta.", pollPrompt:"VOTA EN LA ENCUESTA DEL TEASER ↗", winnerDatePrefix:"SORTEO REALIZADO EL", winner:"GANADOR"
+      membersOnly:"SOLO PARA MIEMBROS", buyerFeedback:"OPINIONES DE COMPRADORES"
     },
     uk: {
       cardArchive:"ФУТБОЛЬНИЙ АРХІВ", includedPremium:"ВХОДИТЬ ДО PREMIUM", video:"ВІДЕО",
       viewCoverPrefix:"Відкрити обкладинку: ", itemsShown:"елементів показано.", unclassified:"БЕЗ КАТЕГОРІЇ", foldersLabel:"ПАПКИ",
-      giveawayMilestone:"ЦІЛЬ GIVEAWAY", giveawayCopy:"Merci à tous ceux qui ont participé. Félicitations à notre gagnant ! Une nouvelle chance de gagner arrive le 25 décembre.",
-      goGiveaway:"ПЕРЕЙТИ ДО GIVEAWAY ↓", giveawayLabel:"ПОПЕРЕДНІЙ РОЗІГРАШ", giveawayNotOpen:"ЩЕ НЕ ВІДКРИТО",
-      adminAdded:"ТВОЄ ІМ'Я ДОДАЄ АДМІН", adminAddedDesc:"Відповідай на повідомлення giveaway у Telegram-каналі своїм ім'ям. Після перевірки воно з'явиться тут.",
       participants:"УЧАСНИКИ", noParticipants:"Учасників ще немає.", drawWinner:"ВИЗНАЧИТИ ПЕРЕМОЖЦЯ",
-      membersOnly:"ЛИШЕ ДЛЯ УЧАСНИКІВ", buyerFeedback:"ВІДГУК ПОКУПЦЯ", giveawayTitle:"ПЕРШИЙ РОЗІГРАШ ЗАВЕРШЕНО", giveawayPrize:"ОДИН ПЕРЕМОЖЕЦЬ.<br><span class=\"yellow\">PREMIUM У ПОДАРУНОК.</span>", giveawayRule1:"Відповідай на оголошення giveaway у каналі своїм ім'ям.", giveawayRule2:"Адмін додасть твоє ім'я до списку учасників.", giveawayRule3:"Будь активним на сайті та чекай на розіграш.", giveawayEnded:"ЗАВЕРШЕНО", giveawayEndedSub:"ПЕРЕМОЖЦЯ ВЖЕ ОГОЛОШЕНО", giveawayCopy:"Thank you to everyone who took part. Congratulations to our winner — the next chance to win is coming on 25 December.", christmasNext:"ДАЛІ · 25 ГРУДНЯ 2026", christmasTitle:"РІЗДВЯНИЙ РОЗІГРАШ 🎄", christmasCopy:"Новий шанс отримати Premium безкоштовно. Приєднуйся до каналу teaser та голосуй в опитуванні.", pollPrompt:"ГОЛОСУЙ В ОПИТУВАННІ TEASER ↗", winnerDatePrefix:"ДАТА РОЗІГРАШУ", winner:"ПЕРЕМОЖЕЦЬ"
+      membersOnly:"ЛИШЕ ДЛЯ УЧАСНИКІВ", buyerFeedback:"ВІДГУК ПОКУПЦЯ"
     },
     zh: {
       cardArchive:"足球档案", includedPremium:"PREMIUM 专属", video:"视频",
       viewCoverPrefix:"查看封面：", itemsShown:"条内容已显示。", unclassified:"未分类", foldersLabel:"文件夹",
-      giveawayMilestone:"抽奖目标", giveawayCopy:"感谢所有参与者，恭喜获奖者！下一次抽奖将于 12 月 25 日举行。",
-      goGiveaway:"前往抽奖 ↓", giveawayLabel:"上一次抽奖", giveawayNotOpen:"尚未开启",
-      adminAdded:"管理员会添加你的名字", adminAddedDesc:"在 Telegram 频道的抽奖消息下回复你的名字。审核后，你的名字会显示在这里。",
       participants:"参与者", noParticipants:"暂时还没有参与者。", drawWinner:"抽取获胜者",
-      membersOnly:"仅限会员", buyerFeedback:"买家评价", giveawayTitle:"首轮抽奖已结束", giveawayPrize:"一位获胜者。<br><span class=\"yellow\">免费 PREMIUM。</span>", giveawayRule1:"在频道的抽奖公告下回复你的名字。", giveawayRule2:"管理员会将你的名字加入参与者名单。", giveawayRule3:"保持网站活跃并等待抽奖结果。", giveawayEnded:"已结束", giveawayEndedSub:"获奖者已公布", giveawayCopy:"感谢所有参与者，恭喜获奖者！下一次抽奖将于 12 月 25 日举行。", christmasNext:"下一场 · 2026年12月25日", christmasTitle:"圣诞抽奖 🎄", christmasCopy:"又一次免费获得 Premium 的机会。加入 teaser 频道并参与投票。", pollPrompt:"参与 TEASER 频道投票 ↗", winnerDatePrefix:"开奖日期", winner:"获胜者"
+      membersOnly:"仅限会员", buyerFeedback:"买家评价"
     },
     ar: {
       cardArchive:"أرشيف كرة القدم", includedPremium:"مشمول مع بريميوم", video:"فيديو",
       viewCoverPrefix:"عرض الغلاف: ", itemsShown:"تم عرض العناصر.", unclassified:"غير مصنف", foldersLabel:"مجلدات",
-      giveawayMilestone:"هدف السحب", giveawayCopy:"感谢所有参与者，恭喜获奖者！下一次赢取机会将在12月25日到来。",
-      goGiveaway:"اذهب إلى السحب ↓", giveawayLabel:"السحب السابق", giveawayNotOpen:"لم يُفتح بعد",
-      adminAdded:"سيضيف المسؤول اسمك", adminAddedDesc:"أرسل اسمك ردًا على رسالة السحب في قناة تيليجرام. بعد التحقق سيظهر اسمك هنا.",
       participants:"المشاركون", noParticipants:"لا يوجد مشاركون حتى الآن.", drawWinner:"اختيار الفائز",
-      membersOnly:"للأعضاء فقط", buyerFeedback:"آراء المشترين", giveawayTitle:"انتهى السحب الأول", giveawayPrize:"فائز واحد.<br><span class=\"yellow\">PREMIUM مجانًا.</span>", giveawayRule1:"أرسل اسمك ردًا على إعلان السحب في القناة.", giveawayRule2:"سيضيف المسؤول اسمك إلى قائمة المشاركين.", giveawayRule3:"ابقَ نشطًا على الموقع وانتظر السحب.", giveawayEnded:"مكتمل", giveawayEndedSub:"تم الإعلان عن الفائز", giveawayCopy:"شكرًا لكل من شارك، ومبروك للفائز! الفرصة القادمة للفوز ستكون في 25 ديسمبر.", christmasNext:"التالي · 25 ديسمبر 2026", christmasTitle:"سحب عيد الميلاد 🎄", christmasCopy:"فرصة جديدة للفوز بعضوية Premium مجانًا. انضم إلى قناة teaser وشارك في الاستطلاع.", pollPrompt:"صوّت في استطلاع TEASER ↗", winnerDatePrefix:"تاريخ السحب", winner:"الفائز"
+      membersOnly:"للأعضاء فقط", buyerFeedback:"آراء المشترين"
     }
   };
 
@@ -917,11 +855,7 @@
     };
 
     refresh();
-    window.setInterval(refresh, 30000);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) refresh();
-    });
-  }
+    window.setInterval(refresh, 300000)}
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -949,7 +883,7 @@
     return value?.[language] || value?.en || value?.fr || "";
   }
 
-  const extendedTranslations = {"zh":{"homeWelcome":"欢迎来到","homeDescription":"50 FPS 足球混剪、来自世界各地联赛的高质量素材文件夹、最新片段等，全部集中在一个私密 Telegram 空间中。","homeBenefit1":"50 FPS 足球混剪","homeBenefit2":"来自不同联赛的高质量素材文件夹","homeBenefit3":"持续更新的全新片段","homeBenefit4":"可申请球员、球队和比赛素材","viewPreviews":"查看预览","browseArchive":"浏览档案库","oneTimePayment":"一次性付款","checkoutDescription":"一次付款即可访问 Telegram 上的 Premium 内容库。","payWithPayhip":"使用 PAYHIP 付款","secureCheckout":"安全支付 · €4.50","payWithPaypal":"使用 PAYPAL 付款","paypalContact":"通过 Telegram 联系 @Njr_edit_10","checkoutNote":"付款后请按照说明加入私人群组。","christmasEyebrow":"🎄 2026 圣诞特别活动","christmasHeading":"圣诞<br><span class=\"yellow\">抽奖活动</span>","christmasDescription":"一位成员将获得 Premium 免费权限。抽奖于 12 月 25 日午夜举行，至少需要 20 位参与者。","countdownCaption":"距离抽奖开始","days":"天","hours":"时","minutes":"分","seconds":"秒","thresholdUnlocked":"20 / 20 位参与者","countdownUnlocked":"倒计时已开启","joinTeaserChannel":"加入预告频道 ↗","christmasCardTitle":"🎄 圣诞抽奖活动","winFreePremium":"赢取 PREMIUM 权限","oneWinner":"一位获胜者 · 一份免费权限","participantsLabel":"✧ 参与者","visitorsTotal":"总访客数","onlineNow":"当前在线","footballFootage":"足球视频素材","madeForEditors":"专为视频剪辑师打造","compsFoldersClips":"混剪 / 文件夹 / 视频片段","homeNav":"首页","telegramLink":"TELEGRAM","closeLabel":"关闭","openMenuLabel":"打开菜单","closeMenuLabel":"关闭菜单","brandHomeLabel":"European Satfeed Premium 首页","footerTagline":"高品质足球素材库","footerInfoLabel":"European Satfeed Premium 网站信息","dropNumber":"最新内容 / 001","participantsEmpty":"参与者将显示在这里。","participantsNeeded":"还需要参与者才能开启倒计时","waitingForParticipants":"等待全部 20 位参与者","drawMomentReached":"抽奖开始 · 正在选择获胜者","winnerAnnounced":"获胜者已公布","winnerLabel":"🎄 获胜者","giftTitle":"你的圣诞礼物","giftClicks":"点击三次，揭晓一位获胜者。","openGift":"打开礼物","openGiftLeft":"打开礼物 · 还剩 {n} 次","revealing":"正在揭晓…","drawDate":"2026 年 12 月 25 日","reviewQuote1":"10/10，真的物超所值。","reviewQuote2":"绝对是 10/10。我申请了一个素材文件夹，第二天就做好了，速度很快。混剪质量很棒，管理员友善且回复迅速，还有来自世界各地联赛的大量混剪。值得购买！😘🥰","reviewQuote3":"兄弟们，这个真的很棒……推荐购买……高质量混剪和合作内容……10/10 😍","reviewQuote4":"这个 Premium 很棒，有很多高质量混剪，价格也很便宜。强烈推荐！","reviewQuote5":"这个 Premium 太顶了 🔥","reviewQuote6":"这个 Premium 绝对是 100/10。","reviewQuote7":"这个 Premium 太棒了 ❤️‍🩹","reviewQuote8":"Premium 频道 10/10，真的很不可思议。","reviewQuote9":"兄弟，这里有任何球员或俱乐部的混剪。","reviewQuote10":"1000/10，Telegram 上最好的画质。","reviewQuote11":"这是我加入过的最好的 Premium 之一，100/10（但还是比不上我 2024 年的那个）😂","reviewQuote12":"这个 Premium 太好了，混剪很多，10/10 🔥","reviewQuote13":"这是我买过的最好的 Premium 之一，真的 10/10 ⭐","visitorsToday":"今日访客"},"fr":{"reviewQuote1":"10/10, ça vaut vraiment le coup.","reviewQuote2":"Absolument 10/10. J’ai demandé un dossier et il était prêt le lendemain. Qualité incroyable, propriétaire sympa et réactif, avec énormément de comps du monde entier. Achetez maintenant 😘🥰","reviewQuote3":"Les gars, c’est vraiment lourd… je recommande… comps et collabs de qualité… 10/10 😍","reviewQuote4":"Ce Premium est excellent : plein de comps de qualité à petit prix. Je recommande !","reviewQuote5":"Un Premium incroyable 🔥","reviewQuote6":"Ce Premium mérite 100/10.","reviewQuote7":"Un Premium de qualité ❤️‍🩹","reviewQuote8":"Le canal Premium est 10/10, incroyable.","reviewQuote9":"Frérot, il y a des comps de tous les joueurs et clubs.","reviewQuote10":"1000/10, la meilleure qualité sur Telegram.","reviewQuote11":"L’un des meilleurs Premium que j’aie rejoints, 100/10 (mais pas mieux que le mien de 2024) 😂","reviewQuote12":"Ce Premium est génial, avec énormément de comps, 10/10 🔥","reviewQuote13":"L’un des meilleurs Premium que j’aie achetés. Franchement, 10/10 ⭐"},"es":{"reviewQuote1":"10/10, merece la pena.","reviewQuote2":"Absolutamente 10/10. Pedí una carpeta y estuvo lista al día siguiente. Calidad increíble, dueño amable y rápido, con comps de ligas de todo el mundo. ¡Cómpralo ya! 😘🥰","reviewQuote3":"Chicos, esto es buenísimo… recomiendo comprarlo… comps y collabs de calidad… 10/10 😍","reviewQuote4":"Este Premium es genial: muchos comps de calidad a muy buen precio. ¡Lo recomiendo!","reviewQuote5":"Premium brutal 🔥","reviewQuote6":"Este Premium es un 100/10.","reviewQuote7":"Un Premium increíble ❤️‍🩹","reviewQuote8":"El canal Premium es 10/10, increíble.","reviewQuote9":"Hermano, hay comps de cualquier jugador o club.","reviewQuote10":"1000/10, la mejor calidad de Telegram.","reviewQuote11":"Uno de los mejores Premium en los que he estado, 100/10 (aunque no supera al mío de 2024) 😂","reviewQuote12":"Este Premium es genial y tiene muchísimos comps, 10/10 🔥","reviewQuote13":"Uno de los mejores Premium que he comprado. Sinceramente, 10/10 ⭐","homeWelcome":"BIENVENIDO A","homeDescription":"Comps en 50 FPS, carpetas de alta calidad de ligas de todo el mundo, clips nuevos y mucho más, todo en un espacio privado de Telegram.","homeBenefit1":"Comps de fútbol en 50 FPS","homeBenefit2":"Carpetas de alta calidad de distintas ligas","homeBenefit3":"Nuevos clips y actualizaciones frecuentes","homeBenefit4":"Solicitudes de jugadores, equipos y partidos","viewPreviews":"VER VISTAS PREVIAS","browseArchive":"EXPLORAR EL ARCHIVO","oneTimePayment":"PAGO ÚNICO","checkoutDescription":"Un solo pago te da acceso a la colección Premium en Telegram.","payWithPayhip":"PAGAR CON PAYHIP","secureCheckout":"Pago seguro · 4,50 €","payWithPaypal":"PAGAR CON PAYPAL","paypalContact":"Contacta con @Njr_edit_10 en Telegram","checkoutNote":"Después del pago, sigue las instrucciones para unirte al grupo privado.","visitorsToday":"VISITAS HOY","visitorsTotal":"VISITAS TOTALES","onlineNow":"EN LÍNEA","countdownCaption":"CUENTA ATRÁS PARA EL SORTEO","days":"DÍAS","hours":"H","minutes":"MIN","seconds":"SEG","christmasDescription":"Un miembro ganará acceso gratuito a Premium. El sorteo será el 25 de diciembre a medianoche, con los 20 participantes confirmados.","thresholdUnlocked":"16 / 15 PARTICIPANTES","participantsLabel":"✧ PARTICIPANTES","participantsEmpty":"Los participantes aparecerán aquí.","waitingForParticipants":"ESPERANDO A 15 PARTICIPANTES","winnerLabel":"🎄 EL GANADOR","giftTitle":"TU REGALO DE NAVIDAD","openGift":"ABRIR EL REGALO","revealing":"REVELANDO…","drawDate":"25 DE DICIEMBRE DE 2026","closeLabel":"CERRAR","christmasEyebrow":"🎄 EDICIÓN ESPECIAL DE NAVIDAD · 2026","christmasHeading":"SORTEO<br><span class=\"yellow\">DE NAVIDAD</span>","countdownUnlocked":"CUENTA ATRÁS ACTIVADA","joinTeaserChannel":"UNIRSE AL CANAL TEASER ↗","christmasCardTitle":"🎄 SORTEO DE NAVIDAD","winFreePremium":"GANA ACCESO PREMIUM","oneWinner":"Un ganador · Un acceso gratuito","footballFootage":"VÍDEOS DE FÚTBOL","madeForEditors":"HECHO PARA EDITORES","compsFoldersClips":"COMPS / CARPETAS / CLIPS","homeNav":"Inicio","telegramLink":"TELEGRAM","openMenuLabel":"Abrir menú","closeMenuLabel":"Cerrar menú","brandHomeLabel":"Inicio de European Satfeed Premium","footerTagline":"BIBLIOTECA DE FÚTBOL PREMIUM","footerInfoLabel":"Información sobre European Satfeed Premium","dropNumber":"NOVEDAD / 001","participantsNeeded":"participante(s) más para activar la cuenta atrás","drawMomentReached":"COMIENZA EL SORTEO · SELECCIONANDO AL GANADOR","winnerAnnounced":"GANADOR ANUNCIADO","giftClicks":"Tres clics. Un ganador.","openGiftLeft":"ABRIR EL REGALO · QUEDAN {n}"},"uk":{"reviewQuote1":"10/10, воно того варте.","reviewQuote2":"Однозначно 10/10. Я попросив папку, і її підготували наступного дня. Якість неймовірна, власник привітний і швидко відповідає, а компіляцій із ліг усього світу дуже багато. Купуйте 😘🥰","reviewQuote3":"Хлопці, це просто топ… рекомендую… якісні компіляції та колаби… 10/10 😍","reviewQuote4":"Цей Premium чудовий: багато якісних компіляцій за низьку ціну. Рекомендую!","reviewQuote5":"Цей Premium просто топ 🔥","reviewQuote6":"Цей Premium — 100/10.","reviewQuote7":"Топовий Premium ❤️‍🩹","reviewQuote8":"Канал Premium — 10/10, неймовірно.","reviewQuote9":"Брате, тут є компіляції будь-якого гравця чи клубу.","reviewQuote10":"1000/10, найкраща якість у Telegram.","reviewQuote11":"Один із найкращих Premium, у яких я був, 100/10 (але мій у 2024 році кращий) 😂","reviewQuote12":"Цей Premium чудовий, компіляцій дуже багато, 10/10 🔥","reviewQuote13":"Один із найкращих Premium, які я купував. Чесно, 10/10 ⭐","homeWelcome":"ЛАСКАВО ПРОСИМО ДО","homeDescription":"Компіляції у 50 FPS, якісні папки з ліг усього світу, нові кліпи та багато іншого — усе в одному приватному просторі Telegram.","homeBenefit1":"Футбольні компіляції у 50 FPS","homeBenefit2":"Якісні папки з різних ліг","homeBenefit3":"Нові кліпи та регулярні оновлення","homeBenefit4":"Запити щодо гравців, команд і матчів","viewPreviews":"ПЕРЕГЛЯНУТИ ПРЕВ’Ю","browseArchive":"ПЕРЕГЛЯНУТИ АРХІВ","oneTimePayment":"ОДНОРАЗОВА ОПЛАТА","checkoutDescription":"Один платіж відкриває доступ до колекції Premium у Telegram.","payWithPayhip":"ОПЛАТИТИ ЧЕРЕЗ PAYHIP","secureCheckout":"Безпечна оплата · 4,50 €","payWithPaypal":"ОПЛАТИТИ ЧЕРЕЗ PAYPAL","paypalContact":"Напиши @Njr_edit_10 у Telegram","checkoutNote":"Після оплати виконай інструкції, щоб приєднатися до приватної групи.","visitorsToday":"ВІДВІДУВАЧІ СЬОГОДНІ","visitorsTotal":"УСЬОГО ВІДВІДУВАЧІВ","onlineNow":"ЗАРАЗ ОНЛАЙН","countdownCaption":"ВІДЛІК ДО РОЗІГРАШУ","days":"ДНІ","hours":"Г","minutes":"ХВ","seconds":"СЕК","christmasDescription":"Один учасник отримає безкоштовний доступ до Premium. Розіграш відбудеться 25 грудня опівночі за наявності усі 20 підтверджених учасників.","thresholdUnlocked":"16 / 15 УЧАСНИКІВ","participantsLabel":"✧ УЧАСНИКИ","participantsEmpty":"Тут з’являться учасники.","waitingForParticipants":"ОЧІКУЄМО 15 УЧАСНИКІВ","winnerLabel":"🎄 ПЕРЕМОЖЕЦЬ","giftTitle":"ТВІЙ РІЗДВЯНИЙ ПОДАРУНОК","openGift":"ВІДКРИТИ ПОДАРУНОК","revealing":"РОЗКРИТТЯ…","drawDate":"25 ГРУДНЯ 2026","closeLabel":"ЗАКРИТИ","christmasEyebrow":"🎄 РІЗДВЯНИЙ СПЕЦВИПУСК · 2026","christmasHeading":"РІЗДВЯНИЙ<br><span class=\"yellow\">РОЗІГРАШ</span>","countdownUnlocked":"ВІДЛІК РОЗПОЧАТО","joinTeaserChannel":"ПРИЄДНАТИСЯ ДО TEASER-КАНАЛУ ↗","christmasCardTitle":"🎄 РІЗДВЯНИЙ РОЗІГРАШ","winFreePremium":"ВИГРАЙ ДОСТУП PREMIUM","oneWinner":"Один переможець · Один подарунковий доступ","footballFootage":"ФУТБОЛЬНЕ ВІДЕО","madeForEditors":"СТВОРЕНО ДЛЯ МОНТАЖЕРІВ","compsFoldersClips":"КОМПІЛЯЦІЇ / ПАПКИ / КЛІПИ","homeNav":"Головна","telegramLink":"TELEGRAM","openMenuLabel":"Відкрити меню","closeMenuLabel":"Закрити меню","brandHomeLabel":"Головна сторінка European Satfeed Premium","footerTagline":"ПРЕМІАЛЬНА ФУТБОЛЬНА БІБЛІОТЕКА","footerInfoLabel":"Інформація про European Satfeed Premium","dropNumber":"НОВИНКА / 001","participantsNeeded":"учасник(и) ще потрібні, щоб увімкнути відлік","drawMomentReached":"РОЗІГРАШ ПОЧИНАЄТЬСЯ · ОБИРАЄМО ПЕРЕМОЖЦЯ","winnerAnnounced":"ПЕРЕМОЖЦЯ ОГОЛОШЕНО","giftClicks":"Три натискання. Один переможець.","openGiftLeft":"ВІДКРИТИ ПОДАРУНОК · ЗАЛИШИЛОСЯ {n}"},"ar":{"reviewQuote1":"10/10، يستحق التجربة فعلاً.","reviewQuote2":"تقييم 10/10. طلبت مجلداً وتم تجهيزه في اليوم التالي. الجودة رائعة والمالك لطيف وسريع الرد، وهناك تجميعات كثيرة من دوريات العالم. أنصح بالشراء 😘🥰","reviewQuote3":"يا جماعة، هذا رائع… أنصح بالشراء… تجميعات وتعاونات عالية الجودة… 10/10 😍","reviewQuote4":"هذا الاشتراك ممتاز، مليء بالتجميعات عالية الجودة وبسعر مناسب. أنصح به بشدة!","reviewQuote5":"اشتراك أسطوري 🔥","reviewQuote6":"هذا الاشتراك يستحق 100/10.","reviewQuote7":"اشتراك رائع ❤️‍🩹","reviewQuote8":"قناة Premium تستحق 10/10، إنها مذهلة.","reviewQuote9":"يا أخي، ستجد هنا تجميعات لأي لاعب أو نادٍ.","reviewQuote10":"1000/10، أفضل جودة على Telegram.","reviewQuote11":"من أفضل الاشتراكات التي انضممت إليها، 100/10 (لكن اشتراكي في 2024 كان أفضل) 😂","reviewQuote12":"هذا الاشتراك رائع وفيه الكثير من التجميعات، 10/10 🔥","reviewQuote13":"هذا أحد أفضل اشتراكات Premium التي اشتريتها. بصراحة، 10/10 ⭐","homeWelcome":"مرحباً بك في","homeDescription":"تجميعات كرة قدم بدقة 50 FPS، ومجلدات عالية الجودة من دوريات العالم، ومقاطع جديدة والمزيد، كل ذلك في مساحة Telegram خاصة واحدة.","homeBenefit1":"تجميعات كرة قدم بدقة 50 FPS","homeBenefit2":"مجلدات عالية الجودة من دوريات مختلفة","homeBenefit3":"مقاطع جديدة وتحديثات منتظمة","homeBenefit4":"طلبات للاعبين والفرق والمباريات","viewPreviews":"عرض المعاينات","browseArchive":"تصفح الأرشيف","oneTimePayment":"دفعة واحدة","checkoutDescription":"دفعة واحدة تمنحك الوصول إلى مجموعة Premium على Telegram.","payWithPayhip":"الدفع عبر PAYHIP","secureCheckout":"دفع آمن · €4.50","payWithPaypal":"الدفع عبر PAYPAL","paypalContact":"تواصل مع @Njr_edit_10 على Telegram","checkoutNote":"بعد الدفع، اتبع التعليمات للانضمام إلى المجموعة الخاصة.","visitorsToday":"زوار اليوم","visitorsTotal":"إجمالي الزوار","onlineNow":"متصل الآن","countdownCaption":"الوقت المتبقي حتى السحب","days":"أيام","hours":"س","minutes":"د","seconds":"ث","christmasDescription":"سيفوز عضو واحد بوصول مجاني إلى Premium. سيُجرى السحب منتصف ليل 25 ديسمبر بمشاركة 15 شخصاً على الأقل.","thresholdUnlocked":"16 / 15 مشاركاً","participantsLabel":"✧ المشاركون","participantsEmpty":"سيظهر المشاركون هنا.","waitingForParticipants":"بانتظار 15 مشاركاً","winnerLabel":"🎄 الفائز","giftTitle":"هدية عيد الميلاد الخاصة بك","openGift":"افتح الهدية","revealing":"جارٍ الكشف…","drawDate":"25 ديسمبر 2026","closeLabel":"إغلاق","christmasEyebrow":"🎄 إصدار عيد الميلاد الخاص · 2026","christmasHeading":"سحب<br><span class=\"yellow\">عيد الميلاد</span>","countdownUnlocked":"تم تفعيل العد التنازلي","joinTeaserChannel":"انضم إلى قناة المعاينة ↗","christmasCardTitle":"🎄 سحب عيد الميلاد","winFreePremium":"اربح وصول PREMIUM","oneWinner":"فائز واحد · وصول مجاني واحد","footballFootage":"مقاطع كرة القدم","madeForEditors":"مصمم للمونتيرين","compsFoldersClips":"تجميعات / مجلدات / مقاطع","homeNav":"الرئيسية","telegramLink":"TELEGRAM","openMenuLabel":"فتح القائمة","closeMenuLabel":"إغلاق القائمة","brandHomeLabel":"الصفحة الرئيسية لـ European Satfeed Premium","footerTagline":"مكتبة كرة قدم مميزة","footerInfoLabel":"معلومات موقع European Satfeed Premium","dropNumber":"إضافة جديدة / 001","participantsNeeded":"مشارك(ون) إضافيون لتفعيل العد التنازلي","drawMomentReached":"بدأ السحب · جارٍ اختيار الفائز","winnerAnnounced":"تم إعلان الفائز","giftClicks":"ثلاث نقرات. فائز واحد.","openGiftLeft":"افتح الهدية · متبقٍ {n}"}};
+  const extendedTranslations = {"zh":{"homeWelcome":"欢迎来到","homeDescription":"50 FPS 足球混剪、来自世界各地联赛的高质量素材文件夹、最新片段等，全部集中在一个私密 Telegram 空间中。","homeBenefit1":"50 FPS 足球混剪","homeBenefit2":"来自不同联赛的高质量素材文件夹","homeBenefit3":"持续更新的全新片段","homeBenefit4":"可申请球员、球队和比赛素材","viewPreviews":"查看预览","browseArchive":"浏览档案库","oneTimePayment":"一次性付款","checkoutDescription":"一次付款即可访问 Telegram 上的 Premium 内容库。","payWithPayhip":"使用 PAYHIP 付款","secureCheckout":"安全支付 · €4.50","payWithPaypal":"使用 PAYPAL 付款","paypalContact":"通过 Telegram 联系 @Njr_edit_10","checkoutNote":"付款后请按照说明加入私人群组。","visitorsTotal":"总访客数","onlineNow":"当前在线","footballFootage":"足球视频素材","madeForEditors":"专为视频剪辑师打造","compsFoldersClips":"混剪 / 文件夹 / 视频片段","homeNav":"首页","telegramLink":"TELEGRAM","closeLabel":"关闭","openMenuLabel":"打开菜单","closeMenuLabel":"关闭菜单","brandHomeLabel":"European Satfeed Premium 首页","footerTagline":"高品质足球素材库","footerInfoLabel":"European Satfeed Premium 网站信息","dropNumber":"最新内容 / 001","reviewQuote1":"10/10，真的物超所值。","reviewQuote2":"绝对是 10/10。我申请了一个素材文件夹，第二天就做好了，速度很快。混剪质量很棒，管理员友善且回复迅速，还有来自世界各地联赛的大量混剪。值得购买！😘🥰","reviewQuote3":"兄弟们，这个真的很棒……推荐购买……高质量混剪和合作内容……10/10 😍","reviewQuote4":"这个 Premium 很棒，有很多高质量混剪，价格也很便宜。强烈推荐！","reviewQuote5":"这个 Premium 太顶了 🔥","reviewQuote6":"这个 Premium 绝对是 100/10。","reviewQuote7":"这个 Premium 太棒了 ❤️‍🩹","reviewQuote8":"Premium 频道 10/10，真的很不可思议。","reviewQuote9":"兄弟，这里有任何球员或俱乐部的混剪。","reviewQuote10":"1000/10，Telegram 上最好的画质。","reviewQuote11":"这是我加入过的最好的 Premium 之一，100/10（但还是比不上我 2024 年的那个）😂","reviewQuote12":"这个 Premium 太好了，混剪很多，10/10 🔥","reviewQuote13":"这是我买过的最好的 Premium 之一，真的 10/10 ⭐","visitorsToday":"今日访客"},"fr":{"reviewQuote1":"10/10, ça vaut vraiment le coup.","reviewQuote2":"Absolument 10/10. J’ai demandé un dossier et il était prêt le lendemain. Qualité incroyable, propriétaire sympa et réactif, avec énormément de comps du monde entier. Achetez maintenant 😘🥰","reviewQuote3":"Les gars, c’est vraiment lourd… je recommande… comps et collabs de qualité… 10/10 😍","reviewQuote4":"Ce Premium est excellent : plein de comps de qualité à petit prix. Je recommande !","reviewQuote5":"Un Premium incroyable 🔥","reviewQuote6":"Ce Premium mérite 100/10.","reviewQuote7":"Un Premium de qualité ❤️‍🩹","reviewQuote8":"Le canal Premium est 10/10, incroyable.","reviewQuote9":"Frérot, il y a des comps de tous les joueurs et clubs.","reviewQuote10":"1000/10, la meilleure qualité sur Telegram.","reviewQuote11":"L’un des meilleurs Premium que j’aie rejoints, 100/10 (mais pas mieux que le mien de 2024) 😂","reviewQuote12":"Ce Premium est génial, avec énormément de comps, 10/10 🔥","reviewQuote13":"L’un des meilleurs Premium que j’aie achetés. Franchement, 10/10 ⭐"},"es":{"reviewQuote1":"10/10, merece la pena.","reviewQuote2":"Absolutamente 10/10. Pedí una carpeta y estuvo lista al día siguiente. Calidad increíble, dueño amable y rápido, con comps de ligas de todo el mundo. ¡Cómpralo ya! 😘🥰","reviewQuote3":"Chicos, esto es buenísimo… recomiendo comprarlo… comps y collabs de calidad… 10/10 😍","reviewQuote4":"Este Premium es genial: muchos comps de calidad a muy buen precio. ¡Lo recomiendo!","reviewQuote5":"Premium brutal 🔥","reviewQuote6":"Este Premium es un 100/10.","reviewQuote7":"Un Premium increíble ❤️‍🩹","reviewQuote8":"El canal Premium es 10/10, increíble.","reviewQuote9":"Hermano, hay comps de cualquier jugador o club.","reviewQuote10":"1000/10, la mejor calidad de Telegram.","reviewQuote11":"Uno de los mejores Premium en los que he estado, 100/10 (aunque no supera al mío de 2024) 😂","reviewQuote12":"Este Premium es genial y tiene muchísimos comps, 10/10 🔥","reviewQuote13":"Uno de los mejores Premium que he comprado. Sinceramente, 10/10 ⭐","homeWelcome":"BIENVENIDO A","homeDescription":"Comps en 50 FPS, carpetas de alta calidad de ligas de todo el mundo, clips nuevos y mucho más, todo en un espacio privado de Telegram.","homeBenefit1":"Comps de fútbol en 50 FPS","homeBenefit2":"Carpetas de alta calidad de distintas ligas","homeBenefit3":"Nuevos clips y actualizaciones frecuentes","homeBenefit4":"Solicitudes de jugadores, equipos y partidos","viewPreviews":"VER VISTAS PREVIAS","browseArchive":"EXPLORAR EL ARCHIVO","oneTimePayment":"PAGO ÚNICO","checkoutDescription":"Un solo pago te da acceso a la colección Premium en Telegram.","payWithPayhip":"PAGAR CON PAYHIP","secureCheckout":"Pago seguro · 4,50 €","payWithPaypal":"PAGAR CON PAYPAL","paypalContact":"Contacta con @Njr_edit_10 en Telegram","checkoutNote":"Después del pago, sigue las instrucciones para unirte al grupo privado.","visitorsToday":"VISITAS HOY","visitorsTotal":"VISITAS TOTALES","onlineNow":"EN LÍNEA","closeLabel":"CERRAR","footballFootage":"VÍDEOS DE FÚTBOL","madeForEditors":"HECHO PARA EDITORES","compsFoldersClips":"COMPS / CARPETAS / CLIPS","homeNav":"Inicio","telegramLink":"TELEGRAM","openMenuLabel":"Abrir menú","closeMenuLabel":"Cerrar menú","brandHomeLabel":"Inicio de European Satfeed Premium","footerTagline":"BIBLIOTECA DE FÚTBOL PREMIUM","footerInfoLabel":"Información sobre European Satfeed Premium","dropNumber":"NOVEDAD / 001"},"uk":{"reviewQuote1":"10/10, воно того варте.","reviewQuote2":"Однозначно 10/10. Я попросив папку, і її підготували наступного дня. Якість неймовірна, власник привітний і швидко відповідає, а компіляцій із ліг усього світу дуже багато. Купуйте 😘🥰","reviewQuote3":"Хлопці, це просто топ… рекомендую… якісні компіляції та колаби… 10/10 😍","reviewQuote4":"Цей Premium чудовий: багато якісних компіляцій за низьку ціну. Рекомендую!","reviewQuote5":"Цей Premium просто топ 🔥","reviewQuote6":"Цей Premium — 100/10.","reviewQuote7":"Топовий Premium ❤️‍🩹","reviewQuote8":"Канал Premium — 10/10, неймовірно.","reviewQuote9":"Брате, тут є компіляції будь-якого гравця чи клубу.","reviewQuote10":"1000/10, найкраща якість у Telegram.","reviewQuote11":"Один із найкращих Premium, у яких я був, 100/10 (але мій у 2024 році кращий) 😂","reviewQuote12":"Цей Premium чудовий, компіляцій дуже багато, 10/10 🔥","reviewQuote13":"Один із найкращих Premium, які я купував. Чесно, 10/10 ⭐","homeWelcome":"ЛАСКАВО ПРОСИМО ДО","homeDescription":"Компіляції у 50 FPS, якісні папки з ліг усього світу, нові кліпи та багато іншого — усе в одному приватному просторі Telegram.","homeBenefit1":"Футбольні компіляції у 50 FPS","homeBenefit2":"Якісні папки з різних ліг","homeBenefit3":"Нові кліпи та регулярні оновлення","homeBenefit4":"Запити щодо гравців, команд і матчів","viewPreviews":"ПЕРЕГЛЯНУТИ ПРЕВ’Ю","browseArchive":"ПЕРЕГЛЯНУТИ АРХІВ","oneTimePayment":"ОДНОРАЗОВА ОПЛАТА","checkoutDescription":"Один платіж відкриває доступ до колекції Premium у Telegram.","payWithPayhip":"ОПЛАТИТИ ЧЕРЕЗ PAYHIP","secureCheckout":"Безпечна оплата · 4,50 €","payWithPaypal":"ОПЛАТИТИ ЧЕРЕЗ PAYPAL","paypalContact":"Напиши @Njr_edit_10 у Telegram","checkoutNote":"Після оплати виконай інструкції, щоб приєднатися до приватної групи.","visitorsToday":"ВІДВІДУВАЧІ СЬОГОДНІ","visitorsTotal":"УСЬОГО ВІДВІДУВАЧІВ","onlineNow":"ЗАРАЗ ОНЛАЙН","closeLabel":"ЗАКРИТИ","footballFootage":"ФУТБОЛЬНЕ ВІДЕО","madeForEditors":"СТВОРЕНО ДЛЯ МОНТАЖЕРІВ","compsFoldersClips":"КОМПІЛЯЦІЇ / ПАПКИ / КЛІПИ","homeNav":"Головна","telegramLink":"TELEGRAM","openMenuLabel":"Відкрити меню","closeMenuLabel":"Закрити меню","brandHomeLabel":"Головна сторінка European Satfeed Premium","footerTagline":"ПРЕМІАЛЬНА ФУТБОЛЬНА БІБЛІОТЕКА","footerInfoLabel":"Інформація про European Satfeed Premium","dropNumber":"НОВИНКА / 001"},"ar":{"reviewQuote1":"10/10، يستحق التجربة فعلاً.","reviewQuote2":"تقييم 10/10. طلبت مجلداً وتم تجهيزه في اليوم التالي. الجودة رائعة والمالك لطيف وسريع الرد، وهناك تجميعات كثيرة من دوريات العالم. أنصح بالشراء 😘🥰","reviewQuote3":"يا جماعة، هذا رائع… أنصح بالشراء… تجميعات وتعاونات عالية الجودة… 10/10 😍","reviewQuote4":"هذا الاشتراك ممتاز، مليء بالتجميعات عالية الجودة وبسعر مناسب. أنصح به بشدة!","reviewQuote5":"اشتراك أسطوري 🔥","reviewQuote6":"هذا الاشتراك يستحق 100/10.","reviewQuote7":"اشتراك رائع ❤️‍🩹","reviewQuote8":"قناة Premium تستحق 10/10، إنها مذهلة.","reviewQuote9":"يا أخي، ستجد هنا تجميعات لأي لاعب أو نادٍ.","reviewQuote10":"1000/10، أفضل جودة على Telegram.","reviewQuote11":"من أفضل الاشتراكات التي انضممت إليها، 100/10 (لكن اشتراكي في 2024 كان أفضل) 😂","reviewQuote12":"هذا الاشتراك رائع وفيه الكثير من التجميعات، 10/10 🔥","reviewQuote13":"هذا أحد أفضل اشتراكات Premium التي اشتريتها. بصراحة، 10/10 ⭐","homeWelcome":"مرحباً بك في","homeDescription":"تجميعات كرة قدم بدقة 50 FPS، ومجلدات عالية الجودة من دوريات العالم، ومقاطع جديدة والمزيد، كل ذلك في مساحة Telegram خاصة واحدة.","homeBenefit1":"تجميعات كرة قدم بدقة 50 FPS","homeBenefit2":"مجلدات عالية الجودة من دوريات مختلفة","homeBenefit3":"مقاطع جديدة وتحديثات منتظمة","homeBenefit4":"طلبات للاعبين والفرق والمباريات","viewPreviews":"عرض المعاينات","browseArchive":"تصفح الأرشيف","oneTimePayment":"دفعة واحدة","checkoutDescription":"دفعة واحدة تمنحك الوصول إلى مجموعة Premium على Telegram.","payWithPayhip":"الدفع عبر PAYHIP","secureCheckout":"دفع آمن · €4.50","payWithPaypal":"الدفع عبر PAYPAL","paypalContact":"تواصل مع @Njr_edit_10 على Telegram","checkoutNote":"بعد الدفع، اتبع التعليمات للانضمام إلى المجموعة الخاصة.","visitorsToday":"زوار اليوم","visitorsTotal":"إجمالي الزوار","onlineNow":"متصل الآن","closeLabel":"إغلاق","footballFootage":"مقاطع كرة القدم","madeForEditors":"مصمم للمونتيرين","compsFoldersClips":"تجميعات / مجلدات / مقاطع","homeNav":"الرئيسية","telegramLink":"TELEGRAM","openMenuLabel":"فتح القائمة","closeMenuLabel":"إغلاق القائمة","brandHomeLabel":"الصفحة الرئيسية لـ European Satfeed Premium","footerTagline":"مكتبة كرة قدم مميزة","footerInfoLabel":"معلومات موقع European Satfeed Premium","dropNumber":"إضافة جديدة / 001"}};
 
 
   function t(key) {
@@ -1180,41 +1114,65 @@
     return lightbox;
   }
 
+  function startLightboxVideo(url) {
+    if (!lightbox || !url) return;
+    const figure = lightbox.querySelector(".lightbox-figure");
+    if (!figure) return;
+    let video = figure.querySelector(".lightbox-video");
+    if (!video) {
+      video = document.createElement("video");
+      video.className = "lightbox-video";
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = "none";
+      const poster = figure.querySelector(".lightbox-video-poster");
+      if (poster) poster.replaceWith(video);
+      else figure.prepend(video);
+    }
+    if (video.dataset.sourceUrl !== url) {
+      video.pause();
+      video.removeAttribute("src");
+      video.dataset.sourceUrl = url;
+      video.src = url;
+      video.load();
+    }
+    const playback = video.play();
+    if (playback && typeof playback.catch === "function") playback.catch(error => console.warn("Catalogue video playback was blocked:", error));
+  }
+
   function renderLightboxItem() {
     if (!lightbox || !viewerItems.length) return;
     const item = viewerItems[viewerIndex];
     const url = item.image_url || item.image || "";
     const figure = lightbox.querySelector(".lightbox-figure");
-    let media = figure.querySelector(".lightbox-image,.lightbox-video");
-
+    let media = figure.querySelector(".lightbox-image,.lightbox-video,.lightbox-video-poster");
     if (isVideoUrl(url)) {
-      if (media?.tagName !== "VIDEO") {
-        const video = document.createElement("video");
-        video.className = "lightbox-video";
-        video.controls = true;
-        video.playsInline = true;
-        video.preload = "metadata";
-        if (media) media.replaceWith(video);
-        else figure.prepend(video);
-        media = video;
-      }
-      if (media.src !== url) {
-        media.src = url;
-        media.load();
-      }
-      media.play().catch(() => {});
+      if (media?.tagName === "VIDEO") { media.pause(); media.removeAttribute("src"); media.load(); }
+      const poster = document.createElement("div");
+      poster.className = "lightbox-video-poster";
+      const label = document.createElement("span");
+      label.className = "lightbox-video-poster__label";
+      label.textContent = "EUROPEAN SATFEED · VIDEO";
+      const play = document.createElement("button");
+      play.type = "button";
+      play.className = "lightbox-video-play";
+      play.setAttribute("aria-label", "Lire la vidéo");
+      play.textContent = "▶";
+      play.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); startLightboxVideo(url); });
+      poster.append(label, play);
+      if (media) media.replaceWith(poster); else figure.prepend(poster);
     } else {
+      if (media?.tagName === "VIDEO") { media.pause(); media.removeAttribute("src"); media.load(); }
       if (media?.tagName !== "IMG") {
         const image = document.createElement("img");
         image.className = "lightbox-image";
-        if (media) media.replaceWith(image);
-        else figure.prepend(image);
+        if (media) media.replaceWith(image); else figure.prepend(image);
         media = image;
       }
       media.src = url;
       media.alt = localized(item.title) || "Football archive";
+      media.loading = "lazy";
     }
-
     const lightboxFavorite = lightbox.querySelector(".lightbox-favorite");
     const isFavorite = favoriteIds.has(favoriteKey(item));
     lightboxFavorite.classList.toggle("is-favorite", isFavorite);
@@ -1339,26 +1297,33 @@
 
       const mediaUrl = item.image_url || item.image || "";
       let media;
+      let videoPlay = null;
       if (isVideoUrl(mediaUrl)) {
-        media = document.createElement("video");
-        media.className = "cover-video";
-        media.src = mediaUrl;
-        media.muted = true;
-        media.loop = true;
-        media.autoplay = true;
-        media.playsInline = true;
-        media.preload = "metadata";
-        media.setAttribute("aria-hidden", "true");
-        media.addEventListener("error", () => cover.classList.add("image-error"));
+        media = document.createElement("div");
+        media.className = "video-cover-poster";
+        const posterLabel = document.createElement("span");
+        posterLabel.className = "video-cover-poster__label";
+        posterLabel.textContent = "SATFEED VIDEO";
+        const posterTitle = document.createElement("strong");
+        posterTitle.className = "video-cover-poster__title";
+        posterTitle.textContent = localized(item.title) || "Football video";
+        media.append(posterLabel, posterTitle);
+        videoPlay = document.createElement("button");
+        videoPlay.type = "button";
+        videoPlay.className = "video-cover-play";
+        videoPlay.setAttribute("aria-label", "Lire " + (localized(item.title) || "la vidéo"));
+        videoPlay.textContent = "▶";
+        videoPlay.addEventListener("click", event => {
+          event.preventDefault(); event.stopPropagation();
+          openLightbox(visible, itemIndex);
+          startLightboxVideo(mediaUrl);
+        });
       } else {
         media = document.createElement("img");
         media.src = mediaUrl;
         media.alt = localized(item.title) || "Football archive";
         media.loading = "lazy";
-        media.addEventListener("error", () => {
-          media.style.display = "none";
-          cover.classList.add("image-error");
-        });
+        media.addEventListener("error", () => { media.style.display = "none"; cover.classList.add("image-error"); });
       }
 
       const tag = document.createElement("span");
@@ -1368,6 +1333,7 @@
         : (normalizeCategory(item.category) === "folders" ? t("foldersLabel") : normalizeCategory(item.category).replace("national teams", "archive").toUpperCase());
 
       cover.append(media, tag);
+      if (videoPlay) cover.append(videoPlay);
       if (isVideoUrl(mediaUrl)) {
         cover.classList.add("video-cover");
         const videoLabel = document.createElement("span");
@@ -1895,103 +1861,6 @@
     if (window.innerWidth > 1050) setMobileMenu(false);
   });
 
-  const GIVEAWAY_TABLE = "site_giveaway_entries";
-
-  const GIVEAWAY_FALLBACK_ENTRIES = [
-    "azek","Devilzz","blanco","Mystic","aepcunha","zezzofa","Frenkie","Garna","Catire","ryn",
-    "passawith","mati","Tommy","Kmcompshd","Ariyan","Ae.Vortex","Wzr","Sakur","Vinzi","mist"
-  ].map((name, index) => ({ id: "fallback-" + index, name, created_at: "" }));
-
-  async function loadGiveawayEntries() {
-    try {
-      const url = new URL(SUPABASE_URL + "/rest/v1/" + GIVEAWAY_TABLE);
-      url.searchParams.set("select", "id,name,created_at");
-      url.searchParams.set("order", "created_at.asc");
-      url.searchParams.set("_t", String(Date.now()));
-      const response = await fetch(url, {
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: "Bearer " + SUPABASE_KEY,
-          Accept: "application/json"
-        },
-        cache: "no-store"
-      });
-      if (!response.ok) throw new Error("Giveaway entries: " + response.status);
-      const entries = await response.json();
-
-      // Never show an empty public list while the verified fallback exists.
-      // Also reject rows without a usable name so the count and names stay consistent.
-      const cleanEntries = Array.isArray(entries)
-        ? entries.filter(entry => String(entry?.name || "").trim())
-        : [];
-
-      return cleanEntries.length ? cleanEntries : GIVEAWAY_FALLBACK_ENTRIES;
-    } catch (error) {
-      console.warn("Giveaway API unavailable, using verified participant fallback:", error);
-      return GIVEAWAY_FALLBACK_ENTRIES;
-    }
-  }
-
-  function renderGiveawayEntries(entries) {
-    const cleanEntries = (Array.isArray(entries) ? entries : [])
-      .filter(entry => String(entry?.name || "").trim());
-    const visibleEntries = cleanEntries.length ? cleanEntries : GIVEAWAY_FALLBACK_ENTRIES;
-    const count = visibleEntries.length;
-    const countEl = $("#giveawayCount");
-    const footerCountEl = $("#giveawayCountFooter");
-    const list = $("#giveawayParticipantList");
-
-    if (countEl) countEl.textContent = String(count);
-    if (footerCountEl) footerCountEl.textContent = String(count);
-    if (!list) return;
-
-    list.innerHTML = visibleEntries.map((entry, index) => {
-      const safeName = escapeHTML(String(entry.name || "").trim());
-      return '<div class="giveaway-participant"><span>' +
-        String(index + 1).padStart(2, "0") +
-        '</span><strong>' + safeName + '</strong></div>';
-    }).join("");
-  }
-
-  function renderGiveawayWinner(draw) {
-    const result = $("#giveawayResult");
-    if (!result || !draw || !draw.winner_name) return;
-    const safeWinner = escapeHTML(String(draw.winner_name).trim());
-    const drawnAt = draw.drawn_at ? new Date(draw.drawn_at) : new Date("2026-12-03T18:25:44.952774Z");
-    const locale = ({fr:"fr-FR",en:"en-GB",es:"es-ES",uk:"uk-UA",zh:"zh-CN",ar:"ar"}[language] || "en-GB");
-    const dateText = new Intl.DateTimeFormat(locale, {timeZone:"Europe/Paris",dateStyle:"long",timeStyle:"short"}).format(drawnAt);
-    result.innerHTML = '<span class="giveaway-winner-label">' + escapeHTML(t("winner")) + '</span><strong class="giveaway-winner-name">' + safeWinner + '</strong><small class="giveaway-winner-date">' + escapeHTML(t("winnerDatePrefix")) + ' · ' + escapeHTML(dateText) + ' · PARIS</small>';
-    result.classList.add("has-winner","winner-compact-reveal");
-    result.hidden = false;
-    const status = $("#giveawayStatus");
-    if (status) { status.textContent = t("giveawayEnded"); status.dataset.i18n = "giveawayEnded"; }
-  }
-
-  async function loadLatestGiveawayDraw() {
-    const url = new URL(SUPABASE_URL + "/rest/v1/site_giveaway_draws");
-    url.searchParams.set("select", "id,winner_name,drawn_at,scheduled_at");
-    url.searchParams.set("id", "eq.giveaway-2026-12-25");
-    url.searchParams.set("drawn_at", "not.is.null");
-    url.searchParams.set("limit", "1");
-    const response = await fetch(url, {headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,Accept:"application/json"},cache:"no-store"});
-    if (!response.ok) throw new Error("Giveaway draw: " + response.status);
-    const rows = await response.json();
-    return rows && rows[0] ? rows[0] : null;
-  }
-
-  async function initGiveaway() {
-    const drawButton = $("#giveawayDraw");
-    if (drawButton) drawButton.hidden = true;
-    try {
-      const draw = await loadLatestGiveawayDraw();
-      if (draw && draw.winner_name && draw.drawn_at) renderGiveawayWinner(draw);
-    } catch (error) {
-      // Never invent a winner when the database is temporarily unavailable.
-      // The real winner is shown only from the persisted, completed draw row.
-      console.warn("Giveaway result unavailable:", error);
-    }
-  }
-
   window.ESP_CATALOGUE = {
     refresh: loadCatalogue,
     getItems: () => catalogueItems.slice(),
@@ -2005,7 +1874,6 @@
   initDailyVisitorCounter();
   loadPublicVisualSettings();
   renderFilters();
-  // Christmas giveaway is managed by christmas-giveaway.js
 
   loadCatalogue().then(() => loadEditReactionCounts()).catch(error => {
     console.error(error);

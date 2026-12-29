@@ -175,7 +175,6 @@
     html:not([data-esp-owner="true"]) #esp-edit-controls,
     html:not([data-esp-owner="true"]) #esp-page-add-cover,
     html:not([data-esp-owner="true"]) #esp-page-add-video,
-    html:not([data-esp-owner="true"]) #esp-giveaway-preview,
     html:not([data-esp-owner="true"]) .esp-context-action,
     html:not([data-esp-owner="true"]) .esp-toolbar,
     html:not([data-esp-owner="true"]) #esp-admin,
@@ -535,10 +534,9 @@
         <button data-tab="hidden">COVERS MASQUÉES</button>
         <button data-tab="site">ÉDITER LE SITE</button>
         <button data-tab="appearance">APPARENCE</button>
-        <button data-tab="christmas">NOËL & SONS</button>
-        <button data-tab="giveaway">GIVEAWAY · MUSIQUE</button>
+
         <button data-tab="feedback">AVIS DU SITE</button>
-        <button data-tab="draw">ANIMATION & QUESTIONNAIRE</button>
+
       </nav>
 
       <section id="esp-tab-catalogue">
@@ -642,67 +640,12 @@
         </div>
       </section>
 
-      <section id="esp-tab-christmas" hidden>
-        <div class="esp-page-head">
-          <div>
-            <h3>AMBIANCE DE NOËL</h3>
-            <p class="esp-muted">Gère la musique et les effets visibles sur le site.</p>
-          </div>
-          <div class="esp-page-actions">
-            <button class="esp-btn primary" id="esp-save-christmas">ENREGISTRER</button>
-          </div>
-        </div>
-        <div class="esp-panel">
-          <div class="esp-divider"></div>
-          <label><input id="esp-christmas-music-enabled" type="checkbox" style="width:auto;margin-right:8px">Activer la musique de Noël</label>
-          <label>URL du fichier audio (MP3 / OGG)</label>
-          <input id="esp-christmas-music-url" type="url" placeholder="https://.../christmas.mp3">
-          <label>Volume initial (%)</label>
-          <input id="esp-christmas-music-volume" type="number" min="0" max="35" value="12">
-          <p class="esp-muted">Les navigateurs bloquent souvent le démarrage automatique du son. Les visiteurs pourront lancer la musique avec le bouton 🎵, régler le volume ou couper le son.</p>
-          <label><input id="esp-christmas-snow-enabled" type="checkbox" checked style="width:auto;margin-right:8px">Flocons de neige</label>
-          <label><input id="esp-christmas-garlands-enabled" type="checkbox" checked style="width:auto;margin-right:8px">Guirlandes animées autour des covers</label>
-          <label><input id="esp-christmas-hats-enabled" type="checkbox" checked style="width:auto;margin-right:8px">Chapeaux de Noël sur les titres</label>
-        </div>
-      </section>
+      
 
 
-      <section id="esp-tab-giveaway" hidden>
-        <div class="esp-panel esp-draw-music-panel">
-          <h3>MUSIQUE DU GIVEAWAY</h3>
-          <p class="esp-muted">Importe directement un fichier MP3, M4A ou MP4 contenant une piste audio. Il sera envoyé au site et utilisé pendant le giveaway.</p>
-          <input id="esp-christmas-draw-audio-file" type="file" accept=".mp3,.m4a,.mp4,audio/mpeg,audio/mp4,video/mp4" hidden>
-          <button type="button" class="esp-btn primary" id="esp-christmas-draw-audio-pick">＋ IMPORTER UN FICHIER AUDIO</button>
-          <p class="esp-muted" id="esp-christmas-draw-audio-status">Aucun fichier audio ajouté.</p>
-          <button type="button" class="esp-btn" id="esp-christmas-draw-audio-remove">RETIRER LE MP3</button>
-          <button type="button" class="esp-btn primary" id="esp-giveaway-draw-preview">▶ TESTER L’ANIMATION</button>
-        </div>
-      </section>
+      
 
-      <section id="esp-tab-draw" hidden>
-        <div class="esp-page-head"><div><h3>ANIMATION & QUESTIONNAIRE</h3><p class="esp-muted">Tous les éléments du tirage réunis ici. Les réglages sont privés et enregistrés pour la prochaine animation.</p></div><div class="esp-page-actions"><button class="esp-btn primary" type="button" id="esp-save-draw-options">ENREGISTRER LES EFFETS</button></div></div>
-        <div class="esp-panel">
-          <h3>ÉLÉMENTS DE L’ANIMATION</h3>
-          <label><input id="esp-draw-gift" type="checkbox" checked style="width:auto;margin-right:8px">Cadeau animé</label>
-          <label><input id="esp-draw-paper" type="checkbox" checked style="width:auto;margin-right:8px">Papiers dans le bocal</label>
-          <label><input id="esp-draw-ticket" type="checkbox" checked style="width:auto;margin-right:8px">Ticket gagnant et révélation</label>
-          <label><input id="esp-draw-sparkles" type="checkbox" checked style="width:auto;margin-right:8px">Paillettes lumineuses</label>
-          <p class="esp-muted">Les flocons restent indépendants. Les options désactivées retirent uniquement l’élément correspondant de l’animation.</p>
-        </div>
-        <div class="esp-panel">
-          <h3>AJOUTER LES CONTENUS</h3>
-          <div class="esp-page-actions">
-            
-            <button class="esp-btn primary" type="button" id="esp-draw-open-audio">＋ IMPORTER MP3</button>
-          </div>
-          <p class="esp-muted">Le test reste privé et ne déclenche jamais le tirage officiel.</p>
-        </div>
-        <div class="esp-panel">
-          <h3>APERÇU COMPLET & QUESTIONNAIRE</h3>
-          <p class="esp-muted">Lance un aperçu privé : tu peux secouer le cadeau, voir le ticket puis accéder à la page questionnaire. Aucun vrai tirage n’est effectué.</p>
-          <button class="esp-btn primary" type="button" id="esp-draw-preview">TESTER L’ANIMATION + QUESTIONNAIRE</button>
-        </div>
-      </section>
+      
 
       <section id="esp-tab-feedback" hidden>
         <div class="esp-page-head"><div><h3>AVIS DU SITE</h3><p class="esp-muted">Consulte les notes et commentaires laissés par les visiteurs sur le site.</p></div><div class="esp-page-actions"><button class="esp-btn primary" type="button" id="esp-feedback-refresh">ACTUALISER LES AVIS</button></div></div>
@@ -716,17 +659,6 @@
   `;
   document.body.append(admin);
 
-  // Replacer les outils AVIS et GIVEAWAY dans les vraies sections du site.
-  const ownerGiveawayTools = document.createElement("div");
-  ownerGiveawayTools.className = "esp-owner-only-tools esp-owner-giveaway-tools";
-  ownerGiveawayTools.hidden = true;
-  const giveawayToolsSection = $("#esp-tab-giveaway");
-  const liveGiveawaySection = $("#giveaway");
-  if (giveawayToolsSection && liveGiveawaySection) {
-    giveawayToolsSection.hidden = false;
-    ownerGiveawayTools.append(giveawayToolsSection);
-    liveGiveawaySection.append(ownerGiveawayTools);
-  }
   const ownerFeedbackTools = document.createElement("div");
   ownerFeedbackTools.className = "esp-owner-only-tools esp-owner-feedback-tools";
   ownerFeedbackTools.hidden = true;
@@ -791,7 +723,6 @@
   document.body.append(editControls);
 
   const archiveSection = $("#archive");
-  const giveawaySection = $("#giveaway");
 
   if (archiveSection) {
     archiveSection.style.position = "relative";
@@ -834,18 +765,11 @@
     });
   }
 
-  if (giveawaySection) {
-    giveawaySection.style.position = "relative";
-    const publicDraw = $("#giveawayDraw");
-    if (publicDraw) publicDraw.style.display = "none";
-  }
 
   function updateContextualActions() {
     const addCover = $("#esp-page-add-cover");
     const addVideo = $("#esp-page-add-video");
-    const giveawayPreview = $("#esp-giveaway-preview");
     const isActive = !!owner && !!editing && !admin.classList.contains("open");
-    if (ownerGiveawayTools) ownerGiveawayTools.hidden = !isActive;
     if (ownerFeedbackTools) ownerFeedbackTools.hidden = !isActive;
 
     if (addCover) addCover.classList.toggle("is-visible", isActive);
@@ -853,9 +777,6 @@
       const isEdits = window.ESP_ACTIVE_CATALOGUE_FILTER === "edits";
       addVideo.classList.toggle("is-visible", isActive && isEdits);
     }
-    if (giveawayPreview) giveawayPreview.classList.toggle("is-visible", isActive);
-    const publicDraw = $("#giveawayDraw");
-    if (publicDraw) publicDraw.style.display = "none";
   }
 
   window.addEventListener("esp:catalogue-filter-change", updateContextualActions);
@@ -993,10 +914,6 @@
     settings.logos ||= {};
     settings.undoStack ||= [];
 
-    window.ESP_CHRISTMAS_DRAW_MUSIC_URL = settings.christmasDrawMusicUrl || "";
-    window.ESP_CHRISTMAS_DRAW_VOLUME = settings.christmasDrawMusicVolume ?? settings.christmasMusic?.volume ?? 0.12;
-    const drawAudioStatus = $("#esp-christmas-draw-audio-status");
-    if (drawAudioStatus) drawAudioStatus.textContent = settings.christmasDrawMusicUrl ? "Un MP3 est déjà enregistré pour le giveaway ✓" : "Aucun MP3 ajouté pour le moment.";
     applySettings();
     applyPaymentArtworkSettings();
   }
@@ -2899,7 +2816,7 @@
       button.classList.toggle("active", button.dataset.tab === tab);
     });
 
-    ["catalogue", "hidden", "site", "appearance", "christmas", "giveaway", "feedback", "draw"].forEach(name => {
+    ["catalogue", "hidden", "site", "appearance", "feedback"].forEach(name => {
       const section = $(`#esp-tab-${name}`);
       if (section) section.hidden = name !== tab;
     });
@@ -2918,21 +2835,6 @@
     try {
       await loadCatalogueAdmin();
       await loadSettings();
-      const cm = settings.christmasMusic || {};
-      const ce = settings.christmasEffects || {};
-      $("#esp-christmas-draw-audio-status").textContent = settings.christmasDrawMusicUrl ? "MP3 du tirage ajouté ✓" : "Aucun MP3 ajouté.";
-      $("#esp-christmas-music-enabled").checked = cm.enabled !== false;
-      $("#esp-christmas-music-url").value = cm.url || "";
-      $("#esp-christmas-music-volume").value = Math.round((cm.volume ?? 0.12) * 100);
-      $("#esp-christmas-snow-enabled").checked = ce.snow !== false;
-      $("#esp-christmas-garlands-enabled").checked = ce.garlands !== false;
-      $("#esp-christmas-hats-enabled").checked = ce.hats !== false;
-      const drawOptions = settings.christmasDrawOptions || {};
-      $("#esp-draw-gift").checked = drawOptions.gift !== false;
-      $("#esp-draw-paper").checked = drawOptions.paper !== false;
-      $("#esp-draw-ticket").checked = drawOptions.ticket !== false;
-      $("#esp-draw-sparkles").checked = drawOptions.sparkles !== false;
-      switchTab("draw");
     } catch (error) {
       message("Erreur de chargement ADMIN : " + error.message);
     }
@@ -3092,106 +2994,6 @@
     }
   };
 
-  $("#esp-save-christmas").onclick = async () => {
-    try { await recordUndo("Modifier l'ambiance de Noël"); }
-    catch (error) { message("Impossible de créer le point de retour : " + error.message); return; }
-    settings.christmasMusic = {
-      enabled: $("#esp-christmas-music-enabled").checked,
-      url: $("#esp-christmas-music-url").value.trim(),
-      volume: Math.max(0, Math.min(35, Number($("#esp-christmas-music-volume").value || 12))) / 100
-    };
-    settings.christmasDrawMusicVolume = settings.christmasMusic.volume;
-    window.ESP_CHRISTMAS_DRAW_VOLUME = settings.christmasDrawMusicVolume;
-    settings.christmasEffects = {
-      snow: $("#esp-christmas-snow-enabled").checked,
-      garlands: $("#esp-christmas-garlands-enabled").checked,
-      hats: $("#esp-christmas-hats-enabled").checked
-    };
-    try {
-      await saveSettings();
-      window.dispatchEvent(new CustomEvent("esp:christmas-settings", {detail:{music:settings.christmasMusic,effects:settings.christmasEffects}}));
-      message("Ambiance de Noël enregistrée.");
-    } catch (error) { message("Erreur : " + error.message); }
-  };
-
-  $("#esp-save-draw-options").addEventListener("click", async () => {
-    try {
-      if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
-      await recordUndo("Modifier les éléments de l’animation");
-      settings.christmasDrawOptions = {
-        gift: $("#esp-draw-gift").checked,
-        paper: $("#esp-draw-paper").checked,
-        ticket: $("#esp-draw-ticket").checked,
-        sparkles: $("#esp-draw-sparkles").checked
-      };
-      await saveSettings(true);
-      window.ESP_CHRISTMAS_DRAW_OPTIONS = {...settings.christmasDrawOptions};
-      message("Effets de l’animation enregistrés.");
-    } catch (error) { message("Sauvegarde impossible : " + error.message); }
-  });
-  const drawAudioShortcut = $("#esp-draw-open-audio");
-  if (drawAudioShortcut) drawAudioShortcut.addEventListener("click", () => switchTab("giveaway"));
-  $("#esp-giveaway-draw-preview").addEventListener("click", async event => {
-    event.preventDefault();
-    if (!(await checkOwner())) { showLogin(); return; }
-    window.ESP_CHRISTMAS_DRAW_OPTIONS = {
-      gift: $("#esp-draw-gift").checked, paper: $("#esp-draw-paper").checked,
-      ticket: $("#esp-draw-ticket").checked, sparkles: $("#esp-draw-sparkles").checked
-    };
-    admin.classList.remove("open");
-    openPrivateDrawPreview();
-  });
-  $("#esp-draw-preview").addEventListener("click", async () => {
-    if (!(await checkOwner())) { showLogin(); return; }
-    if (document.getElementById("esp-draw-scene")) return;
-    window.ESP_CHRISTMAS_DRAW_OPTIONS = {
-      gift: $("#esp-draw-gift").checked, paper: $("#esp-draw-paper").checked,
-      ticket: $("#esp-draw-ticket").checked, sparkles: $("#esp-draw-sparkles").checked
-    };
-    admin.classList.remove("open");
-    openPrivateDrawPreview();
-  });
-
-  $("#esp-christmas-draw-audio-pick").addEventListener("click", () => $("#esp-christmas-draw-audio-file").click());
-  $("#esp-christmas-draw-audio-file").addEventListener("change", async event => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const status = $("#esp-christmas-draw-audio-status");
-    try {
-      if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
-      const extension = (file.name.split(".").pop() || "").toLowerCase();
-      const mediaTypes = { mp3:"audio/mpeg", m4a:"audio/mp4", mp4:"video/mp4" };
-      const contentType = mediaTypes[extension];
-      if (!contentType || (file.type && ![contentType,"audio/mp3","audio/x-m4a"].includes(file.type.toLowerCase()))) {
-        throw new Error("Choisis un fichier MP3, M4A ou MP4 avec une piste audio.");
-      }
-      if (file.size > 100 * 1024 * 1024) throw new Error("Le fichier dépasse la limite de 100 Mo.");
-      status.textContent = "Envoi du fichier audio…";
-      const path = "christmas/draw/" + Date.now() + "-" + crypto.randomUUID() + "." + extension;
-      const { error } = await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType});
-      if (error) throw error;
-      const publicUrl = db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-      settings.christmasDrawMusicUrl = publicUrl;
-      await saveSettings(true);
-      window.ESP_CHRISTMAS_DRAW_MUSIC_URL = publicUrl;
-      status.textContent = "Fichier audio ajouté et enregistré ✓";
-      message("Fichier audio du tirage ajouté.");
-    } catch (error) {
-      status.textContent = "Échec de l’ajout : " + (error.message || "Erreur inconnue");
-      message("Ajout du MP3 impossible : " + (error.message || "Erreur inconnue"));
-    } finally { event.target.value = ""; }
-  });
-  $("#esp-christmas-draw-audio-remove").addEventListener("click", async () => {
-    try {
-      if (!(await checkOwner())) throw new Error("Session propriétaire expirée.");
-      settings.christmasDrawMusicUrl = "";
-      await saveSettings(true);
-      window.ESP_CHRISTMAS_DRAW_MUSIC_URL = "";
-      $("#esp-christmas-draw-audio-status").textContent = "Aucun MP3 ajouté.";
-      message("Fichier audio du tirage retiré des réglages.");
-    } catch (error) { message("Impossible de retirer le MP3 : " + error.message); }
-  });
-
   $("#esp-save-appearance").onclick = async () => {
     try {
       await recordUndo("Modifier l'apparence générale");
@@ -3218,10 +3020,10 @@
   };
 
   document.addEventListener("click", event => {
-    // Owner-only tools embedded inside the public Giveaway/Reviews sections are
+    // Owner-only tools embedded inside the public Reviews section are
     // real controls, not editable page artwork. Never route their clicks to the
     // generic "Modifier l’élément" editor (including hidden file-input clicks).
-    if (event.target.closest("#esp-giveaway-preview,#esp-feedback-refresh,[data-esp-no-edit],.esp-owner-only-tools,#esp-tab-draw")) return;
+    if (event.target.closest(#esp-feedback-refresh,[data-esp-no-edit],.esp-owner-only-tools")) return;
     if (!owner || !editing || admin.classList.contains("open")) return;
 
     if (event.target.closest("#esp-edit-controls")) return;
@@ -3438,36 +3240,6 @@
       if (archive) archive.scrollIntoView({behavior:"smooth",block:"start"});
     } catch (error) { message("Catalogue indisponible : " + error.message); }
   });
-  function openPrivateDrawPreview() {
-    try {
-      if (!window.ESPChristmasDrawScene || typeof window.ESPChristmasDrawScene.preview !== "function") {
-        message("L’animation de Noël n’est pas chargée. Recharge la page puis réessaie.");
-        return;
-      }
-      if (document.getElementById("esp-draw-scene")) return;
-      window.ESPChristmasDrawScene.preview();
-      if (!document.getElementById("esp-draw-scene")) {
-        message("L’aperçu n’a pas pu s’ouvrir. Recharge la page et réessaie.");
-      }
-    } catch (error) {
-      console.warn("[ESP giveaway preview] Preview failed safely.", error);
-      message("Impossible d’ouvrir l’aperçu : " + (error.message || "erreur inconnue"));
-    }
-  }
-  const giveawayPreviewButton = document.createElement("button");
-  giveawayPreviewButton.id = "esp-giveaway-preview";
-  giveawayPreviewButton.className = "esp-context-action";
-  giveawayPreviewButton.type = "button";
-  giveawayPreviewButton.textContent = "TESTER L’ANIMATION";
-  giveawayPreviewButton.title = "Aperçu privé réservé au propriétaire : animation de test, aucun tirage réel";
-  if (giveawaySection) giveawaySection.append(giveawayPreviewButton);
-  giveawayPreviewButton.addEventListener("click", async event => {
-    event.preventDefault();
-    event.stopPropagation();
-    if (!(await checkOwner()) || !editing) return;
-    openPrivateDrawPreview();
-  });
-
   exitOwnerControl.addEventListener("click", async () => {
     const accepted = window.confirm("Quitter le mode OWNER et fermer ta session sur cet appareil ?");
     if (!accepted) return;
