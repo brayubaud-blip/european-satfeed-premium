@@ -1,12 +1,11 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { StatusBar, StyleSheet, Text, View } from 'react-native';
 
 export default function App() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>European Satfeed Premium</Text>
       <Text style={styles.subtitle}>Buyer App — initial setup</Text>
-      <StatusBar style="auto" />
+      <StatusBar barStyle="light-content" />
     </View>
   );
 }
