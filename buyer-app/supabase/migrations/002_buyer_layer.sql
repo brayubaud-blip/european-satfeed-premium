@@ -104,7 +104,14 @@ begin
     and v_auth_email is not null
     and v_gmail is not null
     and lower(v_auth_email) = lower(v_gmail)
-    and lower(v_auth_email) ~ '^[a-z0-9._%+-]+@gmail\.com
+    and lower(v_auth_email) ~ '^[a-z0-9._%+-]+@gmail\.com$';
+
+  v_limit := 3 + v_permanent_bonus + v_temp_bonus;
+  return jsonb_build_object(
+    'linked', true,
+    'verified', true,
+    'approved', v_status = 'approved',
+    'gmail_approved', v_gmail_approved,
     'status', v_status,
     'telegram_username', v_username,
     'used', v_used,
@@ -123,7 +130,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_email text;
   v_confirmed boolean := false;
@@ -139,8 +146,20 @@ begin
 
   if not coalesce(v_confirmed, false)
      or v_email is null
-     or lower(v_email) !~ '^[a-z0-9._%+-]+@gmail\.com
-returns table (
+     or lower(v_email) !~ '^[a-z0-9._%+-]+@gmail\.com$' then
+    return false;
+  end if;
+
+  update private.buyer_app_links
+  set gmail = v_email, updated_at = now()
+  where user_id = auth.uid() and verified_at is not null;
+
+  return found;
+end;
+$$;
+
+create or replace function public.buyer_get_my_requests()
+
   id uuid,
   content_id text,
   content_title jsonb,
@@ -552,10 +571,12 @@ $$;
 -- Client-facing RPCs: authenticated users only.
 revoke all on function public.buyer_get_my_access_state() from public, anon;
 revoke all on function public.buyer_sync_verified_gmail() from public, anon;
+revoke all on function public.buyer_sync_verified_gmail() from public, anon;
 revoke all on function public.buyer_get_my_requests() from public, anon;
 revoke all on function public.buyer_list_contents() from public, anon;
 revoke all on function public.buyer_create_request(text) from public, anon;
 grant execute on function public.buyer_get_my_access_state() to authenticated;
+grant execute on function public.buyer_sync_verified_gmail() to authenticated;
 grant execute on function public.buyer_sync_verified_gmail() to authenticated;
 grant execute on function public.buyer_get_my_requests() to authenticated;
 grant execute on function public.buyer_list_contents() to authenticated;
