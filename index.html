@@ -50,6 +50,8 @@
   <link rel="stylesheet" href="catalogue-display-fix-v11.css?v=20261212-1">
   <link rel="stylesheet" href="brand-identity.css?v=4">
   <link rel="stylesheet" href="experience-v2.css?v=9">
+  <link rel="stylesheet" href="download.css?v=1">
+
 </head>
 
 <body>
@@ -67,6 +69,7 @@
       <a href="#home" data-i18n="homeNav">Home</a>
       <a href="#reviews" data-i18n="navReviews">Reviews</a>
       <a href="#faq" data-i18n="navFaq">FAQ</a>
+      <a href="#download" class="esp-download-nav" aria-label="Download European Satfeed Premium">Download</a>
       
     </nav>
 
@@ -366,6 +369,66 @@
       })();
     </script>
 
+
+    <!-- PREMIUM DOWNLOAD ROUTE -->
+    <section class="esp-download-page" id="download" aria-labelledby="esp-download-title" hidden>
+      <div class="esp-download-shell">
+        <div class="esp-download-topbar">
+          <div class="esp-download-heading">
+            <span class="esp-download-heading-icon" aria-hidden="true">↓</span>
+            <div>
+              <p class="esp-download-eyebrow">EUROPEAN SATFEED PREMIUM</p>
+              <h1 id="esp-download-title">Download</h1>
+            </div>
+          </div>
+          <label class="esp-platform-picker">
+            <span>Platform</span>
+            <select id="esp-download-platform" aria-label="Select platform">
+              <option value="windows">Windows</option>
+              <option value="macos">macOS</option>
+              <option value="ios">iOS</option>
+              <option value="android">Android</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="esp-download-hero">
+          <div class="esp-download-hero-copy">
+            <span class="esp-download-pill"><i></i> PREMIUM APP</span>
+            <p class="esp-download-wordmark">EUROPEAN <strong>SATFEED PREMIUM</strong></p>
+            <h2>Your football workspace.<br><em>One premium home.</em></h2>
+            <p class="esp-download-hero-note">Official downloads for European Satfeed Premium members.</p>
+          </div>
+          <div class="esp-download-hero-image" role="img" aria-label="European Satfeed Premium football legends artwork"></div>
+        </div>
+
+        <div class="esp-download-access" id="esp-download-access">
+          <div class="esp-download-access-copy">
+            <span class="esp-download-lock" aria-hidden="true">◆</span>
+            <div>
+              <p class="esp-download-access-kicker">MEMBERS ONLY</p>
+              <h2>Accès réservé aux membres Premium</h2>
+              <p id="esp-download-access-message">Connecte ton compte Telegram pour vérifier ton accès Premium.</p>
+            </div>
+          </div>
+          <div class="esp-download-access-actions">
+            <button type="button" class="esp-download-login" id="esp-download-login">Continue with Telegram <span>↗</span></button>
+            <div id="esp-download-telegram-widget" class="esp-download-telegram-widget" hidden></div>
+            <a class="esp-download-contact" id="esp-download-contact" href="https://t.me/Njr_edit_10" target="_blank" rel="noopener" hidden>Contacter l’admin</a>
+          </div>
+        </div>
+
+        <div class="esp-download-list-wrap" id="esp-download-list-wrap" hidden>
+          <div class="esp-download-list-head">
+            <div><p class="esp-download-eyebrow">YOUR PLATFORM</p><h2 id="esp-download-platform-title">Windows downloads</h2></div>
+            <span class="esp-download-member-status"><i></i> PREMIUM VERIFIED</span>
+          </div>
+          <div class="esp-download-list" id="esp-download-list" aria-live="polite"></div>
+        </div>
+        <p class="esp-download-footnote">Only download installers published through official European Satfeed Premium links.</p>
+      </div>
+    </section>
+
     <!-- FAQ -->
     <section class="section faq-section" id="faq">
       <div class="section-head">
@@ -471,6 +534,7 @@
 
 
   <script src="ux-v7.js?v=20261225-2"></script>
+  <script src="download.js?v=1"></script>
 </body>
 </html>
 <!-- Cloudflare Workers Builds: publish latest website and member hub assets -->
