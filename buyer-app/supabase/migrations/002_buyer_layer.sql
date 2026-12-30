@@ -64,6 +64,7 @@ declare
   v_auth_email text;
   v_email_confirmed boolean := false;
   v_gmail_approved boolean := false;
+  v_is_owner boolean := false;
   v_used integer := 0;
   v_temp_bonus integer := 0;
   v_permanent_bonus integer := 0;
@@ -103,8 +104,13 @@ begin
     and lower(v_auth_email) = lower(v_gmail)
     and lower(v_auth_email) ~ '^[a-z0-9._%+-]+@gmail\.com$';
 
+  select coalesce((u.raw_app_meta_data ->> 'is_owner')::boolean, false)
+    into v_is_owner
+  from auth.users u where u.id = v_user_id;
+
   v_limit := 3 + v_permanent_bonus + v_temp_bonus;
   return jsonb_build_object(
+    'is_owner', v_is_owner,
     'linked', true,
     'verified', true,
     'approved', v_status = 'approved',
