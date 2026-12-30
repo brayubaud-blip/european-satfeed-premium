@@ -142,6 +142,14 @@ as $$
   from public.catalogue c
   where c.published = true
     and c.content_url is not null
+    and exists (
+      select 1
+      from private.buyer_app_links l
+      join public.satfeed_buyers b on b.telegram_user_id = l.telegram_user_id
+      where l.user_id = auth.uid()
+        and l.verified_at is not null
+        and b.status = 'approved'
+    )
   order by c.position asc, c.updated_at desc;
 $$;
 
