@@ -583,3 +583,124 @@ comment on table private.buyer_app_links is
   'Private link between Supabase Auth users and verified, approved Satfeed Telegram buyers.';
 comment on table private.buyer_app_requests is
   'Private buyer-app request ledger. Satfeed quotas remain exclusively in existing satfeed_* tables.';
+
+
+-- Private installer registry for the separate Download portal.
+-- Files are stored in a private bucket; no public object URL is created.
+create table if not exists private.buyer_app_packages (
+  id uuid primary key default gen_random_uuid(),
+  platform text not null check (platform in ('Windows','macOS','iOS','Android')),
+  title text not null,
+  version text not null default 'Coming soon',
+  file_name text,
+  storage_path text,
+  status text not null default 'coming_soon'
+    check (status in ('coming_soon','published','disabled')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table private.buyer_app_packages enable row level security;
+revoke all on private.buyer_app_packages from public, anon, authenticated;
+
+insert into storage.buckets (id, name, public)
+values ('buyer-downloads', 'buyer-downloads', false)
+on conflict (id) do update set public = false;
+
+drop policy if exists "buyer download owner upload" on storage.objects;
+create policy "buyer download owner upload"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'buyer-downloads'
+  and coalesce(auth.jwt() -> 'app_metadata' ->> 'is_owner', 'false') = 'true'
+);
+drop policy if exists "buyer download owner update" on storage.objects;
+create policy "buyer download owner update"
+on storage.objects for update to authenticated
+using (
+  bucket_id = 'buyer-downloads'
+  and coalesce(auth.jwt() -> 'app_metadata' ->> 'is_owner', 'false') = 'true'
+)
+with check (
+  bucket_id = 'buyer-downloads'
+  and coalesce(auth.jwt() -> 'app_metadata' ->> 'is_owner', 'false') = 'true'
+);
+
+create or replace function public.buyer_owner_upsert_download_package(
+  p_platform text,
+  p_title text,
+  p_version text,
+  p_file_name text,
+  p_storage_path text,
+  p_status text default 'coming_soon'
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_id uuid;
+begin
+  if auth.uid() is null or not exists (
+    select 1 from auth.users u
+    where u.id = auth.uid()
+      and coalesce((u.raw_app_meta_data ->> 'is_owner')::boolean, false)
+  ) then
+    raise exception 'owner_access_required' using errcode = '42501';
+  end if;
+  if p_platform not in ('Windows','macOS','iOS','Android')
+     or p_status not in ('coming_soon','published','disabled')
+     or nullif(trim(p_title),'') is null
+     or nullif(trim(p_storage_path),'') is null
+     or p_storage_path not like 'packages/%' then
+    raise exception 'invalid_package_metadata' using errcode = '22023';
+  end if;
+  insert into private.buyer_app_packages(platform,title,version,file_name,storage_path,status)
+  values (p_platform,trim(p_title),coalesce(nullif(trim(p_version),''),'Coming soon'),
+          nullif(trim(p_file_name),''),p_storage_path,p_status)
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+create or replace function public.buyer_list_download_packages()
+returns table (
+  id uuid,
+  platform text,
+  title text,
+  version text,
+  file_name text,
+  status text
+)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null or not exists (
+    select 1
+    from private.buyer_app_links l
+    join auth.users u on u.id = l.user_id
+    join public.satfeed_buyers b on b.telegram_user_id = l.telegram_user_id
+    where l.user_id = auth.uid()
+      and l.verified_at is not null
+      and b.status = 'approved'
+      and u.email_confirmed_at is not null
+      and l.gmail is not null
+      and lower(l.gmail) = lower(u.email)
+      and lower(u.email) ~ '^[a-z0-9._%+-]+@gmail\\.com$'
+  ) then
+    raise exception 'approved_buyer_access_required' using errcode = '42501';
+  end if;
+  return query
+    select p.id,p.platform,p.title,p.version,p.file_name,p.status
+    from private.buyer_app_packages p
+    where p.status <> 'disabled'
+    order by p.platform,p.created_at desc;
+end;
+$$;
+
+revoke all on function public.buyer_owner_upsert_download_package(text,text,text,text,text,text) from public, anon;
+revoke all on function public.buyer_list_download_packages() from public, anon;
+grant execute on function public.buyer_owner_upsert_download_package(text,text,text,text,text,text) to authenticated;
+grant execute on function public.buyer_list_download_packages() to authenticated;
