@@ -102,30 +102,44 @@
   }
   window.onEspTelegramAuth = async function(telegramUser) {
     const client = getClient();
-    const session = client ? (await client.auth.getSession()).data.session : null;
-    if (!session?.access_token) {
-      message.textContent = "La connexion sécurisée Telegram sera activée avec le service d'authentification Premium. Réessaie après son activation.";
+    if (!client) {
+      message.textContent = "Le service de connexion n'est pas disponible dans ce navigateur.";
       return;
     }
+    loginButton.disabled = true;
+    loginButton.textContent = "VÉRIFICATION TELEGRAM…";
     try {
       const response = await fetch(SUPABASE_URL + "/functions/v1/buyer-auth-link", {
         method:"POST",
         headers:{
           "Content-Type":"application/json",
-          "apikey":SUPABASE_ANON_KEY,
-          "Authorization":"Bearer " + session.access_token
+          "apikey":SUPABASE_ANON_KEY
         },
         body:JSON.stringify({telegram:telegramUser})
       });
       const result = await response.json().catch(() => ({}));
-      if (response.ok && result.linked && result.approved) {
-        setVerified(true);
+      if (!response.ok || !result.linked || !result.approved || !result.token_hash || !result.email) {
+        message.textContent = result.message || "Ton compte Telegram n'est pas encore lié à un accès Premium.";
+        contact.hidden = false;
+        widget.hidden = true;
         return;
       }
-      message.textContent = result.message || "Ton compte Telegram n'est pas encore lié à un accès Premium.";
-      contact.hidden = false;
+      const auth = await client.auth.verifyOtp({
+        email:result.email,
+        token_hash:result.token_hash,
+        type:"magiclink"
+      });
+      if (auth.error) throw auth.error;
+      const state = await client.rpc("buyer_get_my_access_state");
+      if (state.error || !state.data?.linked || !state.data?.approved) {
+        throw new Error("premium_access_not_confirmed");
+      }
+      setVerified(true);
     } catch (_) {
-      message.textContent = "Impossible de vérifier le compte pour le moment. Réessaie plus tard.";
+      message.textContent = "Impossible de terminer la vérification. Réessaie dans quelques instants.";
+    } finally {
+      loginButton.disabled = false;
+      loginButton.textContent = "Continue with Telegram ↗";
     }
   };
   loginButton.addEventListener("click",loadTelegramWidget);
