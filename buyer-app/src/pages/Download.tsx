@@ -51,9 +51,9 @@ function PackageCard({
         accessibilityLabel="Installer not published"
         style={[s.downloadButton, { opacity: 0.55 }]}
       >
-        <Text style={s.downloadButtonText}>NOT PUBLISHED</Text>
+        <Text style={s.downloadButtonText}>COMING SOON</Text>
       </View>
-      <Text style={s.pending}>NO INSTALLER URL · NO PUBLIC FILE</Text>
+      <Text style={s.pending}>NO INSTALLER LINK · PRIVATE ACCESS ONLY</Text>
     </View>
   );
 }
