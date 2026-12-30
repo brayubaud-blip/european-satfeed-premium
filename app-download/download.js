@@ -83,6 +83,8 @@
       const body=await response.json().catch(()=>({}));
       if(!response.ok){showDenied(body.status==="not_approved"?"Ton compte Telegram n'est pas encore approuvé. Contacte le support.":"La vérification Telegram/Gmail a échoué. Contacte le support si le problème persiste.");return;}
       ownerMode=body.is_owner===true;
+      const refreshed=await supabase.auth.refreshSession();
+      if(refreshed.error || !refreshed.data.session){showDenied("La session sécurisée ne peut pas être actualisée. Recommence la connexion.");return;}
       const sync=await supabase.rpc("buyer_sync_verified_gmail");
       if(sync.error || sync.data!==true){showDenied("Le compte Telegram est reconnu, mais le Gmail confirmé ne peut pas être associé à ton accès.");return;}
       try{sessionStorage.removeItem("esp-pending-telegram");}catch(_){}
