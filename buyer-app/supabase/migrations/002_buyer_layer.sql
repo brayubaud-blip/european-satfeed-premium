@@ -52,10 +52,6 @@ revoke all on private.buyer_telegram_login_nonces from public, anon, authenticat
 
 -- These private owner-device tables previously had RLS disabled.
 -- No public or authenticated policies are created.
-alter table private.owner_device_keys enable row level security;
-alter table private.owner_device_challenges enable row level security;
-revoke all on private.owner_device_keys from public, anon, authenticated;
-revoke all on private.owner_device_challenges from public, anon, authenticated;
 
 create or replace function public.buyer_get_my_access_state()
 returns jsonb

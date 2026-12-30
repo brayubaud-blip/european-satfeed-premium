@@ -34,7 +34,7 @@ Useful scripts:
 
 ## Backend preparation — not deployed or applied
 
-- `supabase/migrations/002_buyer_layer.sql` is prepared only and has NOT been applied to production. It creates isolated `private.buyer_app_links`, `private.buyer_app_requests`, and one-time Telegram login replay protection. It enables RLS on the two owner-device tables without adding public policies.
+- `supabase/migrations/002_buyer_layer.sql` is prepared only and has NOT been applied to production. It creates isolated `private.buyer_app_links`, `private.buyer_app_requests`, and one-time Telegram login replay protection. It does not alter existing owner-device tables.
 - The four client-facing RPCs are `SECURITY DEFINER`, use an empty fixed `search_path`, and grant execution only to `authenticated`. Internal helper RPCs are executable only by `service_role`; the underlying buyer tables remain in the non-exposed `private` schema.
 - `buyer-auth-link` verifies Telegram Login HMAC server-side, rejects payloads older than five minutes, consumes each payload hash once, checks `satfeed_buyers.status = 'approved'`, links/creates the Auth identity, and returns a one-time Supabase magic-link token hash. Its function config sets `verify_jwt = false` because the Telegram HMAC is its own authentication proof.
 - `buyer-request-access` requires a valid Supabase JWT (`verify_jwt = true`), verifies the member through the buyer RPCs, and hands the request to the existing Satfeed queue in the Bot Comps Access topic. It uses the existing `TELEGRAM_BOT_TOKEN` project secret and existing topic destination; no new chat/topic secrets are required.
