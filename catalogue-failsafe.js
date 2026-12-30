@@ -22,12 +22,43 @@
     card.className = "archive-card esp-failsafe-card";
     const cover = document.createElement("div");
     cover.className = "cover";
-    const img = document.createElement("img");
-    img.src = item.image_url || "";
-    img.alt = titleOf(item) || "European Satfeed football cover";
-    img.loading = "lazy";
-    img.decoding = "async";
-    cover.appendChild(img);
+    const videoUrl = /\.(mp4|webm|mov|m4v)(?:[?#]|$)/i.test(String(item.content_url || item.image_url || ""));
+    if (videoUrl) {
+      const poster = document.createElement("div");
+      poster.className = "video-cover-poster";
+      const media = document.createElement("video");
+      media.className = "video-cover-poster-image";
+      media.src = item.content_url || item.image_url;
+      media.muted = true;
+      media.playsInline = true;
+      media.preload = "metadata";
+      media.setAttribute("aria-hidden", "true");
+      media.style.pointerEvents = "none";
+      poster.appendChild(media);
+      const play = document.createElement("button");
+      play.type = "button";
+      play.className = "video-cover-play";
+      play.textContent = "▶";
+      play.setAttribute("aria-label", "Lire " + (titleOf(item) || "la vidéo"));
+      play.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const player = document.createElement("video");
+        player.controls = true;
+        player.playsInline = true;
+        player.src = item.content_url || item.image_url;
+        cover.replaceChildren(player);
+        player.play().catch(error => console.warn("Catalogue video playback blocked:", error));
+      });
+      cover.append(poster, play);
+    } else {
+      const img = document.createElement("img");
+      img.src = item.image_url || "";
+      img.alt = titleOf(item) || "European Satfeed football cover";
+      img.loading = "lazy";
+      img.decoding = "async";
+      cover.appendChild(img);
+    }
     const info = document.createElement("div");
     info.className = "card-info";
     const meta = document.createElement("div");
@@ -43,8 +74,7 @@
   }
   async function fetchCatalogue() {
     const url = new URL(SUPABASE_URL + "/rest/v1/catalogue");
-    url.searchParams.set("select", "id,title,description,category,image_url,published,position");
-    url.searchParams.set("published", "eq.true");
+    url.searchParams.set("select", "id,title,description,category,image_url,content_url,published,position");
     url.searchParams.set("order", "position.asc");
     const res = await fetch(url, {
       headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },

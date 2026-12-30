@@ -991,8 +991,6 @@
       button.type = 'button'; button.className = 'filter'; button.dataset.filter = category.id;
       const count = catalogueItems.filter(item => {
         const description = typeof item.description === "string" ? item.description : (item.description?.fr || "");
-        if (description.startsWith("__GITHUB_SOURCE_HIDDEN__|")) return false;
-        if (item.published === false) return false;
         if (category.id === "favorites") return favoriteIds.has(favoriteKey(item));
         return category.id === "all" || normalizeCategory(item.category) === category.id;
       }).length;
@@ -1133,7 +1131,8 @@
     video.preload = "metadata";
     video.muted = true;
     video.playsInline = true;
-    video.crossOrigin = "anonymous";
+    // Do not request CORS mode for the preview frame: the browser can still
+    // display cross-origin video as a paused thumbnail if canvas readback is blocked.
     let finished = false;
     let keepPosterVideo = false;
     const finish = () => {
@@ -1243,16 +1242,19 @@
     if (!lightbox || !viewerItems.length) return;
     const item = viewerItems[viewerIndex];
     const url = item.image_url || item.image || "";
+    const videoUrl = isVideoUrl(item.content_url) ? item.content_url : (isVideoUrl(url) ? url : "");
+    const posterUrl = videoUrl && !isVideoUrl(url) ? url : "";
     const figure = lightbox.querySelector(".lightbox-figure");
     let media = figure.querySelector(".lightbox-image,.lightbox-video,.lightbox-video-poster");
-    if (isVideoUrl(url)) {
+    if (videoUrl) {
       if (media?.tagName === "VIDEO") { media.pause(); media.removeAttribute("src"); media.load(); }
       const poster = document.createElement("div");
       poster.className = "lightbox-video-poster";
       const posterImage = document.createElement("img");
       posterImage.className = "lightbox-video-poster-image";
       posterImage.alt = localized(item.title) || "Football video preview";
-      queueVideoPoster(posterImage, url, true);
+      if (posterUrl) posterImage.src = posterUrl;
+      else queueVideoPoster(posterImage, videoUrl, true);
       const label = document.createElement("span");
       label.className = "lightbox-video-poster__label";
       label.textContent = "EUROPEAN SATFEED · VIDEO";
@@ -1261,7 +1263,7 @@
       play.className = "lightbox-video-play";
       play.setAttribute("aria-label", "Lire la vidéo");
       play.textContent = "▶";
-      play.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); startLightboxVideo(url); });
+      play.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); startLightboxVideo(videoUrl); });
       poster.append(posterImage, label, play);
       if (media) media.replaceWith(poster); else figure.prepend(poster);
     } else {
@@ -1339,9 +1341,7 @@
 
     const query = (searchInput && searchInput.value || '').trim().toLocaleLowerCase();
     const visible = catalogueItems.filter(item => {
-      if (item.published === false) return false;
       const category = normalizeCategory(item.category);
-      if (['clubs', 'national teams', 'national'].includes(category)) return false;
       if (activeFilter !== 'all' && activeFilter !== 'favorites' && category !== activeFilter) return false;
       if (activeFilter === 'favorites' && !favoriteIds.has(favoriteKey(item))) return false;
       const haystack = [localized(item.title), localized(item.description), category, teamOf(item), seasonOf(item), creatorOf(item)].join(' ').toLocaleLowerCase();
@@ -1399,15 +1399,18 @@
       cover.className = "cover";
 
       const mediaUrl = item.image_url || item.image || "";
+      const videoUrl = isVideoUrl(item.content_url) ? item.content_url : (isVideoUrl(mediaUrl) ? mediaUrl : "");
+      const posterUrl = videoUrl && !isVideoUrl(mediaUrl) ? mediaUrl : "";
       let media;
       let videoPlay = null;
-      if (isVideoUrl(mediaUrl)) {
+      if (videoUrl) {
         media = document.createElement("div");
         media.className = "video-cover-poster";
         const posterImage = document.createElement("img");
         posterImage.className = "video-cover-poster-image";
         posterImage.alt = localized(item.title) || "Football video preview";
-        queueVideoPoster(posterImage, mediaUrl);
+        if (posterUrl) posterImage.src = posterUrl;
+        else queueVideoPoster(posterImage, videoUrl);
         const posterLabel = document.createElement("span");
         posterLabel.className = "video-cover-poster__label";
         posterLabel.textContent = "SATFEED VIDEO";
@@ -1423,7 +1426,7 @@
         videoPlay.addEventListener("click", event => {
           event.preventDefault(); event.stopPropagation();
           openLightbox(visible, itemIndex);
-          startLightboxVideo(mediaUrl);
+          startLightboxVideo(videoUrl);
         });
       } else {
         media = document.createElement("img");
@@ -1441,7 +1444,7 @@
 
       cover.append(media, tag);
       if (videoPlay) cover.append(videoPlay);
-      if (isVideoUrl(mediaUrl)) {
+      if (videoUrl) {
         cover.classList.add("video-cover");
         const videoLabel = document.createElement("span");
         videoLabel.className = "card-media-type";
@@ -1520,20 +1523,13 @@
     updateStatus(`${shown.length} / ${visible.length} ${t("itemsShown")}`);
   }
 
-  const STATIC_CATALOGUE_FALLBACK = [
-    {id:"static-paris-lyon",title:{en:"Paris vs Lyon 2026-27",fr:"Paris vs Lyon 2026-27"},description:{en:"Premium football folder",fr:"Dossier football Premium"},category:"folders",image_url:"https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1794158968016-e3716677-8ee3-408e-bda1-0445e08f70d4.png",published:true,position:3},
-    {id:"static-haaland-portugal",title:{en:"Haaland vs Portugal WC 2026",fr:"Haaland vs Portugal WC 2026"},description:{en:"50FPS football comp",fr:"Comp football 50FPS"},category:"comps",image_url:"https://raw.githubusercontent.com/brayubaud-blip/european-satfeed-premium/main/covers/photo_1200%4008-10-2026_07-10-03_thumb.jpg",published:true,position:99},
-    {id:"static-diomande-leipzig",title:{en:"Diomande vs Leipzig 2026-27",fr:"Diomande vs Leipzig 2026-27"},description:{en:"50FPS football comp",fr:"Comp football 50FPS"},category:"comps",image_url:"https://raw.githubusercontent.com/brayubaud-blip/european-satfeed-premium/main/covers/photo_1244%4024-10-2026_23-13-07_thumb.jpg",published:true,position:100}
-  ];
-
   async function loadSupabaseCatalogue() {
     const query = new URL(`${SUPABASE_URL}/rest/v1/catalogue`);
 
     query.searchParams.set(
       "select",
-      "id,title,description,category,image_url,published,position"
+      "id,title,description,category,image_url,content_url,published,position"
     );
-    query.searchParams.set("published", "eq.true");
     query.searchParams.set("order", "position.asc");
 
     const response = await fetch(query, {
@@ -1549,10 +1545,7 @@
     }
 
     const items = await response.json();
-    return Array.isArray(items) ? items.filter(item =>
-      item?.description?.en !== "__GITHUB_SOURCE_HIDDEN__" &&
-      item?.description?.fr !== "__GITHUB_SOURCE_HIDDEN__"
-    ) : [];
+    return Array.isArray(items) ? items : [];
   }
 
   async function loadGitHubCovers() {
@@ -1864,8 +1857,6 @@
 
       let supabaseItems =
         results[0].status === "fulfilled" ? results[0].value : [];
-      if (!supabaseItems.length) supabaseItems = STATIC_CATALOGUE_FALLBACK.slice();
-
       const githubItems =
         results[1].status === "fulfilled" ? results[1].value : [];
 

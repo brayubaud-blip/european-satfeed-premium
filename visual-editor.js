@@ -1333,8 +1333,6 @@
         preview = document.createElement("video");
         preview.src = item.image_url || "";
         preview.muted = true;
-        preview.loop = true;
-        preview.autoplay = true;
         preview.playsInline = true;
         preview.preload = "metadata";
       } else {
@@ -1461,8 +1459,6 @@
         preview = document.createElement("video");
         preview.src = item.image_url || "";
         preview.muted = true;
-        preview.loop = true;
-        preview.autoplay = true;
         preview.playsInline = true;
         preview.preload = "metadata";
       } else {
