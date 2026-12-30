@@ -145,9 +145,25 @@ Deno.serve(async (req: Request) => {
     return response({ error: "queue_processing_failed", request_id: requestId }, 500);
   }
 
+  const processResult = processed.data as { ok?: boolean; status?: string };
+  if (processResult?.status === "quota_exceeded" || processResult?.status === "duplicate") {
+    const messageText = processResult.status === "quota_exceeded"
+      ? "DAILY LIMIT REACHED\\n\\nYour Premium daily request allowance is used up. No Drive request was queued."
+      : "THIS LINK IS ALREADY IN THE QUEUE\\n\\nYour comp or folder request is already being handled. Please do not send it again.";
+    try {
+      await telegramCall(botToken, "editMessageText", {
+        chat_id: chatId,
+        message_id: telegramMessageId,
+        text: messageText,
+      });
+    } catch {
+      // The app response still carries the authoritative request state.
+    }
+  }
+
   return response({
     request_id: requestId,
-    result: processed.data,
-    message: "Your request has been sent to the existing Satfeed approval queue.",
-  });
+    result: processResult,
+    message: "Your request has been handed to the existing Satfeed queue.",
+  }, processResult?.status === "quota_exceeded" ? 429 : 200);
 });
