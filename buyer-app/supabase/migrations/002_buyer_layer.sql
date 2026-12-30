@@ -117,7 +117,8 @@ set search_path = ''
 as $$
   select r.id, r.content_id, r.content_title,
          case
-           when q.status = 'processed' then 'access_granted'
+           when r.status in ('access_granted','quota_exceeded','failed','rejected','duplicate') then r.status
+           when q.status = 'processed' then 'processed'
            when q.status = 'processing' then 'processing'
            when q.status = 'pending' then 'pending'
            else r.status
