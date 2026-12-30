@@ -68,21 +68,28 @@
     try{sessionStorage.setItem("esp-pending-telegram",JSON.stringify(telegramPayload));}catch(_){}
     $("gmail-status").textContent="Vérifie ta boîte Gmail et ouvre le lien de confirmation sur cet appareil.";
   });
+  let linkingInProgress = false;
   async function finishTelegramLink() {
+    if (linkingInProgress) return;
     const {data:{session}}=await supabase.auth.getSession();
     if(!session)return;
     let payload=telegramPayload;
     if(!payload){try{payload=JSON.parse(sessionStorage.getItem("esp-pending-telegram")||"null");}catch(_){}}
     if(!payload)return;
-    $("gmail-status").textContent="Vérification finale des deux identités…";
-    const response=await fetch(SUPABASE_URL+"/functions/v1/buyer-auth-link",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({telegram:payload})});
-    const body=await response.json().catch(()=>({}));
-    if(!response.ok){showDenied(body.status==="not_approved"?"Ton compte Telegram n'est pas encore approuvé. Contacte le support.":"La vérification Telegram/Gmail a échoué. Contacte le support si le problème persiste.");return;}
-    ownerMode=body.is_owner===true;
-    const sync=await supabase.rpc("buyer_sync_verified_gmail");
-    if(sync.error || sync.data!==true){showDenied("Le compte Telegram est reconnu, mais le Gmail confirmé ne peut pas être associé à ton accès.");return;}
-    try{sessionStorage.removeItem("esp-pending-telegram");}catch(_){}
-    await checkMembership();
+    linkingInProgress=true;
+    try {
+      $("gmail-status").textContent="Vérification finale des deux identités…";
+      const response=await fetch(SUPABASE_URL+"/functions/v1/buyer-auth-link",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({telegram:payload})});
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok){showDenied(body.status==="not_approved"?"Ton compte Telegram n'est pas encore approuvé. Contacte le support.":"La vérification Telegram/Gmail a échoué. Contacte le support si le problème persiste.");return;}
+      ownerMode=body.is_owner===true;
+      const sync=await supabase.rpc("buyer_sync_verified_gmail");
+      if(sync.error || sync.data!==true){showDenied("Le compte Telegram est reconnu, mais le Gmail confirmé ne peut pas être associé à ton accès.");return;}
+      try{sessionStorage.removeItem("esp-pending-telegram");}catch(_){}
+      await checkMembership();
+    } finally {
+      linkingInProgress=false;
+    }
   }
   $("owner-upload-form").addEventListener("submit",async event=>{
     event.preventDefault();
