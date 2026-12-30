@@ -10,17 +10,14 @@ type Screen = 'login' | 'register' | 'profile' | 'download';
 export default function App() {
   const [screen, setScreen] = useState<Screen>('login');
   const [verified, setVerified] = useState(false);
-  const [mockPremiumMember, setMockPremiumMember] = useState(false);
 
   const finishRegistration = () => {
-    // UI preview only: this is not a real Telegram or Premium verification.
-    setMockPremiumMember(true);
+    // Profile registration is UI-only; it never grants Premium download access.
     setScreen('profile');
   };
 
   const signOut = () => {
     setVerified(false);
-    setMockPremiumMember(false);
     setScreen('login');
   };
 
@@ -51,7 +48,6 @@ export default function App() {
       )}
       {screen === 'download' && (
         <Download
-          isMember={mockPremiumMember}
           onContinueWithTelegram={() => setScreen('login')}
           onBack={() => setScreen('profile')}
         />

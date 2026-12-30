@@ -1,6 +1,6 @@
 # European Satfeed Premium — Buyer App
 
-Private buyer-facing Expo / React Native app. The Login, Register, Profile and Download screens remain UI-preview mode; no real member account or download is granted by the mock controls.
+Private buyer-facing Expo / React Native app. Login and Register remain UI-preview screens. Download is fail-closed: the package list is hidden unless Supabase Auth has a live session, the server confirms the Telegram link as verified, satfeed_buyers.status is approved, and a confirmed Gmail address matches the private buyer link.
 
 ## Local development
 
@@ -22,7 +22,8 @@ Useful scripts:
 - Login, Register, Profile and Download use the same public brand image URL already configured in the main site's `site_settings.visual.logoUrl`.
 - The image is cropped square in the in-app logo and wide in profile / Download banners. The wordmark is condensed white + `#E7FF38`.
 - The native launcher icon is not yet generated: Expo requires a local raster asset. The connected GitHub/Supabase tools expose the public image URL and metadata but did not provide its binary bytes to the terminal workspace. No substitute artwork has been fabricated.
-- Download includes Windows x64 MSI and NSIS placeholder cards, plus macOS, iOS and Android placeholders. No installer binaries, verified sizes or download URLs have been published; the UI does not invent any.
+- Download is rendered only inside buyer-app/. It requires buyer_sync_verified_gmail() plus buyer_get_my_access_state() to return linked=true, verified=true, approved=true and gmail_approved=true. The Gmail approval comes from a confirmed @gmail.com Supabase Auth email matching private.buyer_app_links.gmail; a profile text field is never accepted as proof.
+- No MSI, EXE, APK, DMG, App Store or TestFlight URL is published. Placeholder cards are disabled and cannot download a file.
 - The platform selector and profile-to-Download navigation are wired in the preview UI. Telegram verification is not simulated as a successful member login.
 
 ## TypeScript / dependency review
@@ -34,7 +35,7 @@ Useful scripts:
 
 ## Backend preparation — not deployed or applied
 
-- `supabase/migrations/002_buyer_layer.sql` is prepared only and has NOT been applied to production. It creates isolated `private.buyer_app_links`, `private.buyer_app_requests`, and one-time Telegram login replay protection. It does not alter existing owner-device tables.
+- `supabase/migrations/002_buyer_layer.sql` is prepared only and has NOT been applied to production. It creates isolated `private.buyer_app_links`, `private.buyer_app_requests`, one-time Telegram login replay protection, and the server-side confirmed-Gmail gate. It does not alter existing owner-device tables.
 - The four client-facing RPCs are `SECURITY DEFINER`, use an empty fixed `search_path`, and grant execution only to `authenticated`. Internal helper RPCs are executable only by `service_role`; the underlying buyer tables remain in the non-exposed `private` schema.
 - `buyer-auth-link` verifies Telegram Login HMAC server-side, rejects payloads older than five minutes, consumes each payload hash once, checks `satfeed_buyers.status = 'approved'`, links/creates the Auth identity, and returns a one-time Supabase magic-link token hash. Its function config sets `verify_jwt = false` because the Telegram HMAC is its own authentication proof.
 - `buyer-request-access` requires a valid Supabase JWT (`verify_jwt = true`), verifies the member through the buyer RPCs, and hands the request to the existing Satfeed queue in the Bot Comps Access topic. It uses the existing `TELEGRAM_BOT_TOKEN` project secret and existing topic destination; no new chat/topic secrets are required.

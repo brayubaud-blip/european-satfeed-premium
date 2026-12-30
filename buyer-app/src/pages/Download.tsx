@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -10,6 +10,7 @@ import {
 import { C } from '../theme';
 import { BrandFooter, BrandHero, BrandLogo } from '../components/branding/Branding';
 import { ActionButton } from '../components/shared/UI';
+import { supabase } from '../../lib/supabase';
 
 type PlatformName = 'Windows' | 'macOS' | 'iOS' | 'Android';
 
@@ -46,19 +47,14 @@ function PackageCard({
         <Text style={s.fileName}>{fileName}</Text>
         <Text style={s.fileSize}>{size}</Text>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() =>
-          Alert.alert(
-            'Package not published yet',
-            'The installer link and verified file size will appear here when the release is uploaded.',
-          )
-        }
-        style={s.downloadButton}
+      <View
+        accessibilityRole="text"
+        accessibilityLabel="Installer not published"
+        style={[s.downloadButton, { opacity: 0.55 }]}
       >
-        <Text style={s.downloadButtonText}>DOWNLOAD  ↓</Text>
-      </Pressable>
-      <Text style={s.pending}>RELEASE FILE NOT PUBLISHED · PREVIEW UI</Text>
+        <Text style={s.downloadButtonText}>NOT PUBLISHED</Text>
+      </View>
+      <Text style={s.pending}>NO INSTALLER URL · NO PUBLIC FILE</Text>
     </View>
   );
 }
@@ -97,15 +93,53 @@ function PlatformPlaceholder({
 }
 
 export default function Download({
-  isMember,
   onContinueWithTelegram,
   onBack,
 }: {
-  isMember: boolean;
   onContinueWithTelegram: () => void;
   onBack: () => void;
 }) {
   const [platform, setPlatform] = useState<PlatformName>('Windows');
+  const [accessState, setAccessState] = useState<'checking' | 'locked' | 'approved'>('checking');
+  const isMember = accessState === 'approved';
+
+  useEffect(() => {
+    let active = true;
+    const verifyAccess = async () => {
+      setAccessState('checking');
+      try {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError || !sessionData.session) {
+          if (active) setAccessState('locked');
+          return;
+        }
+
+        const gmail = await supabase.rpc('buyer_sync_verified_gmail');
+        if (gmail.error || gmail.data !== true) {
+          if (active) setAccessState('locked');
+          return;
+        }
+
+        const result = await supabase.rpc('buyer_get_my_access_state');
+        const state = result.data as {
+          linked?: boolean;
+          verified?: boolean;
+          approved?: boolean;
+          gmail_approved?: boolean;
+        } | null;
+        const approved = !result.error
+          && state?.linked === true
+          && state?.verified === true
+          && state?.approved === true
+          && state?.gmail_approved === true;
+        if (active) setAccessState(approved ? 'approved' : 'locked');
+      } catch {
+        if (active) setAccessState('locked');
+      }
+    };
+    void verifyAccess();
+    return () => { active = false; };
+  }, []);
 
   return (
     <ScrollView
@@ -176,17 +210,20 @@ export default function Download({
       {!isMember ? (
         <View style={s.lockedCard}>
           <Text style={s.lockIcon}>⌑</Text>
-          <Text style={s.lockTitle}>Accès réservé aux membres Premium</Text>
+          <Text style={s.lockTitle}>
+            {accessState === 'checking' ? 'Vérification de ton accès…' : 'Accès réservé aux membres Premium'}
+          </Text>
           <Text style={s.lockBody}>
-            Connecte ton compte Telegram et vérifie ton accès Premium pour
-            afficher les téléchargements.
+            {accessState === 'checking'
+              ? 'Vérification de la session, du compte Telegram et du Gmail confirmé.'
+              : 'Il faut une connexion valide, un Telegram vérifié, un statut Premium approved et un Gmail @gmail.com confirmé.'}
           </Text>
           <ActionButton
             title="CONTINUE WITH TELEGRAM →"
             onPress={onContinueWithTelegram}
           />
           <Text style={s.demoNote}>
-            MOCK UI · AUCUNE VÉRIFICATION TELEGRAM N’EST EFFECTUÉE
+            AUCUN TÉLÉCHARGEMENT N’EST EXPOSÉ SANS LES 3 VALIDATIONS SERVEUR.
           </Text>
         </View>
       ) : (
