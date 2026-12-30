@@ -202,7 +202,7 @@ export default function Download({
           <Text style={s.accessTitle}>Premium downloads</Text>
         </View>
         <View style={s.securePill}>
-          <Text style={s.secureText}>{isMember ? 'MEMBER PREVIEW' : 'LOCKED'}</Text>
+          <Text style={s.secureText}>{isMember ? 'VERIFIED MEMBER' : 'LOCKED'}</Text>
         </View>
       </View>
 
@@ -232,7 +232,7 @@ export default function Download({
             <View style={{ flex: 1 }}>
               <Text style={s.verifiedTitle}>Premium member access</Text>
               <Text style={s.verifiedBody}>
-                Mock approved session · release packages are not published yet.
+                Your Telegram identity, approved membership and confirmed Gmail are verified. Packages are coming soon.
               </Text>
             </View>
           </View>
