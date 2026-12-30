@@ -84,6 +84,27 @@
     try{sessionStorage.removeItem("esp-pending-telegram");}catch(_){}
     await checkMembership();
   }
+  $("owner-upload-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!ownerMode){$("owner-upload-status").textContent="Owner access required.";return;}
+    const {data:{session}}=await supabase.auth.getSession();
+    const file=$("package-file").files[0];
+    if(!session || !file){$("owner-upload-status").textContent="Reconnect and choose a package file.";return;}
+    const platformName=$("package-platform").value;
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+    const path="packages/"+platformName+"/"+Date.now()+"-"+safeName;
+    $("owner-upload-status").textContent="Uploading to private storage…";
+    const upload=await supabase.storage.from("buyer-downloads").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+    if(upload.error){$("owner-upload-status").textContent="Upload failed: "+upload.error.message;return;}
+    const saved=await supabase.rpc("buyer_owner_upsert_download_package",{
+      p_platform:platformName,p_title:$("package-title").value.trim(),
+      p_version:$("package-version").value.trim()||"Coming soon",
+      p_file_name:file.name,p_storage_path:path,p_status:"coming_soon"
+    });
+    if(saved.error){$("owner-upload-status").textContent="File stored privately, but package metadata failed: "+saved.error.message;return;}
+    $("owner-upload-status").textContent="Private package uploaded. It remains Coming Soon and has no public link.";
+    $("owner-upload-form").reset();
+  });
   $("platforms").addEventListener("click",event=>{
     const button=event.target.closest("button[data-platform]");if(!button)return;
     platform=button.dataset.platform;
