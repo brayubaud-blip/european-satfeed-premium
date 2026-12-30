@@ -81,11 +81,21 @@ Deno.serve(async (req: Request) => {
   const sync = await userClient.rpc("buyer_sync_verified_gmail");
   if (sync.error || sync.data !== true) return reply({error:"gmail_link_failed"},403);
 
+  const ownerId = Deno.env.get("OWNER_TELEGRAM_USER_ID") || "";
+  const isOwner = ownerId !== "" && String(telegramId) === ownerId;
+  const existingMetadata = (user.app_metadata || {}) as Record<string, unknown>;
+  const metadataUpdate = await admin.auth.admin.updateUserById(user.id, {
+    app_metadata: { ...existingMetadata, is_owner: isOwner, telegram_user_id: telegramId },
+  });
+  if (metadataUpdate.error) return reply({error:"owner_metadata_update_failed"},500);
+
   const access = await userClient.rpc("buyer_get_my_access_state");
   const accessState = access.data as {linked?:boolean;verified?:boolean;approved?:boolean;gmail_approved?:boolean}|null;
   if (access.error || accessState?.linked !== true || accessState?.verified !== true ||
       accessState?.approved !== true || accessState?.gmail_approved !== true) {
     return reply({error:"membership_checks_failed"},403);
+  }
+  return reply({error:"membership_checks_failed"},403);
   }
 
   const ownerId = Deno.env.get("OWNER_TELEGRAM_USER_ID") || "";
