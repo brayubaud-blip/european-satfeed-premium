@@ -26,15 +26,23 @@
     if (videoUrl) {
       const poster = document.createElement("div");
       poster.className = "video-cover-poster";
-      const media = document.createElement("video");
-      media.className = "video-cover-poster-image";
-      media.src = item.content_url || item.image_url;
-      media.muted = true;
-      media.playsInline = true;
-      media.preload = "metadata";
-      media.setAttribute("aria-hidden", "true");
-      media.style.pointerEvents = "none";
-      poster.appendChild(media);
+      if (item.image_url && !/\.(mp4|webm|mov|m4v)(?:[?#]|$)/i.test(String(item.image_url))) {
+        const image = document.createElement("img");
+        image.className = "video-cover-poster-image";
+        image.src = item.image_url;
+        image.alt = titleOf(item) || "Football video preview";
+        poster.appendChild(image);
+      } else {
+        const media = document.createElement("video");
+        media.className = "video-cover-poster-image";
+        media.src = item.content_url || item.image_url;
+        media.muted = true;
+        media.playsInline = true;
+        media.preload = "metadata";
+        media.setAttribute("aria-hidden", "true");
+        media.style.pointerEvents = "none";
+        poster.appendChild(media);
+      }
       const play = document.createElement("button");
       play.type = "button";
       play.className = "video-cover-play";

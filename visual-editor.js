@@ -1329,15 +1329,18 @@
       row.className = "esp-list-item";
 
       let preview;
-      if (isVideoUrl(item.image_url)) {
+      const ownerVideoUrl = isVideoUrl(item.content_url) ? item.content_url : (isVideoUrl(item.image_url) ? item.image_url : "");
+      if (ownerVideoUrl) {
         preview = document.createElement("video");
-        preview.src = item.image_url || "";
+        preview.src = ownerVideoUrl;
+        if (item.image_url && !isVideoUrl(item.image_url)) preview.poster = item.image_url;
         preview.muted = true;
         preview.playsInline = true;
         preview.preload = "metadata";
       } else {
         preview = document.createElement("img");
-        preview.src = item.image_url || "";
+        preview.src = ownerVideoUrl;
+        if (item.image_url && !isVideoUrl(item.image_url)) preview.poster = item.image_url;
         preview.alt = getText(item.title);
       }
 
@@ -1455,15 +1458,18 @@
       row.className = "esp-list-item";
 
       let preview;
-      if (isVideoUrl(item.image_url)) {
+      const ownerVideoUrl = isVideoUrl(item.content_url) ? item.content_url : (isVideoUrl(item.image_url) ? item.image_url : "");
+      if (ownerVideoUrl) {
         preview = document.createElement("video");
-        preview.src = item.image_url || "";
+        preview.src = ownerVideoUrl;
+        if (item.image_url && !isVideoUrl(item.image_url)) preview.poster = item.image_url;
         preview.muted = true;
         preview.playsInline = true;
         preview.preload = "metadata";
       } else {
         preview = document.createElement("img");
-        preview.src = item.image_url || "";
+        preview.src = ownerVideoUrl;
+        if (item.image_url && !isVideoUrl(item.image_url)) preview.poster = item.image_url;
       }
 
       const title = document.createElement("strong");
@@ -1536,7 +1542,9 @@
     const descriptionValue = getText(item?.description, currentLanguage);
     const languageName = currentLanguage === "en" ? "anglais" : "français";
     const existingUrl = item?.image_url || "";
-    const existingVideo = isVideoUrl(existingUrl);
+    const existingVideoUrl = isVideoUrl(item?.content_url) ? item.content_url : (isVideoUrl(existingUrl) ? existingUrl : "");
+    const existingVideo = !!existingVideoUrl;
+    const existingPosterUrl = existingVideo && !isVideoUrl(existingUrl) ? existingUrl : "";
 
     showMenu(`
       <h3>${item ? "MODIFIER LE MÉDIA" : "AJOUTER AU CATALOGUE"}</h3>
@@ -1585,14 +1593,31 @@
       const selected = coverFileInput?.files?.[0] || null;
       const url = selected ? (previewObjectUrl = URL.createObjectURL(selected)) : existingUrl;
       if (previewObjectUrl) preview.dataset.objectUrl = previewObjectUrl;
-      const video = selected ? isVideoFile(selected) : existingVideo;
+      const selectedVideo = selected ? isVideoFile(selected) : false;
+      if (!selected && existingVideo) {
+        preview.classList.remove("is-empty");
+        if (existingPosterUrl) {
+          const image = document.createElement("img");
+          image.src = existingPosterUrl;
+          image.alt = "Cover vidéo";
+          preview.append(image);
+        }
+        const player = document.createElement("video");
+        player.src = existingVideoUrl;
+        player.controls = true;
+        player.playsInline = true;
+        player.preload = "metadata";
+        if (existingPosterUrl) player.poster = existingPosterUrl;
+        preview.append(player);
+        return;
+      }
       if (!url) {
         preview.textContent = "Aucun média sélectionné.";
         preview.classList.add("is-empty");
         return;
       }
       preview.classList.remove("is-empty");
-      if (video) {
+      if (selectedVideo) {
         const player = document.createElement("video");
         player.src = url;
         player.controls = true;
@@ -1778,14 +1803,25 @@
           : { fr: translatedDescription, en: descriptionValue };
 
         let imageUrl = item?.image_url || "";
-        if (file) imageUrl = await uploadMedia(file);
-        if (!imageUrl) throw new Error("Sélectionne une image ou une vidéo.");
+        let contentUrl = item?.content_url || null;
+        if (file) {
+          const uploadedUrl = await uploadMedia(file);
+          if (isVideoFile(file)) {
+            contentUrl = uploadedUrl;
+            if (!imageUrl || isVideoUrl(imageUrl)) imageUrl = uploadedUrl;
+          } else {
+            if (isVideoUrl(imageUrl) && !contentUrl) contentUrl = imageUrl;
+            imageUrl = uploadedUrl;
+          }
+        }
+        if (!imageUrl && !contentUrl) throw new Error("Sélectionne une image ou une vidéo.");
 
         const changes = {
           title,
           description,
           category,
-          image_url: imageUrl,
+          image_url: imageUrl || contentUrl,
+          content_url: contentUrl,
           position: Math.max(0, Number($("#esp-cover-position").value || 0)),
           published: item?.published ?? true
         };
