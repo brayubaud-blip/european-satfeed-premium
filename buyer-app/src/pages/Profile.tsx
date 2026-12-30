@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, View, Text, StyleSheet, Alert, Pressable } from 'react-native';
 import { C } from '../theme';
+import { supabase } from '../../lib/supabase';
 import { BrandLogo } from '../components/branding/Branding';
 import { ActionButton } from '../components/shared/UI';
 import {
@@ -30,6 +31,16 @@ export default function Profile({
   onDownload: () => void;
 }) {
   const [tab, setTab] = useState<Tab>('Overview');
+  const [isOwner, setIsOwner] = useState(false);
+  useEffect(() => {
+    let active = true;
+    supabase.rpc('buyer_get_my_access_state').then(({ data, error }) => {
+      if (!active || error) return;
+      const state = data as { role?: string; is_owner?: boolean } | null;
+      setIsOwner(state?.role === 'owner' || state?.is_owner === true);
+    });
+    return () => { active = false; };
+  }, []);
 
   return (
     <ScrollView
@@ -38,6 +49,7 @@ export default function Profile({
     >
       <View style={s.header}>
         <BrandLogo compact />
+        {isOwner && <View style={s.ownerBadge}><Text style={s.ownerBadgeText}>OWNER</Text></View>}
         <Pressable onPress={onDownload} style={s.downloadLink}>
           <Text style={s.downloadLinkText}>↓  DOWNLOAD</Text>
         </Pressable>
@@ -54,7 +66,7 @@ export default function Profile({
       </View>
       <ProfileBadges />
       <View style={s.stats}>
-        <Stat value="3/3" label="DAILY QUOTA" />
+        <Stat value={isOwner ? "∞" : "3/3"} label={isOwner ? "OWNER ACCESS" : "DAILY QUOTA"} />
         <View style={s.divider} />
         <Stat value="0" label="USED TODAY" />
         <View style={s.divider} />
@@ -71,7 +83,7 @@ export default function Profile({
           </ProfilePanel>
           <ProfilePanel title="QUOTA STATUS">
             <Text style={s.quota}>
-              3 <Text style={{ fontSize: 13, color: C.muted }}>/ 3 available today</Text>
+              {isOwner ? "UNLIMITED" : "3"} <Text style={{ fontSize: 13, color: C.muted }}>{isOwner ? "owner requests · no daily quota" : "/ 3 available today"}</Text>
             </Text>
             <View style={s.bar}>
               <View style={s.barFill} />
@@ -137,6 +149,8 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 const s = StyleSheet.create({
+  ownerBadge: { backgroundColor: C.yellow, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  ownerBadgeText: { color: '#080F20', fontSize: 9, fontWeight: '900', letterSpacing: 1.2 },
   root: { flex: 1, backgroundColor: C.bg },
   content: {
     padding: 18,
