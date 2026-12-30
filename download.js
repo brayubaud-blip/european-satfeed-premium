@@ -82,7 +82,7 @@
     listWrap.hidden = !isVerified;
     loginButton.hidden = isVerified;
     widget.hidden = true;
-    contact.hidden = false;
+    contact.hidden = isVerified;
     message.textContent = isVerified ? "Ton compte Telegram est vérifié. Les téléchargements sont déverrouillés." : "Ton compte Telegram n'est pas encore lié à un accès Premium.";
   }
   function loadTelegramWidget() {
@@ -147,6 +147,7 @@
             client.rpc("buyer_get_my_access_state").then(({data:state,error}) => {
               if (!error && state?.linked && state?.approved) setVerified(true);
               else if (!error && state?.linked && !state?.approved) {
+                loginButton.hidden = true;
                 message.textContent = "Ton compte Telegram n'est pas encore lié à un accès Premium.";
                 contact.hidden = false;
               }
