@@ -45,6 +45,31 @@
     }
     $("access-badge").textContent=ownerMode?"OWNER":"VERIFIED MEMBER";
     showPackages();
+    if(ownerMode) await loadOwnerPackages();
+  }
+  async function loadOwnerPackages() {
+    if(!ownerMode) return;
+    const host=$("owner-package-list");
+    host.replaceChildren();
+    const result=await supabase.rpc("buyer_owner_list_download_packages");
+    if(result.error){host.textContent="Unable to load package controls: "+result.error.message;return;}
+    if(!result.data?.length){host.textContent="No packages uploaded yet.";return;}
+    result.data.forEach(pkg=>{
+      const row=document.createElement("div");row.className="owner-package-row";
+      const label=document.createElement("strong");label.textContent=pkg.platform+" · "+pkg.title+" ("+pkg.version+")";
+      const select=document.createElement("select");
+      [["coming_soon","Coming soon"],["published","Published"],["disabled","Hidden"]].forEach(([value,text])=>{const option=document.createElement("option");option.value=value;option.textContent=text;select.append(option);});
+      select.value=pkg.status;
+      const save=document.createElement("button");save.type="button";save.className="owner-save";save.textContent="Save status";
+      save.addEventListener("click",async()=>{
+        save.disabled=true;
+        const update=await supabase.rpc("buyer_owner_upsert_download_package",{p_platform:pkg.platform,p_title:pkg.title,p_version:pkg.version,p_file_name:pkg.file_name,p_storage_path:pkg.storage_path,p_status:select.value});
+        save.disabled=false;
+        if(update.error){save.textContent="Error";return;}
+        save.textContent="Saved";
+      });
+      row.append(label,select,save);host.append(row);
+    });
   }
   window.onTelegramAuth = async (payload) => {
     telegramPayload=payload;
@@ -79,7 +104,7 @@
       if(!session)return;
       let payload=telegramPayload;
       if(!payload){try{payload=JSON.parse(sessionStorage.getItem("esp-pending-telegram")||"null");}catch(_){}}
-      if(!payload)return;
+      if(!payload){await checkMembership();return;}
       $("gmail-status").textContent="Vérification finale des deux identités…";
       const response=await fetch(SUPABASE_URL+"/functions/v1/buyer-auth-link",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({telegram:payload})});
       const body=await response.json().catch(()=>({}));
@@ -111,11 +136,12 @@
     const saved=await supabase.rpc("buyer_owner_upsert_download_package",{
       p_platform:platformName,p_title:$("package-title").value.trim(),
       p_version:$("package-version").value.trim()||"Coming soon",
-      p_file_name:file.name,p_storage_path:path,p_status:"coming_soon"
+      p_file_name:file.name,p_storage_path:path,p_status:$("package-status").value
     });
     if(saved.error){$("owner-upload-status").textContent="File stored privately, but package metadata failed: "+saved.error.message;return;}
     $("owner-upload-status").textContent="Private package uploaded. It remains Coming Soon and has no public link.";
     $("owner-upload-form").reset();
+    await loadOwnerPackages();
   });
   $("platforms").addEventListener("click",event=>{
     const button=event.target.closest("button[data-platform]");if(!button)return;
@@ -123,6 +149,6 @@
     $("platforms").querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));
     showPackages();
   });
-  supabase.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(finishTelegramLink,0);});
+  supabase.auth.onAuthStateChange((_event,session)=>{if(session)setTimeout(()=>{finishTelegramLink();},0);});
   supabase.auth.getSession().then(({data})=>{if(data.session)finishTelegramLink();});
 })();
