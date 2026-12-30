@@ -3029,7 +3029,7 @@
     // Owner-only tools embedded inside the public Reviews section are
     // real controls, not editable page artwork. Never route their clicks to the
     // generic "Modifier l’élément" editor (including hidden file-input clicks).
-    if (event.target.closest(#esp-feedback-refresh,[data-esp-no-edit],.esp-owner-only-tools")) return;
+    if (event.target.closest("#esp-feedback-refresh,[data-esp-no-edit],.esp-owner-only-tools")) return;
     if (!owner || !editing || admin.classList.contains("open")) return;
 
     if (event.target.closest("#esp-edit-controls")) return;
