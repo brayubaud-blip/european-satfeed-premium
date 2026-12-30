@@ -157,7 +157,9 @@ Deno.serve(async (req: Request) => {
       if (created.error) {
         return response({ error: "auth_user_creation_failed" }, 500);
       }
-      user = created.data.user;
+      const newUser = created.data.user;
+      if (!newUser) return response({ error: "auth_user_creation_failed" }, 500);
+      user = newUser;
       createdUserId = user.id;
     }
 
@@ -196,6 +198,7 @@ Deno.serve(async (req: Request) => {
     approved: true,
     status: "linked",
     token_hash: tokenHash,
+    email: authUser.data.user.email,
     auth_type: "magiclink",
   });
 });

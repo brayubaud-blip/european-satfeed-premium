@@ -937,6 +937,9 @@ comment on table private.buyer_app_requests is
     return false;
   end if;
 
+  delete from private.buyer_telegram_login_nonces
+  where consumed_at < now() - interval '7 days';
+
   insert into private.buyer_telegram_login_nonces(
     payload_hash, telegram_user_id, auth_date
   )
