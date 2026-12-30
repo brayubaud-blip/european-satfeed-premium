@@ -1657,7 +1657,16 @@
       headerLogo.append(image);
       headerLogo.classList.add("has-official-logo");
     }
-    document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(icon => { icon.href = officialLogoUrl; });
+    // Keep the SVG favicon paired with its declared MIME type. The uploaded
+    // JPEG remains the full-size header logo and Apple touch icon.
+    document.querySelectorAll('link[rel="icon"],link[rel="shortcut icon"]').forEach(icon => {
+      icon.href = "/satfeed-logo.svg?v=4";
+      icon.type = "image/svg+xml";
+    });
+    document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(icon => {
+      icon.href = officialLogoUrl;
+      icon.removeAttribute("type");
+    });
 
     const heroArt = document.querySelector(".esp-home-art");
     const heroMedia = visual.images?.["hero-art-media"];
