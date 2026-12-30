@@ -1151,3 +1151,59 @@ revoke all on function public.buyer_owner_upsert_download_package(text,text,text
 revoke all on function public.buyer_list_download_packages() from public, anon;
 grant execute on function public.buyer_owner_upsert_download_package(text,text,text,text,text,text) to authenticated;
 grant execute on function public.buyer_list_download_packages() to authenticated;
+
+
+-- Owner-only package inventory and publish/hide controls.
+create or replace function public.buyer_owner_list_download_packages()
+returns table (
+  id uuid, platform text, title text, version text,
+  file_name text, storage_path text, status text
+)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null or not exists (
+    select 1 from private.buyer_app_links l
+    where l.user_id = auth.uid() and l.role = 'owner' and l.verified_at is not null
+  ) then
+    raise exception 'owner_access_required' using errcode = '42501';
+  end if;
+  return query
+    select p.id,p.platform,p.title,p.version,p.file_name,p.storage_path,p.status
+    from private.buyer_app_packages p
+    order by p.platform,p.created_at desc;
+end;
+$$;
+
+create or replace function public.buyer_owner_set_package_status(
+  p_package_id uuid,
+  p_status text
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null or not exists (
+    select 1 from private.buyer_app_links l
+    where l.user_id = auth.uid() and l.role = 'owner' and l.verified_at is not null
+  ) then
+    raise exception 'owner_access_required' using errcode = '42501';
+  end if;
+  if p_status not in ('coming_soon','published','disabled') then
+    raise exception 'invalid_package_status' using errcode = '22023';
+  end if;
+  update private.buyer_app_packages
+    set status = p_status, updated_at = now()
+  where id = p_package_id;
+  return found;
+end;
+$$;
+
+revoke all on function public.buyer_owner_list_download_packages() from public, anon;
+revoke all on function public.buyer_owner_set_package_status(uuid,text) from public, anon;
+grant execute on function public.buyer_owner_list_download_packages() to authenticated;
+grant execute on function public.buyer_owner_set_package_status(uuid,text) to authenticated;
