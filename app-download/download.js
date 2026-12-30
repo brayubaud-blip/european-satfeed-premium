@@ -41,7 +41,7 @@
       showDenied("Accès refusé : il faut un Telegram vérifié, un buyer au statut approved et un Gmail confirmé et approuvé.");
       return;
     }
-    ownerMode=state.is_owner===true;
+    ownerMode=ownerMode || state.is_owner===true;
     showPackages();
   }
   window.onTelegramAuth = async (payload) => {
@@ -78,6 +78,7 @@
     const response=await fetch(SUPABASE_URL+"/functions/v1/buyer-auth-link",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({telegram:payload})});
     const body=await response.json().catch(()=>({}));
     if(!response.ok){showDenied(body.status==="not_approved"?"Ton compte Telegram n'est pas encore approuvé. Contacte le support.":"La vérification Telegram/Gmail a échoué. Contacte le support si le problème persiste.");return;}
+    ownerMode=body.is_owner===true;
     const sync=await supabase.rpc("buyer_sync_verified_gmail");
     if(sync.error || sync.data!==true){showDenied("Le compte Telegram est reconnu, mais le Gmail confirmé ne peut pas être associé à ton accès.");return;}
     try{sessionStorage.removeItem("esp-pending-telegram");}catch(_){}
