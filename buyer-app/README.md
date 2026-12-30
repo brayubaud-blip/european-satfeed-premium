@@ -1,56 +1,55 @@
 # European Satfeed Premium — Buyer App
 
-Private buyer-facing Expo / React Native app. The current UI remains mock-only.
+Private buyer-facing Expo / React Native app. The Login, Register, Profile and Download screens remain UI-preview mode; no real member account or download is granted by the mock controls.
 
 ## Local development
 
-Requirements: Node.js LTS and npm.
+Requirements: Node.js 22.13+ and npm.
 
-\`\`\`bash
+```bash
 npm install
 npm run start
-\`\`\`
+```
 
 Useful scripts:
-- \`npm run android\`
-- \`npm run ios\`
-- \`npm run web\`
-- \`npm run typecheck\`
+- `npm run android`
+- `npm run ios`
+- `npm run web`
+- `npm run typecheck`
 
-## UI status
+## UI and brand
 
-- Login / Register / Profile remain preview-only.
-- Download screen is available from the Profile header.
-- Platform selector: Windows, macOS, iOS and Android.
-- Windows MSI and NSIS cards are layout placeholders. No installer binaries, verified sizes or download URLs have been published; their buttons explain this instead of linking to invented files.
-- macOS, iOS and Android are labelled as upcoming.
-- The brand image uses the same public logo URL currently configured in the main site's \`site_settings.visual.logoUrl\`.
-- The local launcher icon is not yet generated: Expo requires a local raster asset. The GitHub / Supabase connector runtime could inspect the URL and metadata but could not download the image bytes into the repository. No replacement icon is used.
+- Login, Register, Profile and Download use the same public brand image URL already configured in the main site's `site_settings.visual.logoUrl`.
+- The image is cropped square in the in-app logo and wide in profile / Download banners. The wordmark is condensed white + `#E7FF38`.
+- The native launcher icon is not yet generated: Expo requires a local raster asset. The connected GitHub/Supabase tools expose the public image URL and metadata but did not provide its binary bytes to the terminal workspace. No substitute artwork has been fabricated.
+- Download includes Windows x64 MSI and NSIS placeholder cards, plus macOS, iOS and Android placeholders. No installer binaries, verified sizes or download URLs have been published; the UI does not invent any.
+- The platform selector and profile-to-Download navigation are wired in the preview UI. Telegram verification is not simulated as a successful member login.
 
 ## TypeScript / dependency review
 
-- Expo, React, React Native, TypeScript and React types are declared.
-- \`react-dom\` and \`react-native-web\` are declared for the Expo web target.
-- Relative imports were reviewed statically.
-- An actual \`npm install\` and \`npx tsc --noEmit\` could not be run in the available execution environment because outbound DNS/network access to GitHub/npm is unavailable. The GitHub connector can write repository files but is not a local Node.js build environment.
+- Expo SDK 58, React 19.3, React Native 0.88 and React Native Web 0.21 are aligned with Expo's SDK 58 compatibility matrix.
+- `expo`, `react`, `react-native`, `react-dom`, `react-native-web`, `typescript` and `@types/react` are declared in `package.json`.
+- All relative imports across the app's TypeScript / TSX files were checked against the GitHub tree; no missing local import was found.
+- `npm install` and `npx tsc --noEmit` were not executable here. Node 22.16 is present, but the terminal cannot resolve `github.com` (DNS/network failure), so it cannot clone the repository or download npm dependencies. The GitHub connector can inspect and commit files but does not provide a local Node build environment.
 
-## Backend preparation (not deployed or applied)
+## Backend preparation — not deployed or applied
 
-- \`supabase/migrations/002_buyer_layer.sql\` is prepared only. It has NOT been applied to the Supabase project.
-- \`supabase/functions/buyer-auth-link\` and \`buyer-request-access\` are source-only. They have NOT been deployed.
-- Existing \`satfeed_*\` tables and functions are referenced but not altered.
-- The existing Telegram bot Edge Function is not changed.
-- The request function expects the existing bot token plus \`SATFEED_DRIVE_CHAT_ID\` and \`SATFEED_COMPS_TOPIC_ID\` secrets at deployment time. The current database config table does not contain the chat/topic identifiers, and the available connector does not expose function secrets for inspection.
+- `supabase/migrations/002_buyer_layer.sql` is prepared only and has NOT been applied to production. It creates isolated `private.buyer_app_links`, `private.buyer_app_requests`, and one-time Telegram login replay protection. It enables RLS on the two owner-device tables without adding public policies.
+- The four client-facing RPCs are `SECURITY DEFINER`, use an empty fixed `search_path`, and grant execution only to `authenticated`. Internal helper RPCs are executable only by `service_role`; the underlying buyer tables remain in the non-exposed `private` schema.
+- `buyer-auth-link` verifies Telegram Login HMAC server-side, rejects payloads older than five minutes, consumes each payload hash once, checks `satfeed_buyers.status = 'approved'`, links/creates the Auth identity, and returns a one-time Supabase magic-link token hash. Its function config sets `verify_jwt = false` because the Telegram HMAC is its own authentication proof.
+- `buyer-request-access` requires a valid Supabase JWT (`verify_jwt = true`), verifies the member through the buyer RPCs, and hands the request to the existing Satfeed queue in the Bot Comps Access topic. It uses the existing `TELEGRAM_BOT_TOKEN` project secret and existing topic destination; no new chat/topic secrets are required.
+- Quota handling deliberately preserves the existing flow: `satfeed_consume_daily_access` is a read-only preflight; `satfeed_enqueue_drive_request` queues the request; the existing `satfeed-drive` function calls `satfeed_record_daily_access` only after successful Drive sharing. This avoids charging failed requests or double-counting. No `satfeed_*` table/function is modified.
+- Neither migration nor Edge Functions have been applied/deployed. The existing `satfeed-telegram` function and bot remain untouched.
 
-## Auth session behavior
+## Auth session settings
 
-\`lib/supabase.ts\` currently sets:
-- \`persistSession: true\`
-- \`autoRefreshToken: true\`
-- \`detectSessionInUrl: false\`
+`lib/supabase.ts` sets:
+- `persistSession: true`
+- `autoRefreshToken: true`
+- `detectSessionInUrl: false`
 
-Native token storage uses AsyncStorage and auto-refresh is paused while the app is backgrounded. Supabase Auth dashboard session limits could not be read through the available Supabase connector API.
+Native token storage uses AsyncStorage and auto-refresh is paused while the app is backgrounded. The Supabase connector does not expose the Auth dashboard's Time-box user sessions, Inactivity timeout, or Single session per user settings, so those three project-level values could not be verified or changed through the available API.
 
 ## Safety boundaries
 
-No main-site files, Supabase tables, Edge Functions, bot workflows, quotas, Drive records or member data are modified by this UI / source-preparation branch.
+This branch changes only files under `buyer-app/`. It does not modify the main site's code, Supabase production schema/data, deployed Edge Functions, bot workflows, quotas, Drive records, member data, or Storage.
