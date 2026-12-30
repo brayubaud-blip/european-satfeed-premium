@@ -1135,6 +1135,7 @@
     video.playsInline = true;
     video.crossOrigin = "anonymous";
     let finished = false;
+    let keepPosterVideo = false;
     const finish = () => {
       if (finished || !video.videoWidth || !video.videoHeight) return;
       finished = true;
@@ -1150,8 +1151,25 @@
         if (image.isConnected) image.src = posterUrl;
       } catch (error) {
         console.warn("Impossible de générer la miniature vidéo (CORS/canvas) :", error);
+        // If canvas readback is blocked, keep the already loaded frame as a
+        // paused <video> poster. This displays cross-origin media without
+        // reading its pixels and never starts playback.
+        if (image.isConnected && video.readyState >= 2) {
+          video.pause();
+          video.removeAttribute("crossorigin");
+          video.removeAttribute("controls");
+          video.className = "video-cover-poster-image";
+          video.setAttribute("aria-hidden", "true");
+          video.tabIndex = -1;
+          video.style.pointerEvents = "none";
+          image.replaceWith(video);
+          keepPosterVideo = true;
+        } else if (image.isConnected) {
+          image.src = "/satfeed-logo.svg";
+          image.classList.add("video-poster-fallback");
+        }
       } finally {
-        releasePosterVideo(video);
+        if (!keepPosterVideo) releasePosterVideo(video);
       }
     };
     video.addEventListener("loadedmetadata", () => {
@@ -1164,6 +1182,10 @@
     video.addEventListener("seeked", finish, { once: true });
     video.addEventListener("error", () => {
       finished = true;
+      if (image.isConnected) {
+        image.src = "/satfeed-logo.svg";
+        image.classList.add("video-poster-fallback");
+      }
       releasePosterVideo(video);
     }, { once: true });
     video.src = url;
