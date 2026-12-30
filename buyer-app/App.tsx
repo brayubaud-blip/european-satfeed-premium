@@ -26,7 +26,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={s.root}>
-      <StatusBar barStyle="light-content" backgroundColor="#080F20" />
+      <StatusBar barStyle="light-content" />
       {screen === 'login' && (
         <Login
           onVerified={() => {
