@@ -71,13 +71,13 @@
   let linkingInProgress = false;
   async function finishTelegramLink() {
     if (linkingInProgress) return;
-    const {data:{session}}=await supabase.auth.getSession();
-    if(!session)return;
-    let payload=telegramPayload;
-    if(!payload){try{payload=JSON.parse(sessionStorage.getItem("esp-pending-telegram")||"null");}catch(_){}}
-    if(!payload)return;
     linkingInProgress=true;
     try {
+      const {data:{session}}=await supabase.auth.getSession();
+      if(!session)return;
+      let payload=telegramPayload;
+      if(!payload){try{payload=JSON.parse(sessionStorage.getItem("esp-pending-telegram")||"null");}catch(_){}}
+      if(!payload)return;
       $("gmail-status").textContent="Vérification finale des deux identités…";
       const response=await fetch(SUPABASE_URL+"/functions/v1/buyer-auth-link",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({telegram:payload})});
       const body=await response.json().catch(()=>({}));
