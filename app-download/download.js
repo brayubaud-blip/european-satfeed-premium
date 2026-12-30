@@ -37,11 +37,13 @@
     if(gmail.error || gmail.data!==true){showDenied("Le Gmail n'est pas confirmé ou ne correspond pas au compte autorisé. Vérifie ton adresse puis contacte le support.");return;}
     const result=await supabase.rpc("buyer_get_my_access_state");
     const state=result.data||{};
-    if(result.error || state.linked!==true || state.verified!==true || state.approved!==true || state.gmail_approved!==true){
+    ownerMode=state.role==="owner" || state.is_owner===true;
+    if(result.error || state.linked!==true || state.verified!==true ||
+       (!ownerMode && (state.approved!==true || state.gmail_approved!==true))){
       showDenied("Accès refusé : il faut un Telegram vérifié, un buyer au statut approved et un Gmail confirmé et approuvé.");
       return;
     }
-    ownerMode=ownerMode || state.is_owner===true;
+    $("access-badge").textContent=ownerMode?"OWNER":"VERIFIED MEMBER";
     showPackages();
   }
   window.onTelegramAuth = async (payload) => {
@@ -82,7 +84,8 @@
       const response=await fetch(SUPABASE_URL+"/functions/v1/buyer-auth-link",{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({telegram:payload})});
       const body=await response.json().catch(()=>({}));
       if(!response.ok){showDenied(body.status==="not_approved"?"Ton compte Telegram n'est pas encore approuvé. Contacte le support.":"La vérification Telegram/Gmail a échoué. Contacte le support si le problème persiste.");return;}
-      ownerMode=body.is_owner===true;
+      ownerMode=body.role==="owner" || body.is_owner===true;
+      $("access-badge").textContent=ownerMode?"OWNER":"VERIFIED MEMBER";
       const refreshed=await supabase.auth.refreshSession();
       if(refreshed.error || !refreshed.data.session){showDenied("La session sécurisée ne peut pas être actualisée. Recommence la connexion.");return;}
       const sync=await supabase.rpc("buyer_sync_verified_gmail");
