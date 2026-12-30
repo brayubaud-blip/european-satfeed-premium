@@ -90,9 +90,11 @@ Deno.serve(async (req: Request) => {
   }
 
   const context = prepared.data as {
+    telegram_user_id?: number;
     telegram_username?: string;
     content_title?: unknown;
     content_id?: string;
+    drive_url?: string;
   };
   const title =
     typeof context.content_title === "string"
@@ -145,7 +147,99 @@ Deno.serve(async (req: Request) => {
     return response({ error: "queue_processing_failed", request_id: requestId }, 500);
   }
 
-  const processResult = processed.data as { ok?: boolean; status?: string };
+  const processResult = processed.data as {
+    ok?: boolean;
+    status?: string;
+    satfeed_request_id?: number;
+  };
+
+  // The existing enqueue RPC marks the first item "processing". The existing
+  // 10-second worker intentionally claims only "pending" items, so mirror the
+  // established Telegram handler: process the first item through satfeed-drive
+  // immediately, then let the untouched queue worker handle subsequent items.
+  if (
+    processResult?.status === "processing" &&
+    processResult.satfeed_request_id &&
+    context.telegram_user_id &&
+    context.drive_url
+  ) {
+    try {
+      const driveResponse = await fetch(supabaseUrl + "/functions/v1/satfeed-drive", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: serviceRoleKey,
+          Authorization: "Bearer " + serviceRoleKey,
+        },
+        body: JSON.stringify({
+          telegram_user_id: context.telegram_user_id,
+          telegram_username: context.telegram_username || "",
+          telegram_chat_id: chatId,
+          telegram_message_id: telegramMessageId,
+          telegram_message_thread_id: topicId,
+          drive_url: context.drive_url,
+        }),
+      });
+      const driveResult = await driveResponse.json().catch(() => ({}));
+      if (!driveResponse.ok || !driveResult.ok) {
+        throw new Error("satfeed_drive_http_" + driveResponse.status);
+      }
+
+      const retryable = Boolean(driveResult.retryable) || driveResult.action === "closed";
+      const queueUpdate = await admin
+        .from("satfeed_pending_drive_requests")
+        .update({
+          status: retryable ? "pending" : "processed",
+          processed_at: retryable ? null : new Date().toISOString(),
+          last_error: retryable ? String(driveResult.action || "retryable_drive_issue") : null,
+        })
+        .eq("id", processResult.satfeed_request_id);
+      if (queueUpdate.error) throw queueUpdate.error;
+
+      const extra: Record<string, unknown> = {};
+      if (driveResult.reply_markup) {
+        try {
+          extra.reply_markup = typeof driveResult.reply_markup === "string"
+            ? JSON.parse(driveResult.reply_markup)
+            : driveResult.reply_markup;
+        } catch {
+          // Ignore malformed optional keyboard data.
+        }
+      }
+      await telegramCall(botToken, "sendMessage", {
+        chat_id: driveResult.chat_id || chatId,
+        message_thread_id: driveResult.message_thread_id || topicId,
+        reply_to_message_id: telegramMessageId,
+        allow_sending_without_reply: true,
+        text:
+          (context.telegram_username ? "@" + context.telegram_username.replace(/^@/, "") : "Your request") +
+          "\\n\\n" +
+          (driveResult.text || "Your request has been processed."),
+        ...(driveResult.parse_mode ? { parse_mode: driveResult.parse_mode } : {}),
+        ...extra,
+      });
+    } catch (error) {
+      await admin
+        .from("satfeed_pending_drive_requests")
+        .update({
+          status: "pending",
+          last_error: "buyer_app_immediate_processing_failed",
+        })
+        .eq("id", processResult.satfeed_request_id);
+      try {
+        await telegramCall(botToken, "sendMessage", {
+          chat_id: chatId,
+          message_thread_id: topicId,
+          reply_to_message_id: telegramMessageId,
+          allow_sending_without_reply: true,
+          text: "Your request is safely queued for automatic retry. Please do not resend the link.",
+        });
+      } catch {
+        // Queue state is preserved even if Telegram cannot post the retry notice.
+      }
+    }
+  }
+
   if (processResult?.status === "quota_exceeded" || processResult?.status === "duplicate") {
     const messageText = processResult.status === "quota_exceeded"
       ? "DAILY LIMIT REACHED\\n\\nYour Premium daily request allowance is used up. No Drive request was queued."
