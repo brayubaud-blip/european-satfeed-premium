@@ -48,7 +48,7 @@ Useful scripts:
 - `autoRefreshToken: true`
 - `detectSessionInUrl: false`
 
-Native token storage uses AsyncStorage and auto-refresh is paused while the app is backgrounded. The Supabase connector does not expose the Auth dashboard's Time-box user sessions, Inactivity timeout, or Single session per user settings, so those three project-level values could not be verified or changed through the available API.
+Native token storage uses Expo SecureStore (OS-backed secure storage), and auto-refresh is paused while the app is backgrounded. The Supabase connector does not expose the Auth dashboard's Time-box user sessions, Inactivity timeout, or Single session per user settings, so those three project-level values could not be verified or changed through the available API.
 
 ## Safety boundaries
 
