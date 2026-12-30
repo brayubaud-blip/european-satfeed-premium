@@ -1,64 +1,56 @@
 # European Satfeed Premium — Buyer App
 
-Isolated Expo + React Native + TypeScript application for European Satfeed Premium buyers.
+Private buyer-facing Expo / React Native app. Login and Register remain UI-preview screens. Download is fail-closed: the package list is hidden unless Supabase Auth has a live session, the server confirms the Telegram link as verified, satfeed_buyers.status is approved, and a confirmed Gmail address matches the private buyer link.
 
-> This application lives in `buyer-app/` inside the existing website repository. It is intentionally separate from the website source and does not change the public site.
+## Local development
 
-## Stack
-
-- Expo SDK 58 (stable)
-- React Native 0.88 + TypeScript
-- `@supabase/supabase-js`
-- `@react-native-async-storage/async-storage` for persistent native auth storage
-- `expo-secure-store` included for a future encrypted-storage implementation
-
-## Setup
-
-Run these commands from this directory:
+Requirements: Node.js 22.13+ and npm.
 
 ```bash
 npm install
-cp .env.example .env
+npm run start
 ```
 
-Set the two public client variables in `.env`:
+Useful scripts:
+- `npm run android`
+- `npm run ios`
+- `npm run web`
+- `npm run typecheck`
 
-- `EXPO_PUBLIC_SUPABASE_URL`
-- `EXPO_PUBLIC_SUPABASE_ANON_KEY` (a Supabase anon or publishable key)
+## UI and brand
 
-Then start Expo:
+- Login, Register, Profile and Download use the same public brand image URL already configured in the main site's `site_settings.visual.logoUrl`.
+- The image is cropped square in the in-app logo and wide in profile / Download banners. The wordmark is condensed white + `#E7FF38`.
+- The native launcher icon is not yet generated: Expo requires a local raster asset. The connected GitHub/Supabase tools expose the public image URL and metadata but did not provide its binary bytes to the terminal workspace. No substitute artwork has been fabricated.
+- Download is rendered only inside buyer-app/. It requires buyer_sync_verified_gmail() plus buyer_get_my_access_state() to return linked=true, verified=true, approved=true and gmail_approved=true. The Gmail approval comes from a confirmed @gmail.com Supabase Auth email matching private.buyer_app_links.gmail; a profile text field is never accepted as proof.
+- No MSI, EXE, APK, DMG, App Store or TestFlight URL is published. Placeholder cards are disabled and cannot download a file.
+- The platform selector and profile-to-Download navigation are wired in the preview UI. Telegram verification is not simulated as a successful member login.
 
-```bash
-npx expo start
-```
+## TypeScript / dependency review
 
-For web:
+- Expo SDK 58, React 19.3, React Native 0.88 and React Native Web 0.21 are aligned with Expo's SDK 58 compatibility matrix.
+- `expo`, `react`, `react-native`, `react-dom`, `react-native-web`, `typescript` and `@types/react` are declared in `package.json`.
+- All relative imports across the app's TypeScript / TSX files were checked against the GitHub tree; no missing local import was found.
+- `npm install` and `npx tsc --noEmit` were not executable here. Node 22.16 is present, but the terminal cannot resolve `github.com` (DNS/network failure), so it cannot clone the repository or download npm dependencies. The GitHub connector can inspect and commit files but does not provide a local Node build environment.
 
-```bash
-npx expo start --web
-```
+## Backend preparation — not deployed or applied
 
-## Authentication persistence
+- `supabase/migrations/002_buyer_layer.sql` is prepared only and has NOT been applied to production. It creates isolated `private.buyer_app_links`, `private.buyer_app_requests`, one-time Telegram login replay protection, and the server-side confirmed-Gmail gate. It does not alter existing owner-device tables.
+- The four client-facing RPCs are `SECURITY DEFINER`, use an empty fixed `search_path`, and grant execution only to `authenticated`. Internal helper RPCs are executable only by `service_role`; the underlying buyer tables remain in the non-exposed `private` schema.
+- `buyer-auth-link` verifies Telegram Login HMAC server-side, rejects payloads older than five minutes, consumes each payload hash once, checks `satfeed_buyers.status = 'approved'`, links/creates the Auth identity, and returns a one-time Supabase magic-link token hash. Its function config sets `verify_jwt = false` because the Telegram HMAC is its own authentication proof.
+- `buyer-request-access` requires a valid Supabase JWT (`verify_jwt = true`), verifies the member through the buyer RPCs, and hands the request to the existing Satfeed queue in the Bot Comps Access topic. It uses the existing `TELEGRAM_BOT_TOKEN` project secret and existing topic destination; no new chat/topic secrets are required.
+- Quota handling deliberately preserves the existing flow: `satfeed_consume_daily_access` is a read-only preflight; `satfeed_enqueue_drive_request` queues the request; the existing `satfeed-drive` function calls `satfeed_record_daily_access` only after successful Drive sharing. This avoids charging failed requests or double-counting. No `satfeed_*` table/function is modified.
+- Neither migration nor Edge Functions have been applied/deployed. The existing `satfeed-telegram` function and bot remain untouched.
 
-`lib/supabase.ts` configures Supabase Auth with:
+## Auth session settings
 
+`lib/supabase.ts` sets:
 - `persistSession: true`
 - `autoRefreshToken: true`
 - `detectSessionInUrl: false`
-- AsyncStorage on native platforms
-- a `localStorage` adapter on web
-- an AppState listener that starts token refresh when the native app becomes active and stops it when the app goes to the background
 
-The listener is registered once when the Supabase client module is loaded.
+Native token storage uses Expo SecureStore (OS-backed secure storage), and auto-refresh is paused while the app is backgrounded. The Supabase connector does not expose the Auth dashboard's Time-box user sessions, Inactivity timeout, or Single session per user settings, so those three project-level values could not be verified or changed through the available API.
 
-## Security
+## Safety boundaries
 
-- Only a public anon/publishable key belongs in this client.
-- Never add a Supabase `service_role` key or an `sb_secret_*` key to this app.
-- Values prefixed with `EXPO_PUBLIC_` are bundled into the client and are not secrets.
-- Database access must be protected by correctly designed Row Level Security policies and server-side authorization.
-- The app must not directly change member quotas, bonuses, approvals, or other privileged account state.
-
-## Project boundary
-
-This is only the initial app foundation. No Supabase tables, policies, functions, Storage buckets, website files, bot logic, quota logic, Gmail/Drive workflows, or member records are modified by this scaffold. Database schema work is deliberately deferred to a separate step.
+This branch changes only files under `buyer-app/`. It does not modify the main site's code, Supabase production schema/data, deployed Edge Functions, bot workflows, quotas, Drive records, member data, or Storage.

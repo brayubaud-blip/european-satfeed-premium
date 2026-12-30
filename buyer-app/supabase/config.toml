@@ -1,0 +1,5 @@
+[functions.buyer-auth-link]
+verify_jwt = false
+
+[functions.buyer-request-access]
+verify_jwt = true
