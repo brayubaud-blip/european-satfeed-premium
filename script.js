@@ -31,7 +31,7 @@
   window.ESP_ACTIVE_CATALOGUE_FILTER = activeFilter;
   const CATALOGUE_PAGE_SIZE = 4;
   let cardsLimit = CATALOGUE_PAGE_SIZE;
-  let catalogueExpanded = true;
+  let catalogueExpanded = false;
   let catalogueItems = [];
   let loadingPromise = null;
   let viewerItems = [];
@@ -997,7 +997,7 @@
       const filterIcon = category.icon || "all";
       button.innerHTML = '<span class="filter-icon filter-icon-' + category.id + '">' + categoryIcon(filterIcon) + '</span><span class="filter-label">' + category[language] + '</span><small>' + count + '</small>';
       if (category.id === activeFilter) button.classList.add('active');
-      button.addEventListener('click', () => { activeFilter = category.id; window.ESP_ACTIVE_CATALOGUE_FILTER = activeFilter; window.dispatchEvent(new CustomEvent("esp:catalogue-filter-change", { detail: { category: activeFilter } })); cardsLimit = CATALOGUE_PAGE_SIZE; renderFilters(); renderCards(); });
+      button.addEventListener('click', () => { activeFilter = category.id; window.ESP_ACTIVE_CATALOGUE_FILTER = activeFilter; window.dispatchEvent(new CustomEvent("esp:catalogue-filter-change", { detail: { category: activeFilter } })); cardsLimit = CATALOGUE_PAGE_SIZE; catalogueExpanded = false; renderFilters(); renderCards(); });
       filtersContainer.append(button);
     });
     filtersContainer.querySelectorAll(".filter").forEach(button => { button.style.display = "grid"; button.style.visibility = "visible"; });
@@ -1847,7 +1847,7 @@
     }
 
     loadingPromise = (async () => {
-      if (forceRefresh) cardsLimit = CATALOGUE_PAGE_SIZE;
+      if (forceRefresh) { cardsLimit = CATALOGUE_PAGE_SIZE; catalogueExpanded = false; }
       updateStatus(t("loading"));
 
       const results = await Promise.allSettled([
@@ -1923,7 +1923,7 @@
     if (lightbox && !lightbox.hidden) renderLightboxItem();
   }
 
-  const resetCataloguePage = () => { cardsLimit = CATALOGUE_PAGE_SIZE; catalogueExpanded = true; renderCards(); };
+  const resetCataloguePage = () => { cardsLimit = CATALOGUE_PAGE_SIZE; catalogueExpanded = false; renderCards(); };
   if (searchInput) searchInput.addEventListener('input', resetCataloguePage);
 
   $("#langToggle")?.addEventListener("click", event => {
