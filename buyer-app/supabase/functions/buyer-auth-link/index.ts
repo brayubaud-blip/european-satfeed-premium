@@ -90,6 +90,11 @@ Deno.serve(async (req: Request) => {
 
   const ownerId = Deno.env.get("OWNER_TELEGRAM_USER_ID") || "";
   const isOwner = ownerId !== "" && String(telegramId) === ownerId;
+  const existingMetadata = (user.app_metadata || {}) as Record<string, unknown>;
+  const metadataUpdate = await admin.auth.admin.updateUserById(user.id, {
+    app_metadata: { ...existingMetadata, is_owner: isOwner, telegram_user_id: telegramId },
+  });
+  if (metadataUpdate.error) return reply({error:"owner_metadata_update_failed"},500);
   return reply({
     linked:true,verified:true,approved:true,gmail_approved:true,is_owner:isOwner,
     telegram_username:String(telegram.username || ""),
