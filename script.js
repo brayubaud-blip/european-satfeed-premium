@@ -31,7 +31,7 @@
   window.ESP_ACTIVE_CATALOGUE_FILTER = activeFilter;
   const CATALOGUE_PAGE_SIZE = 4;
   let cardsLimit = CATALOGUE_PAGE_SIZE;
-  let catalogueExpanded = false;
+  let catalogueExpanded = true;
   let catalogueItems = [];
   let loadingPromise = null;
   let viewerItems = [];
@@ -1923,7 +1923,7 @@
     if (lightbox && !lightbox.hidden) renderLightboxItem();
   }
 
-  const resetCataloguePage = () => { cardsLimit = CATALOGUE_PAGE_SIZE; catalogueExpanded = false; renderCards(); };
+  const resetCataloguePage = () => { cardsLimit = CATALOGUE_PAGE_SIZE; catalogueExpanded = true; renderCards(); };
   if (searchInput) searchInput.addEventListener('input', resetCataloguePage);
 
   $("#langToggle")?.addEventListener("click", event => {
