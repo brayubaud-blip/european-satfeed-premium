@@ -1,6 +1,11 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+// Reuse the exact operational Bot Comps Access destination already configured
+// in the existing satfeed-telegram v65 handler. That bot is not modified.
+const SATFEED_GROUP_ID = -1002620163154;
+const BOT_COMPS_TOPIC_ID = 2072;
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -35,25 +40,14 @@ Deno.serve(async (req: Request) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
-  const chatIdValue = Deno.env.get("SATFEED_DRIVE_CHAT_ID");
-  const topicIdValue = Deno.env.get("SATFEED_COMPS_TOPIC_ID");
   const authorization = req.headers.get("Authorization");
 
-  if (
-    !supabaseUrl || !anonKey || !serviceRoleKey || !botToken ||
-    !chatIdValue || !topicIdValue || !authorization
-  ) {
-    return response({
-      error: "server_configuration_missing",
-      required: ["TELEGRAM_BOT_TOKEN", "SATFEED_DRIVE_CHAT_ID", "SATFEED_COMPS_TOPIC_ID"],
-    }, 503);
+  if (!supabaseUrl || !anonKey || !serviceRoleKey || !botToken || !authorization) {
+    return response({ error: "server_configuration_missing", required: ["TELEGRAM_BOT_TOKEN"] }, 503);
   }
 
-  const chatId = Number(chatIdValue);
-  const topicId = Number(topicIdValue);
-  if (!Number.isSafeInteger(chatId) || !Number.isSafeInteger(topicId)) {
-    return response({ error: "telegram_topic_configuration_invalid" }, 503);
-  }
+  const chatId = SATFEED_GROUP_ID;
+  const topicId = BOT_COMPS_TOPIC_ID;
 
   let body: { content_id?: string };
   try {

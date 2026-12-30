@@ -115,9 +115,17 @@ language sql
 security definer
 set search_path = ''
 as $$
-  select r.id, r.content_id, r.content_title, r.status,
-         r.queue_status, r.queue_position, r.created_at, r.updated_at
+  select r.id, r.content_id, r.content_title,
+         case
+           when q.status = 'processed' then 'access_granted'
+           when q.status = 'processing' then 'processing'
+           when q.status = 'pending' then 'pending'
+           else r.status
+         end as status,
+         coalesce(q.status, r.queue_status) as queue_status,
+         r.queue_position, r.created_at, r.updated_at
   from private.buyer_app_requests r
+  left join public.satfeed_pending_drive_requests q on q.id = r.satfeed_request_id
   where r.user_id = auth.uid()
   order by r.created_at desc
   limit 100;
@@ -300,8 +308,10 @@ begin
 end;
 $$;
 
--- Server-only atomic processor. The quota check, enqueue and quota recording run
--- in one Postgres transaction. If enqueue or recording fails, the transaction rolls back.
+-- Server-only processor. The quota check is a read-only preflight and enqueue runs
+-- in this transaction. IMPORTANT: do not call satfeed_record_daily_access here.
+-- The existing satfeed-drive function records usage only after Drive sharing succeeds.
+-- Calling it at enqueue time would charge failed requests and double-count successful ones.
 create or replace function public.buyer_process_request_internal(
   p_request_id uuid,
   p_chat_id bigint,
@@ -320,7 +330,6 @@ declare
   v_secret text;
   v_quota record;
   v_queue record;
-  v_record record;
 begin
   select l.telegram_user_id, l.telegram_username, c.content_url
     into v_telegram_user_id, v_telegram_username, v_drive_url
@@ -390,19 +399,9 @@ begin
     );
   end if;
 
-  select * into v_record
-  from public.satfeed_record_daily_access(
-    v_telegram_user_id,
-    p_request_id::text,
-    v_secret
-  );
-
-  if not coalesce(v_record.recorded, false) then
-    raise exception 'daily_quota_recording_failed';
-  end if;
-
   update private.buyer_app_requests
     set status = case
+          when v_queue.queue_status = 'processed' then 'access_granted'
           when v_queue.queue_status = 'processing' then 'processing'
           else 'pending'
         end,
@@ -418,8 +417,8 @@ begin
     'status', v_queue.queue_status,
     'satfeed_request_id', v_queue.request_id,
     'queue_position', v_queue.queue_position,
-    'used', v_record.used,
-    'remaining', v_record.remaining
+    'used', v_quota.used,
+    'remaining', v_quota.remaining
   );
 end;
 $$;
