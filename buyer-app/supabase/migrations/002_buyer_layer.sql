@@ -688,7 +688,7 @@ begin
       and u.email_confirmed_at is not null
       and l.gmail is not null
       and lower(l.gmail) = lower(u.email)
-      and lower(u.email) ~ '^[a-z0-9._%+-]+@gmail\\.com$'
+      and lower(u.email) ~ '^[a-z0-9._%+-]+@gmail\.com$'
   ) then
     raise exception 'approved_buyer_access_required' using errcode = '42501';
   end if;
