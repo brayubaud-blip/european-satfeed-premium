@@ -164,6 +164,9 @@ Deno.serve(async (req: Request) => {
     context.drive_url
   ) {
     try {
+      // satfeed-drive records daily usage through satfeed_record_daily_access
+      // only after Drive sharing succeeds. Do not pre-charge here: failed shares
+      // must remain retryable without consuming a member's daily quota.
       const driveResponse = await fetch(supabaseUrl + "/functions/v1/satfeed-drive", {
         method: "POST",
         headers: {
