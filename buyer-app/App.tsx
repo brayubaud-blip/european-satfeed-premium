@@ -1,33 +1,10 @@
-import { StatusBar, StyleSheet, Text, View } from 'react-native';
-
-export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>European Satfeed Premium</Text>
-      <Text style={styles.subtitle}>Buyer App — initial setup</Text>
-      <StatusBar barStyle="light-content" />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-    backgroundColor: '#0b1020',
-  },
-  title: {
-    color: '#ffffff',
-    fontSize: 24,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  subtitle: {
-    color: '#cbd5e1',
-    fontSize: 14,
-    marginTop: 10,
-    textAlign: 'center',
-  },
-});
+import React,{useState} from 'react';
+import {SafeAreaView,StatusBar,StyleSheet} from 'react-native';
+import Login from './src/pages/Login'; import Register from './src/pages/Register'; import Profile from './src/pages/Profile';
+type Screen='login'|'register'|'profile';
+export default function App(){const [screen,setScreen]=useState<Screen>('login');const [verified,setVerified]=useState(false);
+return <SafeAreaView style={s.root}><StatusBar barStyle="light-content" backgroundColor="#080F20"/>
+{screen==='login'&&<Login onVerified={()=>{setVerified(true);setScreen('register')}} onPreview={()=>setScreen('profile')}/>}
+{screen==='register'&&<Register verified={verified} onCreated={()=>setScreen('profile')} onBack={()=>setScreen('login')}/>}
+{screen==='profile'&&<Profile onSignOut={()=>{setVerified(false);setScreen('login')}}/>}</SafeAreaView>}
+const s=StyleSheet.create({root:{flex:1,backgroundColor:'#080F20'}});
