@@ -100,6 +100,8 @@ export default function Download({
 }) {
   const [platform, setPlatform] = useState<PlatformName>('Windows');
   const [accessState, setAccessState] = useState<'checking' | 'locked' | 'approved'>('checking');
+  const [role, setRole] = useState<'buyer' | 'owner'>('buyer');
+  const isOwner = role === 'owner';
   const isMember = accessState === 'approved';
 
   useEffect(() => {
@@ -125,13 +127,18 @@ export default function Download({
           verified?: boolean;
           approved?: boolean;
           gmail_approved?: boolean;
+          role?: 'buyer' | 'owner';
+          is_owner?: boolean;
         } | null;
+        const owner = !result.error && (state?.role === 'owner' || state?.is_owner === true);
         const approved = !result.error
           && state?.linked === true
           && state?.verified === true
-          && state?.approved === true
-          && state?.gmail_approved === true;
-        if (active) setAccessState(approved ? 'approved' : 'locked');
+          && (owner || (state?.approved === true && state?.gmail_approved === true));
+        if (active) {
+          setRole(owner ? 'owner' : 'buyer');
+          setAccessState(approved ? 'approved' : 'locked');
+        }
       } catch {
         if (active) setAccessState('locked');
       }
@@ -152,7 +159,7 @@ export default function Download({
         </Pressable>
         <BrandLogo compact />
         <View style={s.memberPill}>
-          <Text style={s.memberPillText}>PREMIUM</Text>
+          <Text style={s.memberPillText}>{isOwner ? 'OWNER' : 'PREMIUM'}</Text>
         </View>
       </View>
 
@@ -202,7 +209,7 @@ export default function Download({
           <Text style={s.accessTitle}>Premium downloads</Text>
         </View>
         <View style={s.securePill}>
-          <Text style={s.secureText}>{isMember ? 'VERIFIED MEMBER' : 'LOCKED'}</Text>
+          <Text style={s.secureText}>{isOwner && isMember ? 'OWNER ACCESS' : isMember ? 'VERIFIED MEMBER' : 'LOCKED'}</Text>
         </View>
       </View>
 
@@ -232,7 +239,7 @@ export default function Download({
             <View style={{ flex: 1 }}>
               <Text style={s.verifiedTitle}>Premium member access</Text>
               <Text style={s.verifiedBody}>
-                Your Telegram identity, approved membership and confirmed Gmail are verified. Packages are coming soon.
+                {isOwner ? 'Owner access verified by the server. All platforms and package management are available without buyer quota restrictions.' : 'Your Telegram identity, approved membership and confirmed Gmail are verified. Packages are coming soon.'}
               </Text>
             </View>
           </View>
