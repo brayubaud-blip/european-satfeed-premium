@@ -264,7 +264,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_status text;
   v_has_buyer boolean := false;
@@ -302,7 +302,45 @@ begin
   end if;
 
   if v_email_confirmed is not true or v_email is null
-     or lower(v_email) !~ '^[a-z0-9._%+-]+@gmail\.com
+     or lower(v_email) !~ '^[a-z0-9._%+-]+@gmail\.com$' then
+    return jsonb_build_object('ok', false, 'status', 'confirmed_gmail_required');
+  end if;
+
+  select l.telegram_user_id into v_existing
+  from private.buyer_app_links l
+  where l.user_id = p_user_id
+  for update;
+
+  if found and v_existing <> p_telegram_user_id then
+    return jsonb_build_object('ok', false, 'status', 'account_already_linked');
+  end if;
+
+  select l.user_id into v_other_user
+  from private.buyer_app_links l
+  where l.telegram_user_id = p_telegram_user_id
+    and l.user_id <> p_user_id;
+
+  if found then
+    return jsonb_build_object('ok', false, 'status', 'telegram_already_linked');
+  end if;
+
+  insert into private.buyer_app_links(
+    user_id, telegram_user_id, telegram_username, gmail, role, verified_at, updated_at
+  )
+  values (
+    p_user_id, p_telegram_user_id, nullif(p_telegram_username, ''),
+    v_email, v_role, now(), now()
+  )
+  on conflict (user_id) do update
+    set telegram_username = excluded.telegram_username,
+        gmail = excluded.gmail,
+        role = excluded.role,
+        verified_at = excluded.verified_at,
+        updated_at = now();
+
+  return jsonb_build_object('ok', true, 'status', 'linked', 'role', v_role);
+end;
+$$;
 
 -- Server-only lookup. The private Drive URL is returned only to the Edge Function,
 -- never to an authenticated client RPC.
