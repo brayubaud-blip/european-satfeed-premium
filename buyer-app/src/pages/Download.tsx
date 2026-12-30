@@ -239,7 +239,7 @@ export default function Download({
             <View style={{ flex: 1 }}>
               <Text style={s.verifiedTitle}>Premium member access</Text>
               <Text style={s.verifiedBody}>
-                {isOwner ? 'Owner access verified by the server. All platforms and package management are available without buyer quota restrictions.' : 'Your Telegram identity, approved membership and confirmed Gmail are verified. Packages are coming soon.'}
+                {isOwner ? 'Owner identity verified by the server. Buyer approval and daily quota checks are bypassed. Protected installer delivery is still being prepared.' : 'Your Telegram identity, approved membership and confirmed Gmail are verified. Packages are coming soon.'}
               </Text>
             </View>
           </View>
