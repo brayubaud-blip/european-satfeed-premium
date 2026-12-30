@@ -597,7 +597,8 @@ create table if not exists private.buyer_app_packages (
   status text not null default 'coming_soon'
     check (status in ('coming_soon','published','disabled')),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  unique (platform, title)
 );
 alter table private.buyer_app_packages enable row level security;
 revoke all on private.buyer_app_packages from public, anon, authenticated;
@@ -658,6 +659,12 @@ begin
   insert into private.buyer_app_packages(platform,title,version,file_name,storage_path,status)
   values (p_platform,trim(p_title),coalesce(nullif(trim(p_version),''),'Coming soon'),
           nullif(trim(p_file_name),''),p_storage_path,p_status)
+  on conflict (platform,title) do update
+    set version = excluded.version,
+        file_name = excluded.file_name,
+        storage_path = excluded.storage_path,
+        status = excluded.status,
+        updated_at = now()
   returning id into v_id;
   return v_id;
 end;
