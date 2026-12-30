@@ -22,7 +22,7 @@ body.esp-download-route main>section:not(#download),body.esp-download-route .foo
 .esp-download-hero h2{margin:0;color:#fff;font:700 clamp(29px,4vw,45px)/.98 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase}
 .esp-download-hero h2 em{color:#e7ff38;font-style:normal}
 .esp-download-hero-note{margin:15px 0 0;color:#aab8d0;font-size:12px}
-.esp-download-hero-image{position:absolute;z-index:-2;inset:0 0 0 37%;background-image:linear-gradient(90deg,#111d35 0%,transparent 60%),url("https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1798110254729-ef01be6c-1d7d-46a5-b090-c8d914bea582.jpg");background-position:center 36%;background-size:cover;opacity:.76}
+.esp-download-hero-image{position:absolute;z-index:-2;inset:0 0 0 37%;background-image:linear-gradient(90deg,#111d35 0%,transparent 60%),url("https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/site/1793576961749-d6f805f0-d913-4396-a51a-0da7ee2e382e.jpg");background-position:center 36%;background-size:cover;opacity:.76}
 .esp-download-access{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:22px;padding:22px 24px;border:1px solid #273957;border-radius:18px;background:#111d35}
 .esp-download-access-copy{display:flex;align-items:center;gap:14px}
 .esp-download-lock{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#e7ff3818;color:#e7ff38;font-size:17px}
