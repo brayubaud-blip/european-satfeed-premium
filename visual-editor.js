@@ -1010,13 +1010,19 @@
   function applyPaymentArtworkSettings() {
     const slot = $(".esp-home-art");
     if (!slot) return;
-    const saved = settings.images?.["hero-art-media"] || ((settings.images?.["hero-art-media"]?.url || settings.images?.["payment-art"]) ? {url:settings.images["payment-art"],type:"image"} : null);
+    const rawSaved = settings.images?.["hero-art-media"];
+    const saved = typeof rawSaved === "string" ? { url: rawSaved, type: "image" } :
+      (rawSaved?.url ? rawSaved : (settings.images?.["payment-art"] ? { url: settings.images["payment-art"], type: "image" } : null));
     slot.replaceChildren();
     slot.classList.toggle("has-custom-media", !!saved?.url);
     if (saved?.url) {
       if (saved.type === "video") {
         const video = document.createElement("video");
-        video.src = saved.url; video.autoplay = true; video.muted = true; video.loop = true; video.playsInline = true;
+        video.src = saved.url;
+        video.preload = "metadata";
+        video.controls = true;
+        video.muted = true;
+        video.playsInline = true;
         slot.append(video);
       } else {
         const image = document.createElement("img");

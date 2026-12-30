@@ -2,8 +2,8 @@
 "use strict";
 
 /*
-  Les anciennes covers GitHub sont chargées automatiquement
-  par script.js depuis /covers.
-  Les covers ajoutées depuis l'ADMIN sont enregistrées dans Supabase.
+  Source de vérité du catalogue public : la table Supabase "catalogue".
+  script.js charge les entrées publiées et expose le résultat dans window.catalogue.
+  Ce fichier conserve l'initialisation compatible avec les scripts historiques.
 */
 window.catalogue = [];

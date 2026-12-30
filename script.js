@@ -1114,6 +1114,83 @@
     return lightbox;
   }
 
+  const videoPosterCache = new Map();
+  let videoPosterObserver = null;
+
+  function releasePosterVideo(video) {
+    video.pause();
+    video.removeAttribute("src");
+    video.removeAttribute("crossorigin");
+    video.load();
+  }
+
+  function captureVideoPoster(url, image) {
+    if (!url || !image || image.dataset.posterRequested === "true") return;
+    const cached = videoPosterCache.get(url);
+    if (cached) { image.src = cached; return; }
+    image.dataset.posterRequested = "true";
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.muted = true;
+    video.playsInline = true;
+    video.crossOrigin = "anonymous";
+    let finished = false;
+    const finish = () => {
+      if (finished || !video.videoWidth || !video.videoHeight) return;
+      finished = true;
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext("2d", { alpha: false });
+        if (!context) throw new Error("Canvas 2D unavailable");
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const posterUrl = canvas.toDataURL("image/jpeg", 0.82);
+        videoPosterCache.set(url, posterUrl);
+        if (image.isConnected) image.src = posterUrl;
+      } catch (error) {
+        console.warn("Impossible de générer la miniature vidéo (CORS/canvas) :", error);
+      } finally {
+        releasePosterVideo(video);
+      }
+    };
+    video.addEventListener("loadedmetadata", () => {
+      if (Number.isFinite(video.duration) && video.duration > 0.15) {
+        try { video.currentTime = Math.min(0.6, video.duration * 0.08); }
+        catch (_) { finish(); }
+      } else finish();
+    }, { once: true });
+    video.addEventListener("loadeddata", finish, { once: true });
+    video.addEventListener("seeked", finish, { once: true });
+    video.addEventListener("error", () => {
+      finished = true;
+      releasePosterVideo(video);
+    }, { once: true });
+    video.src = url;
+    video.load();
+  }
+
+  function queueVideoPoster(image, url, immediate = false) {
+    const cached = videoPosterCache.get(url);
+    if (cached) { image.src = cached; return; }
+    if (immediate || !("IntersectionObserver" in window)) {
+      captureVideoPoster(url, image);
+      return;
+    }
+    if (!videoPosterObserver) {
+      videoPosterObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const target = entry.target;
+          videoPosterObserver.unobserve(target);
+          captureVideoPoster(target.dataset.videoUrl, target);
+        });
+      }, { rootMargin: "220px 0px", threshold: 0.01 });
+    }
+    image.dataset.videoUrl = url;
+    videoPosterObserver.observe(image);
+  }
+
   function startLightboxVideo(url) {
     if (!lightbox || !url) return;
     const figure = lightbox.querySelector(".lightbox-figure");
@@ -1124,7 +1201,7 @@
       video.className = "lightbox-video";
       video.controls = true;
       video.playsInline = true;
-      video.preload = "none";
+      video.preload = "metadata";
       const poster = figure.querySelector(".lightbox-video-poster");
       if (poster) poster.replaceWith(video);
       else figure.prepend(video);
@@ -1150,6 +1227,10 @@
       if (media?.tagName === "VIDEO") { media.pause(); media.removeAttribute("src"); media.load(); }
       const poster = document.createElement("div");
       poster.className = "lightbox-video-poster";
+      const posterImage = document.createElement("img");
+      posterImage.className = "lightbox-video-poster-image";
+      posterImage.alt = localized(item.title) || "Football video preview";
+      queueVideoPoster(posterImage, url, true);
       const label = document.createElement("span");
       label.className = "lightbox-video-poster__label";
       label.textContent = "EUROPEAN SATFEED · VIDEO";
@@ -1159,7 +1240,7 @@
       play.setAttribute("aria-label", "Lire la vidéo");
       play.textContent = "▶";
       play.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); startLightboxVideo(url); });
-      poster.append(label, play);
+      poster.append(posterImage, label, play);
       if (media) media.replaceWith(poster); else figure.prepend(poster);
     } else {
       if (media?.tagName === "VIDEO") { media.pause(); media.removeAttribute("src"); media.load(); }
@@ -1301,13 +1382,17 @@
       if (isVideoUrl(mediaUrl)) {
         media = document.createElement("div");
         media.className = "video-cover-poster";
+        const posterImage = document.createElement("img");
+        posterImage.className = "video-cover-poster-image";
+        posterImage.alt = localized(item.title) || "Football video preview";
+        queueVideoPoster(posterImage, mediaUrl);
         const posterLabel = document.createElement("span");
         posterLabel.className = "video-cover-poster__label";
         posterLabel.textContent = "SATFEED VIDEO";
         const posterTitle = document.createElement("strong");
         posterTitle.className = "video-cover-poster__title";
         posterTitle.textContent = localized(item.title) || "Football video";
-        media.append(posterLabel, posterTitle);
+        media.append(posterImage, posterLabel, posterTitle);
         videoPlay = document.createElement("button");
         videoPlay.type = "button";
         videoPlay.className = "video-cover-play";
@@ -1539,21 +1624,43 @@
       if (element?.tagName === "IMG") element.src = url;
     });
     const headerLogo = document.querySelector(".header .brand-mark");
+    const officialLogoUrl = visual.logoUrl && /^https:\/\//i.test(visual.logoUrl) ? visual.logoUrl : "/satfeed-logo.svg";
     if (headerLogo) {
       headerLogo.replaceChildren();
-      if (visual.logoUrl && /^https:\/\//i.test(visual.logoUrl)) {
-        const image = document.createElement("img");
-        image.src = visual.logoUrl;
-        image.alt = "European Satfeed Premium";
-        image.className = "site-logo";
-        headerLogo.append(image);
-        headerLogo.classList.add("has-official-logo");
-        const favicon = document.querySelector('link[rel="icon"]');
-        if (favicon) favicon.href = visual.logoUrl;
-        const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
-        if (appleIcon) appleIcon.href = visual.logoUrl;
-      } else {
-        headerLogo.classList.remove("has-official-logo");
+      const image = document.createElement("img");
+      image.src = officialLogoUrl;
+      image.alt = "European Satfeed Premium";
+      image.className = "site-logo";
+      image.addEventListener("error", () => { image.src = "/satfeed-logo.svg"; }, { once: true });
+      headerLogo.append(image);
+      headerLogo.classList.add("has-official-logo");
+    }
+    document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(icon => { icon.href = officialLogoUrl; });
+
+    const heroArt = document.querySelector(".esp-home-art");
+    const heroMedia = visual.images?.["hero-art-media"];
+    const heroMediaUrl = typeof heroMedia === "string" ? heroMedia : heroMedia?.url;
+    const heroMediaType = typeof heroMedia === "object" ? heroMedia?.type : "image";
+    if (heroArt) {
+      heroArt.replaceChildren();
+      heroArt.classList.toggle("has-custom-media", !!heroMediaUrl);
+      if (heroMediaUrl && /^https:\/\//i.test(heroMediaUrl)) {
+        if (heroMediaType === "video") {
+          const video = document.createElement("video");
+          video.src = heroMediaUrl;
+          video.preload = "metadata";
+          video.controls = true;
+          video.muted = true;
+          video.playsInline = true;
+          heroArt.append(video);
+        } else {
+          const image = document.createElement("img");
+          image.src = heroMediaUrl;
+          image.alt = "European Satfeed Premium artwork";
+          image.loading = "eager";
+          image.addEventListener("error", () => { heroArt.classList.remove("has-custom-media"); console.warn("Premium hero artwork failed to load."); }, { once: true });
+          heroArt.append(image);
+        }
       }
     }
 
@@ -1667,7 +1774,8 @@
     try {
       const query = new URL(`${SUPABASE_URL}/rest/v1/site_settings`);
       query.searchParams.set("select", "content");
-      query.searchParams.set("limit", "50");
+      query.searchParams.set("id", "eq.public");
+      query.searchParams.set("limit", "1");
       const response = await fetch(query, {
         headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
         cache: "no-store"

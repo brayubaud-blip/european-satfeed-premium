@@ -1,6 +1,5 @@
-/* European Satfeed — restore live giveaway participant totals; hide the temporary monogram until official artwork is installed */
-.header .brand-mark,.footer .brand-mark,.topbar .brand-mark{display:none!important;width:0!important;min-width:0!important;height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
-.header .brand{gap:0!important}.header .brand-name{font-size:11px!important;letter-spacing:2px!important;line-height:1.15!important}
+/* European Satfeed — preserve the official brand mark and current visual identity */
+.header .brand{gap:10px!important}.header .brand-name{font-size:11px!important;letter-spacing:2px!important;line-height:1.15!important}
 .esp-participant-total{display:initial!important;visibility:visible!important;opacity:1!important}
 .esp-christmas-card .giveaway-participants-head strong{display:inline-block!important;font-size:18px!important;line-height:1!important;color:#f5f8fc!important;visibility:visible!important;opacity:1!important}
 .esp-christmas-card .giveaway-participants-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:12px 0!important;border-bottom:1px solid #ffffff20!important}
@@ -73,3 +72,17 @@ body.esp-editing .header .brand-mark:not(:has(.esp-custom-logo))::after{
 .header .brand-mark .site-logo{display:block!important;width:54px!important;height:54px!important;max-width:54px!important;max-height:54px!important;object-fit:contain!important;border-radius:9px!important}
 .esp-home-art{position:relative!important;min-height:0!important;aspect-ratio:3/4!important;background:none!important}
 .esp-home-art:before{content:none!important;display:none!important}
+
+
+/* Targeted restoration: official header logo, real catalogue video frames and payment artwork. */
+.header .brand-mark{display:flex!important;visibility:visible!important;opacity:1!important;flex:0 0 54px!important;width:54px!important;height:54px!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
+.header .brand-mark .site-logo{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+.esp-home-art{display:block!important;width:100%!important;overflow:hidden!important;aspect-ratio:3/4!important;min-height:0!important;background:transparent!important}
+.esp-home-art>img,.esp-home-art>video{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important;object-position:center!important}
+.video-cover-poster{overflow:hidden!important}
+.video-cover-poster-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;z-index:0!important}
+.video-cover-poster__label,.video-cover-poster__title{position:relative!important;z-index:1!important}
+.video-cover-poster__label{align-self:flex-start!important;padding:6px 8px!important;border-radius:4px!important;background:#061421b8!important}
+.video-cover-poster__title{text-shadow:0 2px 12px #000!important}
+.lightbox-video-poster-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;background:#071421!important}
+.lightbox-video-poster__label,.lightbox-video-play{z-index:2!important}
