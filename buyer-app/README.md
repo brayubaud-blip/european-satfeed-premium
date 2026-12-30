@@ -1,64 +1,56 @@
 # European Satfeed Premium — Buyer App
 
-Isolated Expo + React Native + TypeScript application for European Satfeed Premium buyers.
+Private buyer-facing Expo / React Native app. The current UI remains mock-only.
 
-> This application lives in `buyer-app/` inside the existing website repository. It is intentionally separate from the website source and does not change the public site.
+## Local development
 
-## Stack
+Requirements: Node.js LTS and npm.
 
-- Expo SDK 58 (stable)
-- React Native 0.88 + TypeScript
-- `@supabase/supabase-js`
-- `@react-native-async-storage/async-storage` for persistent native auth storage
-- `expo-secure-store` included for a future encrypted-storage implementation
-
-## Setup
-
-Run these commands from this directory:
-
-```bash
+\`\`\`bash
 npm install
-cp .env.example .env
-```
+npm run start
+\`\`\`
 
-Set the two public client variables in `.env`:
+Useful scripts:
+- \`npm run android\`
+- \`npm run ios\`
+- \`npm run web\`
+- \`npm run typecheck\`
 
-- `EXPO_PUBLIC_SUPABASE_URL`
-- `EXPO_PUBLIC_SUPABASE_ANON_KEY` (a Supabase anon or publishable key)
+## UI status
 
-Then start Expo:
+- Login / Register / Profile remain preview-only.
+- Download screen is available from the Profile header.
+- Platform selector: Windows, macOS, iOS and Android.
+- Windows MSI and NSIS cards are layout placeholders. No installer binaries, verified sizes or download URLs have been published; their buttons explain this instead of linking to invented files.
+- macOS, iOS and Android are labelled as upcoming.
+- The brand image uses the same public logo URL currently configured in the main site's \`site_settings.visual.logoUrl\`.
+- The local launcher icon is not yet generated: Expo requires a local raster asset. The GitHub / Supabase connector runtime could inspect the URL and metadata but could not download the image bytes into the repository. No replacement icon is used.
 
-```bash
-npx expo start
-```
+## TypeScript / dependency review
 
-For web:
+- Expo, React, React Native, TypeScript and React types are declared.
+- \`react-dom\` and \`react-native-web\` are declared for the Expo web target.
+- Relative imports were reviewed statically.
+- An actual \`npm install\` and \`npx tsc --noEmit\` could not be run in the available execution environment because outbound DNS/network access to GitHub/npm is unavailable. The GitHub connector can write repository files but is not a local Node.js build environment.
 
-```bash
-npx expo start --web
-```
+## Backend preparation (not deployed or applied)
 
-## Authentication persistence
+- \`supabase/migrations/002_buyer_layer.sql\` is prepared only. It has NOT been applied to the Supabase project.
+- \`supabase/functions/buyer-auth-link\` and \`buyer-request-access\` are source-only. They have NOT been deployed.
+- Existing \`satfeed_*\` tables and functions are referenced but not altered.
+- The existing Telegram bot Edge Function is not changed.
+- The request function expects the existing bot token plus \`SATFEED_DRIVE_CHAT_ID\` and \`SATFEED_COMPS_TOPIC_ID\` secrets at deployment time. The current database config table does not contain the chat/topic identifiers, and the available connector does not expose function secrets for inspection.
 
-`lib/supabase.ts` configures Supabase Auth with:
+## Auth session behavior
 
-- `persistSession: true`
-- `autoRefreshToken: true`
-- `detectSessionInUrl: false`
-- AsyncStorage on native platforms
-- a `localStorage` adapter on web
-- an AppState listener that starts token refresh when the native app becomes active and stops it when the app goes to the background
+\`lib/supabase.ts\` currently sets:
+- \`persistSession: true\`
+- \`autoRefreshToken: true\`
+- \`detectSessionInUrl: false\`
 
-The listener is registered once when the Supabase client module is loaded.
+Native token storage uses AsyncStorage and auto-refresh is paused while the app is backgrounded. Supabase Auth dashboard session limits could not be read through the available Supabase connector API.
 
-## Security
+## Safety boundaries
 
-- Only a public anon/publishable key belongs in this client.
-- Never add a Supabase `service_role` key or an `sb_secret_*` key to this app.
-- Values prefixed with `EXPO_PUBLIC_` are bundled into the client and are not secrets.
-- Database access must be protected by correctly designed Row Level Security policies and server-side authorization.
-- The app must not directly change member quotas, bonuses, approvals, or other privileged account state.
-
-## Project boundary
-
-This is only the initial app foundation. No Supabase tables, policies, functions, Storage buckets, website files, bot logic, quota logic, Gmail/Drive workflows, or member records are modified by this scaffold. Database schema work is deliberately deferred to a separate step.
+No main-site files, Supabase tables, Edge Functions, bot workflows, quotas, Drive records or member data are modified by this UI / source-preparation branch.
