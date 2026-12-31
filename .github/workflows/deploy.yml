@@ -66,3 +66,23 @@ jobs:
         run: npx --yes wrangler@4 deploy --config wrangler.jsonc
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Verify portal deployment and private source exclusion
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://european-satfeed-premium.satfeed.workers.dev"
+          for attempt in $(seq 1 12); do
+            portal_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/app-download/")"
+            backup_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/buyer-app/backups/catalogue-preservation-2026-12-31.json")"
+            migration_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/buyer-app/supabase/migrations/002_buyer_layer.sql")"
+            git_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/.git/config")"
+            if [ "$portal_code" = "200" ] && [ "$backup_code" != "200" ] && [ "$migration_code" != "200" ] && [ "$git_code" != "200" ]; then
+              echo "Portal is live; Buyer App source, backup and Git metadata are not publicly served."
+              exit 0
+            fi
+            echo "Waiting for Worker version propagation (attempt $attempt): portal=$portal_code backup=$backup_code migration=$migration_code git=$git_code"
+            sleep 3
+          done
+          echo "::error::Portal/source-exclusion verification did not pass."
+          exit 1
