@@ -26,6 +26,15 @@
       "themeColor": "#080F20",
       "backgroundColor": "#080F20",
       "display": "standalone"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow European Satfeed Premium to select catalogue covers.",
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }
