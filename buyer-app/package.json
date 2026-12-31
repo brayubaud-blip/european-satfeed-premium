@@ -10,7 +10,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "build:web": "expo export --platform web --output-dir dist",
-    "prebuild:android": "expo prebuild --platform android --non-interactive"
+    "prebuild:android": "expo prebuild --platform android --non-interactive",
+    "prepare:pwa": "node scripts/prepare-pwa.mjs"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.1",
