@@ -713,45 +713,6 @@ revoke all on function public.buyer_owner_upsert_download_package(text,text,text
 revoke all on function public.buyer_list_download_packages() from public, anon;
 grant execute on function public.buyer_owner_upsert_download_package(text,text,text,text,text,text) to authenticated;
 grant execute on function public.buyer_list_download_packages() to authenticated;
- then
-    return jsonb_build_object('ok', false, 'status', 'confirmed_gmail_required');
-  end if;
-
-  select l.telegram_user_id into v_existing
-  from private.buyer_app_links l
-  where l.user_id = p_user_id
-  for update;
-
-  if found and v_existing <> p_telegram_user_id then
-    return jsonb_build_object('ok', false, 'status', 'account_already_linked');
-  end if;
-
-  select l.user_id into v_other_user
-  from private.buyer_app_links l
-  where l.telegram_user_id = p_telegram_user_id
-    and l.user_id <> p_user_id;
-
-  if found then
-    return jsonb_build_object('ok', false, 'status', 'telegram_already_linked');
-  end if;
-
-  insert into private.buyer_app_links(
-    user_id, telegram_user_id, telegram_username, gmail, role, verified_at, updated_at
-  )
-  values (
-    p_user_id, p_telegram_user_id, nullif(p_telegram_username, ''),
-    v_email, v_role, now(), now()
-  )
-  on conflict (user_id) do update
-    set telegram_username = excluded.telegram_username,
-        gmail = excluded.gmail,
-        role = excluded.role,
-        verified_at = excluded.verified_at,
-        updated_at = now();
-
-  return jsonb_build_object('ok', true, 'status', 'linked', 'role', v_role);
-end;
-$;
 
 -- Server-only lookup. The private Drive URL is returned only to the Edge Function,
 -- never to an authenticated client RPC.
