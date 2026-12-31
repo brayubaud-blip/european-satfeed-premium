@@ -9,7 +9,8 @@
       "supabase/**",
       "README.md",
       ".git/**",
-      ".github/**"
+      ".github/**",
+      "buyer-app/**"
     ]
   }
 }

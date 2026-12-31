@@ -1,0 +1,36 @@
+name: Buyer App checks
+
+on:
+  push:
+    branches:
+      - download-project-prep
+    paths:
+      - "buyer-app/**"
+      - "app-download/**"
+      - ".github/workflows/buyer-app-check.yml"
+  pull_request:
+    paths:
+      - "buyer-app/**"
+      - "app-download/**"
+      - ".github/workflows/buyer-app-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: buyer-app
+        run: npm install --no-audit --no-fund
+      - name: TypeScript check
+        working-directory: buyer-app
+        run: npm run typecheck
+      - name: Check portal JavaScript syntax
+        run: node --check app-download/download.js

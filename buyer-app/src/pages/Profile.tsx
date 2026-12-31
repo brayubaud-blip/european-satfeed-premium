@@ -1,185 +1,116 @@
-import React, { useState } from 'react';
-import { ScrollView, View, Text, StyleSheet, Alert, Pressable } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, View, Text, StyleSheet } from 'react-native';
 import { C } from '../theme';
+import { supabase } from '../../lib/supabase';
 import { BrandLogo } from '../components/branding/Branding';
 import { ActionButton } from '../components/shared/UI';
-import {
-  ProfileBanner,
-  ProfileAvatar,
-  ProfileIdentity,
-  ProfileBadges,
-  ProfileTabs,
-  ProfilePanel,
-  MobileConnection,
-  Tab,
-} from '../components/profile/ProfileComponents';
 
-const demo = {
-  username: 'Brayan',
-  avatar: '⚡',
-  bio: 'Football editor. Neymar energy. 50 FPS always.',
-  player: 'Neymar Jr',
-  team: 'Paris Saint-Germain',
+type AccessState = {
+  role?: 'buyer' | 'owner';
+  telegram_username?: string;
+  verified?: boolean;
+  approved?: boolean;
+  used?: number | null;
+  limit?: number | null;
+  remaining?: number | null;
 };
 
-export default function Profile({
-  onSignOut,
-  onDownload,
-}: {
-  onSignOut: () => void;
-  onDownload: () => void;
-}) {
-  const [tab, setTab] = useState<Tab>('Overview');
+type BuyerRequest = {
+  id: string;
+  content_title?: { en?: string; fr?: string } | string;
+  status?: string;
+  created_at?: string;
+};
+
+export default function Profile({ onSignOut, onDownload }: { onSignOut: () => void; onDownload: () => void }) {
+  const [access, setAccess] = useState<AccessState | null>(null);
+  const [email, setEmail] = useState('');
+  const [requests, setRequests] = useState<BuyerRequest[]>([]);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const session = await supabase.auth.getSession();
+      if (!active || session.error || !session.data.session) return;
+      setEmail(session.data.session.user.email || '');
+      const [stateResult, requestResult] = await Promise.all([
+        supabase.rpc('buyer_get_my_access_state'),
+        supabase.rpc('buyer_get_my_requests'),
+      ]);
+      if (!active) return;
+      if (stateResult.error) { setError('Unable to load membership status.'); return; }
+      setAccess(stateResult.data as AccessState);
+      if (!requestResult.error) setRequests((requestResult.data || []) as BuyerRequest[]);
+    };
+    void load();
+    return () => { active = false; };
+  }, []);
+
+  const isOwner = access?.role === 'owner';
+  const displayName = access?.telegram_username ? '@' + access.telegram_username.replace(/^@/, '') : email;
 
   return (
-    <ScrollView
-      style={s.root}
-      contentContainerStyle={s.content}
-    >
+    <ScrollView style={s.root} contentContainerStyle={s.content}>
       <View style={s.header}>
         <BrandLogo compact />
-        <Pressable onPress={onDownload} style={s.downloadLink}>
-          <Text style={s.downloadLinkText}>↓  DOWNLOAD</Text>
-        </Pressable>
+        <View style={[s.badge, isOwner && s.ownerBadge]}>
+          <Text style={[s.badgeText, isOwner && s.ownerBadgeText]}>{isOwner ? 'OWNER' : 'PREMIUM'}</Text>
+        </View>
       </View>
-      <ProfileBanner />
-      <View style={s.identity}>
-        <ProfileAvatar avatar={demo.avatar} />
-        <ProfileIdentity
-          username={demo.username}
-          bio={demo.bio}
-          player={demo.player}
-          team={demo.team}
-        />
-      </View>
-      <ProfileBadges />
-      <View style={s.stats}>
-        <Stat value="3/3" label="DAILY QUOTA" />
-        <View style={s.divider} />
-        <Stat value="0" label="USED TODAY" />
-        <View style={s.divider} />
-        <Stat value="01" label="ACTIVE BONUS" />
-      </View>
-      <ProfileTabs active={tab} onChange={setTab} />
-      {tab === 'Overview' && (
-        <>
-          <ProfilePanel title="YOUR ACTIVITY">
-            <Text style={s.activity}>◈   You're all set</Text>
-            <Text style={s.body}>
-              Your member dashboard is ready. Explore new comps and folders soon.
-            </Text>
-          </ProfilePanel>
-          <ProfilePanel title="QUOTA STATUS">
-            <Text style={s.quota}>
-              3 <Text style={{ fontSize: 13, color: C.muted }}>/ 3 available today</Text>
-            </Text>
-            <View style={s.bar}>
-              <View style={s.barFill} />
-            </View>
-          </ProfilePanel>
-        </>
-      )}
-      {tab === 'Requests' && (
-        <ProfilePanel title="RECENT REQUESTS">
-          <Text style={s.body}>No requests yet. Your access history will appear here.</Text>
-        </ProfilePanel>
-      )}
-      {tab === 'Account' && (
-        <ProfilePanel title="ACCOUNT DETAILS">
-          <Text style={s.body}>Username  ·  @brayan</Text>
-          <Text style={s.body}>Gmail  ·  brayan.demo@gmail.com</Text>
-          <Text style={s.body}>Favorite player  ·  Neymar Jr</Text>
-          <Text style={s.body}>Favorite team  ·  Paris Saint-Germain</Text>
-        </ProfilePanel>
-      )}
-      {tab === 'Security' && (
-        <ProfilePanel title="SECURITY CENTER">
-          <MobileConnection />
-          <Text style={s.body}>Device: Android · Expo Go</Text>
-          <Text style={s.body}>Session started: Today · Demo</Text>
-          <View style={{ gap: 9, marginTop: 12 }}>
-            <ActionButton
-              title="COPY SESSION ID"
-              secondary
-              onPress={() => Alert.alert('Demo mode', 'Session ID copy will be wired later.')}
-            />
-            <ActionButton
-              title="NEW PASSWORD"
-              secondary
-              onPress={() => Alert.alert('Not connected', 'Password management will use Supabase Auth only after integration.')}
-            />
-            <ActionButton
-              title="SIGN OUT OTHER SESSIONS"
-              secondary
-              onPress={() => Alert.alert('Demo mode', 'Session revocation will use Supabase Auth later.')}
-            />
-          </View>
-          <Text style={s.securityNote}>
-            Password updates and session revocation will be performed through Supabase Auth only after integration.
-          </Text>
-        </ProfilePanel>
-      )}
-      <View style={{ marginTop: 8 }}>
-        <ActionButton title="SIGN OUT" secondary onPress={onSignOut} />
-      </View>
-      <Text style={s.footer}>EUROPEAN SATFEED PREMIUM · PROFILE PREVIEW</Text>
-    </ScrollView>
-  );
-}
 
-function Stat({ value, label }: { value: string; label: string }) {
-  return (
-    <View style={s.stat}>
-      <Text style={s.statValue}>{value}</Text>
-      <Text style={s.statLabel}>{label}</Text>
-    </View>
+      <View style={s.card}>
+        <Text style={s.eyebrow}>MEMBER PROFILE</Text>
+        <Text style={s.name}>{displayName || 'Verified member'}</Text>
+        <Text style={s.email}>{email}</Text>
+        <View style={s.rule} />
+        <Text style={s.label}>ACCESS</Text>
+        <Text style={s.value}>{isOwner ? 'OWNER · VERIFIED' : access?.approved ? 'APPROVED MEMBER' : 'ACCESS NOT VERIFIED'}</Text>
+        <Text style={s.label}>DAILY REQUESTS</Text>
+        <Text style={s.quota}>{isOwner ? 'UNLIMITED' : (access?.remaining ?? 0) + ' / ' + (access?.limit ?? 3)}</Text>
+      </View>
+
+      <View style={s.card}>
+        <Text style={s.eyebrow}>RECENT REQUESTS</Text>
+        {requests.length ? requests.slice(0, 5).map(item => {
+          const title = typeof item.content_title === 'string'
+            ? item.content_title
+            : item.content_title?.en || item.content_title?.fr || 'Premium content';
+          return <View key={item.id} style={s.requestRow}>
+            <Text style={s.requestTitle}>{title}</Text>
+            <Text style={s.requestStatus}>{(item.status || 'submitted').replace(/_/g, ' ').toUpperCase()}</Text>
+          </View>;
+        }) : <Text style={s.muted}>No requests yet.</Text>}
+      </View>
+
+      {!!error && <Text style={s.error}>{error}</Text>}
+      <ActionButton title="DOWNLOAD" onPress={onDownload} />
+      <ActionButton title="SIGN OUT" secondary onPress={onSignOut} />
+      <Text style={s.footer}>EUROPEAN SATFEED PREMIUM</Text>
+    </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
-  content: {
-    padding: 18,
-    paddingTop: 20,
-    paddingBottom: 36,
-    width: '100%',
-    maxWidth: 760,
-    alignSelf: 'center',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  downloadLink: {
-    backgroundColor: C.yellow,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  downloadLinkText: { color: C.bg, fontSize: 9, fontWeight: '900', letterSpacing: 0.8 },
-  identity: { flexDirection: 'row', gap: 13, alignItems: 'flex-start' },
-  stats: {
-    flexDirection: 'row',
-    backgroundColor: C.surface,
-    borderWidth: 1,
-    borderColor: C.line,
-    borderRadius: 15,
-    padding: 15,
-    justifyContent: 'space-around',
-    marginTop: 18,
-    alignItems: 'center',
-  },
-  stat: { alignItems: 'center', flex: 1 },
-  statValue: { color: C.yellow, fontSize: 20, fontWeight: '900' },
-  statLabel: { color: C.muted, fontSize: 8, fontWeight: '900', letterSpacing: 0.7, marginTop: 5 },
-  divider: { height: 30, width: 1, backgroundColor: C.line },
-  activity: { color: C.text, fontWeight: '800', fontSize: 13, marginBottom: 7 },
-  body: { color: '#B8C5D9', fontSize: 11, lineHeight: 18, marginBottom: 5 },
-  quota: { color: C.yellow, fontSize: 26, fontWeight: '900' },
-  bar: { height: 6, borderRadius: 4, backgroundColor: '#263754', marginTop: 12, overflow: 'hidden' },
-  barFill: { width: '100%', height: '100%', backgroundColor: C.green },
-  securityNote: { color: C.muted, fontSize: 9, lineHeight: 15, marginTop: 12 },
-  footer: { color: '#64738C', fontSize: 8, letterSpacing: 1, textAlign: 'center', marginTop: 24 },
+  content: { padding: 18, paddingTop: 20, paddingBottom: 36, width: '100%', maxWidth: 760, alignSelf: 'center', gap: 14 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
+  badge: { backgroundColor: '#55A9FF18', borderWidth: 1, borderColor: '#55A9FF55', borderRadius: 30, paddingHorizontal: 11, paddingVertical: 7 },
+  badgeText: { color: C.blue, fontSize: 9, fontWeight: '900', letterSpacing: 1 },
+  ownerBadge: { backgroundColor: C.yellow, borderColor: C.yellow },
+  ownerBadgeText: { color: C.bg },
+  card: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 18, padding: 18 },
+  eyebrow: { color: C.yellow, fontSize: 9, fontWeight: '900', letterSpacing: 1.6, marginBottom: 12 },
+  name: { color: C.text, fontSize: 22, fontWeight: '900' },
+  email: { color: C.muted, fontSize: 11, marginTop: 5 },
+  rule: { height: 1, backgroundColor: C.line, marginVertical: 15 },
+  label: { color: C.muted, fontSize: 8, fontWeight: '900', letterSpacing: 1.2, marginTop: 9 },
+  value: { color: C.text, fontSize: 12, fontWeight: '800', marginTop: 5 },
+  quota: { color: C.yellow, fontSize: 23, fontWeight: '900', marginTop: 5 },
+  requestRow: { paddingVertical: 11, borderTopWidth: 1, borderTopColor: C.line, gap: 5 },
+  requestTitle: { color: C.text, fontSize: 11, fontWeight: '800' },
+  requestStatus: { color: C.blue, fontSize: 8, fontWeight: '900', letterSpacing: 1 },
+  muted: { color: C.muted, fontSize: 11 },
+  error: { color: '#FF8B8B', fontSize: 11 },
+  footer: { color: '#64738C', fontSize: 8, letterSpacing: 1, textAlign: 'center', marginTop: 8 },
 });
