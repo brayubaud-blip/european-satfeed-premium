@@ -1,0 +1,1658 @@
+{
+  "project_ref": "afipejmgjkigcbohsxkt",
+  "snapshot_date": "2026-12-31",
+  "catalogue_rows": [
+    {
+      "id": "ac197dd3-3a4f-457b-9d4b-f3d4c1499a39",
+      "title": {
+        "en": "Paris vs Lyon 2026-27",
+        "fr": "Paris vs Lyon 2026-27"
+      },
+      "category": "folders",
+      "position": 3,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1794158968016-e3716677-8ee3-408e-bda1-0445e08f70d4.png",
+      "published": true,
+      "updated_at": "2026-11-08T17:29:29.686679+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Paris vs Lyon 2026-27",
+        "fr": "Paris vs Lyon 2026-27"
+      }
+    },
+    {
+      "id": "b8a6aab2-80b7-4f50-bdff-9f68ec877f78",
+      "title": {
+        "en": "Edit Mbappe",
+        "fr": "Modifier Mbappe"
+      },
+      "category": "edits",
+      "position": 4,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/videos/1797965473365-9efe5640-f443-4e42-8e5a-a75a77bbc7e8.mp4",
+      "published": true,
+      "updated_at": "2026-12-22T18:49:55.114276+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Edit Mbappe made by a buyer",
+        "fr": "Modification de Mbappe effectuée par un acheteur"
+      }
+    },
+    {
+      "id": "69ab5a64-b0bb-4a52-bd4b-c5a945b6d49c",
+      "title": {
+        "en": "Edit Neymar Prime",
+        "fr": "Modifier Neymar Prime"
+      },
+      "category": "edits",
+      "position": 5,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/videos/1797967238458-420c4d9c-f909-487d-a605-5e7ae3f2d962.mp4",
+      "published": true,
+      "updated_at": "2026-12-22T19:19:19.862302+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Edit Neymar Prime made by a buyer",
+        "fr": "Modifier Neymar Prime créé par un acheteur"
+      }
+    },
+    {
+      "id": "b0a954b5-138c-4fcb-95d1-42c59cac4b97",
+      "title": {
+        "en": "Edit Sexy Bellingham",
+        "fr": "Modifier Sexy Bellingham"
+      },
+      "category": "edits",
+      "position": 6,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/videos/1797967302259-836d219e-04ec-481a-940f-abe35e926bee.mp4",
+      "published": true,
+      "updated_at": "2026-12-22T19:20:21.711769+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Edit Sexy Bellingham made by a buyer",
+        "fr": "Modifier Sexy Bellingham créé par un acheteur"
+      }
+    },
+    {
+      "id": "b7a2e4b1-210b-4b62-a889-eaa0991a0a4c",
+      "title": {
+        "en": "Edit Phonk Real Madrid",
+        "fr": "Modifier Phonk Real Madrid"
+      },
+      "category": "edits",
+      "position": 7,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/videos/1797968268944-c3652ed5-aa61-478b-afbd-84dc8f3bd43d.mp4",
+      "published": true,
+      "updated_at": "2026-12-22T19:36:28.798409+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Edit Phonk Real Madrid made by a buyer",
+        "fr": "Modifier le Phonk Real Madrid créé par un acheteur"
+      }
+    },
+    {
+      "id": "feb55fae-45d4-4396-90d3-431d68869cd8",
+      "title": {
+        "en": "Edit Dembele Brace",
+        "fr": "Modifier le double but de Dembélé"
+      },
+      "category": "edits",
+      "position": 8,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/videos/1797968299683-4e905a09-d589-4c10-a799-cbb40dbec5b6.mp4",
+      "published": true,
+      "updated_at": "2026-12-22T19:36:58.712375+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Edit Dembele Brace made by a buyer",
+        "fr": "Modifier le doublé de Dembélé effectué par un acheteur"
+      }
+    },
+    {
+      "id": "edde782b-6ae7-422f-b9d7-788ba1fd9209",
+      "title": {
+        "en": "Edit Saka",
+        "fr": "Modifier Saka"
+      },
+      "category": "edits",
+      "position": 9,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/videos/1797968325993-0972a0bc-b876-4adc-9093-f553f3c41369.mp4",
+      "published": true,
+      "updated_at": "2026-12-22T19:37:26.987736+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Edit Saka made by a buyer",
+        "fr": "Modifier le Saka effectué par un acheteur"
+      }
+    },
+    {
+      "id": "4cd6035f-0aa4-4ba0-a0ee-0925fdbe07ee",
+      "title": {
+        "en": "Akliouche vs City 2026-27",
+        "fr": "Akliouche contre City 2026-27"
+      },
+      "category": "comps",
+      "position": 10,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797969205495-009504b2-c98c-4250-b5bd-816592256c05.png",
+      "published": true,
+      "updated_at": "2026-12-22T19:52:04.908787+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Akliouche vs City 2026-27",
+        "fr": "Akliouche contre City 2026-27"
+      }
+    },
+    {
+      "id": "0fc6e698-c502-49fd-8d95-2624c672befe",
+      "title": {
+        "en": "O.Dembele vs City 2026-27",
+        "fr": "O. Dembélé contre City 2026-27"
+      },
+      "category": "comps",
+      "position": 11,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797969393099-f3bbef9a-3a79-4367-8461-58415b8c08bc.png",
+      "published": true,
+      "updated_at": "2026-12-22T19:55:12.28266+00:00",
+      "content_url": null,
+      "description": {
+        "en": "O.Dembele vs City 2026-27",
+        "fr": "O. Dembélé contre City 2026-27"
+      }
+    },
+    {
+      "id": "2658f410-6eff-4ee1-9071-b06bc81e25e1",
+      "title": {
+        "en": "Doue vs City 2026-27",
+        "fr": "Doue contre City 2026-27"
+      },
+      "category": "comps",
+      "position": 12,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797969417841-d45824e0-2013-490d-8c6c-9487db9f192d.png",
+      "published": true,
+      "updated_at": "2026-12-22T19:55:37.216669+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Doue vs City 2026-27",
+        "fr": "Doué vs Ville 2026-27"
+      }
+    },
+    {
+      "id": "7021b201-b0f6-4748-8c48-35b5618b9210",
+      "title": {
+        "en": "Arda vs Leipzig 2026-27",
+        "fr": "Arda contre Leipzig 2026-27"
+      },
+      "category": "comps",
+      "position": 13,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797969448050-469ce15e-c4bb-46ef-acb7-dd176b931843.png",
+      "published": true,
+      "updated_at": "2026-12-22T19:56:07.374379+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Arda vs Leipzig 2026-27",
+        "fr": "Arda contre Leipzig 2026-27"
+      }
+    },
+    {
+      "id": "7c08fc65-f3b1-4b19-9316-e4fb50a653d1",
+      "title": {
+        "en": "Diomande vs Leipzig 2026-27",
+        "fr": "Diomandé contre Leipzig 2026-27"
+      },
+      "category": "comps",
+      "position": 14,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797969474146-e4fdf4e0-b847-4f00-adb1-7639ad4bd180.png",
+      "published": true,
+      "updated_at": "2026-12-22T19:56:33.715039+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Diomande vs Leipzig 2026-27",
+        "fr": "Diomandé contre Leipzig 2026-27"
+      }
+    },
+    {
+      "id": "d5c39de1-4877-4afc-8089-98ecfa7a4d54",
+      "title": {
+        "en": "SATFEED ARCHIVE 04",
+        "fr": "ARCHIVE SATFEED 04"
+      },
+      "category": "comps",
+      "position": 14,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1793647797673-ff1aa8b7-783b-42fe-9da3-1ab8b1320ebf.jpg",
+      "published": false,
+      "updated_at": "2026-11-30T18:51:19.540037+00:00",
+      "content_url": null,
+      "description": {
+        "en": "European Satfeed football footage",
+        "fr": "Footage football European Satfeed"
+      }
+    },
+    {
+      "id": "4f28f940-fc3b-4567-8051-d8aa013543b2",
+      "title": {
+        "en": "Espi vs Roma 2026-27",
+        "fr": "Espi contre Roma 2026-27"
+      },
+      "category": "comps",
+      "position": 15,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797969511563-73662a89-09ad-44b9-94d0-0edbe98f5cfb.png",
+      "published": true,
+      "updated_at": "2026-12-22T19:57:11.061391+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Espi vs Roma 2026-27",
+        "fr": "Espi contre Roma 2026-27"
+      }
+    },
+    {
+      "id": "02633c51-613a-41ab-a03b-65030b247f1a",
+      "title": {
+        "en": "Mbappe vs Leipzig 2026-27",
+        "fr": "Mbappé contre Leipzig 2026-27"
+      },
+      "category": "comps",
+      "position": 16,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797969542330-5261f138-9b0f-49e6-8638-1a0e10de6161.png",
+      "published": true,
+      "updated_at": "2026-12-22T19:57:41.70387+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Mbappe vs Leipzig 2026-27",
+        "fr": "Mbappé contre Leipzig 2026-27"
+      }
+    },
+    {
+      "id": "64872017-772b-4e5a-8edf-96b0bd42065a",
+      "title": {
+        "en": "Mbappe vs Osasuna 2026-27",
+        "fr": "Mbappé contre Osasuna 2026-27"
+      },
+      "category": "comps",
+      "position": 17,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797970350687-047f604e-e2dc-4ed5-9123-4681ff69dff3.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:11:10.430451+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Mbappe vs Osasuna 2026-27",
+        "fr": "Mbappé contre Osasuna 2026-27"
+      }
+    },
+    {
+      "id": "b999c8f5-87a1-43cc-8aea-b2953b15d859",
+      "title": {
+        "en": "Vinicius vs Osasuna 2026-27",
+        "fr": "Vinicius contre Osasuna 2026-27"
+      },
+      "category": "comps",
+      "position": 18,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797970377125-3c271e6d-9990-4d49-a130-4f68ebfd8515.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:11:36.411447+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Vinicius vs Osasuna 2026-27",
+        "fr": "Vinicius contre Osasuna 2026-27"
+      }
+    },
+    {
+      "id": "6fb32827-4b62-4eaa-8f38-f483c08ba554",
+      "title": {
+        "en": "Paris vs City 2026-27",
+        "fr": "Paris vs Ville 2026-27"
+      },
+      "category": "folders",
+      "position": 19,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797970403832-4eefcbf9-b3fa-47d9-9c47-58eafb5aa8a8.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:12:03.351081+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Paris vs City 2026-27",
+        "fr": "Paris vs Ville 2026-27"
+      }
+    },
+    {
+      "id": "c1599db5-e028-4cde-92d9-265e9722c323",
+      "title": {
+        "en": "Madrid vs Leipzig 2026-27",
+        "fr": "Madrid vs Leipzig 2026-27"
+      },
+      "category": "folders",
+      "position": 20,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797970472457-d933b559-4889-4642-b33f-f67c3d6752a2.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:13:11.894745+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Madrid vs Leipzig 2026-27",
+        "fr": "Madrid contre Leipzig 2026-27"
+      }
+    },
+    {
+      "id": "9854bcc3-cf75-436b-aa08-4eb0b4f1d044",
+      "title": {
+        "en": "Mbappe vs Athens 2026-27",
+        "fr": "Mbappé contre Athènes 2026-27"
+      },
+      "category": "comps",
+      "position": 21,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797970508158-6ea637ac-adc9-4707-ba0f-b6169142f0d6.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:13:47.511506+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Mbappe vs Athens 2026-27",
+        "fr": "Mbappé contre Athènes 2026-27"
+      }
+    },
+    {
+      "id": "9d22ada9-8d78-4971-a677-1508a570f8bb",
+      "title": {
+        "en": "Real vs Athens 2026-27",
+        "fr": "Real contre Athènes 2026-27"
+      },
+      "category": "folders",
+      "position": 22,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797970544427-ff0a70cc-270a-40c5-bfec-fe121b734bdd.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:14:23.670603+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Real vs Athens 2026-27",
+        "fr": "Real contre Athènes 2026-27"
+      }
+    },
+    {
+      "id": "c87d15b9-eaad-4fab-acad-c6e3667fafba",
+      "title": {
+        "en": "Vinicius vs Athens 2026-27",
+        "fr": "Vinicius contre Athènes 2026-27"
+      },
+      "category": "comps",
+      "position": 23,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797970570158-2efbd542-29c5-4e75-8f1b-a16724295573.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:14:49.545158+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Vinicius vs Athens 2026-27",
+        "fr": "Vinicius contre Athènes 2026-27"
+      }
+    },
+    {
+      "id": "16bb402d-c9fe-4b50-9c29-9e0f956ecdbd",
+      "title": {
+        "en": "Jude vs Athens 2026-27",
+        "fr": "Jude contre Athènes 2026-27"
+      },
+      "category": "comps",
+      "position": 24,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797970612542-4c058396-f880-43b7-a973-8f7ad81eb97a.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:15:31.879324+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Jude vs Athens 2026-27",
+        "fr": "Jude contre Athènes 2026-27"
+      }
+    },
+    {
+      "id": "cc988d07-0e9b-4808-a75d-8511ed7801e5",
+      "title": {
+        "en": "Doue vs Villareal 2026-27",
+        "fr": "Doué vs Villarreal 2026-27"
+      },
+      "category": "comps",
+      "position": 25,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797970939693-584c4f8f-dd95-4b89-a07d-0d1ce0efdfa6.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:21:01.814403+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Doue vs Villareal 2026-27",
+        "fr": "Doué vs Villarreal 2026-27"
+      }
+    },
+    {
+      "id": "87bc899c-370f-42da-99ab-287b3045ac0e",
+      "title": {
+        "en": "Paris vs Villareal 2026-27",
+        "fr": "Paris contre Villarreal 2026-27"
+      },
+      "category": "folders",
+      "position": 26,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797971243189-b9ed8b56-bbc0-47a8-9eda-8a8ed71d9ed2.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:26:05.354977+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Paris vs Villareal 2026-27",
+        "fr": "Paris contre Villarreal 2026-27"
+      }
+    },
+    {
+      "id": "acb5b0f1-3456-4678-a205-2c7e4beb64bc",
+      "title": {
+        "en": "Fabian vs Villareal 2026-27",
+        "fr": "Fabian contre Villarreal 2026-27"
+      },
+      "category": "comps",
+      "position": 27,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797971273502-6dc850c6-4453-4124-a8eb-d20babd2584f.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:26:32.621073+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Fabian vs Villareal 2026-27",
+        "fr": "Fabian contre Villarreal 2026-27"
+      }
+    },
+    {
+      "id": "01cd06aa-e42a-4b25-b849-9f1f0babe168",
+      "title": {
+        "en": "Mayulu vs Villareal 2026-27",
+        "fr": "Mayulu contre Villarreal 2026-27"
+      },
+      "category": "comps",
+      "position": 28,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797971628695-697299ed-1096-496a-add9-03f7a2582143.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:32:27.7871+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Mayulu vs Villareal 2026-27",
+        "fr": "Mayulu contre Villarreal 2026-27"
+      }
+    },
+    {
+      "id": "c54008ee-e94d-4d85-9f87-9f6d57e16eec",
+      "title": {
+        "en": "Camavinga vs Arsenal 2026-27",
+        "fr": "Camavinga contre Arsenal 2026-27"
+      },
+      "category": "comps",
+      "position": 29,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797971656700-1873aed7-e93e-4514-8d9d-8addc9950d51.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:32:56.065846+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Camavinga vs Arsenal 2026-27",
+        "fr": "Camavinga contre Arsenal 2026-27"
+      }
+    },
+    {
+      "id": "c36e1777-ad8d-4887-afd7-eefd98ddd133",
+      "title": {
+        "en": "Guler vs Arsenal 2026-27",
+        "fr": "Güler contre Arsenal 2026-27"
+      },
+      "category": "comps",
+      "position": 30,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797972285492-3930ffb5-2906-433f-8863-8a68f26672b6.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:43:24.773199+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Guler vs Arsenal 2026-27",
+        "fr": "Güler contre Arsenal 2026-27"
+      }
+    },
+    {
+      "id": "603012d6-45ba-4c66-8d2c-4319473ae6e9",
+      "title": {
+        "en": "Diomande vs Arsenal 2026-27",
+        "fr": "Diomandé contre Arsenal 2026-27"
+      },
+      "category": "comps",
+      "position": 31,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797972438056-4355cf19-5c39-4d67-878d-463a3735c7c8.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:45:57.695743+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Diomande vs Arsenal 2026-27",
+        "fr": "Diomandé contre Arsenal 2026-27"
+      }
+    },
+    {
+      "id": "8587d425-1066-47b9-9417-a155091982c8",
+      "title": {
+        "en": "Mbappe vs Arsenal 2026-27",
+        "fr": "Mbappé contre Arsenal 2026-27"
+      },
+      "category": "comps",
+      "position": 32,
+      "image_url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/catalogue/1797972500937-de4dac44-7a4e-4089-a2c1-c2573a983e94.png",
+      "published": true,
+      "updated_at": "2026-12-22T20:47:00.568758+00:00",
+      "content_url": null,
+      "description": {
+        "en": "Mbappe vs Arsenal 2026-27",
+        "fr": "Mbappé contre Arsenal 2026-27"
+      }
+    },
+    {
+      "id": "8af5ce9b-4a58-4c66-ab05-eaa880cb81ac",
+      "title": {
+        "en": "Haaland vs Portugual WC 2026",
+        "fr": "Haaland vs Portugual WC 2026"
+      },
+      "category": "comps",
+      "position": 99,
+      "image_url": "https://raw.githubusercontent.com/brayubaud-blip/european-satfeed-premium/main/covers/photo_1200%4008-10-2026_07-10-03_thumb.jpg",
+      "published": true,
+      "updated_at": "2026-11-02T19:55:43.924052+00:00",
+      "content_url": null,
+      "description": {
+        "en": "",
+        "fr": ""
+      }
+    },
+    {
+      "id": "b23df4be-16be-4a69-b5ac-4a5660b47ee3",
+      "title": {
+        "en": "Diomande vs Leipzig 2026-27",
+        "fr": "Diomande vs Leipzig 2026-27"
+      },
+      "category": "comps",
+      "position": 99,
+      "image_url": "https://raw.githubusercontent.com/brayubaud-blip/european-satfeed-premium/main/covers/photo_1244%4024-10-2026_23-13-07_thumb.jpg",
+      "published": true,
+      "updated_at": "2026-11-02T19:49:41.614468+00:00",
+      "content_url": null,
+      "description": {
+        "en": "",
+        "fr": ""
+      }
+    }
+  ],
+  "covers_inventory": [
+    {
+      "name": "catalogue/1793647462260-b378e22f-7462-4093-9726-edbd694b7c51.jpg",
+      "metadata": {
+        "eTag": "\"fb7a41611dd7620512980da2b2fe9c50\"",
+        "size": 3116962,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T19:24:03.000Z",
+        "contentLength": 3116962,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T19:24:02.428542+00:00",
+      "updated_at": "2026-11-02T19:24:02.428542+00:00"
+    },
+    {
+      "name": "catalogue/1793647472487-3244fe0b-ee70-4148-b433-f5786bdd5e81.jpg",
+      "metadata": {
+        "eTag": "\"f4d5114e8cd72b8aa28dc67022786fbe\"",
+        "size": 2477698,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T19:24:13.000Z",
+        "contentLength": 2477698,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T19:24:12.533648+00:00",
+      "updated_at": "2026-11-02T19:24:12.533648+00:00"
+    },
+    {
+      "name": "catalogue/1793647492506-9745fbf9-dd73-4db1-90d4-8dcb2c015b4d.jpg",
+      "metadata": {
+        "eTag": "\"fb7a41611dd7620512980da2b2fe9c50\"",
+        "size": 3116962,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T19:24:33.000Z",
+        "contentLength": 3116962,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T19:24:32.576151+00:00",
+      "updated_at": "2026-11-02T19:24:32.576151+00:00"
+    },
+    {
+      "name": "catalogue/1793647505050-6f492462-a77f-44a8-8591-c19579154ef3.jpg",
+      "metadata": {
+        "eTag": "\"fb7a41611dd7620512980da2b2fe9c50\"",
+        "size": 3116962,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T19:24:46.000Z",
+        "contentLength": 3116962,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T19:24:45.09829+00:00",
+      "updated_at": "2026-11-02T19:24:45.09829+00:00"
+    },
+    {
+      "name": "catalogue/1793647797673-ff1aa8b7-783b-42fe-9da3-1ab8b1320ebf.jpg",
+      "metadata": {
+        "eTag": "\"fb7a41611dd7620512980da2b2fe9c50\"",
+        "size": 3116962,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T19:29:38.000Z",
+        "contentLength": 3116962,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T19:29:37.758665+00:00",
+      "updated_at": "2026-11-02T19:29:37.758665+00:00"
+    },
+    {
+      "name": "catalogue/1793648330146-18a423fb-d295-4e37-88ed-08ab3f48e247.jpg",
+      "metadata": {
+        "eTag": "\"f4d5114e8cd72b8aa28dc67022786fbe\"",
+        "size": 2477698,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T19:38:31.000Z",
+        "contentLength": 2477698,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T19:38:30.242455+00:00",
+      "updated_at": "2026-11-02T19:38:30.242455+00:00"
+    },
+    {
+      "name": "catalogue/1793648388904-3791e596-24f9-45ed-b1b9-70d2ec96337f.jpg",
+      "metadata": {
+        "eTag": "\"e06fdd89b236008385b8fdebe0a3a8c3\"",
+        "size": 7414278,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T19:39:30.000Z",
+        "contentLength": 7414278,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T19:39:29.476369+00:00",
+      "updated_at": "2026-11-02T19:39:29.476369+00:00"
+    },
+    {
+      "name": "catalogue/1793648404610-c1812500-7f80-4095-97c6-d58aa88fb5f2.jpg",
+      "metadata": {
+        "eTag": "\"87dda46407493e62359dac76fad08cda\"",
+        "size": 2828182,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T19:39:45.000Z",
+        "contentLength": 2828182,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T19:39:44.714064+00:00",
+      "updated_at": "2026-11-02T19:39:44.714064+00:00"
+    },
+    {
+      "name": "catalogue/1793648521677-65cbe7e3-f544-44b6-a8c9-f85d76b86306.jpg",
+      "metadata": {
+        "eTag": "\"e06fdd89b236008385b8fdebe0a3a8c3\"",
+        "size": 7414278,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T19:41:43.000Z",
+        "contentLength": 7414278,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T19:41:42.105487+00:00",
+      "updated_at": "2026-11-02T19:41:42.105487+00:00"
+    },
+    {
+      "name": "catalogue/1793648876249-b89485b8-cf87-4f84-882a-7150464a2d75.jpg",
+      "metadata": {
+        "eTag": "\"fb7a41611dd7620512980da2b2fe9c50\"",
+        "size": 3116962,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T19:47:37.000Z",
+        "contentLength": 3116962,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T19:47:36.335477+00:00",
+      "updated_at": "2026-11-02T19:47:36.335477+00:00"
+    },
+    {
+      "name": "catalogue/1793648915664-c292e328-0cde-45a4-9684-3a8ba9f5183c.jpg",
+      "metadata": {
+        "eTag": "\"e06fdd89b236008385b8fdebe0a3a8c3\"",
+        "size": 7414278,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T19:48:17.000Z",
+        "contentLength": 7414278,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T19:48:16.210988+00:00",
+      "updated_at": "2026-11-02T19:48:16.210988+00:00"
+    },
+    {
+      "name": "catalogue/1793652513400-97bdda0e-719d-4bba-a850-35b85961788b.jpg",
+      "metadata": {
+        "eTag": "\"6f7c6a7a39e6189b73611559ff3062ae\"",
+        "size": 2358218,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T20:48:14.000Z",
+        "contentLength": 2358218,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T20:48:13.631145+00:00",
+      "updated_at": "2026-11-02T20:48:13.631145+00:00"
+    },
+    {
+      "name": "catalogue/1793652589119-0e07a2c0-aedb-4602-b20b-de8348083e58.jpg",
+      "metadata": {
+        "eTag": "\"5837ebd68481430963d74bb8aee708f7\"",
+        "size": 6730345,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T20:49:30.000Z",
+        "contentLength": 6730345,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T20:49:29.751201+00:00",
+      "updated_at": "2026-11-02T20:49:29.751201+00:00"
+    },
+    {
+      "name": "catalogue/1793652652073-eb3ccc82-8e73-4bb1-b113-82b028915b6d.jpg",
+      "metadata": {
+        "eTag": "\"f4d5114e8cd72b8aa28dc67022786fbe\"",
+        "size": 2477698,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T20:50:33.000Z",
+        "contentLength": 2477698,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T20:50:32.239219+00:00",
+      "updated_at": "2026-11-02T20:50:32.239219+00:00"
+    },
+    {
+      "name": "catalogue/1793652761495-bb8ecd94-38fe-4493-a671-f2b16c33f28c.jpg",
+      "metadata": {
+        "eTag": "\"fb7a41611dd7620512980da2b2fe9c50\"",
+        "size": 3116962,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-02T20:52:22.000Z",
+        "contentLength": 3116962,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-02T20:52:21.792996+00:00",
+      "updated_at": "2026-11-02T20:52:21.792996+00:00"
+    },
+    {
+      "name": "catalogue/1794158968016-e3716677-8ee3-408e-bda1-0445e08f70d4.png",
+      "metadata": {
+        "eTag": "\"f873f6974d4e2fd68211554d3e2f774b\"",
+        "size": 9572972,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-08T17:29:30.000Z",
+        "contentLength": 9572972,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-08T17:29:29.327399+00:00",
+      "updated_at": "2026-11-08T17:29:29.327399+00:00"
+    },
+    {
+      "name": "catalogue/1797187172397-e21692e0-448e-447b-8e5e-7a33a0cc4eeb.jpg",
+      "metadata": {
+        "eTag": "\"8bced3435d591509427727e0442ec6e1\"",
+        "size": 185165,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-13T18:38:22.000Z",
+        "contentLength": 185165,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-13T18:38:21.090278+00:00",
+      "updated_at": "2026-12-13T18:38:21.090278+00:00"
+    },
+    {
+      "name": "catalogue/1797187182655-2a46c161-be56-4d09-8e12-e6e68ab0296d.jpg",
+      "metadata": {
+        "eTag": "\"384894c4571f4368af9e9a582c7364de\"",
+        "size": 112867,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-13T18:38:32.000Z",
+        "contentLength": 112867,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-13T18:38:31.064148+00:00",
+      "updated_at": "2026-12-13T18:38:31.064148+00:00"
+    },
+    {
+      "name": "catalogue/1797187192304-bf30739d-847f-4127-b911-5b054a697898.jpg",
+      "metadata": {
+        "eTag": "\"8bced3435d591509427727e0442ec6e1\"",
+        "size": 185165,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-13T18:38:41.000Z",
+        "contentLength": 185165,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-13T18:38:40.71555+00:00",
+      "updated_at": "2026-12-13T18:38:40.71555+00:00"
+    },
+    {
+      "name": "catalogue/1797187288011-58dc60ff-3bea-4c70-86c4-62ae446ce10a.jpg",
+      "metadata": {
+        "eTag": "\"8bced3435d591509427727e0442ec6e1\"",
+        "size": 185165,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-13T18:40:17.000Z",
+        "contentLength": 185165,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-13T18:40:16.622093+00:00",
+      "updated_at": "2026-12-13T18:40:16.622093+00:00"
+    },
+    {
+      "name": "catalogue/1797187895165-6c40ff07-6532-4563-abab-29197c2d086d.jpg",
+      "metadata": {
+        "eTag": "\"8bced3435d591509427727e0442ec6e1\"",
+        "size": 185165,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-13T18:50:24.000Z",
+        "contentLength": 185165,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-13T18:50:23.660188+00:00",
+      "updated_at": "2026-12-13T18:50:23.660188+00:00"
+    },
+    {
+      "name": "catalogue/1797188067664-a21aa55f-223b-49e5-aee0-e30a2fe5186b.jpg",
+      "metadata": {
+        "eTag": "\"8bced3435d591509427727e0442ec6e1\"",
+        "size": 185165,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-13T18:53:17.000Z",
+        "contentLength": 185165,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-13T18:53:16.135019+00:00",
+      "updated_at": "2026-12-13T18:53:16.135019+00:00"
+    },
+    {
+      "name": "catalogue/1797188418744-11ea75fc-2343-4fde-adcc-e2551f161f7e.jpg",
+      "metadata": {
+        "eTag": "\"8bced3435d591509427727e0442ec6e1\"",
+        "size": 185165,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-13T18:59:08.000Z",
+        "contentLength": 185165,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-13T18:59:07.398863+00:00",
+      "updated_at": "2026-12-13T18:59:07.398863+00:00"
+    },
+    {
+      "name": "catalogue/1797188456073-41027036-2a10-4db5-8251-259ebb0f950f.jpg",
+      "metadata": {
+        "eTag": "\"8bced3435d591509427727e0442ec6e1\"",
+        "size": 185165,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-13T18:59:45.000Z",
+        "contentLength": 185165,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-13T18:59:44.522303+00:00",
+      "updated_at": "2026-12-13T18:59:44.522303+00:00"
+    },
+    {
+      "name": "catalogue/1797188472402-977d3643-ba5d-4968-9344-e274182a32f1.jpg",
+      "metadata": {
+        "eTag": "\"8bced3435d591509427727e0442ec6e1\"",
+        "size": 185165,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-13T19:00:01.000Z",
+        "contentLength": 185165,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-13T19:00:01.018407+00:00",
+      "updated_at": "2026-12-13T19:00:01.018407+00:00"
+    },
+    {
+      "name": "catalogue/1797446240085-152ab633-6b3e-42de-935b-bf66afb9ef46.jpg",
+      "metadata": {
+        "eTag": "\"8bced3435d591509427727e0442ec6e1\"",
+        "size": 185165,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-16T18:36:05.000Z",
+        "contentLength": 185165,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-16T18:36:04.831121+00:00",
+      "updated_at": "2026-12-16T18:36:04.831121+00:00"
+    },
+    {
+      "name": "catalogue/1797534880183-68363a2a-3b1e-4d80-9866-2a7609400446.jpg",
+      "metadata": {
+        "eTag": "\"8bced3435d591509427727e0442ec6e1\"",
+        "size": 185165,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-17T19:13:23.000Z",
+        "contentLength": 185165,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-17T19:13:22.285789+00:00",
+      "updated_at": "2026-12-17T19:13:22.285789+00:00"
+    },
+    {
+      "name": "catalogue/1797969205495-009504b2-c98c-4250-b5bd-816592256c05.png",
+      "metadata": {
+        "eTag": "\"ae7383e86259b78a9e25fe558a51b73a\"",
+        "size": 10507999,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T19:52:05.000Z",
+        "contentLength": 10507999,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T19:52:04.761596+00:00",
+      "updated_at": "2026-12-22T19:52:04.761596+00:00"
+    },
+    {
+      "name": "catalogue/1797969393099-f3bbef9a-3a79-4367-8461-58415b8c08bc.png",
+      "metadata": {
+        "eTag": "\"77cc48f0141b119b98e0379aa9e28d3c\"",
+        "size": 10098157,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T19:55:13.000Z",
+        "contentLength": 10098157,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T19:55:12.183631+00:00",
+      "updated_at": "2026-12-22T19:55:12.183631+00:00"
+    },
+    {
+      "name": "catalogue/1797969417841-d45824e0-2013-490d-8c6c-9487db9f192d.png",
+      "metadata": {
+        "eTag": "\"1e43c744861d7be3c599fef32e643cdb\"",
+        "size": 10228343,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T19:55:37.000Z",
+        "contentLength": 10228343,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T19:55:37.105375+00:00",
+      "updated_at": "2026-12-22T19:55:37.105375+00:00"
+    },
+    {
+      "name": "catalogue/1797969448050-469ce15e-c4bb-46ef-acb7-dd176b931843.png",
+      "metadata": {
+        "eTag": "\"defb30343aa9f8f195025dd104d3b644\"",
+        "size": 10528021,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T19:56:08.000Z",
+        "contentLength": 10528021,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T19:56:07.243144+00:00",
+      "updated_at": "2026-12-22T19:56:07.243144+00:00"
+    },
+    {
+      "name": "catalogue/1797969474146-e4fdf4e0-b847-4f00-adb1-7639ad4bd180.png",
+      "metadata": {
+        "eTag": "\"6e20cde354520c2c6b4195e6bb5fb7be\"",
+        "size": 10196570,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T19:56:34.000Z",
+        "contentLength": 10196570,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T19:56:33.586013+00:00",
+      "updated_at": "2026-12-22T19:56:33.586013+00:00"
+    },
+    {
+      "name": "catalogue/1797969511563-73662a89-09ad-44b9-94d0-0edbe98f5cfb.png",
+      "metadata": {
+        "eTag": "\"0640ec64f1431909e63ec8406edbc70c\"",
+        "size": 10362748,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T19:57:11.000Z",
+        "contentLength": 10362748,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T19:57:10.989699+00:00",
+      "updated_at": "2026-12-22T19:57:10.989699+00:00"
+    },
+    {
+      "name": "catalogue/1797969542330-5261f138-9b0f-49e6-8638-1a0e10de6161.png",
+      "metadata": {
+        "eTag": "\"e71553163507f3ee20fcb9f8b918bada\"",
+        "size": 10260535,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T19:57:42.000Z",
+        "contentLength": 10260535,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T19:57:41.614586+00:00",
+      "updated_at": "2026-12-22T19:57:41.614586+00:00"
+    },
+    {
+      "name": "catalogue/1797970350687-047f604e-e2dc-4ed5-9123-4681ff69dff3.png",
+      "metadata": {
+        "eTag": "\"5499d22acac25a28e319778f407d6806\"",
+        "size": 10623852,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:11:11.000Z",
+        "contentLength": 10623852,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:11:10.190249+00:00",
+      "updated_at": "2026-12-22T20:11:10.190249+00:00"
+    },
+    {
+      "name": "catalogue/1797970377125-3c271e6d-9990-4d49-a130-4f68ebfd8515.png",
+      "metadata": {
+        "eTag": "\"522a1fd971d42d38cc9e7cf157732381\"",
+        "size": 10081475,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:11:37.000Z",
+        "contentLength": 10081475,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:11:36.328462+00:00",
+      "updated_at": "2026-12-22T20:11:36.328462+00:00"
+    },
+    {
+      "name": "catalogue/1797970403832-4eefcbf9-b3fa-47d9-9c47-58eafb5aa8a8.png",
+      "metadata": {
+        "eTag": "\"ce68bb09810b26e665a1e402479841d3\"",
+        "size": 10998022,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:12:04.000Z",
+        "contentLength": 10998022,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:12:03.204757+00:00",
+      "updated_at": "2026-12-22T20:12:03.204757+00:00"
+    },
+    {
+      "name": "catalogue/1797970472457-d933b559-4889-4642-b33f-f67c3d6752a2.png",
+      "metadata": {
+        "eTag": "\"c80b38229ef0687365528c7cb0088151\"",
+        "size": 10405546,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:13:12.000Z",
+        "contentLength": 10405546,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:13:11.640772+00:00",
+      "updated_at": "2026-12-22T20:13:11.640772+00:00"
+    },
+    {
+      "name": "catalogue/1797970508158-6ea637ac-adc9-4707-ba0f-b6169142f0d6.png",
+      "metadata": {
+        "eTag": "\"fc7d24547ab17e72199924f41c818463\"",
+        "size": 10084892,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:13:48.000Z",
+        "contentLength": 10084892,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:13:47.364861+00:00",
+      "updated_at": "2026-12-22T20:13:47.364861+00:00"
+    },
+    {
+      "name": "catalogue/1797970544427-ff0a70cc-270a-40c5-bfec-fe121b734bdd.png",
+      "metadata": {
+        "eTag": "\"9c4c29bb65f225f262e889985137f940\"",
+        "size": 9898628,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:14:24.000Z",
+        "contentLength": 9898628,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:14:23.585566+00:00",
+      "updated_at": "2026-12-22T20:14:23.585566+00:00"
+    },
+    {
+      "name": "catalogue/1797970570158-2efbd542-29c5-4e75-8f1b-a16724295573.png",
+      "metadata": {
+        "eTag": "\"24eedd3a4f21ecc2dddaacd395fdbb95\"",
+        "size": 9783265,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:14:50.000Z",
+        "contentLength": 9783265,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:14:49.409966+00:00",
+      "updated_at": "2026-12-22T20:14:49.409966+00:00"
+    },
+    {
+      "name": "catalogue/1797970612542-4c058396-f880-43b7-a973-8f7ad81eb97a.png",
+      "metadata": {
+        "eTag": "\"d27df1a898193e752aa6c6e1548dd46c\"",
+        "size": 10171357,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:15:32.000Z",
+        "contentLength": 10171357,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:15:31.788078+00:00",
+      "updated_at": "2026-12-22T20:15:31.788078+00:00"
+    },
+    {
+      "name": "catalogue/1797970939693-584c4f8f-dd95-4b89-a07d-0d1ce0efdfa6.png",
+      "metadata": {
+        "eTag": "\"a8bd367a5b745f6e9256dc581dafb5ac\"",
+        "size": 9798477,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:21:02.000Z",
+        "contentLength": 9798477,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:21:01.713485+00:00",
+      "updated_at": "2026-12-22T20:21:01.713485+00:00"
+    },
+    {
+      "name": "catalogue/1797971243189-b9ed8b56-bbc0-47a8-9eda-8a8ed71d9ed2.png",
+      "metadata": {
+        "eTag": "\"94ed20f07043100f5299b2c51cf4047e\"",
+        "size": 9581322,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:26:06.000Z",
+        "contentLength": 9581322,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:26:05.19392+00:00",
+      "updated_at": "2026-12-22T20:26:05.19392+00:00"
+    },
+    {
+      "name": "catalogue/1797971273502-6dc850c6-4453-4124-a8eb-d20babd2584f.png",
+      "metadata": {
+        "eTag": "\"30d6f278801ed3107fad76c94063849c\"",
+        "size": 9799166,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:26:33.000Z",
+        "contentLength": 9799166,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:26:32.499951+00:00",
+      "updated_at": "2026-12-22T20:26:32.499951+00:00"
+    },
+    {
+      "name": "catalogue/1797971628695-697299ed-1096-496a-add9-03f7a2582143.png",
+      "metadata": {
+        "eTag": "\"c0a544f90bade9d369b2d176317742c9\"",
+        "size": 9432938,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:32:28.000Z",
+        "contentLength": 9432938,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:32:27.707773+00:00",
+      "updated_at": "2026-12-22T20:32:27.707773+00:00"
+    },
+    {
+      "name": "catalogue/1797971656700-1873aed7-e93e-4514-8d9d-8addc9950d51.png",
+      "metadata": {
+        "eTag": "\"195f7cde1715a62161b25293415dd98a\"",
+        "size": 9617812,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:32:56.000Z",
+        "contentLength": 9617812,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:32:55.842372+00:00",
+      "updated_at": "2026-12-22T20:32:55.842372+00:00"
+    },
+    {
+      "name": "catalogue/1797972285492-3930ffb5-2906-433f-8863-8a68f26672b6.png",
+      "metadata": {
+        "eTag": "\"7b1f0f3d63ffae180d61b53e7232a267\"",
+        "size": 10351262,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:43:25.000Z",
+        "contentLength": 10351262,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:43:24.662186+00:00",
+      "updated_at": "2026-12-22T20:43:24.662186+00:00"
+    },
+    {
+      "name": "catalogue/1797972438056-4355cf19-5c39-4d67-878d-463a3735c7c8.png",
+      "metadata": {
+        "eTag": "\"1b8e309d0d5dafcb6219de807a33f0c9\"",
+        "size": 10040164,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:45:58.000Z",
+        "contentLength": 10040164,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:45:57.54627+00:00",
+      "updated_at": "2026-12-22T20:45:57.54627+00:00"
+    },
+    {
+      "name": "catalogue/1797972500937-de4dac44-7a4e-4089-a2c1-c2573a983e94.png",
+      "metadata": {
+        "eTag": "\"bad753f2cf72d5339efb9a4c7bd8c229\"",
+        "size": 10801943,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:47:01.000Z",
+        "contentLength": 10801943,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:47:00.408486+00:00",
+      "updated_at": "2026-12-22T20:47:00.408486+00:00"
+    },
+    {
+      "name": "catalogue/1797972529808-e51a4f91-a0ca-48be-97db-9c5502b1a45a.png",
+      "metadata": {
+        "eTag": "\"2e2899f1e0e2d9818b6b5ec324dbf374\"",
+        "size": 10352201,
+        "mimetype": "image/png",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T20:47:29.000Z",
+        "contentLength": 10352201,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T20:47:29.083302+00:00",
+      "updated_at": "2026-12-22T20:47:29.083302+00:00"
+    },
+    {
+      "name": "catalogue/1798110254729-ef01be6c-1d7d-46a5-b090-c8d914bea582.jpg",
+      "metadata": {
+        "eTag": "\"8bced3435d591509427727e0442ec6e1\"",
+        "size": 185165,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T11:02:53.000Z",
+        "contentLength": 185165,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T11:02:52.090735+00:00",
+      "updated_at": "2026-12-24T11:02:52.090735+00:00"
+    },
+    {
+      "name": "catalogue/videos/1797965473365-9efe5640-f443-4e42-8e5a-a75a77bbc7e8.mp4",
+      "metadata": {
+        "eTag": "\"53b1984b122dd095a50c37678031fdbb-3\"",
+        "size": 33888183,
+        "mimetype": "video/mp4",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T18:49:54.000Z",
+        "contentLength": 33888183,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T18:49:54.894024+00:00",
+      "updated_at": "2026-12-22T18:49:54.894024+00:00"
+    },
+    {
+      "name": "catalogue/videos/1797967238458-420c4d9c-f909-487d-a605-5e7ae3f2d962.mp4",
+      "metadata": {
+        "eTag": "\"1abeafb9aac3b00dfc06207184a2a5c9-3\"",
+        "size": 45889620,
+        "mimetype": "video/mp4",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T19:19:20.000Z",
+        "contentLength": 45889620,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T19:19:19.769776+00:00",
+      "updated_at": "2026-12-22T19:19:19.769776+00:00"
+    },
+    {
+      "name": "catalogue/videos/1797967302259-836d219e-04ec-481a-940f-abe35e926bee.mp4",
+      "metadata": {
+        "eTag": "\"ecf16ba73faec4479ccd17102c4a5e8c\"",
+        "size": 14038215,
+        "mimetype": "video/mp4",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T19:20:22.000Z",
+        "contentLength": 14038215,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T19:20:21.617747+00:00",
+      "updated_at": "2026-12-22T19:20:21.617747+00:00"
+    },
+    {
+      "name": "catalogue/videos/1797968268944-c3652ed5-aa61-478b-afbd-84dc8f3bd43d.mp4",
+      "metadata": {
+        "eTag": "\"37186879ea9c497016426eb17dbf43a3\"",
+        "size": 15760768,
+        "mimetype": "video/mp4",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T19:36:29.000Z",
+        "contentLength": 15760768,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T19:36:28.72786+00:00",
+      "updated_at": "2026-12-22T19:36:28.72786+00:00"
+    },
+    {
+      "name": "catalogue/videos/1797968299683-4e905a09-d589-4c10-a799-cbb40dbec5b6.mp4",
+      "metadata": {
+        "eTag": "\"b5d13474e56757c226603ab73678e9f6\"",
+        "size": 8307358,
+        "mimetype": "video/mp4",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T19:36:59.000Z",
+        "contentLength": 8307358,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T19:36:58.607776+00:00",
+      "updated_at": "2026-12-22T19:36:58.607776+00:00"
+    },
+    {
+      "name": "catalogue/videos/1797968325993-0972a0bc-b876-4adc-9093-f553f3c41369.mp4",
+      "metadata": {
+        "eTag": "\"420e3fc8ca2a81cda3af9f08dce3a64e-2\"",
+        "size": 25397474,
+        "mimetype": "video/mp4",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-22T19:37:27.000Z",
+        "contentLength": 25397474,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-22T19:37:26.887166+00:00",
+      "updated_at": "2026-12-22T19:37:26.887166+00:00"
+    },
+    {
+      "name": "christmas/draw/1798110988711-3a840d7e-c3d7-47d9-a6b0-30af3ab7bef1.mp3",
+      "metadata": {
+        "eTag": "\"9fe6517f87771681878b00c117ac26ae\"",
+        "size": 1923601,
+        "mimetype": "audio/mpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T11:15:07.000Z",
+        "contentLength": 1923601,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T11:15:06.272043+00:00",
+      "updated_at": "2026-12-24T11:15:06.272043+00:00"
+    },
+    {
+      "name": "christmas/ronaldo/1798112286340-873b646f-c614-488a-972f-65e92e3fc721/Cristiano_Ronaldo_Al_Nassr.fbx",
+      "metadata": {
+        "eTag": "\"a4cf09d4f4020d542ebe33175288c3cc\"",
+        "size": 5700480,
+        "mimetype": "application/octet-stream",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T11:36:44.000Z",
+        "contentLength": 5700480,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T11:36:43.958675+00:00",
+      "updated_at": "2026-12-24T11:36:43.958675+00:00"
+    },
+    {
+      "name": "christmas/ronaldo/1798112286340-873b646f-c614-488a-972f-65e92e3fc721/texture_1.png",
+      "metadata": {
+        "eTag": "\"84e59d842619bd3eb7dce602f948f357\"",
+        "size": 985036,
+        "mimetype": "application/octet-stream",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T11:36:46.000Z",
+        "contentLength": 985036,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T11:36:45.219721+00:00",
+      "updated_at": "2026-12-24T11:36:45.219721+00:00"
+    },
+    {
+      "name": "christmas/ronaldo/1798112286340-873b646f-c614-488a-972f-65e92e3fc721/texture_10.png",
+      "metadata": {
+        "eTag": "\"288ab1005d5ec1bcdd040cbca3312f64\"",
+        "size": 68274,
+        "mimetype": "application/octet-stream",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T11:36:46.000Z",
+        "contentLength": 68274,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T11:36:45.40356+00:00",
+      "updated_at": "2026-12-24T11:36:45.40356+00:00"
+    },
+    {
+      "name": "christmas/ronaldo/1798112286340-873b646f-c614-488a-972f-65e92e3fc721/texture_11.png",
+      "metadata": {
+        "eTag": "\"2655c6f88cd3d8b2c30b0cdba69c6fe8\"",
+        "size": 1605,
+        "mimetype": "application/octet-stream",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T11:36:45.000Z",
+        "contentLength": 1605,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T11:36:44.818549+00:00",
+      "updated_at": "2026-12-24T11:36:44.818549+00:00"
+    },
+    {
+      "name": "christmas/ronaldo/1798112286340-873b646f-c614-488a-972f-65e92e3fc721/texture_12.png",
+      "metadata": {
+        "eTag": "\"69f424508b0109e3a0511f4ecb3223d8\"",
+        "size": 1514,
+        "mimetype": "application/octet-stream",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T11:36:45.000Z",
+        "contentLength": 1514,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T11:36:44.674349+00:00",
+      "updated_at": "2026-12-24T11:36:44.674349+00:00"
+    },
+    {
+      "name": "christmas/ronaldo/1798112286340-873b646f-c614-488a-972f-65e92e3fc721/texture_2.png",
+      "metadata": {
+        "eTag": "\"1b7befcbe841290d482820c9a3e24b5f\"",
+        "size": 1475763,
+        "mimetype": "application/octet-stream",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T11:36:46.000Z",
+        "contentLength": 1475763,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T11:36:45.682436+00:00",
+      "updated_at": "2026-12-24T11:36:45.682436+00:00"
+    },
+    {
+      "name": "christmas/ronaldo/1798112286340-873b646f-c614-488a-972f-65e92e3fc721/texture_3.png",
+      "metadata": {
+        "eTag": "\"5578210ca085eef3f8fcbcba8dcf669e\"",
+        "size": 633926,
+        "mimetype": "application/octet-stream",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T11:36:45.000Z",
+        "contentLength": 633926,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T11:36:44.278669+00:00",
+      "updated_at": "2026-12-24T11:36:44.278669+00:00"
+    },
+    {
+      "name": "christmas/ronaldo/1798112286340-873b646f-c614-488a-972f-65e92e3fc721/texture_4.png",
+      "metadata": {
+        "eTag": "\"ee5b0f30f5d8a28c6fedcf59c337ebf3\"",
+        "size": 622709,
+        "mimetype": "application/octet-stream",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T11:36:45.000Z",
+        "contentLength": 622709,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T11:36:45.001556+00:00",
+      "updated_at": "2026-12-24T11:36:45.001556+00:00"
+    },
+    {
+      "name": "christmas/ronaldo/1798112286340-873b646f-c614-488a-972f-65e92e3fc721/texture_5.png",
+      "metadata": {
+        "eTag": "\"0a1e05bba5d56456eb827f8cf4571553\"",
+        "size": 16294,
+        "mimetype": "application/octet-stream",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T11:36:45.000Z",
+        "contentLength": 16294,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T11:36:44.460584+00:00",
+      "updated_at": "2026-12-24T11:36:44.460584+00:00"
+    },
+    {
+      "name": "christmas/ronaldo/1798112286340-873b646f-c614-488a-972f-65e92e3fc721/texture_9.png",
+      "metadata": {
+        "eTag": "\"b05753b2820be6295c54b86c1c5a8cc6\"",
+        "size": 198812,
+        "mimetype": "application/octet-stream",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T11:36:46.000Z",
+        "contentLength": 198812,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T11:36:45.86391+00:00",
+      "updated_at": "2026-12-24T11:36:45.86391+00:00"
+    },
+    {
+      "name": "christmas/ronaldo/1798112294447-7bbfd24b-8582-4166-ac13-fd57eee6ad5a.glb",
+      "metadata": {
+        "eTag": "\"69ccc061482c92c250e2fc960f167784\"",
+        "size": 5612080,
+        "mimetype": "application/octet-stream",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T11:36:52.000Z",
+        "contentLength": 5612080,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T11:36:52.002701+00:00",
+      "updated_at": "2026-12-24T11:36:52.002701+00:00"
+    },
+    {
+      "name": "christmas/ronaldo/1798115241456-a359b1ab-584c-47f4-9cee-2449b722366c.fbx",
+      "metadata": {
+        "eTag": "\"6909371831ae813b1583a0e4efb8938f-2\"",
+        "size": 27637216,
+        "mimetype": "application/octet-stream",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T12:26:01.000Z",
+        "contentLength": 27637216,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T12:26:00.846308+00:00",
+      "updated_at": "2026-12-24T12:26:00.846308+00:00"
+    },
+    {
+      "name": "christmas/ronaldo/1798115280149-22568f09-823d-4bf1-b1f6-049a55dc7635.fbx",
+      "metadata": {
+        "eTag": "\"6909371831ae813b1583a0e4efb8938f-2\"",
+        "size": 27637216,
+        "mimetype": "application/octet-stream",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-12-24T12:26:40.000Z",
+        "contentLength": 27637216,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-12-24T12:26:39.911981+00:00",
+      "updated_at": "2026-12-24T12:26:39.911981+00:00"
+    },
+    {
+      "name": "site/1793576957681-45c205cf-f38f-46c3-a93f-3dc623b8bc3b.jpg",
+      "metadata": {
+        "eTag": "\"f4d5114e8cd72b8aa28dc67022786fbe\"",
+        "size": 2477698,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-01T23:49:00.000Z",
+        "contentLength": 2477698,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-01T23:48:59.180556+00:00",
+      "updated_at": "2026-11-01T23:48:59.180556+00:00"
+    },
+    {
+      "name": "site/1793576961749-d6f805f0-d913-4396-a51a-0da7ee2e382e.jpg",
+      "metadata": {
+        "eTag": "\"fb7a41611dd7620512980da2b2fe9c50\"",
+        "size": 3116962,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-01T23:49:04.000Z",
+        "contentLength": 3116962,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-01T23:49:03.204658+00:00",
+      "updated_at": "2026-11-01T23:49:03.204658+00:00"
+    },
+    {
+      "name": "site/1793576978620-cd8c4369-9feb-4e0e-bf19-4f9e540ba8a4.jpg",
+      "metadata": {
+        "eTag": "\"f4d5114e8cd72b8aa28dc67022786fbe\"",
+        "size": 2477698,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-01T23:49:21.000Z",
+        "contentLength": 2477698,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-01T23:49:20.48798+00:00",
+      "updated_at": "2026-11-01T23:49:20.48798+00:00"
+    },
+    {
+      "name": "site/1793576983243-6ee30d82-9c54-4d4a-b9f5-d8287f8c15bf.jpg",
+      "metadata": {
+        "eTag": "\"fb7a41611dd7620512980da2b2fe9c50\"",
+        "size": 3116962,
+        "mimetype": "image/jpeg",
+        "cacheControl": "max-age=3600",
+        "lastModified": "2026-11-01T23:49:25.000Z",
+        "contentLength": 3116962,
+        "httpStatusCode": 200
+      },
+      "created_at": "2026-11-01T23:49:24.728242+00:00",
+      "updated_at": "2026-11-01T23:49:24.728242+00:00"
+    }
+  ],
+  "visual_undo_stack": [
+    {
+      "meta": null,
+      "label": "Modifier le visuel principal au-dessus du prix",
+      "snapshot": {
+        "links": {},
+        "logos": {},
+        "texts": {},
+        "global": {},
+        "images": {
+          "hero-art-media": {
+            "url": "https://afipejmgjkigcbohsxkt.supabase.co/storage/v1/object/public/covers/site/1793576957681-45c205cf-f38f-46c3-a93f-3dc623b8bc3b.jpg",
+            "type": "image"
+          }
+        },
+        "styles": {},
+        "heroStamp": {},
+        "premiumStamp": {},
+        "deletedGithubCovers": [
+          "github-photo_1193@04-10-2026_18-45-43_thumb.jpg",
+          "https://raw.githubusercontent.com/brayubaud-blip/european-satfeed-premium/main/covers/photo_1193%4004-10-2026_18-45-43_thumb.jpg"
+        ]
+      }
+    }
+  ]
+}
