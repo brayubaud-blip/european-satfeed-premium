@@ -3,6 +3,7 @@
 -- No public catalogue rows, satfeed_* tables, Telegram functions or Folder Cut files are modified.
 
 create schema if not exists private;
+grant usage on schema private to authenticated;
 
 create table if not exists private.buyer_categories (
   id uuid primary key default gen_random_uuid(),
