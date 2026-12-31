@@ -1207,3 +1207,127 @@ revoke all on function public.buyer_owner_list_download_packages() from public, 
 revoke all on function public.buyer_owner_set_package_status(uuid,text) from public, anon;
 grant execute on function public.buyer_owner_list_download_packages() to authenticated;
 grant execute on function public.buyer_owner_set_package_status(uuid,text) to authenticated;
+
+
+-- Secure native-app handoff: one-time ticket, short expiry, no session tokens in deep links.
+create table if not exists private.buyer_native_handoffs (
+  ticket_hash text primary key check (ticket_hash ~ '^[0-9a-f]{64}$'),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  token_hash text not null,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+alter table private.buyer_native_handoffs enable row level security;
+revoke all on private.buyer_native_handoffs from public, anon, authenticated;
+
+create or replace function public.buyer_create_native_handoff_internal(
+  p_ticket_hash text, p_user_id uuid, p_token_hash text
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if p_ticket_hash !~ '^[0-9a-f]{64}$'
+     or p_user_id is null
+     or nullif(p_token_hash, '') is null then
+    return false;
+  end if;
+
+  insert into private.buyer_native_handoffs(ticket_hash, user_id, token_hash, expires_at)
+  select lower(p_ticket_hash), l.user_id, p_token_hash, now() + interval '2 minutes'
+  from private.buyer_app_links l
+  join auth.users u on u.id = l.user_id
+  left join public.satfeed_buyers b on b.telegram_user_id = l.telegram_user_id
+  where l.user_id = p_user_id
+    and l.verified_at is not null
+    and u.email_confirmed_at is not null
+    and l.gmail is not null
+    and lower(l.gmail) = lower(u.email)
+    and (l.role = 'owner' or b.status = 'approved')
+  on conflict (ticket_hash) do nothing;
+
+  return found;
+end;
+$$;
+
+create or replace function public.buyer_consume_native_handoff_internal(p_ticket_hash text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_token_hash text;
+begin
+  if p_ticket_hash !~ '^[0-9a-f]{64}$' then
+    return null;
+  end if;
+
+  delete from private.buyer_native_handoffs
+  where ticket_hash = lower(p_ticket_hash)
+    and expires_at > now()
+  returning token_hash into v_token_hash;
+
+  return v_token_hash;
+end;
+$$;
+
+create or replace function public.buyer_prepare_package_download_internal(
+  p_package_id uuid, p_user_id uuid
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_role text;
+  v_email text;
+  v_gmail text;
+  v_email_confirmed boolean := false;
+  v_buyer_status text;
+  v_package jsonb;
+begin
+  select l.role, u.email, l.gmail, (u.email_confirmed_at is not null), b.status
+    into v_role, v_email, v_gmail, v_email_confirmed, v_buyer_status
+  from private.buyer_app_links l
+  join auth.users u on u.id = l.user_id
+  left join public.satfeed_buyers b on b.telegram_user_id = l.telegram_user_id
+  where l.user_id = p_user_id
+    and l.verified_at is not null;
+
+  if not found or not coalesce(v_email_confirmed, false)
+     or v_gmail is null or lower(v_gmail) <> lower(coalesce(v_email, ''))
+     or lower(coalesce(v_email, '')) !~ '^[a-z0-9._%+-]+@gmail\.com$'
+     or (coalesce(v_role, 'buyer') <> 'owner' and v_buyer_status <> 'approved') then
+    raise exception 'approved_verified_membership_required' using errcode = '42501';
+  end if;
+
+  select jsonb_build_object(
+    'id', p.id, 'platform', p.platform, 'title', p.title,
+    'version', p.version, 'file_name', p.file_name,
+    'storage_path', p.storage_path
+  )
+  into v_package
+  from private.buyer_app_packages p
+  where p.id = p_package_id
+    and p.status = 'published'
+    and p.storage_path is not null
+    and p.storage_path like 'packages/%';
+
+  if v_package is null then
+    raise exception 'package_not_published' using errcode = '22023';
+  end if;
+
+  return v_package;
+end;
+$$;
+
+revoke all on function public.buyer_create_native_handoff_internal(text,uuid,text) from public, anon, authenticated;
+revoke all on function public.buyer_consume_native_handoff_internal(text) from public, anon, authenticated;
+revoke all on function public.buyer_prepare_package_download_internal(uuid,uuid) from public, anon, authenticated;
+grant execute on function public.buyer_create_native_handoff_internal(text,uuid,text) to service_role;
+grant execute on function public.buyer_consume_native_handoff_internal(text) to service_role;
+grant execute on function public.buyer_prepare_package_download_internal(uuid,uuid) to service_role;
