@@ -23,7 +23,7 @@ Useful scripts:
 - The image is cropped square in the in-app logo and wide in profile / Download banners. The wordmark is condensed white + `#E7FF38`.
 - The native launcher icon is not yet generated: Expo requires a local raster asset. The connected GitHub/Supabase tools expose the public image URL and metadata but did not provide its binary bytes to the terminal workspace. No substitute artwork has been fabricated.
 - Download is rendered only inside buyer-app/. It requires buyer_sync_verified_gmail() plus buyer_get_my_access_state() to return linked=true, verified=true, approved=true and gmail_approved=true. The Gmail approval comes from a confirmed @gmail.com Supabase Auth email matching private.buyer_app_links.gmail; a profile text field is never accepted as proof.
-- No MSI, EXE, APK, DMG, App Store or TestFlight URL is published. Placeholder cards are disabled and cannot download a file.
+- No public MSI, EXE, APK, DMG, App Store or TestFlight release is published. Android/Web builds are generated as GitHub Actions artifacts for the `download-project-prep` branch; placeholder download cards remain disabled.
 - The platform selector and profile-to-Download navigation are wired in the preview UI. Telegram verification is not simulated as a successful member login.
 
 ## TypeScript / dependency review
@@ -54,3 +54,15 @@ Native token storage uses Expo SecureStore (OS-backed secure storage), and auto-
 ## Safety boundaries
 
 This branch changes only files under `buyer-app/`. It does not modify the main site's code, Supabase production schema/data, deployed Edge Functions, bot workflows, quotas, Drive records, member data, or Storage.
+
+
+## Automated builds
+
+- `.github/workflows/buyer-app-build.yml` runs on pushes to `download-project-prep` when `buyer-app/**` changes, and can also be started manually from GitHub Actions.
+- `european-satfeed-buyer-app-android-debug-apk` contains the installable unsigned debug APK. Download it from the workflow run's **Artifacts** section. Debug APKs are installable for testing; they are not a Play Store release.
+- `european-satfeed-buyer-app-web-pwa` contains the Expo static Web export, PWA manifest, neutral typographic placeholder icon and service worker. It must be hosted over HTTPS to enable installation/offline shell.
+- The PWA placeholder icon is deliberately typographic, not a fabricated brand logo; replace it with the approved official raster/vector asset when supplied.
+- `eas.json` contains preview APK and production Android App Bundle profiles for a future EAS workflow. EAS builds need an Expo account/token and a linked EAS project ID; no token or secret is committed.
+- iOS configuration is prepared with bundle identifier `com.europeansatfeed.buyerapp`. A physical-device/TestFlight/App Store build requires Apple signing credentials and the paid Apple Developer Program. Unsigned simulator builds are a separate target and are not an installable iPhone release.
+- Windows has no Expo/React Native Windows target configured here. The Web PWA is the supported Windows install path. A native `.exe`/`.msi` needs a separate Windows desktop wrapper (for example Tauri/Electron) and its own packaging/signing workflow.
+- Builds are not deployment: these artifacts do not publish to Cloudflare, Supabase or the public site.
