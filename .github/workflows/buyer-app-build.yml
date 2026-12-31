@@ -1,0 +1,92 @@
+name: Buyer App Android APK and Web PWA
+
+on:
+  push:
+    branches:
+      - download-project-prep
+    paths:
+      - "buyer-app/**"
+      - ".github/workflows/buyer-app-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buyer-app-build
+  cancel-in-progress: true
+
+jobs:
+  android-apk:
+    name: Build Android installable APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: buyer-app/package.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Install dependencies
+        working-directory: buyer-app
+        run: npm install --no-audit --no-fund
+      - name: Generate Android project
+        working-directory: buyer-app
+        run: npx expo prebuild --platform android --no-install --non-interactive
+      - name: Build debug APK
+        working-directory: buyer-app/android
+        run: ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: european-satfeed-buyer-app-android-debug-apk
+          path: buyer-app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  web-pwa:
+    name: Build Web / PWA
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: buyer-app/package.json
+      - name: Install dependencies
+        working-directory: buyer-app
+        run: npm install --no-audit --no-fund
+      - name: Export Web app
+        working-directory: buyer-app
+        run: npx expo export --platform web --output-dir dist
+      - name: Add PWA assets
+        working-directory: buyer-app
+        run: node scripts/prepare-pwa.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: european-satfeed-buyer-app-web-pwa
+          path: buyer-app/dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  typecheck:
+    name: TypeScript validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        working-directory: buyer-app
+        run: npm install --no-audit --no-fund
+      - name: TypeScript check
+        working-directory: buyer-app
+        run: npm run typecheck
