@@ -28,7 +28,7 @@ export default function App(){
   {screen==='login'&&<Login busy={authBusy}/>}
   {screen==='profile'&&<Profile onSignOut={signOut} onDownload={()=>setScreen('download')} onCatalog={()=>setScreen('catalog')} onChannels={()=>setScreen('channels')} onOwner={()=>setScreen('owner')}/>}
   {screen==='download'&&<Download onContinueWithTelegram={()=>setScreen('login')} onBack={()=>setScreen('profile')}/>}
-  {screen==='catalog'&&<Catalog onBack={()=>setScreen('profile')}/>}
+  {screen==='catalog'&&<Catalog onBack={()=>setScreen('profile')} isOwner={isOwner} onManage={()=>setScreen('owner')}/ >}
   {screen==='channels'&&<Channels onBack={()=>setScreen('profile')} isOwner={isOwner}/>}
   {screen==='owner'&&isOwner&&<OwnerConsole onBack={()=>setScreen('profile')}/>}
  </SafeAreaView>;
