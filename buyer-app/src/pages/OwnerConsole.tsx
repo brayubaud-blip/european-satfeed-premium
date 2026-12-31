@@ -99,7 +99,7 @@ export default function OwnerConsole({onBack}:{onBack:()=>void}){
   }catch(e){setError(e instanceof Error?e.message:'Cover upload failed.');}
   finally{setBusy(false);}
  };
- const saveContent=async(nextCoverUrl=coverUrl,nextCoverPath=coverPath)=>{
+ const saveContent=async(nextCoverUrl:string|null=coverUrl,nextCoverPath:string|null=coverPath)=>{
   if(!categoryId||!title.trim()||!privateLink.trim()){setError('Category, title and private link are required.');return;}
   setBusy(true);setError('');
   const previousPath=editContent?.cover_path||null;
