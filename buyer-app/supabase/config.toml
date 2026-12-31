@@ -3,3 +3,9 @@ verify_jwt = false
 
 [functions.buyer-request-access]
 verify_jwt = true
+
+[functions.buyer-native-handoff]
+verify_jwt = false
+
+[functions.buyer-package-download]
+verify_jwt = true
