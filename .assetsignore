@@ -1,0 +1,9 @@
+buyer-app/
+supabase/
+.git/
+.github/
+.wrangler/
+node_modules/
+*.md
+wrangler.jsonc
+.assetsignore
