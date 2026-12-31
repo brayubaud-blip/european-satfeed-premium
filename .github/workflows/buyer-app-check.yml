@@ -1,6 +1,13 @@
 name: Buyer App checks
 
 on:
+  push:
+    branches:
+      - download-project-prep
+    paths:
+      - "buyer-app/**"
+      - "app-download/**"
+      - ".github/workflows/buyer-app-check.yml"
   pull_request:
     paths:
       - "buyer-app/**"
