@@ -66,3 +66,13 @@ This branch changes only files under `buyer-app/`. It does not modify the main s
 - iOS configuration is prepared with bundle identifier `com.europeansatfeed.buyerapp`. A physical-device/TestFlight/App Store build requires Apple signing credentials and the paid Apple Developer Program. Unsigned simulator builds are a separate target and are not an installable iPhone release.
 - Windows has no Expo/React Native Windows target configured here. The Web PWA is the supported Windows install path. A native `.exe`/`.msi` needs a separate Windows desktop wrapper (for example Tauri/Electron) and its own packaging/signing workflow.
 - Builds are not deployment: these artifacts do not publish to Cloudflare, Supabase or the public site.
+
+
+## Owner catalogue content management
+
+- The Catalogue screen shows a `＋ ADD CONTENT` action only for the verified Owner role. It opens the Owner Console; all mutations are still rejected by server RPCs unless the signed-in user is the Owner in the private Buyer-App link.
+- The Owner Console lists all Buyer-App records, including Hidden and Coming Soon. It supports add, edit, category move, title/player/match/description/link changes, Comp/Folder type, status changes, content deletion, cover removal, URL-based covers and image upload from the device/browser.
+- Cover uploads use the dedicated `buyer-catalog-covers` Storage bucket. The bucket is public for image delivery only; upload, replace and delete policies require the server-verified Owner helper. Private content links are not stored in Storage and are never included in the member catalogue listing.
+- Buyer-App content tables stay in the non-exposed `private` schema with RLS enabled and direct client table privileges revoked. Owner inventory and all mutations use authenticated RPCs with a server-side Owner check. Members can retrieve a private link only through the gated `buyer_catalog_get_link` RPC for Published content.
+- Statuses: Published (member can open), Coming Soon (visible but no link), Hidden (Owner only). Existing ~700 public catalogue items are not copied or altered; they must be explicitly imported/mapped later.
+- Migration `003_buyer_catalog_channels.sql` is prepared on this branch only. It has not been applied to Supabase production, so the UI will show the migration/access warning until the migration is applied and verified.
