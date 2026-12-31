@@ -4,13 +4,6 @@
   "compatibility_date": "2026-12-12",
   "assets": {
     "directory": ".",
-    "not_found_handling": "none",
-    "exclude": [
-      "supabase/**",
-      "README.md",
-      ".git/**",
-      ".github/**",
-      "buyer-app/**"
-    ]
+    "not_found_handling": "none"
   }
 }
