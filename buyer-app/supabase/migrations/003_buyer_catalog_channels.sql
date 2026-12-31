@@ -1,5 +1,4 @@
 -- Buyer-App catalogue and community layer.
--- Additive only: does not read or write public.catalogue or any satfeed_* object.
 -- Apply only after review in the Buyer-App Supabase project.
 
 create schema if not exists private;
