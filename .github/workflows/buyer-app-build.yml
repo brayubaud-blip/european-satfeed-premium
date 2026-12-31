@@ -20,6 +20,9 @@ jobs:
   android-apk:
     name: Build Android installable APK
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,8 +34,10 @@ jobs:
           java-version: "17"
       - name: Install Android platform
         run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0" "platform-tools"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - name: Install dependencies
         working-directory: buyer-app
@@ -61,6 +66,9 @@ jobs:
       - name: Install dependencies
         working-directory: buyer-app
         run: npm install --no-audit --no-fund
+      - name: Install Expo Web runtime
+        working-directory: buyer-app
+        run: npx expo install @expo/metro-runtime
       - name: Export Web app
         working-directory: buyer-app
         run: npx expo export --platform web --output-dir dist
