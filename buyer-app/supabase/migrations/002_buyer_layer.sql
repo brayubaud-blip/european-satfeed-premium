@@ -194,7 +194,7 @@ returns table (
   category text,
   image_url text,
   updated_at timestamptz,
-  position integer
+  "position" integer
 )
 language sql
 security definer
