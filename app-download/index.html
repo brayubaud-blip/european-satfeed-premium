@@ -4,23 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#080F20">
-  <meta name="description" content="European Satfeed Premium downloads — members only.">
+  <meta name="description" content="European Satfeed Premium member downloads.">
   <title>European Satfeed Premium · Download</title>
-  <link rel="icon" href="/satfeed-logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./download.css">
 </head>
 <body>
   <main id="app" class="shell">
     <section id="entry" class="entry">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64" role="img" aria-label="Brazil 2006 inspired football crest">
-            <path d="M32 3 55 15v20c0 13-9 21-23 26C18 56 9 48 9 35V15z" fill="#087A45" stroke="#E7FF38" stroke-width="2.5"/>
-            <path d="m32 12 16 9-16 24-16-24z" fill="#F8D33A" stroke="#fff" stroke-width="1.5"/>
-            <circle cx="32" cy="27" r="8" fill="#1768B3" stroke="#fff" stroke-width="1.5"/>
-            <path d="m32 20 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>
-          </svg>
-        </div>
+        <div class="brand-mark asset-placeholder" aria-hidden="true"></div>
         <div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div>
       </div>
       <button id="telegram-start" class="primary" type="button">Continue with Telegram <span>→</span></button>
@@ -30,14 +22,14 @@
 
     <section id="gmail-step" class="entry hidden">
       <div class="brand compact">
-        <div class="brand-mark"><span>ESP</span></div>
+        <div class="brand-mark asset-placeholder" aria-hidden="true"></div>
         <div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div>
       </div>
       <p class="eyebrow">SECOND SECURITY CHECK</p>
       <h1>Confirm your <em>Gmail.</em></h1>
-      <p class="intro">Telegram identity is verified. Now confirm the Gmail address linked to your approved membership.</p>
+      <p class="intro">Confirm the Gmail address linked to your Premium membership.</p>
       <form id="gmail-form">
-        <label for="gmail">Approved Gmail address</label>
+        <label for="gmail">Gmail address</label>
         <input id="gmail" type="email" autocomplete="email" placeholder="you@gmail.com" required pattern="^[^\s@]+@gmail\.com$">
         <button class="primary" type="submit">Send verification link <span>→</span></button>
       </form>
@@ -47,21 +39,36 @@
     <section id="denied" class="entry hidden">
       <p class="eyebrow">MEMBERSHIP CHECK</p>
       <h1>Access <em>not approved.</em></h1>
-      <p id="denied-message" class="intro">Your Telegram account is not linked to an approved Premium membership.</p>
+      <p id="denied-message" class="intro">Your Telegram identity is not linked to an approved Premium membership.</p>
       <a class="primary link-button" href="https://t.me/Njr_edit_10" target="_blank" rel="noopener">Contact support <span>↗</span></a>
     </section>
 
     <section id="downloads" class="downloads hidden">
       <header class="download-header">
-        <div class="brand compact"><div class="brand-mark"><span>ESP</span></div><div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div></div>
+        <div class="brand compact"><div class="brand-mark asset-placeholder" aria-hidden="true"></div><div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div></div>
         <span id="access-badge" class="access-badge">VERIFIED MEMBER</span>
       </header>
-      <div class="download-title"><p class="eyebrow">EUROPEAN SATFEED PREMIUM</p><h1>Download</h1><p class="intro">Choose your platform. Packages remain unavailable until official installers are published.</p></div>
+      <div class="download-title"><p class="eyebrow">EUROPEAN SATFEED PREMIUM</p><h1>Download</h1><p class="intro">Official packages available to approved members.</p></div>
       <nav id="platforms" class="platforms" aria-label="Choose platform">
         <button class="active" data-platform="Windows">Windows</button><button data-platform="macOS">macOS</button><button data-platform="iOS">iOS</button><button data-platform="Android">Android</button>
       </nav>
-      <div id="packages" class="packages"></div>
-      <section id="owner-panel" class="owner-panel hidden"><p class="eyebrow">OWNER CONTROL</p><h2>Package management</h2><p>Upload an installer to the private buyer-downloads bucket. Uploads are never public; packages stay Coming Soon until a protected release flow is enabled.</p><form id="owner-upload-form"><label for="package-platform">Platform</label><select id="package-platform"><option>Windows</option><option>macOS</option><option>iOS</option><option>Android</option></select><label for="package-title">Package title</label><input id="package-title" required maxlength="100" placeholder="European Satfeed Premium for Windows"><label for="package-version">Version</label><input id="package-version" maxlength="40" placeholder="Coming soon"><label for="package-file">Installer file</label><input id="package-file" type="file" required accept=".msi,.exe,.dmg,.pkg,.apk,.ipa"><label for="package-status">Release status</label><select id="package-status"><option value="coming_soon">Coming soon</option><option value="published">Published</option><option value="disabled">Hidden</option></select><button class="primary" type="submit">Upload private package <span>↑</span></button><p id="owner-upload-status" class="status" role="status"></p></form><div id="owner-package-list" class="owner-package-list" aria-live="polite"></div><span class="coming">OWNER MODE · PRIVATE UPLOADS ONLY</span></section>
+      <div id="packages" class="packages" aria-live="polite"></div>
+      <section id="owner-panel" class="owner-panel hidden">
+        <p class="eyebrow">OWNER</p><h2>Package management</h2>
+        <p>Upload installers to private storage and control their release status.</p>
+        <form id="owner-upload-form">
+          <label for="package-platform">Platform</label>
+          <select id="package-platform"><option>Windows</option><option>macOS</option><option>iOS</option><option>Android</option></select>
+          <label for="package-title">Package title</label><input id="package-title" required maxlength="100">
+          <label for="package-version">Version</label><input id="package-version" maxlength="40">
+          <label for="package-file">Installer file</label><input id="package-file" type="file" required accept=".msi,.exe,.dmg,.pkg,.apk,.ipa">
+          <label for="package-status">Release status</label>
+          <select id="package-status"><option value="coming_soon">Coming Soon</option><option value="published">Published</option><option value="disabled">Hidden</option></select>
+          <button class="primary" type="submit">Upload private package <span>↑</span></button>
+          <p id="owner-upload-status" class="status" role="status"></p>
+        </form>
+        <div id="owner-package-list" class="owner-package-list" aria-live="polite"></div>
+      </section>
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
