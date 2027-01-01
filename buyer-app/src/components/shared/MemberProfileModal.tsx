@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {Alert,Image,Linking,Modal,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
-import {supabase} from '../../lib/supabase';
-import {C} from '../theme';
+import {supabase} from '../../../lib/supabase';
+import {C} from '../../theme';
 
 type Profile={user_id:string;nickname:string;username:string|null;avatar_path:string|null;bio:string|null;presence_status:string;presence_activity:string;last_seen_at:string;favorite_player:string|null;favorite_player_image_url:string|null;favorite_team:string|null;favorite_team_logo_url:string|null;profile_badges:Array<{emoji?:string;image?:string;label?:string}>;profile_music_url:string|null;is_friend:boolean;mutual_friends_count:number};
 export default function MemberProfileModal({memberId,onClose,onChanged}:{memberId:string|null;onClose:()=>void;onChanged?:()=>void}){
