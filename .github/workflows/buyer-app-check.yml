@@ -32,5 +32,8 @@ jobs:
       - name: TypeScript check
         working-directory: buyer-app
         run: npm run typecheck
+      - name: Validate Expo Android project and launcher icon
+        working-directory: buyer-app
+        run: npx expo prebuild --platform android --no-install --non-interactive
       - name: Check portal JavaScript syntax
         run: node --check app-download/download.js
