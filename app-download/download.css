@@ -179,3 +179,9 @@ input[type=file]{padding:11px}
 #brand-logo-upload:disabled{opacity:.6;cursor:wait}
 
 .brand-logo-placeholder[hidden],.brand-mark[hidden]{display:none!important}
+
+
+/* Hide the portal until the saved language has been applied. */
+.i18n-pending body{visibility:hidden}
+.presence-auto{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#0c172a;color:var(--muted);font-size:12px}
+.presence-auto strong{color:var(--lime);font-size:12px;font-weight:900}

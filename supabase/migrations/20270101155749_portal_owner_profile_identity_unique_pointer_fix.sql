@@ -1,0 +1,3 @@
+-- Follow-up to the Owner profile identity migration.
+-- The final resolver clears duplicate identity pointers before assigning the canonical Owner profile.
+-- The complete, idempotent final function definitions are included in the preceding migration for clean installs.
