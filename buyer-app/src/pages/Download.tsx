@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import {ActivityIndicator,Image,Linking,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {C} from '../theme';
-import {BrandFooter,BrandHero,BrandLogo} from '../components/branding/Branding';
+import {BrandFooter} from '../components/branding/Branding';
 import {ActionButton} from '../components/shared/UI';
 import {supabase} from '../../lib/supabase';
 
@@ -33,8 +33,8 @@ export default function Download({onContinueWithTelegram,onBack}:{onContinueWith
  const size=(n:number)=>n>=1073741824?(n/1073741824).toFixed(2)+' GB':(n/1048576).toFixed(1)+' MB';
  const date=(v:string)=>new Intl.DateTimeFormat(({fr:'fr-FR',en:'en-GB',cn:'zh-CN',in:'hi-IN',pt:'pt-PT'} as Record<Lang,string>)[language],{day:'2-digit',month:'short',year:'numeric'}).format(new Date(v));
  return <ScrollView style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-  <View style={s.topBar}><Pressable onPress={onBack} style={s.backButton}><Text style={s.backText}>←</Text></Pressable><BrandLogo compact/><View style={s.right}><View style={s.lang}>{(['fr','en','cn','in','pt'] as Lang[]).map(v=><Pressable key={v} onPress={()=>void chooseLanguage(v)} style={[s.langButton,language===v&&s.langActive]}><Text style={[s.langText,language===v&&s.langTextActive]}>{v.toUpperCase()}</Text></Pressable>)}</View><View style={[s.memberPill,isOwner&&s.ownerPill]}><Text style={[s.memberPillText,isOwner&&s.ownerPillText]}>{isOwner?t.owner:t.buyer}</Text></View></View></View>
-  <BrandHero eyebrow="EUROPEAN SATFEED PREMIUM" title={t.downloads} compact/>
+  <View style={s.topBar}><Pressable onPress={onBack} style={s.backButton}><Text style={s.backText}>←</Text></Pressable><View style={s.brand}><View style={s.brandMark}/><View><Text style={s.brandEyebrow}>EUROPEAN</Text><Text style={s.brandTitle}>SATFEED <Text style={{color:C.yellow}}>PREMIUM</Text></Text></View></View><View style={s.right}><View style={s.lang}>{(['fr','en','cn','in','pt'] as Lang[]).map(v=><Pressable key={v} onPress={()=>void chooseLanguage(v)} style={[s.langButton,language===v&&s.langActive]}><Text style={[s.langText,language===v&&s.langTextActive]}>{v.toUpperCase()}</Text></Pressable>)}</View><View style={[s.memberPill,isOwner&&s.ownerPill]}><Text style={[s.memberPillText,isOwner&&s.ownerPillText]}>{isOwner?t.owner:t.buyer}</Text></View></View></View>
+  <View style={s.pageTitle}><Text style={s.pageEyebrow}>EUROPEAN SATFEED PREMIUM</Text><Text style={s.pageHeading}>{t.downloads}</Text></View>
   <Text style={s.intro}>{t.intro}</Text>
   {accessState!=='approved'?<View style={s.lockedCard}><Text style={s.lockTitle}>{accessState==='checking'?t.checking:t.login}</Text><Text style={s.lockBody}>{message||t.loginCopy}</Text><ActionButton title={t.continue} onPress={onContinueWithTelegram}/></View>:<>
    <View style={s.platforms}>{PLATFORMS.map(p=><Pressable key={p} onPress={()=>setPlatform(p)} style={[s.platformChip,platform===p&&s.platformChipActive]}><Image source={{uri:ICONS[p]}} style={s.platformIcon}/><Text style={[s.platformText,platform===p&&s.platformTextActive]}>{p}</Text></Pressable>)}</View>
@@ -47,7 +47,7 @@ export default function Download({onContinueWithTelegram,onBack}:{onContinueWith
 }
 const s=StyleSheet.create({
  root:{flex:1,backgroundColor:C.bg},content:{padding:18,paddingTop:20,paddingBottom:34,width:'100%',maxWidth:820,alignSelf:'center',gap:12},
- topBar:{flexDirection:'row',alignItems:'center',gap:9,marginBottom:10},backButton:{width:34,height:34,borderRadius:10,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,alignItems:'center',justifyContent:'center'},backText:{color:C.text,fontSize:18,fontWeight:'800'},
+ topBar:{flexDirection:'row',alignItems:'center',gap:9,marginBottom:10},brand:{flexDirection:'row',alignItems:'center',gap:10},brandMark:{width:38,height:38,borderRadius:11,borderWidth:1,borderStyle:'dashed',borderColor:'#536985',backgroundColor:C.surface},brandEyebrow:{color:'#C4D2E7',fontSize:7,fontWeight:'800',letterSpacing:1.4},brandTitle:{color:C.text,fontSize:13,fontWeight:'900',letterSpacing:1,marginTop:2},pageTitle:{paddingVertical:16},pageEyebrow:{color:C.yellow,fontSize:8,fontWeight:'900',letterSpacing:1.7},pageHeading:{color:C.text,fontSize:32,fontWeight:'900',letterSpacing:-.8,marginTop:5},backButton:{width:34,height:34,borderRadius:10,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,alignItems:'center',justifyContent:'center'},backText:{color:C.text,fontSize:18,fontWeight:'800'},
  right:{marginLeft:'auto',alignItems:'flex-end',gap:8},lang:{flexDirection:'row',padding:3,borderRadius:30,backgroundColor:'#0B172B',borderWidth:1,borderColor:C.line},langButton:{paddingVertical:5,paddingHorizontal:6,borderRadius:20},langActive:{backgroundColor:'#203554'},langText:{color:C.muted,fontSize:8,fontWeight:'900'},langTextActive:{color:C.text},
  memberPill:{backgroundColor:'#55A9FF18',borderWidth:1,borderColor:'#55A9FF55',borderRadius:30,paddingHorizontal:10,paddingVertical:6},memberPillText:{color:C.blue,fontSize:8,fontWeight:'900',letterSpacing:1},ownerPill:{backgroundColor:C.yellow,borderColor:C.yellow},ownerPillText:{color:C.bg},
  intro:{color:C.muted,fontSize:13,lineHeight:20,marginTop:-4,marginBottom:10},
