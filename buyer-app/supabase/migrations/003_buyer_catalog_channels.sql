@@ -130,7 +130,7 @@ for delete to authenticated
 using (bucket_id='buyer-catalog-covers' and private.buyer_is_owner());
 
 create or replace function public.buyer_catalog_categories()
-returns table(id uuid,name text,slug text,position integer)
+returns table(id uuid,name text,slug text,"position" integer)
 language plpgsql security definer set search_path = ''
 as $$
 begin
@@ -144,7 +144,7 @@ $$;
 -- Private links and cover storage paths are deliberately omitted.
 create or replace function public.buyer_catalog_contents(p_category uuid default null,p_search text default null)
 returns table(id uuid,category_id uuid,cover_url text,title text,description text,
-  player text,match_competition text,content_type text,status text,position integer)
+  player text,match_competition text,content_type text,status text,"position" integer)
 language plpgsql security definer set search_path = ''
 as $$
 begin
@@ -178,7 +178,7 @@ $$;
 create or replace function public.buyer_owner_list_contents()
 returns table(id uuid,category_id uuid,cover_url text,cover_path text,title text,
   description text,player text,match_competition text,content_type text,
-  private_link text,status text,position integer)
+  private_link text,status text,"position" integer)
 language plpgsql security definer set search_path = ''
 as $$
 begin
@@ -191,7 +191,7 @@ $$;
 
 create or replace function public.buyer_channels_list()
 returns table(id uuid,name text,slug text,description text,visibility text,
-  read_only boolean,is_announcement boolean,position integer)
+  read_only boolean,is_announcement boolean,"position" integer)
 language plpgsql security definer set search_path = ''
 as $$
 begin
