@@ -1,142 +1,92 @@
-import React, { useEffect, useState } from 'react';
-import { ScrollView, View, Text, StyleSheet, TextInput, Pressable, Image } from 'react-native';
-import { C } from '../theme';
-import { supabase } from '../../lib/supabase';
-import { BrandLogo } from '../components/branding/Branding';
-import { ActionButton } from '../components/shared/UI';
+import React,{useEffect,useMemo,useState} from 'react';
+import {Alert,Image,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as ImagePicker from 'expo-image-picker';
+import {C} from '../theme';
+import {supabase} from '../../lib/supabase';
+import {BrandLogo} from '../components/branding/Branding';
 
-type AccessState = {
-  role?: 'buyer' | 'owner';
-  telegram_username?: string;
-  verified?: boolean;
-  approved?: boolean;
-  used?: number | null;
-  limit?: number | null;
-  remaining?: number | null;
+type Lang='fr'|'en'|'cn'|'in'|'pt';
+type Presence='online'|'offline'|'away'|'dnd';
+type Pick={name:string;image:string};
+type ProfileRow={nickname?:string;avatar_path?:string|null;bio?:string;presence_status?:Presence;favorite_player?:string;favorite_player_image_url?:string|null;favorite_team?:string;favorite_team_logo_url?:string|null;profile_badges?:Array<{kind?:string;emoji?:string;label?:string;image?:string}>};
+type Friend={friend_id:string;nickname:string;avatar_path:string|null;presence_status:Presence;last_seen_at:string};
+type FriendRequest={id:string;requester_id:string;nickname:string;avatar_path:string|null};
+const COPY:Record<Lang,Record<string,string>>={
+ fr:{profile:'Mon profil',intro:'Personnalise ton espace membre.',name:'Pseudo affiché',photo:'Photo de profil',choose:'Choisir une photo',status:'Statut',online:'En ligne',offline:'Hors ligne',away:'Absent',dnd:'Ne pas déranger',bio:'Description / bio',bioHint:'Présente-toi en quelques mots…',player:'Joueur préféré',club:'Club préféré',searchPlayer:'Rechercher un joueur',searchClub:'Rechercher un club',badges:'Badges et réactions',save:'Enregistrer le profil',saved:'Profil enregistré.',saveError:'Impossible d’enregistrer le profil.',friends:'Amis en ligne',addFriend:'Ajouter un ami par pseudo',friendHint:'Rechercher un membre',add:'Ajouter',sent:'Demande envoyée.',noFriends:'Aucun ami pour le moment.',friendRequests:'Demandes d’amis',accept:'Accepter',decline:'Refuser',onlineNow:'En ligne',awayNow:'Absent',offlineNow:'Hors ligne',dndNow:'Ne pas déranger',recent:'Demandes récentes',noRecent:'Aucune demande récente.',catalog:'CATALOGUE / DOSSIERS',channels:'SALONS / DISCUSSIONS',owner:'OWNER CONSOLE',download:'TÉLÉCHARGEMENTS',signOut:'DÉCONNEXION',ownerBadge:'OWNER',buyerBadge:'BUYER / PREMIUM',searchEmpty:'Aucun résultat.',memberError:'Impossible de charger les membres.',photoError:'Choisis une image PNG, JPG ou WebP de moins de 5 Mo.',languages:'Langue'},
+ en:{profile:'My profile',intro:'Personalise your member space.',name:'Display name',photo:'Profile photo',choose:'Choose a photo',status:'Status',online:'Online',offline:'Offline',away:'Away',dnd:'Do not disturb',bio:'Description / bio',bioHint:'Tell members a little about yourself…',player:'Favourite player',club:'Favourite club',searchPlayer:'Search for a player',searchClub:'Search for a club',badges:'Badges and reactions',save:'Save profile',saved:'Profile saved.',saveError:'Could not save your profile.',friends:'Friends online',addFriend:'Add a friend by username',friendHint:'Search for a member',add:'Add',sent:'Request sent.',noFriends:'No friends yet.',friendRequests:'Friend requests',accept:'Accept',decline:'Decline',onlineNow:'Online',awayNow:'Away',offlineNow:'Offline',dndNow:'Do not disturb',recent:'Recent requests',noRecent:'No recent requests.',catalog:'CATALOGUE / FOLDERS',channels:'CHAT / CHANNELS',owner:'OWNER CONSOLE',download:'DOWNLOADS',signOut:'SIGN OUT',ownerBadge:'OWNER',buyerBadge:'BUYER / PREMIUM',searchEmpty:'No results.',memberError:'Unable to load members.',photoError:'Choose a PNG, JPG or WebP image under 5 MB.',languages:'Language'},
+ cn:{profile:'我的资料',intro:'自定义你的会员空间。',name:'显示名称',photo:'头像',choose:'选择照片',status:'状态',online:'在线',offline:'离线',away:'暂离',dnd:'请勿打扰',bio:'个人简介',bioHint:'简单介绍一下自己…',player:'喜欢的球员',club:'喜欢的俱乐部',searchPlayer:'搜索球员',searchClub:'搜索俱乐部',badges:'徽章和表情',save:'保存资料',saved:'资料已保存。',saveError:'无法保存资料。',friends:'在线好友',addFriend:'通过昵称添加好友',friendHint:'搜索会员',add:'添加',sent:'好友请求已发送。',noFriends:'暂无好友。',friendRequests:'好友请求',accept:'接受',decline:'拒绝',onlineNow:'在线',awayNow:'暂离',offlineNow:'离线',dndNow:'请勿打扰',recent:'最近请求',noRecent:'暂无最近请求。',catalog:'目录 / 文件夹',channels:'聊天 / 频道',owner:'管理员控制台',download:'下载',signOut:'退出登录',ownerBadge:'OWNER',buyerBadge:'BUYER / PREMIUM',searchEmpty:'没有结果。',memberError:'无法加载会员。',photoError:'请选择小于 5 MB 的 PNG、JPG 或 WebP 图片。',languages:'语言'},
+ in:{profile:'मेरी प्रोफ़ाइल',intro:'अपने सदस्य क्षेत्र को अनुकूलित करें।',name:'दिखाया जाने वाला नाम',photo:'प्रोफ़ाइल फ़ोटो',choose:'फ़ोटो चुनें',status:'स्थिति',online:'ऑनलाइन',offline:'ऑफ़लाइन',away:'दूर',dnd:'परेशान न करें',bio:'विवरण / परिचय',bioHint:'अपने बारे में कुछ शब्द लिखें…',player:'पसंदीदा खिलाड़ी',club:'पसंदीदा क्लब',searchPlayer:'खिलाड़ी खोजें',searchClub:'क्लब खोजें',badges:'बैज और प्रतिक्रियाएँ',save:'प्रोफ़ाइल सहेजें',saved:'प्रोफ़ाइल सहेजी गई।',saveError:'प्रोफ़ाइल सहेजी नहीं जा सकी।',friends:'ऑनलाइन मित्र',addFriend:'उपयोगकर्ता नाम से मित्र जोड़ें',friendHint:'सदस्य खोजें',add:'जोड़ें',sent:'अनुरोध भेजा गया।',noFriends:'अभी कोई मित्र नहीं।',friendRequests:'मित्र अनुरोध',accept:'स्वीकार करें',decline:'अस्वीकार करें',onlineNow:'ऑनलाइन',awayNow:'दूर',offlineNow:'ऑफ़लाइन',dndNow:'परेशान न करें',recent:'हाल के अनुरोध',noRecent:'कोई हालिया अनुरोध नहीं।',catalog:'कैटलॉग / फ़ोल्डर',channels:'चैट / चैनल',owner:'OWNER CONSOLE',download:'डाउनलोड',signOut:'साइन आउट',ownerBadge:'OWNER',buyerBadge:'BUYER / PREMIUM',searchEmpty:'कोई परिणाम नहीं।',memberError:'सदस्य लोड नहीं हो सके।',photoError:'5 MB से छोटी PNG, JPG या WebP छवि चुनें।',languages:'भाषा'},
+ pt:{profile:'O meu perfil',intro:'Personaliza a tua área de membro.',name:'Nome apresentado',photo:'Foto de perfil',choose:'Escolher foto',status:'Estado',online:'Online',offline:'Offline',away:'Ausente',dnd:'Não incomodar',bio:'Descrição / biografia',bioHint:'Fala um pouco sobre ti…',player:'Jogador favorito',club:'Clube favorito',searchPlayer:'Pesquisar jogador',searchClub:'Pesquisar clube',badges:'Emblemas e reações',save:'Guardar perfil',saved:'Perfil guardado.',saveError:'Não foi possível guardar o perfil.',friends:'Amigos online',addFriend:'Adicionar amigo pelo nome',friendHint:'Pesquisar membro',add:'Adicionar',sent:'Pedido enviado.',noFriends:'Ainda não tens amigos.',friendRequests:'Pedidos de amizade',accept:'Aceitar',decline:'Recusar',onlineNow:'Online',awayNow:'Ausente',offlineNow:'Offline',dndNow:'Não incomodar',recent:'Pedidos recentes',noRecent:'Sem pedidos recentes.',catalog:'CATÁLOGO / PASTAS',channels:'CHAT / CANAIS',owner:'OWNER CONSOLE',download:'TRANSFERÊNCIAS',signOut:'TERMINAR SESSÃO',ownerBadge:'OWNER',buyerBadge:'BUYER / PREMIUM',searchEmpty:'Sem resultados.',memberError:'Não foi possível carregar os membros.',photoError:'Escolhe uma imagem PNG, JPG ou WebP inferior a 5 MB.',languages:'Idioma'}
 };
-
-type BuyerRequest = {
-  id: string;
-  content_title?: { en?: string; fr?: string } | string;
-  status?: string;
-  created_at?: string;
-};
-
-export default function Profile({ onSignOut, onDownload, onCatalog, onChannels, onOwner }: { onSignOut: () => void; onDownload: () => void; onCatalog: () => void; onChannels: () => void; onOwner: () => void }) {
-  const [access, setAccess] = useState<AccessState | null>(null);
-  const [email, setEmail] = useState('');
-  const [requests, setRequests] = useState<BuyerRequest[]>([]);
-  const [error, setError] = useState('');
-  const [editableName,setDisplayName]=useState('');
-  const [avatarUrl,setAvatarUrl]=useState('');
-  const [profileStatus,setProfileStatus]=useState('');
-
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      const session = await supabase.auth.getSession();
-      if (!active || session.error || !session.data.session) return;
-      setEmail(session.data.session.user.email || '');
-      const metadata=session.data.session.user.user_metadata||{};
-      setDisplayName(metadata.display_name||metadata.full_name||session.data.session.user.email||'');
-      setAvatarUrl(metadata.avatar_url||'');
-      const [stateResult, requestResult] = await Promise.all([
-        supabase.rpc('buyer_get_my_access_state'),
-        supabase.rpc('buyer_get_my_requests'),
-      ]);
-      if (!active) return;
-      if (stateResult.error) { setError('Unable to load membership status.'); return; }
-      setAccess(stateResult.data as AccessState);
-      if (!requestResult.error) setRequests((requestResult.data || []) as BuyerRequest[]);
-    };
-    void load();
-    return () => { active = false; };
-  }, []);
-
-  const saveProfile=async()=>{
-    setProfileStatus('');
-    if(avatarUrl&&!avatarUrl.startsWith('https://')){setProfileStatus('Use a secure image address beginning with https://.');return;}
-    const result=await supabase.auth.updateUser({data:{display_name:editableName.trim(),avatar_url:avatarUrl.trim()||null}});
-    setProfileStatus(result.error?'Unable to save profile.':'Profile saved.');
-  };
-  const isOwner = access?.role === 'owner';
-  const displayName = editableName || (access?.telegram_username ? '@' + access.telegram_username.replace(/^@/, '') : email);
-
-  return (
-    <ScrollView style={s.root} contentContainerStyle={s.content}>
-      <View style={s.header}>
-        <BrandLogo compact />
-        <View style={[s.badge, isOwner && s.ownerBadge]}>
-          <Text style={[s.badgeText, isOwner && s.ownerBadgeText]}>{isOwner ? 'OWNER' : 'PREMIUM'}</Text>
-        </View>
-      </View>
-
-      <View style={s.card}>
-        <Text style={s.eyebrow}>MEMBER PROFILE</Text>
-        {!!avatarUrl&&<Image source={{uri:avatarUrl}} style={s.profileAvatar} />}
-        <Text style={s.label}>DISPLAY NAME</Text>
-        <TextInput value={editableName} onChangeText={setDisplayName} placeholder="Your display name" placeholderTextColor={C.muted} maxLength={40} style={s.profileInput}/>
-        <Text style={s.label}>PROFILE PHOTO · IMAGE ADDRESS</Text>
-        <TextInput value={avatarUrl} onChangeText={setAvatarUrl} placeholder="https://…" placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="url" style={s.profileInput}/>
-        <Pressable onPress={()=>void saveProfile()} style={s.saveProfile}><Text style={s.saveProfileText}>SAVE PROFILE</Text></Pressable>
-        {!!profileStatus&&<Text style={s.muted}>{profileStatus}</Text>}
-        <Text style={s.name}>{displayName || 'Verified member'}</Text>
-        <Text style={s.email}>{email}</Text>
-        <View style={s.rule} />
-        <Text style={s.label}>ACCESS</Text>
-        <Text style={s.value}>{isOwner ? 'OWNER · VERIFIED' : access?.approved ? 'APPROVED MEMBER' : 'ACCESS NOT VERIFIED'}</Text>
-        <Text style={s.label}>DAILY REQUESTS</Text>
-        <Text style={s.quota}>{isOwner ? 'UNLIMITED' : (access?.remaining ?? 0) + ' / ' + (access?.limit ?? 3)}</Text>
-      </View>
-
-      <View style={s.card}>
-        <Text style={s.eyebrow}>RECENT REQUESTS</Text>
-        {requests.length ? requests.slice(0, 5).map(item => {
-          const title = typeof item.content_title === 'string'
-            ? item.content_title
-            : item.content_title?.en || item.content_title?.fr || 'Premium content';
-          return <View key={item.id} style={s.requestRow}>
-            <Text style={s.requestTitle}>{title}</Text>
-            <Text style={s.requestStatus}>{(item.status || 'submitted').replace(/_/g, ' ').toUpperCase()}</Text>
-          </View>;
-        }) : <Text style={s.muted}>No requests yet.</Text>}
-      </View>
-
-      {!!error && <Text style={s.error}>{error}</Text>}
-      <ActionButton title="CATALOGUE / FOLDERS" onPress={onCatalog} />
-      <ActionButton title="CHAT / SALONS" secondary onPress={onChannels} />
-      {isOwner && <ActionButton title="OWNER · CATEGORIES & CHANNELS" secondary onPress={onOwner} />}
-      <ActionButton title="DOWNLOAD" onPress={onDownload} />
-      <ActionButton title="SIGN OUT" secondary onPress={onSignOut} />
-      <Text style={s.footer}>EUROPEAN SATFEED PREMIUM</Text>
-    </ScrollView>
-  );
+const PRESENCE:Presence[]=['online','offline','away','dnd'];
+const EMOJIS=['⚽','🐐','🏆','🔥','💙','💛','🎯','⭐','👑','🧤','🚀','🦁'];
+export default function Profile({onSignOut,onDownload,onCatalog,onChannels,onOwner}:{onSignOut:()=>void;onDownload:()=>void;onCatalog:()=>void;onChannels:()=>void;onOwner:()=>void}){
+ const [language,setLanguage]=useState<Lang>('en'),t=COPY[language];
+ const [access,setAccess]=useState<{role?:string;telegram_username?:string;remaining?:number|null;limit?:number|null}|null>(null);
+ const [email,setEmail]=useState(''),[nickname,setNickname]=useState(''),[bio,setBio]=useState(''),[presence,setPresence]=useState<Presence>('online');
+ const [avatarPath,setAvatarPath]=useState<string|null>(null),[avatarUri,setAvatarUri]=useState<string|null>(null);
+ const [playerQuery,setPlayerQuery]=useState(''),[teamQuery,setTeamQuery]=useState(''),[playerResults,setPlayerResults]=useState<Pick[]>([]),[teamResults,setTeamResults]=useState<Pick[]>([]);
+ const [player,setPlayer]=useState<Pick|null>(null),[team,setTeam]=useState<Pick|null>(null),[badges,setBadges]=useState<string[]>([]);
+ const [friends,setFriends]=useState<Friend[]>([]),[friendRequests,setFriendRequests]=useState<FriendRequest[]>([]),[friendQuery,setFriendQuery]=useState(''),[friendResults,setFriendResults]=useState<Array<{user_id:string;nickname:string}>>([]);
+ const [message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ const isOwner=access?.role==='owner';
+ const onlineFriends=useMemo(()=>friends.filter(f=>f.presence_status==='online'&&Date.now()-new Date(f.last_seen_at).getTime()<300000),[friends]);
+ useEffect(()=>{let active=true;let heartbeat:ReturnType<typeof setInterval>|null=null;const load=async()=>{try{const session=await supabase.auth.getSession();if(!active||!session.data.session)return;const user=session.data.session.user;setEmail(user.email||'');const [a,p]=await Promise.all([supabase.rpc('buyer_get_my_access_state'),supabase.from('esp_profiles').select('*').eq('user_id',user.id).maybeSingle()]);if(!active)return;setAccess((a.data||null) as any);const row=(p.data||{}) as ProfileRow;setNickname(row.nickname||user.user_metadata?.display_name||user.email||'');setBio(row.bio||'');setPresence(row.presence_status||'online');setAvatarPath(row.avatar_path||null);setPlayer(row.favorite_player?{name:row.favorite_player,image:row.favorite_player_image_url||''}:null);setTeam(row.favorite_team?{name:row.favorite_team,image:row.favorite_team_logo_url||''}:null);setBadges(Array.isArray(row.profile_badges)?row.profile_badges.map(x=>x.emoji||'').filter(Boolean):[]);await supabase.rpc('esp_profile_heartbeat');await loadFriends();heartbeat=setInterval(()=>{void supabase.rpc('esp_profile_heartbeat')},60000)}catch{if(active)setMessage(t.memberError)}};void load();AsyncStorage.getItem('esp-language').then(v=>{if(active&&v&&v in COPY)setLanguage(v as Lang)}).catch(()=>{});return()=>{active=false;if(heartbeat)clearInterval(heartbeat)}},[]);
+ const signedAvatar=async(path:string|null)=>{if(!path)return null;const r=await supabase.storage.from('esp-profile-media').createSignedUrl(path,3600);return r.error?null:r.data.signedUrl};
+ const loadFriends=async()=>{const [f,r]=await Promise.all([supabase.rpc('esp_get_my_friends'),supabase.rpc('esp_get_friend_requests')]);setFriends((f.data||[]) as Friend[]);setFriendRequests((r.data||[]) as FriendRequest[])};
+ const chooseLanguage=async(v:Lang)=>{setLanguage(v);await AsyncStorage.setItem('esp-language',v).catch(()=>{})};
+ const pickAvatar=async()=>{const r=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:true,aspect:[1,1],quality:0.85});if(!r.canceled&&r.assets[0]){const a=r.assets[0];if(!a.mimeType?.startsWith('image/')||a.fileSize&&a.fileSize>5242880){setMessage(t.photoError);return}setAvatarUri(a.uri)}};
+ const saveProfile=async()=>{const session=await supabase.auth.getSession(),user=session.data.session?.user;if(!user)return;setBusy(true);setMessage('');let path=avatarPath;if(avatarUri){try{const asset=await fetch(avatarUri);const bytes=await asset.arrayBuffer();const ext=avatarUri.split('.').pop()?.split('?')[0]||'jpg';path=user.id+'/'+Date.now()+'.'+ext;const uploaded=await supabase.storage.from('esp-profile-media').upload(path,bytes,{contentType:'image/'+(ext==='jpg'?'jpeg':ext),upsert:false});if(uploaded.error)throw uploaded.error}catch{setBusy(false);setMessage(t.saveError);return}}
+ const result=await supabase.from('esp_profiles').upsert({user_id:user.id,nickname:nickname.trim(),avatar_path:path,bio:bio.trim(),presence_status:presence,favorite_player:player?.name||'',favorite_player_image_url:player?.image||null,favorite_team:team?.name||'',favorite_team_logo_url:team?.image||null,profile_badges:badges.map(emoji=>({kind:'emoji',emoji}))},{onConflict:'user_id'});
+ setBusy(false);if(result.error){setMessage(t.saveError);return}setAvatarPath(path);setAvatarUri(null);setMessage(t.saved);};
+ const searchFootball=async(q:string,kind:'player'|'team')=>{if(q.trim().length<2){kind==='player'?setPlayerResults([]):setTeamResults([]);return}try{const endpoint=kind==='player'?'searchplayers.php?p=':'searchteams.php?t=';const response=await fetch('https://www.thesportsdb.com/api/v1/json/3/'+endpoint+encodeURIComponent(q.trim()));const data=await response.json();const rows=kind==='player'?(data.player||[]):(data.teams||[]);const mapped=rows.slice(0,7).map((x:any)=>({name:kind==='player'?(x.strPlayer||''):(x.strTeam||''),image:kind==='player'?(x.strThumb||x.strCutout||''):(x.strTeamBadge||x.strBadge||'')})).filter((x:Pick)=>x.name);kind==='player'?setPlayerResults(mapped):setTeamResults(mapped)}catch{kind==='player'?setPlayerResults([]):setTeamResults([])}};
+ const addFriend=async(n:string)=>{const r=await supabase.rpc('esp_send_friend_request',{p_nickname:n});setMessage(r.error?t.memberError:t.sent);setFriendResults([]);setFriendQuery('')};
+ const respondFriend=async(id:string,decision:'accepted'|'rejected')=>{const r=await supabase.rpc('esp_respond_friend_request',{p_request_id:id,p_decision:decision});if(r.error)Alert.alert('Error',r.error.message);await loadFriends()};
+ const searchMembers=async(q:string)=>{setFriendQuery(q);if(q.trim().length<2){setFriendResults([]);return}const r=await supabase.rpc('esp_search_members',{p_query:q});setFriendResults((r.data||[]) as Array<{user_id:string;nickname:string}>)};
+ const statusLabel=(p:Presence)=>t[p];
+ const avatar=avatarUri;
+ return <ScrollView style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+  <View style={s.top}><BrandLogo compact/><View style={s.lang}>{(['fr','en','cn','in','pt'] as Lang[]).map(v=><Pressable key={v} onPress={()=>void chooseLanguage(v)} style={[s.langButton,language===v&&s.langActive]}><Text style={[s.langText,language===v&&s.langTextActive]}>{v.toUpperCase()}</Text></Pressable>)}</View></View>
+  <View style={s.heading}><Text style={s.eyebrow}>{t.profile}</Text><Text style={s.title}>{t.intro}</Text></View>
+  <View style={s.card}>
+   <View style={s.identity}>{avatar?<Image source={{uri:avatar}} style={s.avatar}/>:avatarPath?<AvatarFromPath path={avatarPath}/>:<View style={s.avatarFallback}><Text style={s.avatarInitial}>{(nickname||'?').charAt(0).toUpperCase()}</Text></View>}<View style={{flex:1}}><Text style={s.name}>{nickname||email}</Text><Text style={[s.role,isOwner&&s.ownerRole]}>{isOwner?t.ownerBadge:t.buyerBadge}</Text></View></View>
+   <Text style={s.label}>{t.name}</Text><TextInput value={nickname} onChangeText={setNickname} maxLength={24} placeholder={t.name} placeholderTextColor={C.muted} style={s.input}/>
+   <Text style={s.label}>{t.photo}</Text><Pressable onPress={()=>void pickAvatar()} style={s.uploadButton}><Text style={s.uploadText}>{t.choose}</Text></Pressable>
+   <Text style={s.label}>{t.status}</Text><View style={s.wrap}>{PRESENCE.map(v=><Pressable key={v} onPress={()=>setPresence(v)} style={[s.chip,presence===v&&s.chipActive]}><Text style={[s.chipText,presence===v&&s.chipTextActive]}>{statusLabel(v)}</Text></Pressable>)}</View>
+   <Text style={s.label}>{t.bio}</Text><TextInput value={bio} onChangeText={setBio} multiline maxLength={180} placeholder={t.bioHint} placeholderTextColor={C.muted} style={[s.input,s.multiline]}/>
+   <Text style={s.label}>{t.player}</Text><TextInput value={playerQuery} onChangeText={v=>{setPlayerQuery(v);void searchFootball(v,'player')}} placeholder={t.searchPlayer} placeholderTextColor={C.muted} style={s.input}/>{playerResults.map((x,i)=><Pressable key={i} onPress={()=>{setPlayer(x);setPlayerQuery(x.name);setPlayerResults([])}} style={s.result}>{!!x.image&&<Image source={{uri:x.image}} style={s.resultImage}/>}<Text style={s.resultText}>{x.name}</Text></Pressable>)}{player&&<View style={s.selected}>{!!player.image&&<Image source={{uri:player.image}} style={s.selectedImage}/>}<Text style={s.selectedText}>{player.name}</Text></View>}
+   <Text style={s.label}>{t.club}</Text><TextInput value={teamQuery} onChangeText={v=>{setTeamQuery(v);void searchFootball(v,'team')}} placeholder={t.searchClub} placeholderTextColor={C.muted} style={s.input}/>{teamResults.map((x,i)=><Pressable key={i} onPress={()=>{setTeam(x);setTeamQuery(x.name);setTeamResults([])}} style={s.result}>{!!x.image&&<Image source={{uri:x.image}} style={s.resultImage}/>}<Text style={s.resultText}>{x.name}</Text></Pressable>)}{team&&<View style={s.selected}>{!!team.image&&<Image source={{uri:team.image}} style={s.selectedImage}/>}<Text style={s.selectedText}>{team.name}</Text></View>}
+   <Text style={s.label}>{t.badges}</Text><View style={s.wrap}>{EMOJIS.map(emoji=><Pressable key={emoji} onPress={()=>setBadges(old=>old.includes(emoji)?old.filter(x=>x!==emoji):[...old,emoji].slice(-12))} style={[s.emojiChip,badges.includes(emoji)&&s.chipActive]}><Text style={s.emoji}>{emoji}</Text></Pressable>)}</View>
+   <Pressable disabled={busy} onPress={()=>void saveProfile()} style={[s.save,busy&&{opacity:.55}]}><Text style={s.saveText}>{busy?'…':t.save}</Text></Pressable>{!!message&&<Text style={s.message}>{message}</Text>}
+  </View>
+  <View style={s.card}>
+   <View style={s.friendHeading}><Text style={s.section}>{t.friends}</Text><Text style={s.counter}>{onlineFriends.length}</Text></View>
+   <Text style={s.label}>{t.addFriend}</Text><TextInput value={friendQuery} onChangeText={v=>void searchMembers(v)} placeholder={t.friendHint} placeholderTextColor={C.muted} style={s.input}/>
+   {friendResults.map(x=><Pressable key={x.user_id} onPress={()=>void addFriend(x.nickname)} style={s.result}><Text style={s.resultText}>{x.nickname}</Text><Text style={s.addText}>＋ {t.add}</Text></Pressable>)}
+   {!!friendRequests.length&&<Text style={s.label}>{t.friendRequests}</Text>}
+   {friendRequests.map(x=><View key={x.id} style={s.friendRow}><Text style={s.friendName}>{x.nickname}</Text><Pressable onPress={()=>void respondFriend(x.id,'accepted')}><Text style={s.addText}>{t.accept}</Text></Pressable><Pressable onPress={()=>void respondFriend(x.id,'rejected')}><Text style={s.rejectText}>{t.decline}</Text></Pressable></View>)}
+   {!friends.length?<Text style={s.muted}>{t.noFriends}</Text>:friends.map(f=><View key={f.friend_id} style={s.friendRow}><Text style={s.friendName}>{f.nickname}</Text><Text style={s.muted}>{statusLabel(f.presence_status)}</Text></View>)}
+  </View>
+  <View style={s.actions}>
+   <Action title={t.catalog} onPress={onCatalog}/><Action title={t.channels} onPress={onChannels}/>
+   {isOwner&&<Action title={t.owner} onPress={onOwner}/>}
+   <Action title={t.download} onPress={onDownload}/><Action title={t.signOut} onPress={onSignOut} secondary/>
+  </View>
+ </ScrollView>;
 }
-
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.bg },
-  content: { padding: 18, paddingTop: 20, paddingBottom: 36, width: '100%', maxWidth: 760, alignSelf: 'center', gap: 14 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  badge: { backgroundColor: '#55A9FF18', borderWidth: 1, borderColor: '#55A9FF55', borderRadius: 30, paddingHorizontal: 11, paddingVertical: 7 },
-  badgeText: { color: C.blue, fontSize: 9, fontWeight: '900', letterSpacing: 1 },
-  ownerBadge: { backgroundColor: C.yellow, borderColor: C.yellow },
-  ownerBadgeText: { color: C.bg },
-  card: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 18, padding: 18 },
-  eyebrow: { color: C.yellow, fontSize: 9, fontWeight: '900', letterSpacing: 1.6, marginBottom: 12 },
-  name: { color: C.text, fontSize: 22, fontWeight: '900' },
-  profileAvatar:{width:72,height:72,borderRadius:36,backgroundColor:C.soft,marginBottom:8},
-  profileInput:{backgroundColor:C.bg,borderWidth:1,borderColor:C.line,borderRadius:10,padding:12,color:C.text,fontSize:12,marginTop:8},
-  saveProfile:{backgroundColor:C.yellow,borderRadius:10,padding:13,alignItems:'center',marginTop:12},
-  saveProfileText:{color:C.bg,fontSize:9,fontWeight:'900',letterSpacing:1},
-  email: { color: C.muted, fontSize: 11, marginTop: 5 },
-  rule: { height: 1, backgroundColor: C.line, marginVertical: 15 },
-  label: { color: C.muted, fontSize: 8, fontWeight: '900', letterSpacing: 1.2, marginTop: 9 },
-  value: { color: C.text, fontSize: 12, fontWeight: '800', marginTop: 5 },
-  quota: { color: C.yellow, fontSize: 23, fontWeight: '900', marginTop: 5 },
-  requestRow: { paddingVertical: 11, borderTopWidth: 1, borderTopColor: C.line, gap: 5 },
-  requestTitle: { color: C.text, fontSize: 11, fontWeight: '800' },
-  requestStatus: { color: C.blue, fontSize: 8, fontWeight: '900', letterSpacing: 1 },
-  muted: { color: C.muted, fontSize: 11 },
-  error: { color: '#FF8B8B', fontSize: 11 },
-  footer: { color: '#64738C', fontSize: 8, letterSpacing: 1, textAlign: 'center', marginTop: 8 },
+function AvatarFromPath({path}:{path:string}){const [uri,setUri]=useState<string|null>(null);useEffect(()=>{let active=true;supabase.storage.from('esp-profile-media').createSignedUrl(path,3600).then(r=>{if(active&&!r.error)setUri(r.data.signedUrl)});return()=>{active=false}},[path]);return uri?<Image source={{uri}} style={s.avatar}/>:<View style={s.avatarFallback}><Text style={s.avatarInitial}>•</Text></View>}
+function Action({title,onPress,secondary=false}:{title:string;onPress:()=>void;secondary?:boolean}){return <Pressable onPress={onPress} style={[s.action,secondary&&s.actionSecondary]}><Text style={[s.actionText,secondary&&s.actionSecondaryText]}>{title}</Text></Pressable>}
+const s=StyleSheet.create({
+ root:{flex:1,backgroundColor:C.bg},content:{padding:18,paddingTop:20,paddingBottom:36,width:'100%',maxWidth:760,alignSelf:'center',gap:14},
+ top:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},lang:{flexDirection:'row',padding:3,borderRadius:30,backgroundColor:'#0B172B',borderWidth:1,borderColor:C.line},langButton:{paddingVertical:5,paddingHorizontal:5,borderRadius:18},langActive:{backgroundColor:'#203554'},langText:{color:C.muted,fontSize:8,fontWeight:'900'},langTextActive:{color:C.text},
+ heading:{paddingVertical:12},eyebrow:{color:C.yellow,fontSize:9,fontWeight:'900',letterSpacing:1.6},title:{color:C.text,fontSize:18,fontWeight:'800',marginTop:5},
+ card:{backgroundColor:C.surface,borderWidth:1,borderColor:C.line,borderRadius:17,padding:16,gap:8},identity:{flexDirection:'row',alignItems:'center',gap:12,marginBottom:8},avatar:{width:58,height:58,borderRadius:29,backgroundColor:C.soft},avatarFallback:{width:58,height:58,borderRadius:29,backgroundColor:C.soft,alignItems:'center',justifyContent:'center'},avatarInitial:{color:C.yellow,fontSize:23,fontWeight:'900'},name:{color:C.text,fontSize:18,fontWeight:'900'},role:{color:C.blue,fontSize:8,fontWeight:'900',letterSpacing:1,marginTop:4},ownerRole:{color:C.yellow},
+ label:{color:C.muted,fontSize:9,fontWeight:'900',letterSpacing:1,marginTop:10},input:{backgroundColor:C.bg,borderWidth:1,borderColor:C.line,borderRadius:10,padding:12,color:C.text,fontSize:12,marginTop:3},multiline:{minHeight:80,textAlignVertical:'top'},
+ uploadButton:{backgroundColor:'#172A45',borderWidth:1,borderColor:C.line,borderRadius:10,padding:12,alignItems:'center'},uploadText:{color:C.blue,fontSize:10,fontWeight:'900'},
+ wrap:{flexDirection:'row',flexWrap:'wrap',gap:7,marginTop:4},chip:{borderWidth:1,borderColor:C.line,borderRadius:18,paddingHorizontal:11,paddingVertical:8,backgroundColor:C.bg},chipActive:{borderColor:C.yellow,backgroundColor:'#E7FF3818'},chipText:{color:C.muted,fontSize:9,fontWeight:'800'},chipTextActive:{color:C.yellow},emojiChip:{width:38,height:38,borderWidth:1,borderColor:C.line,borderRadius:10,alignItems:'center',justifyContent:'center',backgroundColor:C.bg},emoji:{fontSize:19},
+ result:{flexDirection:'row',alignItems:'center',gap:9,padding:9,borderRadius:9,backgroundColor:C.bg,borderWidth:1,borderColor:C.line},resultImage:{width:30,height:30,borderRadius:6,resizeMode:'contain'},resultText:{color:C.text,fontSize:11,fontWeight:'800',flex:1},selected:{flexDirection:'row',alignItems:'center',gap:8,padding:7},selectedImage:{width:28,height:28,resizeMode:'contain'},selectedText:{color:C.yellow,fontSize:11,fontWeight:'800'},
+ save:{backgroundColor:C.yellow,borderRadius:10,padding:14,alignItems:'center',marginTop:12},saveText:{color:C.bg,fontSize:10,fontWeight:'900'},message:{color:C.blue,fontSize:10,marginTop:5},
+ friendHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},section:{color:C.yellow,fontSize:11,fontWeight:'900',letterSpacing:1},counter:{color:C.yellow,fontSize:14,fontWeight:'900',backgroundColor:C.bg,borderRadius:18,paddingHorizontal:10,paddingVertical:5},friendRow:{flexDirection:'row',alignItems:'center',gap:12,paddingVertical:10,borderTopWidth:1,borderTopColor:C.line},friendName:{color:C.text,fontSize:11,fontWeight:'800',flex:1},addText:{color:C.green,fontSize:9,fontWeight:'900'},rejectText:{color:C.red,fontSize:9,fontWeight:'900'},muted:{color:C.muted,fontSize:10},
+ actions:{gap:8},action:{backgroundColor:C.yellow,borderRadius:10,padding:13,alignItems:'center'},actionText:{color:C.bg,fontSize:9,fontWeight:'900',letterSpacing:.5},actionSecondary:{backgroundColor:C.soft,borderWidth:1,borderColor:C.line},actionSecondaryText:{color:C.text}
 });
