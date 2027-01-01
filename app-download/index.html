@@ -68,9 +68,12 @@
           <label for="profile-spotify-url" data-i18n="spotifyProfile">Lien Spotify</label><input id="profile-spotify-url" type="url" placeholder="https://open.spotify.com/…" data-i18n-placeholder="spotifyPlaceholder"><label data-i18n="profileBadges">Logos de joueur et club préférés</label><div id="profile-badges" class="badge-picker"></div>
           <button class="primary" type="submit"><span data-i18n="saveProfile">Enregistrer le profil</span><b>✓</b></button><p id="profile-status" class="status" role="status"></p>
         </form>
-        <section class="friends-section"><div class="friends-heading"><h2 data-i18n="friendsOnline">Amis en ligne</h2><span id="friends-online-count" class="friends-count">0</span></div>
-          <label for="friend-search" data-i18n="findMember">Ajouter un ami par pseudo</label><input id="friend-search" autocomplete="off" placeholder="Rechercher un membre" data-i18n-placeholder="friendHint"><div id="friend-results" class="search-results"></div>
-          <div id="friend-requests" class="friend-list"></div><div id="friends-list" class="friend-list"></div><div class="blocked-members-section"><h3 data-i18n="blockedMembers">Membres bloqués</h3><div id="blocked-members-list" class="friend-list"></div></div>
+        <section class="friends-section online-buyers-section"><div class="friends-heading"><h2 data-i18n="buyersOnline">Buyers en ligne</h2><span id="online-buyers-count" class="friends-count">0</span></div>
+          <div id="online-buyers-list" class="friend-list" aria-live="polite"></div>
+          <details class="friends-secondary"><summary data-i18n="friendManagement">Gestion des amis</summary>
+            <div id="friend-requests" class="friend-list"></div><div id="friends-list" class="friend-list hidden"></div>
+            <div class="blocked-members-section"><h3 data-i18n="blockedMembers">Membres bloqués</h3><div id="blocked-members-list" class="friend-list"></div></div>
+          </details>
         </section>
         <button id="profile-sign-out" class="secondary-button" type="button" data-i18n="signOut">Déconnexion</button>
       </div>
