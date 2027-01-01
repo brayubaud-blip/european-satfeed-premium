@@ -10,13 +10,14 @@
 </head>
 <body>
   <main id="app" class="shell">
-    <div id="login-topbar" class="topbar"><div class="language-switch" role="group" aria-label="Langue"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="cn">CN</button><button type="button" data-lang="in">IN</button><button type="button" data-lang="pt">PT</button></div></div>
+    <div id="login-topbar" class="topbar hidden"><div class="language-switch" role="group" aria-label="Langue"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="cn">CN</button><button type="button" data-lang="in">IN</button><button type="button" data-lang="pt">PT</button></div></div>
     <header id="site-header" class="site-header hidden">
       <a class="brand brand-link" href="#home" aria-label="European Satfeed Premium"><span class="brand-logo-placeholder" aria-hidden="true"></span><span class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></span></a>
       <nav class="main-nav" aria-label="Navigation principale"><button type="button" data-view="home" class="nav-link">Accueil</button><button type="button" data-view="downloads" class="nav-link active">Téléchargements</button><button type="button" data-view="profile" class="nav-link">Profil</button></nav>
       <div class="header-tools"><div class="language-switch" role="group" aria-label="Langue"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="cn">CN</button><button type="button" data-lang="in">IN</button><button type="button" data-lang="pt">PT</button></div><button id="profile-menu-button" class="profile-menu-button" type="button" aria-expanded="false"><span id="header-avatar" class="avatar">?</span><span class="profile-menu-copy"><strong id="header-name">Profil</strong><small id="header-role">BUYER</small></span><span class="chevron">⌄</span></button><div id="profile-menu" class="profile-menu hidden"><button type="button" data-view="profile" data-i18n="editProfile">Modifier le profil</button><button type="button" data-view="owner-console" id="owner-menu-link" class="hidden" data-i18n="ownerConsole">Owner Console</button><button type="button" id="sign-out" data-i18n="signOut">Déconnexion</button></div></div>
     </header>
-    <section id="entry" class="entry">
+    <section id="auth-boot" class="auth-boot" role="status" aria-live="polite"><span class="auth-spinner" aria-hidden="true"></span><span>Checking secure session…</span></section>
+    <section id="entry" class="entry hidden">
       <div class="brand"><div class="brand-mark asset-placeholder" aria-hidden="true"></div><div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div></div>
       <div class="login-card">
         <p class="eyebrow" data-i18n="welcome">WELCOME BACK</p><h1 data-i18n="signIn">Sign in</h1>
