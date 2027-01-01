@@ -149,7 +149,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_RELEASE_KEY_PASSWORD }}
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/esp-release.keystore
-        run: ./gradlew --no-daemon assembleArm64Release
+        run: ./gradlew --no-daemon :app:assembleRelease
 
       - name: Verify signature and Supabase size limit
         id: apk

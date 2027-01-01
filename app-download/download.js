@@ -54,6 +54,13 @@ mergeLangs({
  in:{mainNavigation:"मुख्य नेविगेशन",presenceAuto:"स्थिति अपने-आप तय होती है",textUnavailable:"पाठ उपलब्ध नहीं है।",androidNotPublished:"Android APK अभी प्रकाशित नहीं है: पिछला बिल्ड 50 MB सीमा से बड़ा था। नया बिल्ड तैयार किया जा रहा है।",searchUnavailable:"खोज उपलब्ध नहीं है। कृपया फिर कोशिश करें।",empty:"इस प्लेटफ़ॉर्म के लिए अभी कोई ऐप प्रकाशित नहीं हुआ है।",owner:"मालिक",buyer:"प्रीमियम सदस्य"},
  pt:{mainNavigation:"Navegação principal",presenceAuto:"O estado é calculado automaticamente",textUnavailable:"Texto indisponível.",androidNotPublished:"O APK Android ainda não foi publicado: a última compilação ultrapassou o limite de 50 MB. Está a ser preparada uma nova compilação.",searchUnavailable:"Pesquisa indisponível. Tenta novamente.",empty:"Ainda não foi publicada nenhuma aplicação para esta plataforma.",owner:"PROPRIETÁRIO",buyer:"COMPRADOR PREMIUM"}
 });
+mergeLangs({
+ fr:{buyersOnline:"Buyers en ligne",noBuyersOnline:"Aucun buyer en ligne pour le moment.",friendManagement:"Gestion des amis",empty:"Aucune application n’a encore été publiée pour cette plateforme."},
+ en:{buyersOnline:"Buyers online",noBuyersOnline:"No buyers are online right now.",friendManagement:"Friend management",empty:"No application has been published for this platform yet."},
+ cn:{buyersOnline:"在线会员",noBuyersOnline:"目前没有会员在线。",friendManagement:"好友管理",empty:"此平台尚未发布应用。"},
+ in:{buyersOnline:"ऑनलाइन खरीदार",noBuyersOnline:"अभी कोई खरीदार ऑनलाइन नहीं है।",friendManagement:"मित्र प्रबंधन",empty:"इस प्लेटफ़ॉर्म के लिए अभी कोई ऐप प्रकाशित नहीं हुआ है।"},
+ pt:{buyersOnline:"Buyers online",noBuyersOnline:"Não há buyers online neste momento.",friendManagement:"Gestão de amigos",empty:"Ainda não foi publicada nenhuma aplicação para esta plataforma."}
+});
 let lang=localStorage.getItem("esp-language")||"en";if(!LANGS[lang])lang="en";
 let telegramPayload=null,platform="Windows",ownerMode=false,linkingInProgress=false,countdownTimer=null,pendingPollTimer=null,heartbeatTimer=null,deniedKey=null,gmailStatusKey=null,entryStatusKey=null,profileRow=null,selectedPlayer=null,selectedTeam=null,selectedBadges=[],profilePresenceKey="onlineLabel";
 const tr=(key,vars={})=>{const template=LANGS[lang]?.[key]||LANGS.en?.[key]||LANGS[lang]?.textUnavailable||LANGS.en?.textUnavailable||"Text unavailable";return String(template).replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"");};
@@ -71,11 +78,31 @@ async function loadOwnerApplications(){if(!ownerMode)return;const r=await supaba
 async function setApplicationStatus(id,status){const r=await supabase.rpc("buyer_owner_set_package_status",{p_package_id:id,p_status:status});if(r.error){$("owner-upload-status").textContent=tr("uploadError");return}await loadApplications();await loadOwnerApplications()}
 async function deleteApplication(app){if(!confirm(tr("deleteConfirm")))return;const r=await supabase.rpc("buyer_owner_delete_application",{p_application_id:app.id});if(r.error){$("owner-upload-status").textContent=tr("uploadError");return}if(r.data){const removed=await supabase.storage.from("buyer-downloads").remove([r.data]);if(removed.error){$("owner-upload-status").textContent=tr("uploadError");return}}await loadApplications();await loadOwnerApplications()}
 async function downloadApplication(id,button){button.disabled=true;button.textContent=tr("preparing");try{const r=await supabase.functions.invoke("buyer-package-download",{body:{package_id:id}});if(r.error||!r.data?.signed_url)throw new Error("unavailable");location.assign(r.data.signed_url)}catch{button.disabled=false;button.textContent=tr("downloadApp");$("entry-status").textContent=tr("downloadError")}}
-async function showApplications(){const resolvedProfile=await supabase.rpc("esp_profile_resolve_identity");if(!resolvedProfile.error&&Array.isArray(resolvedProfile.data))profileRow=resolvedProfile.data[0]||null;hide("auth-boot");if(pendingPollTimer){clearInterval(pendingPollTimer);pendingPollTimer=null}hide("entry");hide("gmail-step");hide("denied");hide("login-topbar");show("site-header");show("downloads");hide("home-view");hide("profile-view");hide("owner-console");$("owner-menu-link").classList.toggle("hidden",!ownerMode);$("header-role").textContent=ownerMode?tr("owner"):tr("buyer");await refreshProfileHeader();setActiveView("downloads");if(heartbeatTimer)clearInterval(heartbeatTimer);await loadApplications();void loadBranding();await supabase.rpc("esp_profile_heartbeat");heartbeatTimer=setInterval(()=>{void supabase.rpc("esp_profile_heartbeat");if(!$('profile-view').classList.contains('hidden'))void loadFriends()},60000);if(nativeMode)await handoffNativeSession()}
+async function showApplications(){const resolvedProfile=await supabase.rpc("esp_profile_resolve_identity");if(!resolvedProfile.error&&Array.isArray(resolvedProfile.data))profileRow=resolvedProfile.data[0]||null;hide("auth-boot");if(pendingPollTimer){clearInterval(pendingPollTimer);pendingPollTimer=null}hide("entry");hide("gmail-step");hide("denied");hide("login-topbar");show("site-header");show("downloads");hide("home-view");hide("profile-view");hide("owner-console");$("owner-menu-link").classList.toggle("hidden",!ownerMode);$("header-role").textContent=ownerMode?tr("owner"):tr("buyer");await refreshProfileHeader();setActiveView("downloads");if(heartbeatTimer)clearInterval(heartbeatTimer);await loadApplications();void loadBranding();await supabase.rpc("esp_profile_heartbeat");await setAutomaticPresence("idle");void loadOnlineBuyers();heartbeatTimer=setInterval(()=>{void supabase.rpc("esp_profile_heartbeat");void loadOnlineBuyers();if(!$('profile-view').classList.contains('hidden'))void loadFriends()},30000);if(nativeMode)await handoffNativeSession()}
 function setActiveView(view){document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));}
 function showMemberView(view){if(view==="owner-console"&&!ownerMode)return;["home-view","downloads","profile-view","owner-console"].forEach(hide);show(view==="home"?"home-view":view==="profile"?"profile-view":view==="owner-console"?"owner-console":"downloads");setActiveView(view);$("profile-menu").classList.add("hidden");if(view==="downloads")void loadApplications();if(view==="owner-console"&&ownerMode){$("application-platform").value=platform;void loadOwnerApplications();void loadBranding()}if(view==="profile")void loadProfileForm();}
 function avatarMarkup(url,name){const initial=(name||"?").trim().charAt(0).toUpperCase()||"?";["header-avatar","profile-avatar-preview"].forEach(id=>{const el=$(id);if(!el)return;el.replaceChildren();if(url){const img=document.createElement("img");img.src=url;img.alt="";img.onerror=()=>{el.textContent=initial};el.append(img)}else el.textContent=initial})}
 async function signedAvatar(path){if(!path)return "";const r=await supabase.storage.from("esp-profile-media").createSignedUrl(path,3600);return r.error?"":r.data.signedUrl}
+let localPresenceActivity="";
+let typingPresenceTimer=null;
+async function setAutomaticPresence(activity){
+ if(localPresenceActivity===activity)return;
+ localPresenceActivity=activity;
+ try{await supabase.rpc("esp_set_presence_activity",{p_activity:activity})}catch{}
+}
+async function withAutomaticPresence(activity,work){
+ await setAutomaticPresence(activity);
+ try{return await work()}finally{await setAutomaticPresence("idle")}
+}
+document.addEventListener("input",event=>{
+ const target=event.target;
+ const textField=(target instanceof HTMLTextAreaElement)||(target instanceof HTMLInputElement&&!["file","button","submit","checkbox","radio"].includes(target.type));
+ if(!textField)return;
+ if(typingPresenceTimer)clearTimeout(typingPresenceTimer);
+ void setAutomaticPresence("typing");
+ typingPresenceTimer=setTimeout(()=>void setAutomaticPresence("idle"),2200);
+});
+
 async function refreshProfileHeader(){const {data}=await supabase.auth.getUser(),u=data.user;if(!u)return;const m=u.user_metadata||{},resolved=await supabase.rpc("esp_profile_resolve_identity");let p=Array.isArray(resolved.data)?resolved.data[0]:resolved.data;if(p)profileRow=p;if(!p&&!ownerMode){const r=await supabase.from("esp_profiles").select("nickname,avatar_path").eq("user_id",u.id).maybeSingle();p=r.data||{}}const name=p?.nickname||m.display_name||m.full_name||u.email||tr("myProfile"),url=await signedAvatar(p?.avatar_path);$("header-name").textContent=name;$("profile-current-name").textContent=name;const roleLabel=ownerMode?tr("owner"):tr("buyer");$("header-role").textContent=roleLabel;$("profile-current-role").textContent=roleLabel;avatarMarkup(url,name);void loadBranding()}
 async function loadProfileForm(){
  const {data}=await supabase.auth.getUser(),u=data.user;if(!u)return;
@@ -91,7 +118,7 @@ async function loadProfileForm(){
  selectedTeam=profileRow.favorite_club_id||profileRow.favorite_club_name||profileRow.favorite_team?{id:profileRow.favorite_club_id||"",name:profileRow.favorite_club_name||profileRow.favorite_team||"",image:profileRow.favorite_club_logo_url||profileRow.favorite_team_logo_url||""}:null;
  selectedBadges=[];renderSelectedChoices();renderBadgePicker();
  const avatar=await signedAvatar(profileRow.avatar_path);avatarMarkup(avatar,$("profile-display-name").value);
- $("profile-status").textContent="";await loadFriends();
+ $("profile-status").textContent="";await Promise.all([loadFriends(),loadOnlineBuyers()]);
 }
 
 function renderSelectedChoices(){
@@ -186,8 +213,29 @@ async function openMemberProfile(userId) {
  const note=document.createElement("p");note.className="member-profile-note";note.textContent=tr("memberProfileNote");host.append(note);
 }
 document.querySelectorAll("[data-close-member-profile]").forEach(el=>el.addEventListener("click",()=>$("member-profile-modal").classList.add("hidden")));
-async function loadFriends(){const [friends,requests]=await Promise.all([supabase.rpc("esp_get_my_friends_v2"),supabase.rpc("esp_get_friend_requests_v2")]);const host=$("friends-list"),inbox=$("friend-requests");host.replaceChildren();inbox.replaceChildren();if(requests.data?.length){const heading=document.createElement("p");heading.className="eyebrow";heading.textContent=tr("incomingRequests");inbox.append(heading);for(const item of requests.data){const row=document.createElement("div");row.className="friend-request-row";const name=document.createElement("button");name.type="button";name.className="friend-action";name.textContent=item.nickname;name.addEventListener("click",()=>void openMemberProfile(item.requester_id));row.append(name);for(const decision of ["accepted","rejected"]){const b=document.createElement("button");b.type="button";b.className="friend-action"+(decision==="accepted"?" accept":"");b.textContent=tr(decision==="accepted"?"accept":"decline");b.addEventListener("click",async()=>{await supabase.rpc("esp_respond_friend_request",{p_request_id:item.id,p_decision:decision});await loadFriends()});row.append(b)}inbox.append(row)}}const list=friends.data||[];const online=list.filter(x=>x.presence_status==="online"&&Date.now()-new Date(x.last_seen_at).getTime()<300000);$("friends-online-count").textContent=String(online.length);if(!list.length){const p=document.createElement("p");p.className="empty-state";p.textContent=tr("noFriends");host.append(p)}for(const friend of list){const row=document.createElement("div");row.className="friend-row";row.setAttribute("role","button");row.tabIndex=0;row.addEventListener("click",()=>void openMemberProfile(friend.friend_id));if(friend.avatar_path){const url=await signedAvatar(friend.avatar_path);if(url){const img=document.createElement("img");img.src=url;img.alt="";row.append(img)}}const info=document.createElement("div");info.className="friend-info";const name=document.createElement("strong");name.textContent=friend.nickname;const status=document.createElement("small");const isOnline=online.some(x=>x.friend_id===friend.friend_id);status.textContent=friend.presence_activity==="typing"?tr("typingLabel"):friend.presence_activity==="sending_file"?tr("sendingFileLabel"):isOnline?tr("onlineLabel"):tr(friend.presence_status==="away"?"awayLabel":friend.presence_status==="dnd"?"dndLabel":"offlineLabel");info.append(name,status);if(friend.bio){const bio=document.createElement("p");bio.className="friend-bio";bio.textContent=friend.bio;info.append(bio)}const details=document.createElement("div");details.className="friend-details";for(const choice of [{label:friend.favorite_player,image:friend.favorite_player_image_url},{label:friend.favorite_team,image:friend.favorite_team_logo_url}]){if(!choice.label)continue;const chip=document.createElement("span");chip.className="friend-detail";if(choice.image){const img=document.createElement("img");img.src=choice.image;img.alt="";chip.append(img)}const text=document.createElement("span");text.textContent=choice.label;chip.append(text);details.append(chip)}(friend.profile_badges||[]).filter(badge=>badge.image&&["player","team"].includes(badge.kind)).forEach(badge=>{const chip=document.createElement("span");chip.className="friend-detail friend-badge";const img=document.createElement("img");img.src=badge.image;img.alt=badge.label||"";chip.append(img);details.append(chip)});if(details.childElementCount)info.append(details);row.append(info);host.append(row)}await loadBlockedMembers()}
-$("friend-search").addEventListener("input",async e=>{const host=$("friend-results");host.replaceChildren();const q=e.target.value.trim();if(q.length<2)return;const r=await supabase.rpc("esp_search_members_v2",{p_query:q});if(r.error||!r.data?.length){host.textContent=tr("memberNotFound");return}r.data.forEach(item=>{const b=document.createElement("button");b.type="button";b.className="search-result";b.textContent=item.nickname+" · "+tr("viewProfile");b.addEventListener("click",()=>void openMemberProfile(item.user_id));host.append(b)})});
+async function loadOnlineBuyers(){
+ const host=$("online-buyers-list");if(!host)return;host.replaceChildren();
+ const result=await supabase.rpc("esp_get_online_buyers");
+ if(result.error){const p=document.createElement("p");p.className="empty-state";p.textContent=tr("textUnavailable");host.append(p);$("online-buyers-count").textContent="0";return}
+ const buyers=result.data||[];$("online-buyers-count").textContent=String(buyers.length);
+ if(!buyers.length){const p=document.createElement("p");p.className="empty-state";p.textContent=tr("noBuyersOnline");host.append(p);return}
+ for(const buyer of buyers){
+  const row=document.createElement("button");row.type="button";row.className="friend-row online-buyer-row";row.addEventListener("click",()=>void openMemberProfile(buyer.user_id));
+  if(buyer.avatar_path){const url=await signedAvatar(buyer.avatar_path);if(url){const img=document.createElement("img");img.src=url;img.alt="";row.append(img)}}
+  const info=document.createElement("span");info.className="friend-info";
+  const name=document.createElement("strong");name.textContent=buyer.nickname||"Member";
+  const status=document.createElement("small");const activity=buyer.presence_activity;
+  status.textContent=activity==="typing"?tr("typingLabel"):activity==="sending_file"?tr("sendingFileLabel"):tr("onlineLabel");
+  const dot=document.createElement("i");dot.className="online-buyer-dot"+(activity==="typing"?" typing":activity==="sending_file"?" sending":"");
+  info.append(name,status);row.append(dot,info);host.append(row);
+ }
+}
+async function loadFriends(){
+ const inbox=$("friend-requests");if(inbox)inbox.replaceChildren();
+ const requests=await supabase.rpc("esp_get_friend_requests_v2");
+ if(requests.data?.length){const heading=document.createElement("p");heading.className="eyebrow";heading.textContent=tr("incomingRequests");inbox.append(heading);for(const item of requests.data){const row=document.createElement("div");row.className="friend-request-row";const name=document.createElement("button");name.type="button";name.className="friend-action";name.textContent=item.nickname;name.addEventListener("click",()=>void openMemberProfile(item.requester_id));row.append(name);for(const decision of ["accepted","rejected"]){const b=document.createElement("button");b.type="button";b.className="friend-action"+(decision==="accepted"?" accept":"");b.textContent=tr(decision==="accepted"?"accept":"decline");b.addEventListener("click",async()=>{await supabase.rpc("esp_respond_friend_request",{p_request_id:item.id,p_decision:decision});await loadFriends()});row.append(b)}inbox.append(row)}}
+ await loadBlockedMembers();
+}
 async function loadBlockedMembers(){const host=$("blocked-members-list");if(!host)return;host.replaceChildren();const r=await supabase.rpc("esp_get_my_blocked_members");(r.data||[]).forEach(item=>{const row=document.createElement("div");row.className="friend-row";const label=document.createElement("span");label.textContent=item.nickname;const button=document.createElement("button");button.type="button";button.className="friend-action accept";button.textContent=tr("unblockMember");button.addEventListener("click",async()=>{const u=await supabase.rpc("esp_unblock_member",{p_user_id:item.user_id});if(!u.error)await loadFriends()});row.append(label,button);host.append(row)})}
 wireSearch("player-search","player");wireSearch("team-search","team");
 async function setLogoImage(path,mimeType=""){
@@ -245,15 +293,17 @@ async function prepareOfficialLogo(file){
 $("brand-logo-upload").addEventListener("click",async()=>{
  const file=$("brand-logo-file").files[0];if(!ownerMode){$("brand-logo-status").textContent=tr("ownerRequired");return}
  if(!file){$("brand-logo-status").textContent=tr("fileRequired");return}
- $("brand-logo-upload").disabled=true;$("brand-logo-status").textContent=tr("logoProcessing");let path="";
+ $("brand-logo-upload").disabled=true;$("brand-logo-status").textContent=tr("logoProcessing");
  try{
-  const prepared=await prepareOfficialLogo(file),ext=prepared.name.split(".").pop().toLowerCase(),mime=prepared.type||"application/octet-stream";
-  path="logo/official-"+Date.now()+"."+ext;
-  const uploaded=await supabase.storage.from("esp-branding").upload(path,prepared,{upsert:false,contentType:mime,cacheControl:"3600"});
-  if(uploaded.error)throw new Error(uploaded.error.message||"storage_upload_failed");
-  const saved=await supabase.from("esp_branding").upsert({id:true,logo_path:path},{onConflict:"id"});
-  if(saved.error){await supabase.storage.from("esp-branding").remove([path]);throw new Error(saved.error.message||"branding_save_failed")}
-  await setLogoImage(path,mime);$("brand-logo-status").textContent=tr("logoSaved");
+  await withAutomaticPresence("sending_file",async()=>{
+   const prepared=await prepareOfficialLogo(file),ext=prepared.name.split(".").pop().toLowerCase(),mime=prepared.type||"application/octet-stream";
+   const path="logo/official-"+Date.now()+"."+ext;
+   const uploaded=await supabase.storage.from("esp-branding").upload(path,prepared,{upsert:false,contentType:mime,cacheControl:"3600"});
+   if(uploaded.error)throw new Error(uploaded.error.message||"storage_upload_failed");
+   const saved=await supabase.from("esp_branding").upsert({id:true,logo_path:path},{onConflict:"id"});
+   if(saved.error){await supabase.storage.from("esp-branding").remove([path]);throw new Error(saved.error.message||"branding_save_failed")}
+   await setLogoImage(path,mime);$("brand-logo-status").textContent=tr("logoSaved");
+  });
  }catch(error){console.error("Official logo upload failed",error);const msg=String(error?.message||"");$("brand-logo-status").textContent=tr(msg==="unsupported"?"logoUnsupported":msg==="source_too_large"||msg==="processed_too_large"?"logoTooLarge":msg==="unsafe_svg"?"logoUnsafeSvg":"logoUploadFailed")}
  finally{$("brand-logo-upload").disabled=false}
 });
@@ -266,7 +316,7 @@ $("profile-form").addEventListener("submit",async e=>{
  const file=$("profile-avatar-file").files[0];let avatar_path=profileRow?.avatar_path||null;
  if(file){if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>5242880){$("profile-status").textContent=tr("invalidImage");return}
   const ext=file.name.split(".").pop().toLowerCase(),path=u.id+"/"+Date.now()+"."+ext;
-  const uploaded=await supabase.storage.from("esp-profile-media").upload(path,file,{upsert:false,contentType:file.type});
+  const uploaded=await withAutomaticPresence("sending_file",()=>supabase.storage.from("esp-profile-media").upload(path,file,{upsert:false,contentType:file.type}));
   if(uploaded.error){$("profile-status").textContent=tr("profileSaveError");return}avatar_path=path;
  }
  renderBadgePicker();
@@ -291,7 +341,20 @@ function mountTelegramWidget(){const host=$("telegram-widget");host.replaceChild
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
 $("platforms").addEventListener("click",e=>{const b=e.target.closest("button[data-platform]");if(!b)return;platform=b.dataset.platform;$("platforms").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));if(ownerMode)$("application-platform").value=platform;void loadApplications()});
 $("application-platform").addEventListener("change",e=>{platform=e.target.value;$("platforms").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x.dataset.platform===platform));void loadApplications();if(ownerMode)void loadOwnerApplications()});
-$("owner-upload-form").addEventListener("submit",async e=>{e.preventDefault();if(!ownerMode){$("owner-upload-status").textContent=tr("ownerRequired");return}const {data}=await supabase.auth.getSession(),file=$("application-file").files[0];if(!data.session||!file){$("owner-upload-status").textContent=tr("fileRequired");return}const plat=$("application-platform").value,safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-"),path="applications/"+plat+"/"+Date.now()+"-"+safe,appName=file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"European Satfeed Premium";$("owner-upload-status").textContent=tr("uploading");const uploaded=await supabase.storage.from("buyer-downloads").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(uploaded.error){$("owner-upload-status").textContent=tr("uploadError");return}const saved=await supabase.rpc("buyer_owner_publish_application",{p_platform:plat,p_app_name:appName,p_file_name:file.name,p_storage_path:path,p_file_size_bytes:file.size,p_status:$("application-status").value});if(saved.error){await supabase.storage.from("buyer-downloads").remove([path]);$("owner-upload-status").textContent=tr("storedNotSaved");return}$("owner-upload-status").textContent=tr("uploaded");$("owner-upload-form").reset();$("application-platform").value=platform;await loadApplications();await loadOwnerApplications()});
+$("owner-upload-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(!ownerMode){$("owner-upload-status").textContent=tr("ownerRequired");return}
+ const {data}=await supabase.auth.getSession(),file=$("application-file").files[0];
+ if(!data.session||!file){$("owner-upload-status").textContent=tr("fileRequired");return}
+ const plat=$("application-platform").value,safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-"),path="applications/"+plat+"/"+Date.now()+"-"+safe,appName=file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"European Satfeed Premium";
+ $("owner-upload-status").textContent=tr("uploading");
+ await withAutomaticPresence("sending_file",async()=>{
+  const uploaded=await supabase.storage.from("buyer-downloads").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+  if(uploaded.error){$("owner-upload-status").textContent=tr("uploadError");return}
+  const saved=await supabase.rpc("buyer_owner_publish_application",{p_platform:plat,p_app_name:appName,p_file_name:file.name,p_storage_path:path,p_file_size_bytes:file.size,p_status:$("application-status").value});
+  if(saved.error){await supabase.storage.from("buyer-downloads").remove([path]);$("owner-upload-status").textContent=tr("storedNotSaved");return}
+  $("owner-upload-status").textContent=tr("uploaded");$("owner-upload-form").reset();$("application-platform").value=platform;await loadApplications();await loadOwnerApplications();
+ });
+});
 $("gmail-form").addEventListener("submit",async e=>{e.preventDefault();const email=$("gmail").value.trim().toLowerCase();if(!/^[^\s@]+@gmail\.com$/.test(email)){$("gmail-status").textContent=tr("gmailInvalid");return}$("gmail-submit").disabled=true;gmailStatusKey="sending";$("gmail-status").textContent=tr(gmailStatusKey);const r=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:AUTH_REDIRECT_URL}});if(r.error){$("gmail-submit").disabled=false;gmailStatusKey="genericSendError";$("gmail-status").textContent=tr(gmailStatusKey);return}try{if(telegramPayload)localStorage.setItem("esp-pending-telegram",JSON.stringify(telegramPayload))}catch{}$("gmail-submit").disabled=false;gmailStatusKey="sent";$("gmail-status").textContent=tr(gmailStatusKey)});
 let authBootResolved=false,sessionResumePromise=null,sessionResumeUserId=null;function revealLogin(){if(authBootResolved)return;authBootResolved=true;hide("auth-boot");show("login-topbar");show("entry");mountTelegramWidget()}async function resumeAuthenticatedSession(session){if(!session)return;if(sessionResumePromise&&sessionResumeUserId===session.user.id)return sessionResumePromise;sessionResumeUserId=session.user.id;sessionResumePromise=(async()=>{authBootResolved=true;hide("entry");hide("login-topbar");show("auth-boot");try{if(ownerSessionHint(session.user)){ownerMode=true;await checkMembership()}else if(isDiscordSession(session))await finishDiscordLink();else await finishTelegramLink()}catch(error){console.error("Session restore failed",error);if(ownerSessionHint(session.user)){setTimeout(()=>void checkMembership(),900);return}showDenied("accessCheckFailed")}})();try{return await sessionResumePromise}finally{sessionResumePromise=null;sessionResumeUserId=null}}supabase.auth.onAuthStateChange((event,session)=>{if(session){setTimeout(()=>{void resumeAuthenticatedSession(session)},0)}else if(event==="SIGNED_OUT"&&authBootResolved){hide("auth-boot");show("login-topbar");show("entry");mountTelegramWidget()}});
 setLang(lang);void loadBranding();hide("entry");hide("login-topbar");show("auth-boot");supabase.auth.getSession().then(({data,error})=>{if(error||!data.session){revealLogin();return}void resumeAuthenticatedSession(data.session)}).catch(revealLogin);
