@@ -115,21 +115,27 @@ jobs:
           base="https://european-satfeed-premium.satfeed.workers.dev"
           for attempt in $(seq 1 12); do
             portal_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/app-download/")"
+            portal_js_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/app-download/download.js")"
+            portal_css_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/app-download/download.css")"
+            portal_js_body="$(curl --silent --show-error "$base/app-download/download.js")"
+            portal_css_body="$(curl --silent --show-error "$base/app-download/download.css")"
+            pwa_update_body="$(curl --silent --show-error "$base/app-download/buyer-app/pwa-update.js")"
             buyer_app_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/app-download/buyer-app/")"
             buyer_app_manifest_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/app-download/buyer-app/manifest.webmanifest")"
             buyer_app_sw_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/app-download/buyer-app/service-worker.js")"
             buyer_app_update_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/app-download/buyer-app/pwa-update.js")"
             backup_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/buyer-app/backups/catalogue-preservation-2026-12-31.json")"
             migration_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/buyer-app/supabase/migrations/002_buyer_layer.sql")"
+            migration_005_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/buyer-app/supabase/migrations/005_app_versions_online_identity_and_self_profile.sql")"
             git_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/.git/config")"
             admin_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/admin.html")"
             editor_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/visual-editor.js")"
             root_html="$(curl --silent --show-error "$base/")"
-            if [ "$portal_code" = "200" ] && [ "$buyer_app_code" = "200" ] && [ "$buyer_app_manifest_code" = "200" ] && [ "$buyer_app_sw_code" = "200" ] && [ "$buyer_app_update_code" = "200" ] && [ "$backup_code" != "200" ] && [ "$migration_code" != "200" ] && [ "$git_code" != "200" ] && [ "$admin_code" != "200" ] && [ "$editor_code" != "200" ] && printf '%s' "$root_html" | grep -q 'location.replace("/app-download/")'; then
+            if [ "$portal_code" = "200" ] && [ "$portal_js_code" = "200" ] && [ "$portal_css_code" = "200" ] && printf '%s' "$portal_js_body" | grep -q 'onlineBuyersLoading' && printf '%s' "$portal_js_body" | grep -q 'buyer_owner_publish_application_v2' && printf '%s' "$portal_css_body" | grep -q 'height:352px' && printf '%s' "$pwa_update_body" | grep -q 'SATFEED_PWA_UPDATE_AVAILABLE' && [ "$buyer_app_code" = "200" ] && [ "$buyer_app_manifest_code" = "200" ] && [ "$buyer_app_sw_code" = "200" ] && [ "$buyer_app_update_code" = "200" ] && [ "$backup_code" != "200" ] && [ "$migration_code" != "200" ] && [ "$migration_005_code" != "200" ] && [ "$git_code" != "200" ] && [ "$admin_code" != "200" ] && [ "$editor_code" != "200" ] && printf '%s' "$root_html" | grep -q 'location.replace("/app-download/")'; then
               echo "Portal is live; catalogue/Owner Admin routes and private source assets are not publicly served."
               exit 0
             fi
-            echo "Waiting for Worker version propagation (attempt $attempt): portal=$portal_code buyer-app=$buyer_app_code manifest=$buyer_app_manifest_code sw=$buyer_app_sw_code update-script=$buyer_app_update_code backup=$backup_code migration=$migration_code git=$git_code admin=$admin_code editor=$editor_code"
+            echo "Waiting for Worker version propagation (attempt $attempt): portal=$portal_code js=$portal_js_code css=$portal_css_code buyer-app=$buyer_app_code manifest=$buyer_app_manifest_code sw=$buyer_app_sw_code update-script=$buyer_app_update_code backup=$backup_code migration=$migration_code migration005=$migration_005_code git=$git_code admin=$admin_code editor=$editor_code"
             sleep 3
           done
           echo "::error::Portal/catalogue/source-exclusion verification did not pass."
