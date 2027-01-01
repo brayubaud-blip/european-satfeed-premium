@@ -1,77 +1,43 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#080F20">
   <meta name="description" content="European Satfeed Premium member downloads.">
-  <title>European Satfeed Premium · Download</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect x=%278%27 y=%278%27 width=%2748%27 height=%2748%27 rx=%278%27 fill=%27none%27 stroke=%27%23899ab4%27 stroke-width=%272%27 stroke-dasharray=%274 4%27/%3E%3C/svg%3E">
+  <title>European Satfeed Premium · Member access</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='9' y='9' width='46' height='46' rx='12' fill='none' stroke='%2355A9FF' stroke-width='2' stroke-dasharray='4 4'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./download.css">
 </head>
 <body>
   <main id="app" class="shell">
+    <div class="topbar"><div class="language-switch" role="group" aria-label="Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en" class="selected">EN</button></div></div>
     <section id="entry" class="entry">
-      <div class="brand">
-        <div class="brand-mark asset-placeholder" aria-hidden="true"></div>
-        <div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div>
-      </div>
-      <div id="telegram-widget" class="telegram-widget" aria-live="polite"></div>
-      <p id="entry-status" class="status" role="status"></p>
+      <div class="brand"><div class="brand-mark asset-placeholder" aria-hidden="true"></div><div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div></div>
+      <div class="login-card"><p class="eyebrow" data-i18n="welcome">WELCOME BACK</p><h1 data-i18n="signIn">Sign in</h1><p class="intro" data-i18n="telegramIntro">Continue with your verified Telegram account.</p><div id="telegram-widget" class="telegram-widget" aria-live="polite"></div><p id="entry-status" class="status" role="status"></p></div>
     </section>
-
     <section id="gmail-step" class="entry hidden">
-      <div class="brand compact">
-        <div class="brand-mark asset-placeholder" aria-hidden="true"></div>
-        <div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div>
+      <div class="brand compact"><div class="brand-mark asset-placeholder" aria-hidden="true"></div><div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div></div>
+      <div class="login-card"><p class="eyebrow" data-i18n="security">SECURE SIGN-IN</p><h1 data-i18n="verifyGmail">Verify your Gmail</h1><p class="intro" data-i18n="gmailIntro">Enter the Gmail linked to your Premium account.</p>
+        <form id="gmail-form"><label for="gmail" data-i18n="gmailAddress">Gmail address</label><input id="gmail" type="email" autocomplete="email" placeholder="you@gmail.com" required pattern="^[^\s@]+@gmail\.com$"><button id="gmail-submit" class="primary" type="submit"><span data-i18n="sendLink">Send link</span><b>→</b></button></form>
+        <p id="gmail-status" class="status" role="status"></p>
       </div>
-      <p class="eyebrow">SECOND SECURITY CHECK</p>
-      <h1>Confirm your <em>Gmail.</em></h1>
-      <p class="intro">Confirm the Gmail address linked to your Premium membership.</p>
-      <form id="gmail-form">
-        <label for="gmail">Gmail address</label>
-        <input id="gmail" type="email" autocomplete="email" placeholder="you@gmail.com" required pattern="^[^\s@]+@gmail\.com$">
-        <button class="primary" type="submit">Send verification link <span>→</span></button>
-      </form>
-      <p id="gmail-status" class="status" role="status"></p>
     </section>
-
-    <section id="denied" class="entry hidden">
-      <p class="eyebrow">MEMBERSHIP CHECK</p>
-      <h1>Access <em>not approved.</em></h1>
-      <p id="denied-message" class="intro">Your Telegram identity is not linked to an approved Premium membership.</p>
-      <a class="primary link-button" href="https://t.me/Njr_edit_10" target="_blank" rel="noopener">DM @Njr_edit_10 <span>↗</span></a>
-    </section>
-
+    <section id="denied" class="entry hidden"><div class="login-card"><p class="eyebrow" data-i18n="accessCheck">ACCESS CHECK</p><h1 data-i18n="accessDenied">Access unavailable</h1><p id="denied-message" class="intro"></p><a class="primary link-button" href="https://t.me/Njr_edit_10" target="_blank" rel="noopener"><span data-i18n="contactOwner">Contact @Njr_edit_10</span><b>↗</b></a></div></section>
     <section id="downloads" class="downloads hidden">
-      <header class="download-header">
-        <div class="brand compact"><div class="brand-mark asset-placeholder" aria-hidden="true"></div><div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div></div>
-        <span id="access-badge" class="access-badge">VERIFIED MEMBER</span>
-      </header>
-      <div class="download-title"><p class="eyebrow">EUROPEAN SATFEED PREMIUM</p><h1>Download</h1><p class="intro">Official packages available to approved members.</p></div>
-      <nav id="platforms" class="platforms" aria-label="Choose platform">
-        <button class="active" data-platform="Windows">Windows</button><button data-platform="macOS">macOS</button><button data-platform="iOS">iOS</button><button data-platform="Android">Android</button>
-      </nav>
+      <header class="download-header"><div class="brand compact"><div class="brand-mark asset-placeholder" aria-hidden="true"></div><div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div></div><div class="header-right"><span id="access-badge" class="access-badge">VERIFIED MEMBER</span></div></header>
+      <div class="download-title"><p class="eyebrow">EUROPEAN SATFEED PREMIUM</p><h1 data-i18n="downloads">Downloads</h1><p class="intro" data-i18n="downloadsIntro">Your member packages, ready when you are.</p></div>
+      <nav id="platforms" class="platforms" aria-label="Choose platform"><button class="active" data-platform="Windows">Windows</button><button data-platform="macOS">macOS</button><button data-platform="iOS">iOS</button><button data-platform="Android">Android</button></nav>
       <div id="packages" class="packages" aria-live="polite"></div>
-      <section id="owner-panel" class="owner-panel hidden">
-        <p class="eyebrow">OWNER</p><h2>Package management</h2>
-        <p>Upload installers to private storage and control their release status.</p>
-        <form id="owner-upload-form">
-          <label for="package-platform">Platform</label>
-          <select id="package-platform"><option>Windows</option><option>macOS</option><option>iOS</option><option>Android</option></select>
-          <label for="package-title">Package title</label><input id="package-title" required maxlength="100">
-          <label for="package-version">Version</label><input id="package-version" maxlength="40">
-          <label for="package-file">Installer file</label><input id="package-file" type="file" required accept=".msi,.exe,.dmg,.pkg,.apk,.ipa">
-          <label for="package-status">Release status</label>
-          <select id="package-status"><option value="coming_soon">Coming Soon</option><option value="published">Published</option><option value="disabled">Hidden</option></select>
-          <button class="primary" type="submit">Upload private package <span>↑</span></button>
-          <p id="owner-upload-status" class="status" role="status"></p>
-        </form>
-        <div id="owner-package-list" class="owner-package-list" aria-live="polite"></div>
+      <section id="owner-panel" class="owner-panel hidden"><p class="eyebrow">OWNER</p><h2 data-i18n="packageManagement">Package management</h2><p data-i18n="packageManagementIntro">Manage private app releases.</p>
+        <form id="owner-upload-form"><label for="package-platform" data-i18n="platform">Platform</label><select id="package-platform"><option>Windows</option><option>macOS</option><option>iOS</option><option>Android</option></select>
+          <label for="package-title" data-i18n="packageTitle">Package title</label><input id="package-title" required maxlength="100">
+          <label for="package-version" data-i18n="version">Version</label><input id="package-version" maxlength="40">
+          <label for="package-file" data-i18n="installer">Installer file</label><input id="package-file" type="file" required accept=".msi,.exe,.dmg,.pkg,.apk,.ipa">
+          <label for="package-status" data-i18n="releaseStatus">Release status</label><select id="package-status"><option value="coming_soon" data-i18n="comingSoon">Coming soon</option><option value="published" data-i18n="published">Published</option><option value="disabled" data-i18n="hidden">Hidden</option></select>
+          <button class="primary" type="submit"><span data-i18n="uploadPackage">Upload package</span><b>↑</b></button><p id="owner-upload-status" class="status" role="status"></p>
+        </form><div id="owner-package-list" class="owner-package-list" aria-live="polite"></div>
       </section>
     </section>
   </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./download.js"></script>
-</body>
-</html>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./download.js"></script>
+</body></html>
