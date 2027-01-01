@@ -4,7 +4,7 @@ const dist = new URL('../dist/', import.meta.url);
 const indexPath = new URL('index.html', dist);
 if (!existsSync(indexPath)) throw new Error('Expo web export did not create dist/index.html');
 let index = await readFile(indexPath, 'utf8');
-const additions = ['<link rel="manifest" href="/manifest.webmanifest">','<meta name="theme-color" content="#080F20">','<meta name="apple-mobile-web-app-capable" content="yes">','<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">','<script src="/pwa-update.js" defer></script>','<script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("/service-worker.js").catch(function (error) { console.warn("PWA service worker registration failed", error); }); }); }</script>'].join('\n');
+const additions = ['<link rel="manifest" href="/manifest.webmanifest">','<meta name="theme-color" content="#080F20">','<meta name="apple-mobile-web-app-capable" content="yes">','<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">','<script src="pwa-update.js" defer></script>','<script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("/service-worker.js").catch(function (error) { console.warn("PWA service worker registration failed", error); }); }); }</script>'].join('\n');
 if (!index.includes('rel="manifest"')) index = index.replace('</head>', additions + '\n</head>');
 
 const SUPABASE_URL = 'https://afipejmgjkigcbohsxkt.supabase.co';
