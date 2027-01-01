@@ -65,7 +65,7 @@ export default function OwnerConsole({onBack}:{onBack:()=>void}){
    supabase.rpc('buyer_owner_list_contents'),
    supabase.rpc('buyer_owner_list_access_requests')
   ]);
-  if(a.error||b.error||c.error){setError('Owner data unavailable. Confirm Owner access and apply the pending Buyer-App migration.');setBusy(false);return;}
+  if(a.error||b.error||c.error){setError(t('Owner data unavailable. Confirm Owner access and apply the pending Buyer-App migration.'));setBusy(false);return;}
   const cs=(a.data||[]) as Category[];
   setCategories(cs);setChannels((b.data||[]) as Channel[]);setContents((c.data||[]) as Content[]);setAccessRequests(d.error?[]:(d.data||[]) as AccessRequest[]);
   if(!categoryId&&cs[0])setCategoryId(cs[0].id);
@@ -106,7 +106,7 @@ export default function OwnerConsole({onBack}:{onBack:()=>void}){
   const r=await supabase.rpc('buyer_owner_save_channel',{p_id:c.id,p_name:c.name,p_slug:c.slug,p_description:c.description,p_visibility:c.visibility,p_read_only:!c.read_only,p_is_announcement:c.is_announcement,p_position:c.position});
   if(r.error)setError(r.error.message);await load();
  };
- const deleteChannel=(c:Channel)=>Alert.alert('Delete channel?',c.name,[{text:'Cancel',style:'cancel'},{text:'Delete',style:'destructive',onPress:async()=>{const r=await supabase.rpc('buyer_owner_delete_channel',{p_id:c.id});if(r.error)setError(r.error.message);await load();}}]);
+ const deleteChannel=(c:Channel)=>Alert.alert(t('Delete channel?'),c.name,[{text:t('Cancel'),style:'cancel'},{text:t('Delete'),style:'destructive',onPress:async()=>{const r=await supabase.rpc('buyer_owner_delete_channel',{p_id:c.id});if(r.error)setError(r.error.message);await load();}}]);
 
  const pickCover=async()=>{
   setError('');
@@ -148,7 +148,7 @@ export default function OwnerConsole({onBack}:{onBack:()=>void}){
   if(!editContent){setCoverUrl('');setCoverPath(null);return;}
   await saveContent(null,null);
  };
- const deleteContent=(item:Content)=>Alert.alert('Delete content?',item.title,[{text:'Cancel',style:'cancel'},{text:'Delete',style:'destructive',onPress:async()=>{
+ const deleteContent=(item:Content)=>Alert.alert(t('Delete content?'),item.title,[{text:t('Cancel'),style:'cancel'},{text:t('Delete'),style:'destructive',onPress:async()=>{
   setBusy(true);const r=await supabase.rpc('buyer_owner_delete_content',{p_id:item.id});
   if(r.error)setError(r.error.message);
   else if(item.cover_path)await supabase.storage.from('buyer-catalog-covers').remove([item.cover_path]);
@@ -195,7 +195,7 @@ export default function OwnerConsole({onBack}:{onBack:()=>void}){
    </View>}
    {busy&&!formOpen?<ActivityIndicator color={C.yellow}/>:contents.map(item=><View key={item.id} style={s.contentRow}>
     {item.cover_url?<Image source={{uri:item.cover_url}} style={s.thumb}/>:<View style={[s.thumb,s.emptyCover]}><Text style={s.hint}>—</Text></View>}
-    <View style={s.contentInfo}><Text style={s.rowText}>{item.title}</Text><Text style={s.hint}>{categories.find(c=>c.id===item.category_id)?.name||'Uncategorised'} · {item.content_type.toUpperCase()} · {item.status.replace('_',' ').toUpperCase()}</Text></View>
+    <View style={s.contentInfo}><Text style={s.rowText}>{item.title}</Text><Text style={s.hint}>{categories.find(c=>c.id===item.category_id)?.name||'Uncategorised'} · {item.content_type.toUpperCase()} · {t(item.status.replace('_',' ').toUpperCase())}</Text></View>
     <Pressable onPress={()=>startEdit(item)}><Text style={s.action}>{t('EDIT')}</Text></Pressable><Pressable onPress={()=>deleteContent(item)}><Text style={s.danger}>{t('Delete')}</Text></Pressable>
    </View>)}
    {!contents.length&&!busy?<Text style={s.hint}>{t('No Buyer-App content yet. Existing catalogue items are not imported automatically.')}</Text>:null}
@@ -205,7 +205,7 @@ export default function OwnerConsole({onBack}:{onBack:()=>void}){
    <Text style={s.section}>{t('CHANNELS · RENAME / ACCESS / DELETE')}</Text>
    {channels.map(c=><View key={c.id} style={s.row}><View style={{flex:1}}><Text style={s.rowText}>{c.visibility==='private'||c.read_only?'🔒  ':''}{c.name}</Text><Text style={s.hint}>{t(c.visibility.toUpperCase())} · {t(c.read_only?'READ ONLY':'WRITABLE')}</Text></View><Pressable onPress={()=>{setEditChannel(c);setChannelName(c.name);}}><Text style={s.action}>{t('EDIT')}</Text></Pressable><Pressable onPress={()=>void toggleChannel(c)}><Text style={s.action}>{t(c.visibility==='public'?'PRIVATE':'PUBLIC')}</Text></Pressable>{!c.is_announcement&&<Pressable onPress={()=>void toggleReadOnly(c)}><Text style={s.action}>{t(c.read_only?'ENABLE WRITE':'READ ONLY')}</Text></Pressable>}<Pressable onPress={()=>deleteChannel(c)}><Text style={s.danger}>{t('Delete')}</Text></Pressable></View>)}
    {field(channelName,setChannelName,editChannel?t('Rename channel'):t('New channel / Announcements'))}
-   <View style={s.actions}><Pressable onPress={()=>void saveChannel()} style={s.smallButton}><Text style={s.buttonText}>{editChannel?'SAVE CHANNEL':'CREATE CHANNEL'}</Text></Pressable>{!!editChannel&&<Pressable onPress={()=>{setEditChannel(null);setChannelName('');}}><Text style={s.action}>{t('CANCEL')}</Text></Pressable>}</View>
+   <View style={s.actions}><Pressable onPress={()=>void saveChannel()} style={s.smallButton}><Text style={s.buttonText}>{editChannel?t('SAVE CHANNEL'):t('CREATE CHANNEL')}</Text></Pressable>{!!editChannel&&<Pressable onPress={()=>{setEditChannel(null);setChannelName('');}}><Text style={s.action}>{t('CANCEL')}</Text></Pressable>}</View>
    <Text style={s.hint}>{t('Announcements and Premium Updates are locked for buyers. Private channels are read-only for buyers. Owner can publish in every channel.')}</Text>
   </View>
   {!!error&&<Text style={s.error}>{error}</Text>}
