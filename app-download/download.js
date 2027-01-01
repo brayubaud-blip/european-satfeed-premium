@@ -68,6 +68,13 @@ mergeLangs({
  in:{buyersOnline:"ऑनलाइन सदस्य",appTitle:"ऐप का नाम",versionName:"वर्ज़न नाम",versionCode:"वर्ज़न कोड",minimumVersionCode:"न्यूनतम समर्थित वर्ज़न कोड",releaseNotes:"रिलीज़ नोट्स",versionCodeMustIncrease:"वर्ज़न कोड मौजूदा प्रकाशित बिल्ड से अधिक होना चाहिए।"},
  pt:{buyersOnline:"Membros online",appTitle:"Nome da aplicação",versionName:"Nome da versão",versionCode:"Código da versão",minimumVersionCode:"Código mínimo suportado",releaseNotes:"Notas da versão",versionCodeMustIncrease:"O código da versão tem de ser superior ao build atualmente publicado."}
 });
+mergeLangs({
+ fr:{pwaTitle:"European Satfeed Premium · PWA",pwaDescription:"Application PC installable sur Windows et macOS. Les mises à jour sont automatiques.",installOnPc:"Installer l’application sur PC",openPwa:"Ouvrir l’application PWA",pwaInstructions:"Installation selon ton navigateur",edgeInstall:"Edge : menu ⋯ → Applications → Installer ce site en tant qu’application.",chromeInstall:"Chrome : menu ⋮ → Caster, enregistrer et partager → Installer la page comme application.",safariInstall:"Safari macOS : Fichier → Ajouter au Dock.",pwaPublished:"PWA publiée",pwaAutoUpdates:"Mises à jour automatiques"},
+ en:{pwaTitle:"European Satfeed Premium · PWA",pwaDescription:"Installable PC app for Windows and macOS. Updates are automatic.",installOnPc:"Install the app on PC",openPwa:"Open the PWA app",pwaInstructions:"Install using your browser",edgeInstall:"Edge: ⋯ menu → Apps → Install this site as an app.",chromeInstall:"Chrome: ⋮ menu → Cast, save and share → Install page as app.",safariInstall:"Safari on macOS: File → Add to Dock.",pwaPublished:"PWA published",pwaAutoUpdates:"Automatic updates"},
+ cn:{pwaTitle:"European Satfeed Premium · PWA",pwaDescription:"适用于 Windows 和 macOS 的可安装电脑应用，自动更新。",installOnPc:"在电脑上安装应用",openPwa:"打开 PWA 应用",pwaInstructions:"通过浏览器安装",edgeInstall:"Edge：⋯ → 应用 → 将此网站安装为应用。",chromeInstall:"Chrome：⋮ → 投放、保存和分享 → 将网页安装为应用。",safariInstall:"macOS Safari：文件 → 添加到程序坞。",pwaPublished:"PWA 已发布",pwaAutoUpdates:"自动更新"},
+ in:{pwaTitle:"European Satfeed Premium · PWA",pwaDescription:"Windows और macOS के लिए इंस्टॉल करने योग्य PC ऐप। अपडेट अपने-आप मिलेंगे।",installOnPc:"PC पर ऐप इंस्टॉल करें",openPwa:"PWA ऐप खोलें",pwaInstructions:"ब्राउज़र से इंस्टॉल करें",edgeInstall:"Edge: ⋯ मेनू → Apps → Install this site as an app.",chromeInstall:"Chrome: ⋮ मेनू → Cast, save and share → Install page as app.",safariInstall:"macOS Safari: File → Add to Dock.",pwaPublished:"PWA प्रकाशित",pwaAutoUpdates:"स्वचालित अपडेट"},
+ pt:{pwaTitle:"European Satfeed Premium · PWA",pwaDescription:"Aplicação para PC instalável em Windows e macOS. Atualizações automáticas.",installOnPc:"Instalar a aplicação no PC",openPwa:"Abrir a aplicação PWA",pwaInstructions:"Instalar através do navegador",edgeInstall:"Edge: menu ⋯ → Aplicações → Instalar este site como aplicação.",chromeInstall:"Chrome: menu ⋮ → Transmitir, guardar e partilhar → Instalar página como aplicação.",safariInstall:"Safari no macOS: Ficheiro → Adicionar à Dock.",pwaPublished:"PWA publicada",pwaAutoUpdates:"Atualizações automáticas"}
+});
 let lang=localStorage.getItem("esp-language")||"en";if(!LANGS[lang])lang="en";
 let telegramPayload=null,platform="Windows",ownerMode=false,linkingInProgress=false,countdownTimer=null,pendingPollTimer=null,heartbeatTimer=null,deniedKey=null,gmailStatusKey=null,entryStatusKey=null,profileRow=null,currentUserId=null,selectedPlayer=null,selectedTeam=null,selectedBadges=[],profilePresenceKey="onlineLabel",onlineBuyersLoading=false;
 const tr=(key,vars={})=>{const template=LANGS[lang]?.[key]||LANGS.en?.[key]||LANGS[lang]?.textUnavailable||LANGS.en?.textUnavailable||"Text unavailable";return String(template).replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"");};
@@ -78,7 +85,47 @@ function dateLabel(value){return value?new Intl.DateTimeFormat(locale(),{day:"2-
 function setLang(next){lang=LANGS[next]?next:"en";localStorage.setItem("esp-language",lang);document.documentElement.lang=lang==="cn"?"zh-CN":lang==="in"?"hi":lang;document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("selected",b.dataset.lang===lang));document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=tr(el.dataset.i18n)});document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{el.placeholder=tr(el.dataset.i18nPlaceholder)});document.querySelectorAll("[data-i18n-aria-label]").forEach(el=>{el.setAttribute("aria-label",tr(el.dataset.i18nAriaLabel))});document.querySelectorAll("[data-i18n-title]").forEach(el=>{el.title=tr(el.dataset.i18nTitle)});if(entryStatusKey&&$("entry-status"))$("entry-status").textContent=tr(entryStatusKey);if(gmailStatusKey&&$("gmail-status"))$("gmail-status").textContent=tr(gmailStatusKey);if(deniedKey&&!$("denied").classList.contains("hidden"))$("denied-message").textContent=tr(deniedKey);if($("access-badge"))$("access-badge").textContent=ownerMode?tr("owner"):tr("buyer");if($("header-role"))$("header-role").textContent=ownerMode?tr("owner"):tr("buyer");if($("profile-current-role"))$("profile-current-role").textContent=ownerMode?tr("owner"):tr("buyer");if($("profile-presence-auto"))$("profile-presence-auto").textContent=tr(profilePresenceKey);document.documentElement.classList.remove("i18n-pending");if($("downloads")&&!$("downloads").classList.contains("hidden")){void loadApplications()}if(ownerMode&&$("owner-console")&&!$("owner-console").classList.contains("hidden")){void loadOwnerApplications()}}
 function showDenied(key){hide("auth-boot");deniedKey=key;entryStatusKey=null;hide("site-header");show("login-topbar");hide("home-view");hide("profile-view");hide("owner-console");hide("settings-view");hide("entry");hide("gmail-step");hide("downloads");show("denied");$("denied-message").textContent=tr(key);if(pendingPollTimer){clearInterval(pendingPollTimer);pendingPollTimer=null}if(key==="pending"||key==="notBuyer"){pendingPollTimer=setInterval(async()=>{const r=await supabase.rpc("buyer_get_my_access_request_status"),s=r.data||{};if(s.status==="approved"){clearInterval(pendingPollTimer);pendingPollTimer=null;const a=await supabase.rpc("buyer_get_my_access_state"),state=a.data||{};ownerMode=state.role==="owner"||state.is_owner===true;const {data:userData}=await supabase.auth.getUser();currentUserId=userData.user?.id||currentUserId;if(state.linked&&state.approved&&state.gmail_approved){await showApplications()}else if(state.linked&&state.approved&&!state.gmail_approved){showGmailRecovery("gmailRequired")}else showDenied("accessCheckFailed")}else if(s.status==="rejected"){clearInterval(pendingPollTimer);pendingPollTimer=null;showDenied("rejected")}else if(s.status==="banned"){clearInterval(pendingPollTimer);pendingPollTimer=null;showDenied("banned")}},10000)}}
 function showGmailRecovery(key){hide("auth-boot");gmailStatusKey=key;deniedKey=null;hide("entry");hide("downloads");hide("denied");show("gmail-step");$("gmail-status").textContent=tr(key);const label=$("gmail-submit").querySelector("[data-i18n]");if(label)label.textContent=tr("resendLink")}
-function renderApplicationList(items,ownerList=false){const host=$(ownerList?"owner-application-list":"applications");host.replaceChildren();const visible=items.filter(a=>a.platform===platform&&(ownerList||a.status!=="disabled"));if(!visible.length){const p=document.createElement("p");p.className="empty-state";p.textContent=platform==="Android"?tr("androidNotPublished"):tr("empty");host.append(p);return}visible.forEach(app=>{const row=document.createElement(ownerList?"div":"article");row.className=ownerList?"owner-application-row":"application-card";const info=document.createElement("div");info.className=ownerList?"owner-application-info":"";const name=document.createElement(ownerList?"strong":"h2");name.textContent=app.title||"European Satfeed Premium";const meta=document.createElement("p");meta.className=ownerList?"":"application-meta";meta.textContent=[ownerList?(app.status==="published"?tr("published"):app.status==="disabled"?tr("hidden"):tr("comingSoon")):null,app.version||null,app.version_code?("Build "+app.version_code):null,app.minimum_version_code>1?("Min "+app.minimum_version_code):null,app.file_name||null,app.release_notes||null,sizeLabel(app.file_size_bytes),dateLabel(app.created_at)].filter(Boolean).join(" · ");info.append(name,meta);row.append(info);if(ownerList){const actions=document.createElement("div");actions.className="owner-actions";if(app.status!=="published")actions.append(actionButton("publish","publish",()=>setApplicationStatus(app.id,"published")));if(app.status!=="disabled")actions.append(actionButton("hide","hide",()=>setApplicationStatus(app.id,"disabled")));actions.append(actionButton("delete","delete",()=>deleteApplication(app)));row.append(actions)}else if(app.status==="published"){const btn=document.createElement("button");btn.type="button";btn.className="primary";btn.textContent=tr("downloadApp");btn.addEventListener("click",()=>downloadApplication(app.id,btn));row.append(btn)}else{const status=document.createElement("p");status.className="application-meta";status.textContent=tr(app.status==="disabled"?"hidden":"comingSoon");row.append(status)}host.append(row)})}
+const BUYER_PWA_URL="https://european-satfeed-premium.satfeed.workers.dev/app-download/buyer-app/";
+function appendPwaInstallCard(host,ownerList=false){
+ if(ownerList){
+  if(platform!=="Windows"&&platform!=="macOS")return;
+  const row=document.createElement("div");row.className="owner-application-row";
+  const info=document.createElement("div");info.className="owner-application-info";
+  const title=document.createElement("strong");title.textContent=tr("pwaTitle");
+  const meta=document.createElement("p");meta.textContent=tr("pwaPublished")+" · Windows / macOS · "+tr("pwaAutoUpdates");
+  info.append(title,meta);row.append(info);
+  const actions=document.createElement("div");actions.className="owner-actions";
+  const open=document.createElement("a");open.className="owner-action";open.href=BUYER_PWA_URL;open.target="_blank";open.rel="noopener";open.textContent=tr("openPwa");actions.append(open);row.append(actions);host.append(row);return;
+ }
+ if(platform!=="Windows"&&platform!=="macOS")return;
+ const row=document.createElement("article");row.className="application-card pwa-application-card";
+ const title=document.createElement("h2");title.textContent=tr("pwaTitle");
+ const description=document.createElement("p");description.className="application-meta";description.textContent=tr("pwaDescription");
+ const meta=document.createElement("p");meta.className="application-meta";meta.textContent=tr("pwaAutoUpdates");
+ const button=document.createElement("button");button.type="button";button.className="primary";button.textContent=tr("installOnPc");button.addEventListener("click",()=>window.open(BUYER_PWA_URL,"_blank","noopener"));
+ const details=document.createElement("details");details.className="pwa-install-instructions";
+ const summary=document.createElement("summary");summary.textContent=tr("pwaInstructions");details.append(summary);
+ ["edgeInstall","chromeInstall","safariInstall"].forEach(key=>{const line=document.createElement("p");line.textContent=tr(key);details.append(line)});
+ row.append(title,description,meta,button,details);host.append(row);
+}
+function renderApplicationList(items,ownerList=false){
+ const host=$(ownerList?"owner-application-list":"applications");host.replaceChildren();
+ const visible=items.filter(a=>a.platform===platform&&(ownerList||a.status!=="disabled"));
+ if(!visible.length){const p=document.createElement("p");p.className="empty-state";p.textContent=platform==="Android"?tr("androidNotPublished"):tr("empty");host.append(p)}
+ visible.forEach(app=>{
+  const row=document.createElement(ownerList?"div":"article");row.className=ownerList?"owner-application-row":"application-card";
+  const info=document.createElement("div");info.className=ownerList?"owner-application-info":"";
+  const name=document.createElement(ownerList?"strong":"h2");name.textContent=app.title||"European Satfeed Premium";
+  const meta=document.createElement("p");meta.className=ownerList?"":"application-meta";
+  meta.textContent=[ownerList?(app.status==="published"?tr("published"):app.status==="disabled"?tr("hidden"):tr("comingSoon")):null,app.version||null,app.version_code?("Build "+app.version_code):null,app.minimum_version_code>1?("Min "+app.minimum_version_code):null,app.file_name||null,app.release_notes||null,sizeLabel(app.file_size_bytes),dateLabel(app.created_at)].filter(Boolean).join(" · ");
+  info.append(name,meta);row.append(info);
+  if(ownerList){const actions=document.createElement("div");actions.className="owner-actions";if(app.status!=="published")actions.append(actionButton("publish","publish",()=>setApplicationStatus(app.id,"published")));if(app.status!=="disabled")actions.append(actionButton("hide","hide",()=>setApplicationStatus(app.id,"disabled")));actions.append(actionButton("delete","delete",()=>deleteApplication(app)));row.append(actions)}
+  else if(app.status==="published"){const btn=document.createElement("button");btn.type="button";btn.className="primary";btn.textContent=tr("downloadApp");btn.addEventListener("click",()=>downloadApplication(app.id,btn));row.append(btn)}
+  else{const status=document.createElement("p");status.className="application-meta";status.textContent=tr(app.status==="disabled"?"hidden":"comingSoon");row.append(status)}
+  host.append(row);
+ });
+ appendPwaInstallCard(host,ownerList);
+}
 function actionButton(label,key,callback){const b=document.createElement("button");b.type="button";b.className="owner-action "+(key==="publish"?"publish":"");b.textContent=tr(key);b.addEventListener("click",callback);return b}
 async function loadApplications(){const r=await supabase.rpc(ownerMode?"buyer_owner_list_download_packages":"buyer_list_download_packages");if(r.error){$("applications").textContent=tr("downloadError");return}renderApplicationList(r.data||[],false)}
 async function loadOwnerApplications(){if(!ownerMode)return;const r=await supabase.rpc("buyer_owner_list_applications_v2");if(r.error){$("owner-application-list").textContent=tr("uploadError");return}renderApplicationList(r.data||[],true)}
@@ -156,6 +203,20 @@ async function searchFootball(query,kind){
  }catch{host.textContent=tr("searchUnavailable")}
 }
 function wireSearch(id,kind){let timer=null;$(id).addEventListener("input",e=>{clearTimeout(timer);const q=e.target.value;timer=setTimeout(()=>void searchFootball(q,kind),350)})}
+async function resolveCanonicalMyProfileId(){
+ const {data:userData,error:userError}=await supabase.auth.getUser();
+ if(userError||!userData.user)return null;
+ const resolved=await supabase.rpc("esp_profile_resolve_identity");
+ if(resolved.error){console.error("Canonical profile resolution failed",resolved.error);return null}
+ const profile=Array.isArray(resolved.data)?resolved.data[0]:resolved.data;
+ return profile?.user_id||null;
+}
+async function openMyMemberProfile(){
+ $("profile-menu").classList.add("hidden");
+ const userId=await resolveCanonicalMyProfileId();
+ if(userId)await openMemberProfile(userId);
+ else {const host=$("member-profile-content"),modal=$("member-profile-modal");host.replaceChildren();modal.classList.remove("hidden");const error=document.createElement("p");error.textContent=tr("profileUnavailable");host.append(error)}
+}
 async function openMemberProfile(userId) {
  const modal=$("member-profile-modal"),host=$("member-profile-content");
  host.replaceChildren();modal.classList.remove("hidden");
@@ -306,7 +367,7 @@ $("brand-logo-upload").addEventListener("click",async()=>{
  finally{$("brand-logo-upload").disabled=false}
 });
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showMemberView(b.dataset.view)));
-$("menu-view-profile").addEventListener("click",async()=>{$("profile-menu").classList.add("hidden");const {data}=await supabase.auth.getUser();if(data.user)void openMemberProfile(data.user.id)});
+$("menu-view-profile").addEventListener("click",()=>void openMyMemberProfile());
 $("profile-menu-button").addEventListener("click",()=>{const el=$("profile-menu"),open=el.classList.contains("hidden");el.classList.toggle("hidden",!open);$("profile-menu-button").setAttribute("aria-expanded",String(open))});document.addEventListener("click",e=>{if(!e.target.closest(".header-tools")){$("profile-menu").classList.add("hidden");$("profile-menu-button").setAttribute("aria-expanded","false")}});
 async function signOut(){hide("auth-boot");if(heartbeatTimer){clearInterval(heartbeatTimer);heartbeatTimer=null}await supabase.auth.signOut();ownerMode=false;hide("site-header");show("login-topbar");["downloads","home-view","profile-view","owner-console","settings-view"].forEach(hide);show("entry");mountTelegramWidget()}
 $("sign-out").addEventListener("click",signOut);

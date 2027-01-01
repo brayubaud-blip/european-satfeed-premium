@@ -1,4 +1,4 @@
-const CACHE_NAME = 'satfeed-buyer-shell-v2';
+const CACHE_NAME = 'satfeed-buyer-shell-v3';
 const SHELL = ['/','/index.html','/manifest.webmanifest','/pwa-icon.svg'];
 self.addEventListener('install', event => { event.waitUntil((async () => { await caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)); if (self.registration.active) { const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true }); for (const client of clients) client.postMessage({ type: 'SATFEED_PWA_UPDATE_AVAILABLE' }); } await self.skipWaiting(); })()); });
 self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim())); });
