@@ -9,6 +9,7 @@ type Category={id:string;name:string;slug:string;position:number};
 type Channel={id:string;name:string;slug:string;description:string|null;visibility:'public'|'private';read_only:boolean;is_announcement:boolean;position:number};
 type Content={id:string;category_id:string;cover_url:string|null;cover_path:string|null;title:string;description:string|null;player:string|null;match_competition:string|null;content_type:'comp'|'folder';private_link:string;status:'coming_soon'|'published'|'hidden';position:number};
 type Status=Content['status'];
+type AccessRequest={id:string;telegram_user_id:number|null;telegram_username:string|null;gmail:string|null;discord_id:string|null;discord_username:string|null;created_at:string};
 
 type Lang='fr'|'en'|'cn'|'in'|'pt';
 const WORDS:Record<Lang,Record<string,string>>={
