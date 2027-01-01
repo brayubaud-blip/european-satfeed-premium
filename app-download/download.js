@@ -156,6 +156,20 @@ async function searchFootball(query,kind){
  }catch{host.textContent=tr("searchUnavailable")}
 }
 function wireSearch(id,kind){let timer=null;$(id).addEventListener("input",e=>{clearTimeout(timer);const q=e.target.value;timer=setTimeout(()=>void searchFootball(q,kind),350)})}
+async function resolveCanonicalMyProfileId(){
+ const {data:userData,error:userError}=await supabase.auth.getUser();
+ if(userError||!userData.user)return null;
+ const resolved=await supabase.rpc("esp_profile_resolve_identity");
+ if(resolved.error){console.error("Canonical profile resolution failed",resolved.error);return null}
+ const profile=Array.isArray(resolved.data)?resolved.data[0]:resolved.data;
+ return profile?.user_id||null;
+}
+async function openMyMemberProfile(){
+ $("profile-menu").classList.add("hidden");
+ const userId=await resolveCanonicalMyProfileId();
+ if(userId)await openMemberProfile(userId);
+ else {const host=$("member-profile-content"),modal=$("member-profile-modal");host.replaceChildren();modal.classList.remove("hidden");const error=document.createElement("p");error.textContent=tr("profileUnavailable");host.append(error)}
+}
 async function openMemberProfile(userId) {
  const modal=$("member-profile-modal"),host=$("member-profile-content");
  host.replaceChildren();modal.classList.remove("hidden");
@@ -306,7 +320,7 @@ $("brand-logo-upload").addEventListener("click",async()=>{
  finally{$("brand-logo-upload").disabled=false}
 });
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showMemberView(b.dataset.view)));
-$("menu-view-profile").addEventListener("click",async()=>{$("profile-menu").classList.add("hidden");const {data}=await supabase.auth.getUser();if(data.user)void openMemberProfile(data.user.id)});
+$("menu-view-profile").addEventListener("click",()=>void openMyMemberProfile());
 $("profile-menu-button").addEventListener("click",()=>{const el=$("profile-menu"),open=el.classList.contains("hidden");el.classList.toggle("hidden",!open);$("profile-menu-button").setAttribute("aria-expanded",String(open))});document.addEventListener("click",e=>{if(!e.target.closest(".header-tools")){$("profile-menu").classList.add("hidden");$("profile-menu-button").setAttribute("aria-expanded","false")}});
 async function signOut(){hide("auth-boot");if(heartbeatTimer){clearInterval(heartbeatTimer);heartbeatTimer=null}await supabase.auth.signOut();ownerMode=false;hide("site-header");show("login-topbar");["downloads","home-view","profile-view","owner-console","settings-view"].forEach(hide);show("entry");mountTelegramWidget()}
 $("sign-out").addEventListener("click",signOut);
