@@ -1,5 +1,6 @@
-import React from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Image, Platform, StyleSheet, Text, View } from 'react-native';
+import { supabase } from '../../../lib/supabase';
 import { C } from '../../theme';
 
 const condensed = Platform.select({
@@ -9,9 +10,13 @@ const condensed = Platform.select({
 });
 
 export function BrandLogo({ compact = false }: { compact?: boolean }) {
+  const [logoUrl,setLogoUrl]=useState<string|null>(null);
+  useEffect(()=>{let active=true;const load=async()=>{const r=await supabase.from('esp_branding').select('logo_path').eq('id',true).maybeSingle();if(!active||r.error||!r.data?.logo_path)return;const url=supabase.storage.from('esp-branding').getPublicUrl(r.data.logo_path).data.publicUrl;setLogoUrl(url)};void load();return()=>{active=false}},[]);
   return (
     <View style={s.logo}>
-      <View style={[s.assetPlaceholder, compact && s.assetPlaceholderCompact]} accessibilityLabel="Official brand image not supplied" />
+      <View style={[s.assetPlaceholder, compact && s.assetPlaceholderCompact]} accessibilityLabel="Logo officiel">
+        {logoUrl?<Image source={{uri:logoUrl}} style={s.assetImage} resizeMode="contain"/>:null}
+      </View>
       <View style={s.wordmark}>
         <Text style={s.name}>EUROPEAN SATFEED</Text>
         <Text style={s.premium}>PREMIUM</Text>
@@ -74,6 +79,7 @@ const s = StyleSheet.create({
     borderColor: '#40516D', borderStyle: 'dashed',
   },
   assetPlaceholderCompact: { width: 38, height: 38, borderRadius: 10 },
+  assetImage:{width:'100%',height:'100%'},
   wordmark: { gap: 1 },
   name: { color: C.text, fontSize: 13, fontWeight: '900', letterSpacing: 0.6, fontFamily: condensed },
   premium: { color: C.yellow, fontSize: 12, fontWeight: '900', letterSpacing: 2.4, fontFamily: condensed },

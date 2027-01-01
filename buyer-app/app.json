@@ -12,7 +12,11 @@
     "android": {
       "package": "com.europeansatfeed.buyerapp",
       "versionCode": 1,
-      "permissions": []
+      "permissions": [],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#080F20"
+      }
     },
     "ios": {
       "bundleIdentifier": "com.europeansatfeed.buyerapp",
@@ -35,6 +39,7 @@
           "microphonePermission": false
         }
       ]
-    ]
+    ],
+    "icon": "./assets/icon.png"
   }
 }

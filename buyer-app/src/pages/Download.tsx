@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import {ActivityIndicator,Image,Linking,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {C} from '../theme';
-import {BrandFooter} from '../components/branding/Branding';
+import {BrandFooter,BrandLogo} from '../components/branding/Branding';
 import {ActionButton} from '../components/shared/UI';
 import {supabase} from '../../lib/supabase';
 
@@ -33,7 +33,7 @@ export default function Download({onContinueWithTelegram,onBack}:{onContinueWith
  const size=(n:number)=>n>=1073741824?(n/1073741824).toFixed(2)+' GB':(n/1048576).toFixed(1)+' MB';
  const date=(v:string)=>new Intl.DateTimeFormat(({fr:'fr-FR',en:'en-GB',cn:'zh-CN',in:'hi-IN',pt:'pt-PT'} as Record<Lang,string>)[language],{day:'2-digit',month:'short',year:'numeric'}).format(new Date(v));
  return <ScrollView style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-  <View style={s.topBar}><Pressable onPress={onBack} style={s.backButton}><Text style={s.backText}>←</Text></Pressable><View style={s.brand}><View style={s.brandMark}/><View><Text style={s.brandEyebrow}>EUROPEAN</Text><Text style={s.brandTitle}>SATFEED <Text style={{color:C.yellow}}>PREMIUM</Text></Text></View></View><View style={s.right}><View style={s.lang}>{(['fr','en','cn','in','pt'] as Lang[]).map(v=><Pressable key={v} onPress={()=>void chooseLanguage(v)} style={[s.langButton,language===v&&s.langActive]}><Text style={[s.langText,language===v&&s.langTextActive]}>{v.toUpperCase()}</Text></Pressable>)}</View><View style={[s.memberPill,isOwner&&s.ownerPill]}><Text style={[s.memberPillText,isOwner&&s.ownerPillText]}>{isOwner?t.owner:t.buyer}</Text></View></View></View>
+  <View style={s.topBar}><Pressable onPress={onBack} style={s.backButton}><Text style={s.backText}>←</Text></Pressable><BrandLogo compact/><View style={s.right}><View style={s.lang}>{(['fr','en','cn','in','pt'] as Lang[]).map(v=><Pressable key={v} onPress={()=>void chooseLanguage(v)} style={[s.langButton,language===v&&s.langActive]}><Text style={[s.langText,language===v&&s.langTextActive]}>{v.toUpperCase()}</Text></Pressable>)}</View><View style={[s.memberPill,isOwner&&s.ownerPill]}><Text style={[s.memberPillText,isOwner&&s.ownerPillText]}>{isOwner?t.owner:t.buyer}</Text></View></View></View>
   <View style={s.pageTitle}><Text style={s.pageEyebrow}>EUROPEAN SATFEED PREMIUM</Text><Text style={s.pageHeading}>{t.downloads}</Text></View>
   <Text style={s.intro}>{t.intro}</Text>
   {accessState!=='approved'?<View style={s.lockedCard}><Text style={s.lockTitle}>{accessState==='checking'?t.checking:t.login}</Text><Text style={s.lockBody}>{message||t.loginCopy}</Text><ActionButton title={t.continue} onPress={onContinueWithTelegram}/></View>:<>
