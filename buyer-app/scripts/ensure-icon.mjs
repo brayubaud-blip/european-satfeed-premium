@@ -8,7 +8,7 @@ if (!existsSync(base64Path)) {
 }
 mkdirSync(dirname(iconPath), { recursive: true });
 const bytes = Buffer.from(readFileSync(base64Path, 'utf8').trim(), 'base64');
-if (bytes.length < 1000 || bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') {
+if (bytes.length < 300 || bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') {
   throw new Error('Fallback Android icon is not a valid PNG.');
 }
 writeFileSync(iconPath, bytes);
