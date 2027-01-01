@@ -88,8 +88,8 @@ begin
     p.user_id,
     p.nickname,
     coalesce(
-      nullif(l.discord_username,''),
       nullif(l.telegram_username,''),
+      nullif(l.discord_username,''),
       nullif(u.raw_user_meta_data->>'user_name',''),
       nullif(u.raw_user_meta_data->>'preferred_username','')
     ),
