@@ -195,13 +195,13 @@ async function openMemberProfile(userId) {
  if(spotifyMatch){
   const frame=document.createElement("iframe");frame.className="member-profile-spotify";
   frame.src="https://open.spotify.com/embed/"+spotifyMatch[1]+"/"+spotifyMatch[2];
-  frame.title="Spotify player";frame.height=spotifyMatch[1]==="track"?"152":"352";frame.style.width="100%";frame.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";frame.loading="lazy";host.append(frame);
+  frame.title="Spotify player";frame.height="352";frame.style.width="100%";frame.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";frame.loading="lazy";host.append(frame);
  }else if(spotify){
   const link=document.createElement("a");link.href=spotify;link.target="_blank";link.rel="noopener";link.className="member-profile-tag";link.textContent="♫ "+tr("openSpotify");host.append(link);
  }
  const note=document.createElement("p");note.className="member-profile-note";note.textContent=tr("memberProfileNote");host.append(note);
 }
-function closeMemberProfile(){const modal=$("member-profile-modal"),host=$("member-profile-content");modal.classList.add("hidden");host.replaceChildren()}document.querySelectorAll("[data-close-member-profile]").forEach(el=>el.addEventListener("click",closeMemberProfile));document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("member-profile-modal").classList.contains("hidden"))closeMemberProfile()});
+function closeMemberProfile(){const modal=$("member-profile-modal"),host=$("member-profile-content");modal.classList.add("hidden");host.replaceChildren()}document.querySelectorAll("[data-close-member-profile]").forEach(el=>el.addEventListener("click",closeMemberProfile));document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("member-profile-modal").classList.contains("hidden"))closeMemberProfile()});$("member-profile-modal").addEventListener("click",event=>{if(event.target===event.currentTarget)closeMemberProfile()});
 async function loadOnlineBuyers(){
  if(onlineBuyersLoading)return;
  onlineBuyersLoading=true;
