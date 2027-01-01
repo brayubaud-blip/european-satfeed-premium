@@ -113,15 +113,11 @@ function searchCard(item,kind){
 }
 async function searchFootball(query,kind){
  const host=$(kind==="player"?"player-results":"team-results");host.replaceChildren();if(query.trim().length<2)return;
- const endpoint=kind==="player"?"searchplayers.php?p=":"searchteams.php?t=";
  try{
-  const response=await fetch("https://www.thesportsdb.com/api/v1/json/123/"+endpoint+encodeURIComponent(query.trim()));
-  if(!response.ok)throw new Error("football_search_http_"+response.status);
-  const data=await response.json(),rows=kind==="player"?(data.player||[]):(data.teams||[]);
-  const items=rows.slice(0,7).map(x=>kind==="player"
-   ?{id:String(x.idPlayer||""),name:x.strPlayer||"",image:x.strThumb||x.strCutout||x.strRender||x.strFanart1||""}
-   :{id:String(x.idTeam||""),name:x.strTeam||"",image:x.strTeamBadge||x.strBadge||x.strTeamLogo||x.strTeamFanart1||""});
-  items.filter(x=>x.name).forEach(item=>host.append(searchCard(item,kind)));
+  const {data,error}=await supabase.functions.invoke("buyer-football-search",{body:{query:query.trim(),kind}});
+  if(error)throw error;
+  const items=Array.isArray(data?.items)?data.items:[];
+  items.filter(x=>x.id&&x.name).forEach(item=>host.append(searchCard(item,kind)));
   if(!host.childElementCount)host.textContent=tr("noResults");
  }catch{host.textContent=tr("searchUnavailable")}
 }
