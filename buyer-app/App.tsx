@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {Alert,AppState,Linking,Platform,Pressable,SafeAreaView,StatusBar,StyleSheet,Text,View} from 'react-native';
+import {Alert,AppState,Linking,Platform,Modal,Pressable,SafeAreaView,StatusBar,StyleSheet,Text,View} from 'react-native';
 import * as Application from 'expo-application';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as IntentLauncher from 'expo-intent-launcher';
@@ -55,8 +55,10 @@ function AndroidUpdatePrompt(){
   await IntentLauncher.startActivityAsync('android.intent.action.INSTALL_PACKAGE',{data:contentUri,type:'application/vnd.android.package-archive',flags:1});
  }catch(error){Alert.alert('Mise à jour Android','Le téléchargement ou le lancement de l’installation a échoué. Vérifie l’autorisation « Installer des applications inconnues » puis réessaie.');try{await IntentLauncher.startActivityAsync('android.settings.MANAGE_UNKNOWN_APP_SOURCES',{data:'package:com.europeansatfeed.buyerapp'})}catch{}}finally{setBusy(false)}};
  if(!available||(!mandatory&&dismissedCode===Number(available.version_code)))return null;
- return <View style={u.wrap}><Text style={u.title}>Mise à jour disponible — Version {available.version_name}</Text>{!!available.release_notes&&<Text style={u.notes}>{available.release_notes}</Text>}<View style={u.actions}><Pressable disabled={busy} onPress={()=>void install()} style={u.primary}><Text style={u.primaryText}>{busy?'Préparation…':'Mettre à jour l’application'}</Text></Pressable>{!mandatory&&<Pressable onPress={()=>setDismissedCode(Number(available.version_code))} style={u.later}><Text style={u.laterText}>Plus tard</Text></Pressable>}</View></View>;
+ const card=<View style={mandatory?u.mandatoryCard:u.wrap}><Text style={u.title}>Mise à jour disponible — Version {available.version_name}</Text>{!!available.release_notes&&<Text style={u.notes}>{available.release_notes}</Text>}<View style={u.actions}><Pressable disabled={busy} onPress={()=>void install()} style={u.primary}><Text style={u.primaryText}>{busy?'Préparation…':'Mettre à jour l’application'}</Text></Pressable>{!mandatory&&<Pressable onPress={()=>setDismissedCode(Number(available.version_code))} style={u.later}><Text style={u.laterText}>Plus tard</Text></Pressable>}</View></View>;
+ if(mandatory)return <Modal visible transparent animationType="fade" onRequestClose={()=>{}}><View style={u.blocking}>{card}</View></Modal>;
+ return card;
 }
-const u=StyleSheet.create({wrap:{position:'absolute',top:8,left:12,right:12,zIndex:999,backgroundColor:'#172A45',borderColor:'#E7C94A',borderWidth:1,borderRadius:14,padding:13,gap:8},title:{color:'#F4D44E',fontSize:12,fontWeight:'900'},notes:{color:'#E8EDF6',fontSize:10},actions:{flexDirection:'row',alignItems:'center',gap:8,flexWrap:'wrap'},primary:{backgroundColor:'#F4D44E',paddingHorizontal:12,paddingVertical:9,borderRadius:9},primaryText:{color:'#080F20',fontSize:10,fontWeight:'900'},later:{paddingHorizontal:10,paddingVertical:9},laterText:{color:'#D8E2F2',fontSize:10,fontWeight:'800'}});
+const u=StyleSheet.create({blocking:{flex:1,backgroundColor:'#020817E8',justifyContent:'center',padding:20},mandatoryCard:{backgroundColor:'#172A45',borderColor:'#E7C94A',borderWidth:1,borderRadius:14,padding:16,gap:10},wrap:{position:'absolute',top:8,left:12,right:12,zIndex:999,backgroundColor:'#172A45',borderColor:'#E7C94A',borderWidth:1,borderRadius:14,padding:13,gap:8},title:{color:'#F4D44E',fontSize:12,fontWeight:'900'},notes:{color:'#E8EDF6',fontSize:10},actions:{flexDirection:'row',alignItems:'center',gap:8,flexWrap:'wrap'},primary:{backgroundColor:'#F4D44E',paddingHorizontal:12,paddingVertical:9,borderRadius:9},primaryText:{color:'#080F20',fontSize:10,fontWeight:'900'},later:{paddingHorizontal:10,paddingVertical:9},laterText:{color:'#D8E2F2',fontSize:10,fontWeight:'800'}});
 
 const s=StyleSheet.create({root:{flex:1,backgroundColor:'#080F20'}});
