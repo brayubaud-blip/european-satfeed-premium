@@ -88,7 +88,7 @@ function showGmailRecovery(key){hide("auth-boot");gmailStatusKey=key;deniedKey=n
 const BUYER_PWA_URL="https://european-satfeed-premium.satfeed.workers.dev/app-download/buyer-app/";
 function appendPwaInstallCard(host,ownerList=false){
  if(ownerList){
-  if(platform!=="Windows")return;
+  if(platform!=="Windows"&&platform!=="macOS")return;
   const row=document.createElement("div");row.className="owner-application-row";
   const info=document.createElement("div");info.className="owner-application-info";
   const title=document.createElement("strong");title.textContent=tr("pwaTitle");
