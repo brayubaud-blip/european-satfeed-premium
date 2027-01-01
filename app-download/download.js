@@ -144,6 +144,11 @@
     const result = await supabase.rpc("buyer_get_my_access_state");
     const state = result.data || {};
     ownerMode = state.role === "owner" || state.is_owner === true;
+    if (state.status === "pending") { showDenied("Your access request is still pending approval."); return; }
+    if (state.status === "banned") { showDenied("Your access has been restricted. DM @Njr_edit_10."); return; }
+    if (state.status === "unlinked" || state.status === "not_registered") {
+      showDenied("You are not a European Satfeed Premium buyer yet. DM @Njr_edit_10 to buy."); return;
+    }
     if (result.error || state.linked !== true || state.verified !== true ||
         (!ownerMode && (state.approved !== true || state.gmail_approved !== true)) ||
         (ownerMode && state.gmail_approved !== true)) {
@@ -157,7 +162,7 @@
     $("entry-status").textContent = "Telegram identity received. Confirm the linked Gmail address.";
     hide("entry"); show("gmail-step");
   };
-  $("telegram-start").addEventListener("click", () => {
+  function mountTelegramWidget() {
     const host = $("telegram-widget"); host.replaceChildren();
     const script = document.createElement("script"); script.async = true;
     script.src = "https://telegram.org/js/telegram-widget.js?22";
@@ -165,8 +170,9 @@
     script.setAttribute("data-size", "large"); script.setAttribute("data-userpic", "false");
     script.setAttribute("data-request-access", "write"); script.setAttribute("data-onauth", "onTelegramAuth(user)");
     host.append(script);
-    $("entry-status").textContent = "Complete the Telegram sign-in above.";
-  });
+    $("entry-status").textContent = "Sign in securely with Telegram.";
+  }
+  mountTelegramWidget();
   $("gmail-form").addEventListener("submit", async event => {
     event.preventDefault();
     const email = $("gmail").value.trim().toLowerCase();
@@ -195,7 +201,13 @@
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) {
-        showDenied(body.status === "not_approved" ? "This Telegram account is not approved yet." : "Telegram and Gmail verification failed. Please try again.");
+        const messages = {
+          not_registered: "You are not a European Satfeed Premium buyer yet. DM @Njr_edit_10 to buy.",
+          not_approved: "You are not a European Satfeed Premium buyer yet. DM @Njr_edit_10 to buy.",
+          pending: "Your access request is still pending approval.",
+          banned: "Your access has been restricted. DM @Njr_edit_10."
+        };
+        showDenied(messages[body.status] || "Telegram and Gmail verification failed. Please try again.");
         return;
       }
       const refreshed = await supabase.auth.refreshSession();
