@@ -68,11 +68,18 @@
         </form>
         <section class="friends-section"><div class="friends-heading"><h2 data-i18n="friendsOnline">Amis en ligne</h2><span id="friends-online-count" class="friends-count">0</span></div>
           <label for="friend-search" data-i18n="findMember">Ajouter un ami par pseudo</label><input id="friend-search" autocomplete="off" placeholder="Rechercher un membre" data-i18n-placeholder="friendHint"><div id="friend-results" class="search-results"></div>
-          <div id="friend-requests" class="friend-list"></div><div id="friends-list" class="friend-list"></div>
+          <div id="friend-requests" class="friend-list"></div><div id="friends-list" class="friend-list"></div><div class="blocked-members-section"><h3 data-i18n="blockedMembers">Membres bloqués</h3><div id="blocked-members-list" class="friend-list"></div></div>
         </section>
         <button id="profile-sign-out" class="secondary-button" type="button" data-i18n="signOut">Déconnexion</button>
       </div>
     </section>
+          <div id="member-profile-modal" class="member-profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="member-profile-name">
+            <div class="member-profile-backdrop" data-close-member-profile></div>
+            <article class="member-profile-card">
+              <button type="button" class="member-profile-close" data-close-member-profile aria-label="Close">×</button>
+              <div id="member-profile-content"></div>
+            </article>
+          </div>
           <section id="owner-console" class="page-view hidden"><div id="owner-panel" class="owner-panel">
         <p class="eyebrow" data-i18n="owner">OWNER</p><h2 data-i18n="appManagement">Gestion des applications</h2>
         <section class="owner-section" id="brand-settings"><p class="eyebrow" data-i18n="brandIdentity">IDENTITÉ VISUELLE</p><h2 data-i18n="officialLogo">Logo officiel</h2><p class="intro" data-i18n="logoHelp">Importe ton logo depuis ton téléphone ou ton ordinateur. Il sera utilisé dans le portail et l’application.</p><input id="brand-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><button id="brand-logo-upload" class="primary" type="button" data-i18n="uploadLogo">Importer le logo</button><p id="brand-logo-status" class="status" role="status"></p></section>
