@@ -3,7 +3,7 @@ import {Platform,Pressable,StyleSheet,Text,View} from 'react-native';
 import {C} from '../../theme';
 
 function embedUrl(raw:string){
- const match=raw.trim().match(/open\\.spotify\\.com\\/(?:embed\\/)?(track|album|playlist|episode|show)\\/([A-Za-z0-9]+)/i);
+ const match=raw.trim().match(/open\.spotify\.com\/(?:embed\/)?(track|album|playlist|episode|show)\/([A-Za-z0-9]+)/i);
  return match?'https://open.spotify.com/embed/'+match[1].toLowerCase()+'/'+match[2]+'?utm_source=generator&theme=0':null;
 }
 export default function SpotifyEmbed({url}:{url:string}){
