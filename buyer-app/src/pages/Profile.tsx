@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, View, Text, StyleSheet } from 'react-native';
+import { ScrollView, View, Text, StyleSheet, TextInput, Pressable } from 'react-native';
 import { C } from '../theme';
 import { supabase } from '../../lib/supabase';
 import { BrandLogo } from '../components/branding/Branding';
@@ -27,6 +27,9 @@ export default function Profile({ onSignOut, onDownload, onCatalog, onChannels, 
   const [email, setEmail] = useState('');
   const [requests, setRequests] = useState<BuyerRequest[]>([]);
   const [error, setError] = useState('');
+  const [displayName,setDisplayName]=useState('');
+  const [avatarUrl,setAvatarUrl]=useState('');
+  const [profileStatus,setProfileStatus]=useState('');
 
   useEffect(() => {
     let active = true;
@@ -34,6 +37,9 @@ export default function Profile({ onSignOut, onDownload, onCatalog, onChannels, 
       const session = await supabase.auth.getSession();
       if (!active || session.error || !session.data.session) return;
       setEmail(session.data.session.user.email || '');
+      const metadata=session.data.session.user.user_metadata||{};
+      setDisplayName(metadata.display_name||metadata.full_name||session.data.session.user.email||'');
+      setAvatarUrl(metadata.avatar_url||'');
       const [stateResult, requestResult] = await Promise.all([
         supabase.rpc('buyer_get_my_access_state'),
         supabase.rpc('buyer_get_my_requests'),
@@ -47,6 +53,12 @@ export default function Profile({ onSignOut, onDownload, onCatalog, onChannels, 
     return () => { active = false; };
   }, []);
 
+  const saveProfile=async()=>{
+    setProfileStatus('');
+    if(avatarUrl&&!avatarUrl.startsWith('https://')){setProfileStatus('Use a secure image address beginning with https://.');return;}
+    const result=await supabase.auth.updateUser({data:{display_name:displayName.trim(),avatar_url:avatarUrl.trim()||null}});
+    setProfileStatus(result.error?'Unable to save profile.':'Profile saved.');
+  };
   const isOwner = access?.role === 'owner';
   const displayName = access?.telegram_username ? '@' + access.telegram_username.replace(/^@/, '') : email;
 
@@ -61,6 +73,12 @@ export default function Profile({ onSignOut, onDownload, onCatalog, onChannels, 
 
       <View style={s.card}>
         <Text style={s.eyebrow}>MEMBER PROFILE</Text>
+        <Text style={s.label}>DISPLAY NAME</Text>
+        <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Your display name" placeholderTextColor={C.muted} maxLength={40} style={s.profileInput}/>
+        <Text style={s.label}>PROFILE PHOTO · IMAGE ADDRESS</Text>
+        <TextInput value={avatarUrl} onChangeText={setAvatarUrl} placeholder="https://…" placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="url" style={s.profileInput}/>
+        <Pressable onPress={()=>void saveProfile()} style={s.saveProfile}><Text style={s.saveProfileText}>SAVE PROFILE</Text></Pressable>
+        {!!profileStatus&&<Text style={s.muted}>{profileStatus}</Text>}
         <Text style={s.name}>{displayName || 'Verified member'}</Text>
         <Text style={s.email}>{email}</Text>
         <View style={s.rule} />
@@ -105,6 +123,9 @@ const s = StyleSheet.create({
   card: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 18, padding: 18 },
   eyebrow: { color: C.yellow, fontSize: 9, fontWeight: '900', letterSpacing: 1.6, marginBottom: 12 },
   name: { color: C.text, fontSize: 22, fontWeight: '900' },
+  profileInput:{backgroundColor:C.bg,borderWidth:1,borderColor:C.line,borderRadius:10,padding:12,color:C.text,fontSize:12,marginTop:8},
+  saveProfile:{backgroundColor:C.yellow,borderRadius:10,padding:13,alignItems:'center',marginTop:12},
+  saveProfileText:{color:C.bg,fontSize:9,fontWeight:'900',letterSpacing:1},
   email: { color: C.muted, fontSize: 11, marginTop: 5 },
   rule: { height: 1, backgroundColor: C.line, marginVertical: 15 },
   label: { color: C.muted, fontSize: 8, fontWeight: '900', letterSpacing: 1.2, marginTop: 9 },
