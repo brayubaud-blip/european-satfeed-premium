@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { BrandLogo } from '../components/branding/Branding';
 import { C } from '../theme';
 
 const PORTAL_URL = 'https://european-satfeed-premium.satfeed.workers.dev/app-download/?native=1';
@@ -21,7 +20,7 @@ export default function Login({busy=false}:{busy?:boolean}){
  const openPortal=async(provider:'telegram'|'discord')=>{if(opening||busy)return;setOpening(true);setMessage('');try{await Linking.openURL(provider==='discord'?PORTAL_URL+'&provider=discord':PORTAL_URL)}catch{setMessage(t.error)}finally{setOpening(false)}};
  return <View style={s.root}>
   <View style={s.top}><Text style={s.topLabel}>{t.eyebrow}</Text><View style={s.lang}>{(['fr','en','cn','in','pt'] as Lang[]).map(v=><Pressable key={v} onPress={()=>void chooseLanguage(v)} style={[s.langButton,language===v&&s.langActive]}><Text style={[s.langText,language===v&&s.langTextActive]}>{v.toUpperCase()}</Text></Pressable>)}</View></View>
-  <BrandLogo/>
+  <View style={s.brand}><View style={s.brandMark}/><View><Text style={s.brandEyebrow}>EUROPEAN</Text><Text style={s.brandTitle}>SATFEED <Text style={{color:C.yellow}}>PREMIUM</Text></Text></View></View>
   <View style={s.card}>
    <Text style={s.eyebrow}>{t.eyebrow}</Text><Text style={s.title}>{t.title}</Text><Text style={s.copy}>{t.copy}</Text>
    <Pressable onPress={()=>void openPortal('telegram')} disabled={opening||busy} style={s.telegram}><Text style={s.telegramText}>{t.telegram}</Text><Text style={s.arrow}>↗</Text></Pressable>
@@ -41,6 +40,7 @@ const s=StyleSheet.create({
  langActive:{backgroundColor:'#203554'},
  langText:{color:C.muted,fontSize:8,fontWeight:'900'},
  langTextActive:{color:C.text},
+ brand:{flexDirection:'row',alignItems:'center',gap:12,marginBottom:2},brandMark:{width:44,height:44,borderRadius:12,borderWidth:1,borderStyle:'dashed',borderColor:'#536985',backgroundColor:C.surface},brandEyebrow:{color:'#C4D2E7',fontSize:8,fontWeight:'800',letterSpacing:1.6},brandTitle:{color:C.text,fontSize:16,fontWeight:'900',letterSpacing:1.1,marginTop:3},
  card:{backgroundColor:C.surface,borderColor:C.line,borderWidth:1,borderRadius:22,padding:22},
  eyebrow:{color:C.yellow,fontSize:9,fontWeight:'900',letterSpacing:1.8,marginBottom:12},
  title:{color:C.text,fontSize:30,fontWeight:'900',letterSpacing:-.8},
