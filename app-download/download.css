@@ -177,3 +177,5 @@ input[type=file]{padding:11px}
 .badge-choice{display:inline-grid;place-items:center;min-width:42px;height:42px;padding:5px;border:1px solid var(--line);border-radius:10px;background:#0d1930;cursor:default}
 .badge-choice img{width:30px;height:30px;object-fit:contain;display:block}
 #brand-logo-upload:disabled{opacity:.6;cursor:wait}
+
+.brand-logo-placeholder[hidden],.brand-mark[hidden]{display:none!important}
