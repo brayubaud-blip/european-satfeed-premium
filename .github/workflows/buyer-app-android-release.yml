@@ -67,6 +67,33 @@ jobs:
         working-directory: buyer-app
         run: npm install --no-audit --no-fund
 
+      - name: Apply the uploaded official logo to the native launcher icon
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y imagemagick >/dev/null
+          mkdir -p buyer-app/assets
+          LOGO_ROW="$(curl --fail --silent --show-error "$SUPABASE_URL/rest/v1/esp_branding?id=eq.true&select=logo_path" -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY")"
+          LOGO_PATH="$(printf '%s' "$LOGO_ROW" | python -c 'import json,sys; rows=json.load(sys.stdin); print(rows[0].get("logo_path","") if rows else "")')"
+          if [ -n "$LOGO_PATH" ]; then
+            curl --fail --silent --show-error "$SUPABASE_URL/storage/v1/object/public/esp-branding/$LOGO_PATH" -o "$RUNNER_TEMP/official-logo"
+            convert "$RUNNER_TEMP/official-logo" -resize 880x880 -gravity center -background '#080F20' -extent 1024x1024 buyer-app/assets/icon.png
+            echo "Official uploaded logo selected for the app icon."
+          else
+            convert buyer-app/public/pwa-icon.svg -resize 880x880 -gravity center -background '#080F20' -extent 1024x1024 buyer-app/assets/icon.png
+            echo "No official logo uploaded yet; keeping the neutral placeholder icon."
+          fi
+          python - <<'PY'
+          import json
+          p='buyer-app/app.json'
+          data=json.load(open(p))
+          data['expo']['icon']='./assets/icon.png'
+          data['expo'].setdefault('android',{})['adaptiveIcon']={'foregroundImage':'./assets/icon.png','backgroundColor':'#080F20'}
+          json.dump(data,open(p,'w'),indent=2)
+          PY
+
       - name: Generate Android project
         working-directory: buyer-app
         run: npx expo prebuild --platform android --no-install --non-interactive
