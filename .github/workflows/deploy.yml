@@ -26,6 +26,47 @@ jobs:
         with:
           node-version: 22
 
+      - name: Build and stage Buyer-App Web PWA
+        working-directory: buyer-app
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npx expo install @expo/metro-runtime
+          npx expo export --platform web --output-dir dist
+          npm run prepare:pwa
+          node <<'NODE'
+          const fs = require("fs");
+          const path = require("path");
+          const base = "/app-download/buyer-app";
+          const out = path.resolve("dist");
+          const htmlPath = path.join(out, "index.html");
+          let html = fs.readFileSync(htmlPath, "utf8");
+          html = html
+            .replaceAll('href="/manifest.webmanifest"', `href="${base}/manifest.webmanifest"`)
+            .replaceAll('href="/pwa-icon.svg"', `href="${base}/pwa-icon.svg"`)
+            .replace('navigator.serviceWorker.register("/service-worker.js")', `navigator.serviceWorker.register("${base}/service-worker.js", { scope: "${base}/" })`)
+            .replaceAll('src="/_expo/', `src="${base}/_expo/`);
+          fs.writeFileSync(htmlPath, html);
+          const manifestPath = path.join(out, "manifest.webmanifest");
+          const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+          manifest.id = base + "/";
+          manifest.start_url = base + "/";
+          manifest.scope = base + "/";
+          fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+          const swPath = path.join(out, "service-worker.js");
+          let sw = fs.readFileSync(swPath, "utf8");
+          sw = sw
+            .replace("satfeed-buyer-shell-v1", "satfeed-buyer-shell-v2")
+            .replace("['/','/index.html','/manifest.webmanifest','/pwa-icon.svg']", `['${base}/','${base}/index.html','${base}/manifest.webmanifest','${base}/pwa-icon.svg']`)
+            .replace("caches.match('/index.html')", `caches.match('${base}/index.html')`);
+          fs.writeFileSync(swPath, sw);
+          NODE
+          cd ..
+          rm -rf app-download/buyer-app
+          mkdir -p app-download/buyer-app
+          cp -R buyer-app/dist/. app-download/buyer-app/
+
       - name: Resolve Cloudflare account
         shell: bash
         env:
@@ -74,17 +115,20 @@ jobs:
           base="https://european-satfeed-premium.satfeed.workers.dev"
           for attempt in $(seq 1 12); do
             portal_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/app-download/")"
+            buyer_app_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/app-download/buyer-app/")"
+            buyer_app_manifest_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/app-download/buyer-app/manifest.webmanifest")"
+            buyer_app_sw_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/app-download/buyer-app/service-worker.js")"
             backup_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/buyer-app/backups/catalogue-preservation-2026-12-31.json")"
             migration_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/buyer-app/supabase/migrations/002_buyer_layer.sql")"
             git_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/.git/config")"
             admin_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/admin.html")"
             editor_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/visual-editor.js")"
             root_html="$(curl --silent --show-error "$base/")"
-            if [ "$portal_code" = "200" ] && [ "$backup_code" != "200" ] && [ "$migration_code" != "200" ] && [ "$git_code" != "200" ] && [ "$admin_code" != "200" ] && [ "$editor_code" != "200" ] && printf '%s' "$root_html" | grep -q 'location.replace("/app-download/")'; then
+            if [ "$portal_code" = "200" ] && [ "$buyer_app_code" = "200" ] && [ "$buyer_app_manifest_code" = "200" ] && [ "$buyer_app_sw_code" = "200" ] && [ "$backup_code" != "200" ] && [ "$migration_code" != "200" ] && [ "$git_code" != "200" ] && [ "$admin_code" != "200" ] && [ "$editor_code" != "200" ] && printf '%s' "$root_html" | grep -q 'location.replace("/app-download/")'; then
               echo "Portal is live; catalogue/Owner Admin routes and private source assets are not publicly served."
               exit 0
             fi
-            echo "Waiting for Worker version propagation (attempt $attempt): portal=$portal_code backup=$backup_code migration=$migration_code git=$git_code admin=$admin_code editor=$editor_code"
+            echo "Waiting for Worker version propagation (attempt $attempt): portal=$portal_code buyer-app=$buyer_app_code manifest=$buyer_app_manifest_code sw=$buyer_app_sw_code backup=$backup_code migration=$migration_code git=$git_code admin=$admin_code editor=$editor_code"
             sleep 3
           done
           echo "::error::Portal/catalogue/source-exclusion verification did not pass."
