@@ -185,3 +185,14 @@ input[type=file]{padding:11px}
 .i18n-pending body{visibility:hidden}
 .presence-auto{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#0c172a;color:var(--muted);font-size:12px}
 .presence-auto strong{color:var(--lime);font-size:12px;font-weight:900}
+
+.online-buyers-section{grid-column:1/-1}
+.online-buyer-row{width:100%;text-align:left;cursor:pointer;color:var(--text);border-color:var(--line)}
+.online-buyer-row .friend-info{display:grid;gap:3px;flex:1;min-width:0}
+.online-buyer-row .friend-info strong{font-size:12px}
+.online-buyer-row .friend-info small{margin:0}
+.online-buyer-dot{display:block;width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#58d69b;box-shadow:0 0 0 3px #58d69b22}
+.online-buyer-dot.typing{background:#75b9ff;box-shadow:0 0 0 3px #75b9ff22}
+.online-buyer-dot.sending{background:#f0b44c;box-shadow:0 0 0 3px #f0b44c22}
+.friends-secondary{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;color:var(--muted)}
+.friends-secondary summary{cursor:pointer;font-size:11px;font-weight:800}
