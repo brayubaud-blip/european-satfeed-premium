@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { C } from '../theme';
 import { BrandLogo } from '../components/branding/Branding';
 
-const PORTAL_URL = 'https://european-satfeed-premium.satfeed.workers.dev/app-download/?native=1';
+const PORTAL_URL = new URL('https://european-satfeed-premium.satfeed.workers.dev/app-download/?native=1');
 type Lang = 'fr'|'en'|'cn'|'in'|'pt';
 const COPY:Record<Lang,{eyebrow:string;title:string;copy:string;telegram:string;discord:string;opening:string;error:string;footer:string}> = {
  fr:{eyebrow:'ACCÈS MEMBRE',title:'Connexion',copy:'Connecte-toi avec Telegram ou Discord pour accéder à ton espace.',telegram:'Continuer avec Telegram',discord:'Continuer avec Discord',opening:'Ouverture de la connexion sécurisée…',error:'Impossible d’ouvrir la page de connexion sécurisée.',footer:'EUROPEAN SATFEED PREMIUM'},
@@ -18,7 +18,7 @@ export default function Login({busy=false}:{busy?:boolean}){
  useEffect(()=>{let active=true;AsyncStorage.getItem('esp-language').then(v=>{if(active&&v&&v in COPY)setLanguage(v as Lang)}).catch(()=>{});return()=>{active=false}},[]);
  const t=COPY[language];
  const chooseLanguage=async(v:Lang)=>{setLanguage(v);try{await AsyncStorage.setItem('esp-language',v)}catch{}};
- const openPortal=async(provider:'telegram'|'discord')=>{if(opening||busy)return;setOpening(true);setMessage('');try{await Linking.openURL(provider==='discord'?PORTAL_URL+'&provider=discord':PORTAL_URL)}catch{setMessage(t.error)}finally{setOpening(false)}};
+ const openPortal=async(provider:'telegram'|'discord')=>{if(opening||busy)return;setOpening(true);setMessage('');try{const target=new URL(PORTAL_URL.toString());if(provider==='discord')target.searchParams.set('provider','discord');await Linking.openURL(target.toString())}catch{setMessage(t.error)}finally{setOpening(false)}};
  return <View style={s.root}>
   <View style={s.top}><Text style={s.topLabel}>{t.eyebrow}</Text><View style={s.lang}>{(['fr','en','cn','in','pt'] as Lang[]).map(v=><Pressable key={v} onPress={()=>void chooseLanguage(v)} style={[s.langButton,language===v&&s.langActive]}><Text style={[s.langText,language===v&&s.langTextActive]}>{v.toUpperCase()}</Text></Pressable>)}</View></View>
   <BrandLogo />
