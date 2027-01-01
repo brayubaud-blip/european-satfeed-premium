@@ -6,6 +6,35 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "assetBundlePatterns": ["**/*"]
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "android": {
+      "package": "com.europeansatfeed.buyerapp",
+      "versionCode": 1,
+      "permissions": []
+    },
+    "ios": {
+      "bundleIdentifier": "com.europeansatfeed.buyerapp",
+      "supportsTablet": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "name": "European Satfeed Premium",
+      "shortName": "Satfeed Premium",
+      "themeColor": "#080F20",
+      "backgroundColor": "#080F20",
+      "display": "standalone"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow European Satfeed Premium to select catalogue covers.",
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }

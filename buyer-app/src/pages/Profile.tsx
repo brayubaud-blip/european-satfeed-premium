@@ -22,7 +22,7 @@ type BuyerRequest = {
   created_at?: string;
 };
 
-export default function Profile({ onSignOut, onDownload }: { onSignOut: () => void; onDownload: () => void }) {
+export default function Profile({ onSignOut, onDownload, onCatalog, onChannels, onOwner }: { onSignOut: () => void; onDownload: () => void; onCatalog: () => void; onChannels: () => void; onOwner: () => void }) {
   const [access, setAccess] = useState<AccessState | null>(null);
   const [email, setEmail] = useState('');
   const [requests, setRequests] = useState<BuyerRequest[]>([]);
@@ -84,6 +84,9 @@ export default function Profile({ onSignOut, onDownload }: { onSignOut: () => vo
       </View>
 
       {!!error && <Text style={s.error}>{error}</Text>}
+      <ActionButton title="CATALOGUE / FOLDERS" onPress={onCatalog} />
+      <ActionButton title="CHAT / SALONS" secondary onPress={onChannels} />
+      {isOwner && <ActionButton title="OWNER · CATEGORIES & CHANNELS" secondary onPress={onOwner} />}
       <ActionButton title="DOWNLOAD" onPress={onDownload} />
       <ActionButton title="SIGN OUT" secondary onPress={onSignOut} />
       <Text style={s.footer}>EUROPEAN SATFEED PREMIUM</Text>
