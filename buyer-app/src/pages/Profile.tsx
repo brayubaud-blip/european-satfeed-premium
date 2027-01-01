@@ -5,7 +5,6 @@ import * as ImagePicker from 'expo-image-picker';
 import {C} from '../theme';
 import {supabase} from '../../lib/supabase';
 import {BrandLogo} from '../components/branding/Branding';
-import SpotifyEmbed from '../components/shared/SpotifyEmbed';
 import MemberProfileModal from '../components/shared/MemberProfileModal';
 
 type Lang='fr'|'en'|'cn'|'in'|'pt';
@@ -56,7 +55,6 @@ export default function Profile({onSignOut,onDownload,onCatalog,onChannels,onOwn
    <Text style={s.label}>{t.club}</Text><TextInput value={teamQuery} onChangeText={v=>{setTeamQuery(v);void searchFootball(v,'team')}} placeholder={t.searchClub} placeholderTextColor={C.muted} style={s.input}/>{teamResults.map((x,i)=><Pressable key={i} onPress={()=>{setTeam(x);setTeamQuery(x.name);setTeamResults([])}} style={s.result}>{!!x.image&&<Image source={{uri:x.image}} style={s.resultImage}/>}<Text style={s.resultText}>{x.name}</Text></Pressable>)}{team&&<View style={s.selected}>{!!team.image&&<Image source={{uri:team.image}} style={s.selectedImage}/>}<Text style={s.selectedText}>{team.name}</Text></View>}
    <Text style={s.label}>Spotify</Text><TextInput value={spotifyUrl} onChangeText={setSpotifyUrl} placeholder='https://open.spotify.com/…' placeholderTextColor={C.muted} style={s.input}/>
     <View style={s.publicBadges}><Text style={s.section}>Badges</Text><View style={s.publicBadgeRow}>{player?.image?<View style={s.publicBadge}><Image source={{uri:player.image}} style={s.publicBadgeLogo}/><Text style={s.publicBadgeName} numberOfLines={1}>{player.name}</Text></View>:null}{team?.image?<View style={s.publicBadge}><Image source={{uri:team.image}} style={s.publicBadgeLogo}/><Text style={s.publicBadgeName} numberOfLines={1}>{team.name}</Text></View>:null}{!player?.image&&!team?.image?<Text style={s.muted}>Sélectionne un joueur et un club pour afficher leurs logos.</Text>:null}</View></View>
-    {!!spotifyUrl.trim()&&<SpotifyEmbed url={spotifyUrl.trim()}/>}
    <Pressable disabled={busy} onPress={()=>void saveProfile()} style={[s.save,busy&&{opacity:.55}]}><Text style={s.saveText}>{busy?'…':t.save}</Text></Pressable>{!!message&&<Text style={s.message}>{message}</Text>}
   </View>
   <View style={s.card}>
