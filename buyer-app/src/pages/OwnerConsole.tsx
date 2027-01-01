@@ -8,11 +8,13 @@ type Category={id:string;name:string;slug:string;position:number};
 type Channel={id:string;name:string;slug:string;description:string|null;visibility:'public'|'private';read_only:boolean;is_announcement:boolean;position:number};
 type Content={id:string;category_id:string;cover_url:string|null;cover_path:string|null;title:string;description:string|null;player:string|null;match_competition:string|null;content_type:'comp'|'folder';private_link:string;status:'coming_soon'|'published'|'hidden';position:number};
 type Status=Content['status'];
+type AccessRequest={id:string;telegram_user_id:number|null;telegram_username:string|null;gmail:string|null;discord_id:string|null;discord_username:string|null;created_at:string};
 
 export default function OwnerConsole({onBack}:{onBack:()=>void}){
  const [categories,setCategories]=useState<Category[]>([]);
  const [channels,setChannels]=useState<Channel[]>([]);
  const [contents,setContents]=useState<Content[]>([]);
+ const [accessRequests,setAccessRequests]=useState<AccessRequest[]>([]);
  const [error,setError]=useState('');
  const [busy,setBusy]=useState(false);
  const [catName,setCatName]=useState('');
@@ -34,19 +36,22 @@ export default function OwnerConsole({onBack}:{onBack:()=>void}){
 
  const load=async()=>{
   setBusy(true);setError('');
-  const [a,b,c]=await Promise.all([
+  const [a,b,c,d]=await Promise.all([
    supabase.rpc('buyer_catalog_categories'),
    supabase.rpc('buyer_channels_list'),
-   supabase.rpc('buyer_owner_list_contents')
+   supabase.rpc('buyer_owner_list_contents'),
+   supabase.rpc('buyer_owner_list_access_requests')
   ]);
   if(a.error||b.error||c.error){setError('Owner data unavailable. Confirm Owner access and apply the pending Buyer-App migration.');setBusy(false);return;}
   const cs=(a.data||[]) as Category[];
-  setCategories(cs);setChannels((b.data||[]) as Channel[]);setContents((c.data||[]) as Content[]);
+  setCategories(cs);setChannels((b.data||[]) as Channel[]);setContents((c.data||[]) as Content[]);setAccessRequests(d.error?[]:(d.data||[]) as AccessRequest[]);
   if(!categoryId&&cs[0])setCategoryId(cs[0].id);
   setBusy(false);
  };
  useEffect(()=>{void load();},[]);
 
+ const decideAccess=async(item:AccessRequest,decision:'approved'|'rejected')=>{setBusy(true);const r=await supabase.rpc('buyer_owner_decide_access_request',{p_request_id:item.id,p_decision:decision});if(r.error)setError(r.error.message);await load();};
+ const pickBrandLogo=async()=>{setError('');const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],allowsEditing:true,aspect:[1,1],quality:0.9});if(result.canceled||!result.assets[0])return;const asset=result.assets[0];if(!asset.mimeType?.startsWith('image/')||(asset.fileSize||0)>2097152){setError('Choose an image under 2 MB.');return;}setBusy(true);try{const response=await fetch(asset.uri);const bytes=await response.arrayBuffer();const ext=(asset.fileName?.split('.').pop()||'png').toLowerCase();const path='logo/official-'+Date.now()+'.'+ext;const uploaded=await supabase.storage.from('esp-branding').upload(path,bytes,{upsert:false,contentType:asset.mimeType||'image/png'});if(uploaded.error)throw uploaded.error;const saved=await supabase.from('esp_branding').upsert({id:true,logo_path:path},{onConflict:'id'});if(saved.error)throw saved.error;}catch(e){setError(e instanceof Error?e.message:'Logo upload failed.');}finally{setBusy(false);}};
  const slug=(v:string)=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  const resetContent=()=>{setEditContent(null);setFormOpen(false);setCoverUrl('');setCoverPath(null);setTitle('');setDescription('');setPlayer('');setMatch('');setKind('comp');setPrivateLink('');setStatus('published');if(categories[0])setCategoryId(categories[0].id);};
  const startAdd=()=>{resetContent();setFormOpen(true);};
@@ -131,6 +136,15 @@ export default function OwnerConsole({onBack}:{onBack:()=>void}){
  return <ScrollView style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
   <Pressable onPress={onBack}><Text style={s.back}>‹ BACK TO PROFILE</Text></Pressable>
   <Text style={s.kicker}>OWNER TOOLS</Text><Text style={s.title}>CATALOGUE & SALONS</Text>
+  <View style={s.card}>
+   <Text style={s.section}>ACCESS REQUESTS · {accessRequests.length}</Text>
+   {!accessRequests.length?<Text style={s.hint}>No verified access requests.</Text>:accessRequests.map(item=><View key={item.id} style={s.row}><View style={{flex:1}}><Text style={s.rowText}>{item.telegram_username?'@'+item.telegram_username:item.discord_username||'Verified member'}</Text><Text style={s.hint}>{item.telegram_user_id?'Telegram ID · '+item.telegram_user_id:item.discord_id?'Discord ID · '+item.discord_id:'Account'}{item.gmail?' · '+item.gmail:''}</Text></View><Pressable onPress={()=>void decideAccess(item,'approved')}><Text style={s.action}>APPROVE</Text></Pressable><Pressable onPress={()=>void decideAccess(item,'rejected')}><Text style={s.danger}>REJECT</Text></Pressable></View>)}
+  </View>
+  <View style={s.card}>
+   <Text style={s.section}>OFFICIAL BRAND LOGO</Text>
+   <Text style={s.hint}>Upload the official logo from this device. It appears in the portal and Buyer-App.</Text>
+   <Pressable onPress={()=>void pickBrandLogo()} style={s.smallButton}><Text style={s.buttonText}>UPLOAD OFFICIAL LOGO</Text></Pressable>
+  </View>
   <View style={s.card}>
    <Text style={s.section}>CATEGORIES · RENAME / REORDER</Text>
    {categories.map(c=><View key={c.id} style={s.row}><Text style={s.rowText}>{c.position+1}. {c.name}</Text><Pressable onPress={()=>{setEditCat(c);setCatName(c.name);}}><Text style={s.action}>EDIT</Text></Pressable><Pressable onPress={()=>void moveCategory(c,-1)}><Text style={s.action}>↑</Text></Pressable><Pressable onPress={()=>void moveCategory(c,1)}><Text style={s.action}>↓</Text></Pressable></View>)}
