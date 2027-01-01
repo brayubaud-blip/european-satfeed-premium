@@ -30,6 +30,16 @@ Deno.serve(async(req:Request)=>{
   if(meta.error)return json({error:"role_metadata_update_failed"},500);
   return json({linked:true,verified:true,approved:true,gmail_approved:true,role:"owner",is_owner:true,discord_username:username});
  }
+ const prior=await userClient.rpc("buyer_get_my_access_request_status"),priorStatus=prior.data?.status;
+ if(priorStatus==="banned")return json({error:"banned",status:"banned",message:"Your access has been restricted. DM @Njr_edit_10."},403);
+ if(priorStatus==="rejected")return json({error:"rejected",status:"rejected",message:"Your access request was rejected. DM @Njr_edit_10."},403);
+ if(priorStatus==="pending")return json({error:"pending",status:"pending",message:"Your access request is still pending approval."},403);
+ if(priorStatus==="approved"){
+  const priorAccess=await userClient.rpc("buyer_get_my_access_state"),priorState=priorAccess.data||{};
+  if(priorState.linked===true&&priorState.approved===true&&priorState.gmail_approved===true){
+   return json({linked:true,verified:true,approved:true,gmail_approved:true,role:priorState.role||"buyer",is_owner:priorState.role==="owner",discord_username:username});
+  }
+ }
  const buyer=await admin.from("satfeed_buyers").select("telegram_user_id,telegram_username,gmail,status").eq("gmail",email).maybeSingle();
  if(buyer.error)return json({error:"membership_lookup_failed"},500);
  if(buyer.data?.status==="banned")return json({error:"banned",status:"banned",message:"Your access has been restricted. DM @Njr_edit_10."},403);
