@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, View, Text, StyleSheet, TextInput, Pressable } from 'react-native';
+import { ScrollView, View, Text, StyleSheet, TextInput, Pressable, Image } from 'react-native';
 import { C } from '../theme';
 import { supabase } from '../../lib/supabase';
 import { BrandLogo } from '../components/branding/Branding';
@@ -60,7 +60,7 @@ export default function Profile({ onSignOut, onDownload, onCatalog, onChannels, 
     setProfileStatus(result.error?'Unable to save profile.':'Profile saved.');
   };
   const isOwner = access?.role === 'owner';
-  const displayName = access?.telegram_username ? '@' + access.telegram_username.replace(/^@/, '') : email;
+  const displayName = editableName || (access?.telegram_username ? '@' + access.telegram_username.replace(/^@/, '') : email);
 
   return (
     <ScrollView style={s.root} contentContainerStyle={s.content}>
@@ -73,6 +73,7 @@ export default function Profile({ onSignOut, onDownload, onCatalog, onChannels, 
 
       <View style={s.card}>
         <Text style={s.eyebrow}>MEMBER PROFILE</Text>
+        {!!avatarUrl&&<Image source={{uri:avatarUrl}} style={s.profileAvatar} />}
         <Text style={s.label}>DISPLAY NAME</Text>
         <TextInput value={editableName} onChangeText={setDisplayName} placeholder="Your display name" placeholderTextColor={C.muted} maxLength={40} style={s.profileInput}/>
         <Text style={s.label}>PROFILE PHOTO · IMAGE ADDRESS</Text>
@@ -123,6 +124,7 @@ const s = StyleSheet.create({
   card: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 18, padding: 18 },
   eyebrow: { color: C.yellow, fontSize: 9, fontWeight: '900', letterSpacing: 1.6, marginBottom: 12 },
   name: { color: C.text, fontSize: 22, fontWeight: '900' },
+  profileAvatar:{width:72,height:72,borderRadius:36,backgroundColor:C.soft,marginBottom:8},
   profileInput:{backgroundColor:C.bg,borderWidth:1,borderColor:C.line,borderRadius:10,padding:12,color:C.text,fontSize:12,marginTop:8},
   saveProfile:{backgroundColor:C.yellow,borderRadius:10,padding:13,alignItems:'center',marginTop:12},
   saveProfileText:{color:C.bg,fontSize:9,fontWeight:'900',letterSpacing:1},
