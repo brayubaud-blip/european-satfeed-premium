@@ -141,3 +141,5 @@ revoke all on function public.esp_get_online_buyers() from public, anon;
 revoke all on function public.esp_get_public_member_profile(uuid) from public, anon;
 grant execute on function public.esp_get_online_buyers() to authenticated;
 grant execute on function public.esp_get_public_member_profile(uuid) to authenticated;
+
+notify pgrst, 'reload schema';
