@@ -162,7 +162,7 @@ input[type=file]{padding:11px}
 .member-profile-tags{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
 .member-profile-tag{display:inline-flex;align-items:center;gap:6px;background:#080f20;padding:7px 9px;border-radius:9px;color:var(--blue);font-size:10px;font-weight:800}
 .member-profile-tag img{width:24px;height:24px;object-fit:contain}
-.member-profile-spotify{width:100%;height:152px;border:0;border-radius:12px;margin:12px 0}
+.member-profile-spotify{width:100%;height:352px;border:0;border-radius:12px;margin:12px 0}
 .member-profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .member-profile-actions button{flex:1;min-width:110px;border:1px solid var(--line);border-radius:10px;padding:11px;background:#172541;color:var(--text);font-size:10px;font-weight:900;cursor:pointer}
 .member-profile-actions .member-primary{background:var(--lime);color:#080f20;border-color:var(--lime)}
