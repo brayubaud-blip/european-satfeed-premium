@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "European Satfeed Premium",
+  "short_name": "Satfeed Premium",
+  "description": "European Satfeed Premium member app",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080F20",
+  "theme_color": "#080F20",
+  "orientation": "portrait",
+  "icons": [{"src": "/pwa-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}

@@ -1,5 +1,5 @@
 -- European Satfeed Premium Buyer App isolated layer.
--- PREPARED ONLY: do not apply until explicitly authorized. Supabase production has not been changed.
+-- Applied to Supabase production as buyer_app_layer_002 on 2026-12-31. Migration history is authoritative; do not reapply manually.
 -- Existing satfeed_* tables/functions are referenced read-only except the three existing
 -- quota/queue RPCs invoked by the service-role-only internal processor below.
 
