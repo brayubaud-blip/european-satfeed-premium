@@ -49,7 +49,7 @@ function AndroidUpdatePrompt(){
   if(signed.error||!signed.data?.signed_url)throw new Error('signed_download_failed');
   const root=FileSystem.documentDirectory;if(!root)throw new Error('device_storage_unavailable');
   const folder=root+'updates/';await FileSystem.makeDirectoryAsync(folder,{intermediates:true});
-  const downloaded=await FileSystem.downloadAsync(signed.data.signed_url,folder+'satfeed-'+available.version_code+'.apk',{idempotent:true});
+  const downloaded=await FileSystem.downloadAsync(signed.data.signed_url,folder+'satfeed-'+available.version_code+'-'+Date.now()+'.apk');
   if(downloaded.status<200||downloaded.status>=300)throw new Error('apk_download_failed');
   const contentUri=await FileSystem.getContentUriAsync(downloaded.uri);
   await IntentLauncher.startActivityAsync('android.intent.action.INSTALL_PACKAGE',{data:contentUri,type:'application/vnd.android.package-archive',flags:1});
