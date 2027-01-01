@@ -195,24 +195,46 @@ async function setLogoImage(path,mimeType=""){
 }
 async function loadBranding(){const r=await supabase.from("esp_branding").select("logo_path").eq("id",true).maybeSingle();if(!r.error)await setLogoImage(r.data?.logo_path||"")}
 async function prepareOfficialLogo(file){
- const ext=(file.name.split(".").pop()||"").toLowerCase(),type=file.type||({jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",svg:"image/svg+xml"}[ext]||"");
- if(!["image/jpeg","image/png","image/webp","image/svg+xml"].includes(type))throw new Error("unsupported");
- if(file.size>20*1024*1024)throw new Error("source_too_large");
+ const ext=(file.name.split(".").pop()||"").toLowerCase();
+ const byExtension={jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",svg:"image/svg+xml"};
+ const accepted=["image/jpeg","image/png","image/webp","image/svg+xml"];
+ const type=accepted.includes(file.type)?file.type:(byExtension[ext]||"");
+ if(!accepted.includes(type))throw new Error("unsupported");
+ if(file.size>25*1024*1024)throw new Error("source_too_large");
  if(type==="image/svg+xml"){
   const source=await file.text();
-  if(/<script|<foreignObject|javascript:|on[a-z]+\s*=|(?:href|src)\s*=\s*["']https?:/i.test(source))throw new Error("unsafe_svg");
+  if(/<script|<foreignObject|javascript:|on[a-z]+\\s*=|(?:href|src)\\s*=\\s*["']https?:/i.test(source))throw new Error("unsafe_svg");
   const parsed=new DOMParser().parseFromString(source,"image/svg+xml");
   if(parsed.querySelector("parsererror,script,foreignObject"))throw new Error("unsafe_svg");
-  const clean=new XMLSerializer().serializeToString(parsed.documentElement),output=new File([clean],"official-"+Date.now()+".svg",{type:"image/svg+xml"});
-  if(output.size>1900*1024)throw new Error("processed_too_large");return output;
+  const root=parsed.documentElement;
+  if(root.tagName.toLowerCase()!=="svg")throw new Error("unsafe_svg");
+  const clean=new XMLSerializer().serializeToString(root),output=new File([clean],"official-"+Date.now()+".svg",{type:"image/svg+xml"});
+  if(output.size>1800*1024)throw new Error("processed_too_large");return output;
  }
- let bitmap;try{bitmap=await createImageBitmap(file)}catch{throw new Error("decode_failed")}
- const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement("canvas");
- canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
- const context=canvas.getContext("2d");if(!context)throw new Error("canvas_unavailable");
- context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
- const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.86))||await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.86));
- if(!blob)throw new Error("encode_failed");if(blob.size>1900*1024)throw new Error("processed_too_large");
+ let bitmap=null;
+ try{if(typeof createImageBitmap==="function")bitmap=await createImageBitmap(file)}catch{}
+ let sourceImage=bitmap;
+ if(!sourceImage){
+  const objectUrl=URL.createObjectURL(file);
+  try{sourceImage=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("decode_failed"));img.src=objectUrl})}
+  finally{URL.revokeObjectURL(objectUrl)}
+ }
+ const originalWidth=sourceImage.width||sourceImage.naturalWidth,originalHeight=sourceImage.height||sourceImage.naturalHeight;
+ if(!originalWidth||!originalHeight)throw new Error("decode_failed");
+ let width=Math.min(originalWidth,1600),height=Math.max(1,Math.round(originalHeight*(width/originalWidth))),blob=null;
+ for(let attempt=0;attempt<7;attempt++){
+  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+  const context=canvas.getContext("2d");if(!context)throw new Error("canvas_unavailable");
+  context.drawImage(sourceImage,0,0,width,height);
+  const quality=[0.86,0.78,0.70,0.62,0.55,0.48,0.42][attempt];
+  blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
+  if(!blob||blob.type!=="image/webp")blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+  if(blob&&blob.size<=1800*1024)break;
+  width=Math.max(320,Math.round(width*0.82));height=Math.max(320,Math.round(height*0.82));
+ }
+ bitmap?.close?.();
+ if(!blob)throw new Error("encode_failed");
+ if(blob.size>1800*1024)throw new Error("processed_too_large");
  const outType=blob.type||"image/jpeg",outExt=outType==="image/webp"?"webp":"jpg";
  return new File([blob],"official-"+Date.now()+"."+outExt,{type:outType});
 }
