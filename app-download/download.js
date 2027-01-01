@@ -49,4 +49,5 @@ $("gmail-form").addEventListener("submit",async e=>{e.preventDefault();const ema
 supabase.auth.onAuthStateChange((event,session)=>{if(!session)return;setTimeout(()=>{if(isDiscordSession(session))void finishDiscordLink();else void finishTelegramLink()},0)});
 supabase.auth.getSession().then(({data})=>{if(data.session){if(isDiscordSession(data.session))void finishDiscordLink();else void finishTelegramLink()}});
 setLang(lang);mountTelegramWidget();
+if(new URLSearchParams(location.search).get("provider")==="discord")setTimeout(()=>$("discord-login").click(),300);
 })();
