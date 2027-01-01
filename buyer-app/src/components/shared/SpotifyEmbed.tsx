@@ -1,5 +1,5 @@
 import React from 'react';
-import {Platform,Pressable,StyleSheet,Text,View} from 'react-native';
+import {Platform,StyleSheet,Text,View} from 'react-native';
 import {C} from '../../theme';
 
 function embedUrl(raw:string){
@@ -12,6 +12,6 @@ export default function SpotifyEmbed({url}:{url:string}){
  if(Platform.OS==='web'){
   return <View style={s.wrap}><Text style={s.heading}>SPOTIFY</Text>{React.createElement('iframe',{src,title:'Spotify profile player',width:'100%',height:'152',style:{border:0,borderRadius:12},allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',loading:'lazy'})}</View>;
  }
- return <Pressable style={s.fallback}><Text style={s.text}>♫ Lecteur Spotify intégré disponible dans la version web.</Text></Pressable>;
+ return <View style={s.fallback}><Text style={s.text}>♫ Lecteur Spotify intégré disponible dans la version web.</Text></View>;
 }
 const s=StyleSheet.create({wrap:{marginTop:14,gap:8,overflow:'hidden'},heading:{color:C.yellow,fontSize:9,fontWeight:'900',letterSpacing:1.2},fallback:{marginTop:14,padding:12,borderRadius:10,backgroundColor:'#163C2C'},text:{color:'#9DE8B9',fontSize:10,fontWeight:'800'}});
