@@ -27,7 +27,7 @@ try {
   console.warn('Official logo lookup failed; using the neutral placeholder.', error);
 }
 if (logoUrl) {
-  manifest.icons = [{ src: logoUrl, sizes: 'any', type: logoMime, purpose: 'any maskable' }];
+  manifest.icons = [{ src: logoUrl, sizes: '192x192', type: logoMime, purpose: 'any' }, { src: logoUrl, sizes: '512x512', type: logoMime, purpose: 'any maskable' }];
   const logoLinks = '<link rel="icon" href="' + logoUrl + '"><link rel="apple-touch-icon" href="' + logoUrl + '">';
   index = index.replace('</head>', logoLinks + '\n</head>');
 }
