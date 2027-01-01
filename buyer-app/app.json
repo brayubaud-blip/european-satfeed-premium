@@ -14,7 +14,7 @@
       "versionCode": 1,
       "permissions": [],
       "adaptiveIcon": {
-        "foregroundImage": "./public/pwa-icon.svg",
+        "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#080F20"
       }
     },
@@ -40,6 +40,6 @@
         }
       ]
     ],
-    "icon": "./public/pwa-icon.svg"
+    "icon": "./assets/icon.png"
   }
 }
