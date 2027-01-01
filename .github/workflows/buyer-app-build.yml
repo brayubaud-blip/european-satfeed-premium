@@ -6,6 +6,7 @@ on:
       - main
       - download-project-prep
       - buyer-app-redesign-discord-android-2027-01-01
+      - fix/portal-profile-android-release-2027-01-01
     paths:
       - "buyer-app/**"
       - ".github/workflows/buyer-app-build.yml"
