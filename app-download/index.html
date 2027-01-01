@@ -12,9 +12,9 @@
   <main id="app" class="shell">
     <div id="login-topbar" class="topbar"><div class="language-switch" role="group" aria-label="Langue"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="cn">CN</button><button type="button" data-lang="in">IN</button><button type="button" data-lang="pt">PT</button></div></div>
     <header id="site-header" class="site-header hidden">
-      <a class="brand brand-link" href="#home"><img class="brand-logo" src="/satfeed-logo.svg" alt="European Satfeed Premium" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="brand-fallback" hidden>ESP</span><span class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></span></a>
-      <nav class="main-nav" aria-label="Navigation principale"><button type="button" data-view="home" class="nav-link">Accueil</button><button type="button" data-view="downloads" class="nav-link active">Téléchargements</button><button type="button" data-view="profile" class="nav-link">Profil</button><button type="button" data-view="owner-console" id="owner-nav" class="nav-link hidden">Owner Console</button></nav>
-      <div class="header-tools"><div class="language-switch" role="group" aria-label="Langue"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="cn">CN</button><button type="button" data-lang="in">IN</button><button type="button" data-lang="pt">PT</button></div><button id="profile-menu-button" class="profile-menu-button" type="button" aria-expanded="false"><span id="header-avatar" class="avatar">?</span><span class="profile-menu-copy"><strong id="header-name">Profil</strong><small id="header-role">BUYER</small></span><span class="chevron">⌄</span></button><div id="profile-menu" class="profile-menu hidden"><button type="button" data-view="profile">Modifier le profil</button><button type="button" id="sign-out">Déconnexion</button></div></div>
+      <a class="brand brand-link" href="#home" aria-label="European Satfeed Premium"><span class="brand-logo-placeholder" aria-hidden="true"></span><span class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></span></a>
+      <nav class="main-nav" aria-label="Navigation principale"><button type="button" data-view="home" class="nav-link">Accueil</button><button type="button" data-view="downloads" class="nav-link active">Téléchargements</button><button type="button" data-view="profile" class="nav-link">Profil</button></nav>
+      <div class="header-tools"><div class="language-switch" role="group" aria-label="Langue"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="cn">CN</button><button type="button" data-lang="in">IN</button><button type="button" data-lang="pt">PT</button></div><button id="profile-menu-button" class="profile-menu-button" type="button" aria-expanded="false"><span id="header-avatar" class="avatar">?</span><span class="profile-menu-copy"><strong id="header-name">Profil</strong><small id="header-role">BUYER</small></span><span class="chevron">⌄</span></button><div id="profile-menu" class="profile-menu hidden"><button type="button" data-view="profile" data-i18n="editProfile">Modifier le profil</button><button type="button" data-view="owner-console" id="owner-menu-link" class="hidden">Owner Console</button><button type="button" id="sign-out" data-i18n="signOut">Déconnexion</button></div></div>
     </header>
     <section id="entry" class="entry">
       <div class="brand"><div class="brand-mark asset-placeholder" aria-hidden="true"></div><div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div></div>
@@ -52,9 +52,31 @@
 
     </section>
     <section id="home-view" class="page-view hidden"><div class="hero-card"><p class="eyebrow">EUROPEAN SATFEED PREMIUM</p><h1>Bienvenue dans ton espace membre.</h1><p class="intro">Retrouve tes téléchargements et les informations de ton compte au même endroit.</p><button class="primary" type="button" data-view="downloads">Voir les téléchargements <b>→</b></button></div></section>
-    <section id="profile-view" class="page-view hidden"><div class="page-heading"><p class="eyebrow">ESPACE MEMBRE</p><h1>Mon profil</h1><p class="intro">Gère les informations visibles sur ton compte.</p></div><div class="profile-card"><div id="profile-avatar-preview" class="profile-avatar-large">?</div><div><h2 id="profile-current-name">Profil</h2><p id="profile-current-role" class="profile-role">BUYER</p></div><form id="profile-form" class="profile-form"><label for="profile-display-name">Pseudo affiché</label><input id="profile-display-name" maxlength="40" placeholder="Ton pseudo"><label for="profile-avatar-url">Photo de profil (adresse de l’image)</label><input id="profile-avatar-url" type="url" placeholder="https://…"><button class="primary" type="submit">Enregistrer le profil <b>✓</b></button><p id="profile-status" class="status" role="status"></p></form><button id="profile-sign-out" class="secondary-button" type="button">Déconnexion</button></div></section>
+    <section id="profile-view" class="page-view hidden">
+      <div class="page-heading"><p class="eyebrow" data-i18n="memberArea">ESPACE MEMBRE</p><h1 data-i18n="myProfile">Mon profil</h1><p class="intro" data-i18n="profileIntro">Gère les informations visibles sur ton compte.</p></div>
+      <div class="profile-card">
+        <div id="profile-avatar-preview" class="profile-avatar-large">?</div><div><h2 id="profile-current-name">Profil</h2><p id="profile-current-role" class="profile-role">BUYER</p></div>
+        <form id="profile-form" class="profile-form">
+          <label for="profile-display-name" data-i18n="displayName">Pseudo affiché</label><input id="profile-display-name" maxlength="24" placeholder="Ton pseudo" required>
+          <label for="profile-avatar-file" data-i18n="profilePhoto">Photo de profil</label><input id="profile-avatar-file" type="file" accept="image/png,image/jpeg,image/webp">
+          <label for="profile-presence" data-i18n="presence">Statut</label><select id="profile-presence"><option value="online" data-i18n="online">En ligne</option><option value="offline" data-i18n="offline">Hors ligne</option><option value="away" data-i18n="away">Absent</option><option value="dnd" data-i18n="dnd">Ne pas déranger</option></select>
+          <label for="profile-bio" data-i18n="bio">Description / bio</label><textarea id="profile-bio" maxlength="180" rows="3" placeholder="Présente-toi en quelques mots…"></textarea>
+          <label for="player-search" data-i18n="favoritePlayer">Joueur préféré</label><input id="player-search" autocomplete="off" placeholder="Rechercher un joueur"><div id="player-results" class="search-results"></div><div id="player-selected" class="selected-choice"></div>
+          <label for="team-search" data-i18n="favoriteClub">Club préféré</label><input id="team-search" autocomplete="off" placeholder="Rechercher un club"><div id="team-results" class="search-results"></div><div id="team-selected" class="selected-choice"></div>
+          <label data-i18n="profileBadges">Badges du profil</label><div id="profile-badges" class="badge-picker"></div>
+          <button class="primary" type="submit"><span data-i18n="saveProfile">Enregistrer le profil</span><b>✓</b></button><p id="profile-status" class="status" role="status"></p>
+        </form>
+        <section class="friends-section"><div class="friends-heading"><h2 data-i18n="friendsOnline">Amis en ligne</h2><span id="friends-online-count" class="friends-count">0</span></div>
+          <label for="friend-search" data-i18n="findMember">Ajouter un ami par pseudo</label><input id="friend-search" autocomplete="off" placeholder="Rechercher un membre"><div id="friend-results" class="search-results"></div>
+          <div id="friend-requests" class="friend-list"></div><div id="friends-list" class="friend-list"></div>
+        </section>
+        <button id="profile-sign-out" class="secondary-button" type="button" data-i18n="signOut">Déconnexion</button>
+      </div>
+    </section>
           <section id="owner-console" class="page-view hidden"><div id="owner-panel" class="owner-panel">
         <p class="eyebrow" data-i18n="owner">OWNER</p><h2 data-i18n="appManagement">Gestion des applications</h2>
+        <section class="owner-section" id="brand-settings"><p class="eyebrow" data-i18n="brandIdentity">IDENTITÉ VISUELLE</p><h2 data-i18n="officialLogo">Logo officiel</h2><p class="intro" data-i18n="logoHelp">Importe ton logo depuis ton téléphone ou ton ordinateur. Il sera utilisé dans le portail et l’application.</p><input id="brand-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><button id="brand-logo-upload" class="primary" type="button" data-i18n="uploadLogo">Importer le logo</button><p id="brand-logo-status" class="status" role="status"></p></section>
+
         <form id="owner-upload-form" class="owner-form">
           <label for="application-platform" data-i18n="platform">Platform</label>
           <select id="application-platform"><option>Windows</option><option>macOS</option><option>iOS</option><option>Android</option></select>
@@ -70,10 +92,7 @@
           <p id="owner-upload-status" class="status" role="status"></p>
         </form>
         <div id="owner-application-list" class="owner-application-list" aria-live="polite"></div>
-        <section id="access-requests-panel" class="access-requests-panel">
-          <div class="access-requests-heading"><div><p class="eyebrow" data-i18n="accessRequests">Access Requests</p><p class="intro" data-i18n="accessRequestsIntro">Review new access requests.</p></div><span id="access-request-badge" class="access-request-badge hidden">0</span></div>
-          <div id="access-request-list" class="owner-application-list" aria-live="polite"></div>
-        </section>
+
       </div></section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./download.js"></script>
