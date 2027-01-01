@@ -3,7 +3,9 @@ name: Buyer App Android APK and Web PWA
 on:
   push:
     branches:
+      - main
       - download-project-prep
+      - buyer-app-redesign-discord-android-2027-01-01
     paths:
       - "buyer-app/**"
       - ".github/workflows/buyer-app-build.yml"
