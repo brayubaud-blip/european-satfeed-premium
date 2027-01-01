@@ -1,6 +1,11 @@
 name: Signed Android Release and Publish
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "buyer-app/**"
+      - ".github/workflows/buyer-app-android-release.yml"
   workflow_dispatch:
 
 permissions:
