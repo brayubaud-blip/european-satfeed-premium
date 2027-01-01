@@ -78,11 +78,31 @@ async function loadOwnerApplications(){if(!ownerMode)return;const r=await supaba
 async function setApplicationStatus(id,status){const r=await supabase.rpc("buyer_owner_set_package_status",{p_package_id:id,p_status:status});if(r.error){$("owner-upload-status").textContent=tr("uploadError");return}await loadApplications();await loadOwnerApplications()}
 async function deleteApplication(app){if(!confirm(tr("deleteConfirm")))return;const r=await supabase.rpc("buyer_owner_delete_application",{p_application_id:app.id});if(r.error){$("owner-upload-status").textContent=tr("uploadError");return}if(r.data){const removed=await supabase.storage.from("buyer-downloads").remove([r.data]);if(removed.error){$("owner-upload-status").textContent=tr("uploadError");return}}await loadApplications();await loadOwnerApplications()}
 async function downloadApplication(id,button){button.disabled=true;button.textContent=tr("preparing");try{const r=await supabase.functions.invoke("buyer-package-download",{body:{package_id:id}});if(r.error||!r.data?.signed_url)throw new Error("unavailable");location.assign(r.data.signed_url)}catch{button.disabled=false;button.textContent=tr("downloadApp");$("entry-status").textContent=tr("downloadError")}}
-async function showApplications(){const resolvedProfile=await supabase.rpc("esp_profile_resolve_identity");if(!resolvedProfile.error&&Array.isArray(resolvedProfile.data))profileRow=resolvedProfile.data[0]||null;hide("auth-boot");if(pendingPollTimer){clearInterval(pendingPollTimer);pendingPollTimer=null}hide("entry");hide("gmail-step");hide("denied");hide("login-topbar");show("site-header");show("downloads");hide("home-view");hide("profile-view");hide("owner-console");$("owner-menu-link").classList.toggle("hidden",!ownerMode);$("header-role").textContent=ownerMode?tr("owner"):tr("buyer");await refreshProfileHeader();setActiveView("downloads");if(heartbeatTimer)clearInterval(heartbeatTimer);await loadApplications();void loadBranding();await supabase.rpc("esp_profile_heartbeat");void loadOnlineBuyers();heartbeatTimer=setInterval(()=>{void supabase.rpc("esp_profile_heartbeat");void loadOnlineBuyers();if(!$('profile-view').classList.contains('hidden'))void loadFriends()},30000);if(nativeMode)await handoffNativeSession()}
+async function showApplications(){const resolvedProfile=await supabase.rpc("esp_profile_resolve_identity");if(!resolvedProfile.error&&Array.isArray(resolvedProfile.data))profileRow=resolvedProfile.data[0]||null;hide("auth-boot");if(pendingPollTimer){clearInterval(pendingPollTimer);pendingPollTimer=null}hide("entry");hide("gmail-step");hide("denied");hide("login-topbar");show("site-header");show("downloads");hide("home-view");hide("profile-view");hide("owner-console");$("owner-menu-link").classList.toggle("hidden",!ownerMode);$("header-role").textContent=ownerMode?tr("owner"):tr("buyer");await refreshProfileHeader();setActiveView("downloads");if(heartbeatTimer)clearInterval(heartbeatTimer);await loadApplications();void loadBranding();await supabase.rpc("esp_profile_heartbeat");await setAutomaticPresence("idle");void loadOnlineBuyers();heartbeatTimer=setInterval(()=>{void supabase.rpc("esp_profile_heartbeat");void loadOnlineBuyers();if(!$('profile-view').classList.contains('hidden'))void loadFriends()},30000);if(nativeMode)await handoffNativeSession()}
 function setActiveView(view){document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));}
 function showMemberView(view){if(view==="owner-console"&&!ownerMode)return;["home-view","downloads","profile-view","owner-console"].forEach(hide);show(view==="home"?"home-view":view==="profile"?"profile-view":view==="owner-console"?"owner-console":"downloads");setActiveView(view);$("profile-menu").classList.add("hidden");if(view==="downloads")void loadApplications();if(view==="owner-console"&&ownerMode){$("application-platform").value=platform;void loadOwnerApplications();void loadBranding()}if(view==="profile")void loadProfileForm();}
 function avatarMarkup(url,name){const initial=(name||"?").trim().charAt(0).toUpperCase()||"?";["header-avatar","profile-avatar-preview"].forEach(id=>{const el=$(id);if(!el)return;el.replaceChildren();if(url){const img=document.createElement("img");img.src=url;img.alt="";img.onerror=()=>{el.textContent=initial};el.append(img)}else el.textContent=initial})}
 async function signedAvatar(path){if(!path)return "";const r=await supabase.storage.from("esp-profile-media").createSignedUrl(path,3600);return r.error?"":r.data.signedUrl}
+let localPresenceActivity="";
+let typingPresenceTimer=null;
+async function setAutomaticPresence(activity){
+ if(localPresenceActivity===activity)return;
+ localPresenceActivity=activity;
+ try{await supabase.rpc("esp_set_presence_activity",{p_activity:activity})}catch{}
+}
+async function withAutomaticPresence(activity,work){
+ await setAutomaticPresence(activity);
+ try{return await work()}finally{await setAutomaticPresence("idle")}
+}
+document.addEventListener("input",event=>{
+ const target=event.target;
+ const textField=(target instanceof HTMLTextAreaElement)||(target instanceof HTMLInputElement&&!["file","button","submit","checkbox","radio"].includes(target.type));
+ if(!textField)return;
+ if(typingPresenceTimer)clearTimeout(typingPresenceTimer);
+ void setAutomaticPresence("typing");
+ typingPresenceTimer=setTimeout(()=>void setAutomaticPresence("idle"),2200);
+});
+
 async function refreshProfileHeader(){const {data}=await supabase.auth.getUser(),u=data.user;if(!u)return;const m=u.user_metadata||{},resolved=await supabase.rpc("esp_profile_resolve_identity");let p=Array.isArray(resolved.data)?resolved.data[0]:resolved.data;if(p)profileRow=p;if(!p&&!ownerMode){const r=await supabase.from("esp_profiles").select("nickname,avatar_path").eq("user_id",u.id).maybeSingle();p=r.data||{}}const name=p?.nickname||m.display_name||m.full_name||u.email||tr("myProfile"),url=await signedAvatar(p?.avatar_path);$("header-name").textContent=name;$("profile-current-name").textContent=name;const roleLabel=ownerMode?tr("owner"):tr("buyer");$("header-role").textContent=roleLabel;$("profile-current-role").textContent=roleLabel;avatarMarkup(url,name);void loadBranding()}
 async function loadProfileForm(){
  const {data}=await supabase.auth.getUser(),u=data.user;if(!u)return;
@@ -273,15 +293,17 @@ async function prepareOfficialLogo(file){
 $("brand-logo-upload").addEventListener("click",async()=>{
  const file=$("brand-logo-file").files[0];if(!ownerMode){$("brand-logo-status").textContent=tr("ownerRequired");return}
  if(!file){$("brand-logo-status").textContent=tr("fileRequired");return}
- $("brand-logo-upload").disabled=true;$("brand-logo-status").textContent=tr("logoProcessing");let path="";
+ $("brand-logo-upload").disabled=true;$("brand-logo-status").textContent=tr("logoProcessing");
  try{
-  const prepared=await prepareOfficialLogo(file),ext=prepared.name.split(".").pop().toLowerCase(),mime=prepared.type||"application/octet-stream";
-  path="logo/official-"+Date.now()+"."+ext;
-  const uploaded=await supabase.storage.from("esp-branding").upload(path,prepared,{upsert:false,contentType:mime,cacheControl:"3600"});
-  if(uploaded.error)throw new Error(uploaded.error.message||"storage_upload_failed");
-  const saved=await supabase.from("esp_branding").upsert({id:true,logo_path:path},{onConflict:"id"});
-  if(saved.error){await supabase.storage.from("esp-branding").remove([path]);throw new Error(saved.error.message||"branding_save_failed")}
-  await setLogoImage(path,mime);$("brand-logo-status").textContent=tr("logoSaved");
+  await withAutomaticPresence("sending_file",async()=>{
+   const prepared=await prepareOfficialLogo(file),ext=prepared.name.split(".").pop().toLowerCase(),mime=prepared.type||"application/octet-stream";
+   const path="logo/official-"+Date.now()+"."+ext;
+   const uploaded=await supabase.storage.from("esp-branding").upload(path,prepared,{upsert:false,contentType:mime,cacheControl:"3600"});
+   if(uploaded.error)throw new Error(uploaded.error.message||"storage_upload_failed");
+   const saved=await supabase.from("esp_branding").upsert({id:true,logo_path:path},{onConflict:"id"});
+   if(saved.error){await supabase.storage.from("esp-branding").remove([path]);throw new Error(saved.error.message||"branding_save_failed")}
+   await setLogoImage(path,mime);$("brand-logo-status").textContent=tr("logoSaved");
+  });
  }catch(error){console.error("Official logo upload failed",error);const msg=String(error?.message||"");$("brand-logo-status").textContent=tr(msg==="unsupported"?"logoUnsupported":msg==="source_too_large"||msg==="processed_too_large"?"logoTooLarge":msg==="unsafe_svg"?"logoUnsafeSvg":"logoUploadFailed")}
  finally{$("brand-logo-upload").disabled=false}
 });
@@ -294,7 +316,7 @@ $("profile-form").addEventListener("submit",async e=>{
  const file=$("profile-avatar-file").files[0];let avatar_path=profileRow?.avatar_path||null;
  if(file){if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>5242880){$("profile-status").textContent=tr("invalidImage");return}
   const ext=file.name.split(".").pop().toLowerCase(),path=u.id+"/"+Date.now()+"."+ext;
-  const uploaded=await supabase.storage.from("esp-profile-media").upload(path,file,{upsert:false,contentType:file.type});
+  const uploaded=await withAutomaticPresence("sending_file",()=>supabase.storage.from("esp-profile-media").upload(path,file,{upsert:false,contentType:file.type}));
   if(uploaded.error){$("profile-status").textContent=tr("profileSaveError");return}avatar_path=path;
  }
  renderBadgePicker();
@@ -319,7 +341,20 @@ function mountTelegramWidget(){const host=$("telegram-widget");host.replaceChild
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
 $("platforms").addEventListener("click",e=>{const b=e.target.closest("button[data-platform]");if(!b)return;platform=b.dataset.platform;$("platforms").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));if(ownerMode)$("application-platform").value=platform;void loadApplications()});
 $("application-platform").addEventListener("change",e=>{platform=e.target.value;$("platforms").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x.dataset.platform===platform));void loadApplications();if(ownerMode)void loadOwnerApplications()});
-$("owner-upload-form").addEventListener("submit",async e=>{e.preventDefault();if(!ownerMode){$("owner-upload-status").textContent=tr("ownerRequired");return}const {data}=await supabase.auth.getSession(),file=$("application-file").files[0];if(!data.session||!file){$("owner-upload-status").textContent=tr("fileRequired");return}const plat=$("application-platform").value,safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-"),path="applications/"+plat+"/"+Date.now()+"-"+safe,appName=file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"European Satfeed Premium";$("owner-upload-status").textContent=tr("uploading");const uploaded=await supabase.storage.from("buyer-downloads").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(uploaded.error){$("owner-upload-status").textContent=tr("uploadError");return}const saved=await supabase.rpc("buyer_owner_publish_application",{p_platform:plat,p_app_name:appName,p_file_name:file.name,p_storage_path:path,p_file_size_bytes:file.size,p_status:$("application-status").value});if(saved.error){await supabase.storage.from("buyer-downloads").remove([path]);$("owner-upload-status").textContent=tr("storedNotSaved");return}$("owner-upload-status").textContent=tr("uploaded");$("owner-upload-form").reset();$("application-platform").value=platform;await loadApplications();await loadOwnerApplications()});
+$("owner-upload-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(!ownerMode){$("owner-upload-status").textContent=tr("ownerRequired");return}
+ const {data}=await supabase.auth.getSession(),file=$("application-file").files[0];
+ if(!data.session||!file){$("owner-upload-status").textContent=tr("fileRequired");return}
+ const plat=$("application-platform").value,safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-"),path="applications/"+plat+"/"+Date.now()+"-"+safe,appName=file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||"European Satfeed Premium";
+ $("owner-upload-status").textContent=tr("uploading");
+ await withAutomaticPresence("sending_file",async()=>{
+  const uploaded=await supabase.storage.from("buyer-downloads").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+  if(uploaded.error){$("owner-upload-status").textContent=tr("uploadError");return}
+  const saved=await supabase.rpc("buyer_owner_publish_application",{p_platform:plat,p_app_name:appName,p_file_name:file.name,p_storage_path:path,p_file_size_bytes:file.size,p_status:$("application-status").value});
+  if(saved.error){await supabase.storage.from("buyer-downloads").remove([path]);$("owner-upload-status").textContent=tr("storedNotSaved");return}
+  $("owner-upload-status").textContent=tr("uploaded");$("owner-upload-form").reset();$("application-platform").value=platform;await loadApplications();await loadOwnerApplications();
+ });
+});
 $("gmail-form").addEventListener("submit",async e=>{e.preventDefault();const email=$("gmail").value.trim().toLowerCase();if(!/^[^\s@]+@gmail\.com$/.test(email)){$("gmail-status").textContent=tr("gmailInvalid");return}$("gmail-submit").disabled=true;gmailStatusKey="sending";$("gmail-status").textContent=tr(gmailStatusKey);const r=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:AUTH_REDIRECT_URL}});if(r.error){$("gmail-submit").disabled=false;gmailStatusKey="genericSendError";$("gmail-status").textContent=tr(gmailStatusKey);return}try{if(telegramPayload)localStorage.setItem("esp-pending-telegram",JSON.stringify(telegramPayload))}catch{}$("gmail-submit").disabled=false;gmailStatusKey="sent";$("gmail-status").textContent=tr(gmailStatusKey)});
 let authBootResolved=false,sessionResumePromise=null,sessionResumeUserId=null;function revealLogin(){if(authBootResolved)return;authBootResolved=true;hide("auth-boot");show("login-topbar");show("entry");mountTelegramWidget()}async function resumeAuthenticatedSession(session){if(!session)return;if(sessionResumePromise&&sessionResumeUserId===session.user.id)return sessionResumePromise;sessionResumeUserId=session.user.id;sessionResumePromise=(async()=>{authBootResolved=true;hide("entry");hide("login-topbar");show("auth-boot");try{if(ownerSessionHint(session.user)){ownerMode=true;await checkMembership()}else if(isDiscordSession(session))await finishDiscordLink();else await finishTelegramLink()}catch(error){console.error("Session restore failed",error);if(ownerSessionHint(session.user)){setTimeout(()=>void checkMembership(),900);return}showDenied("accessCheckFailed")}})();try{return await sessionResumePromise}finally{sessionResumePromise=null;sessionResumeUserId=null}}supabase.auth.onAuthStateChange((event,session)=>{if(session){setTimeout(()=>{void resumeAuthenticatedSession(session)},0)}else if(event==="SIGNED_OUT"&&authBootResolved){hide("auth-boot");show("login-topbar");show("entry");mountTelegramWidget()}});
 setLang(lang);void loadBranding();hide("entry");hide("login-topbar");show("auth-boot");supabase.auth.getSession().then(({data,error})=>{if(error||!data.session){revealLogin();return}void resumeAuthenticatedSession(data.session)}).catch(revealLogin);
