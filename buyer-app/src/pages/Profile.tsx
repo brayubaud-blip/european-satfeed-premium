@@ -27,7 +27,7 @@ export default function Profile({ onSignOut, onDownload, onCatalog, onChannels, 
   const [email, setEmail] = useState('');
   const [requests, setRequests] = useState<BuyerRequest[]>([]);
   const [error, setError] = useState('');
-  const [displayName,setDisplayName]=useState('');
+  const [editableName,setDisplayName]=useState('');
   const [avatarUrl,setAvatarUrl]=useState('');
   const [profileStatus,setProfileStatus]=useState('');
 
@@ -56,7 +56,7 @@ export default function Profile({ onSignOut, onDownload, onCatalog, onChannels, 
   const saveProfile=async()=>{
     setProfileStatus('');
     if(avatarUrl&&!avatarUrl.startsWith('https://')){setProfileStatus('Use a secure image address beginning with https://.');return;}
-    const result=await supabase.auth.updateUser({data:{display_name:displayName.trim(),avatar_url:avatarUrl.trim()||null}});
+    const result=await supabase.auth.updateUser({data:{display_name:editableName.trim(),avatar_url:avatarUrl.trim()||null}});
     setProfileStatus(result.error?'Unable to save profile.':'Profile saved.');
   };
   const isOwner = access?.role === 'owner';
@@ -74,7 +74,7 @@ export default function Profile({ onSignOut, onDownload, onCatalog, onChannels, 
       <View style={s.card}>
         <Text style={s.eyebrow}>MEMBER PROFILE</Text>
         <Text style={s.label}>DISPLAY NAME</Text>
-        <TextInput value={displayName} onChangeText={setDisplayName} placeholder="Your display name" placeholderTextColor={C.muted} maxLength={40} style={s.profileInput}/>
+        <TextInput value={editableName} onChangeText={setDisplayName} placeholder="Your display name" placeholderTextColor={C.muted} maxLength={40} style={s.profileInput}/>
         <Text style={s.label}>PROFILE PHOTO · IMAGE ADDRESS</Text>
         <TextInput value={avatarUrl} onChangeText={setAvatarUrl} placeholder="https://…" placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="url" style={s.profileInput}/>
         <Pressable onPress={()=>void saveProfile()} style={s.saveProfile}><Text style={s.saveProfileText}>SAVE PROFILE</Text></Pressable>
