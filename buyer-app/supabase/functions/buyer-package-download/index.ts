@@ -61,7 +61,6 @@ Deno.serve(async (req: Request) => {
   return json({
     signed_url: signed.data.signedUrl,
     expires_in: 120,
-    file_name: pkg.file_name || pkg.title || "EuropeanSatfeedPremium-package",
-    version: pkg.version || null,
+    file_name: pkg.file_name || pkg.title || "European-Satfeed-Premium-Application",
   });
 });

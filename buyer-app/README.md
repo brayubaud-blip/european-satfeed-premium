@@ -1,6 +1,6 @@
 # European Satfeed Premium — Buyer App
 
-Private buyer-facing Expo / React Native app. Login and Register remain UI-preview screens. Download is fail-closed: the package list is hidden unless Supabase Auth has a live session, the server confirms the Telegram link as verified, satfeed_buyers.status is approved, and a confirmed Gmail address matches the private buyer link.
+Private buyer-facing Expo / React Native app. Download is fail-closed: the application list is hidden unless Supabase Auth has a live session and the server confirms an Owner identity or an approved Buyer identity linked through Telegram or Discord. A stored, matching buyer Gmail avoids a second confirmation step.
 
 ## Local development
 
@@ -22,8 +22,8 @@ Useful scripts:
 - Login, Register, Profile and Download use the same public brand image URL already configured in the main site's `site_settings.visual.logoUrl`.
 - The image is cropped square in the in-app logo and wide in profile / Download banners. The wordmark is condensed white + `#E7FF38`.
 - The native launcher icon is not yet generated: Expo requires a local raster asset. The connected GitHub/Supabase tools expose the public image URL and metadata but did not provide its binary bytes to the terminal workspace. No substitute artwork has been fabricated.
-- Download is rendered only inside buyer-app/. It requires buyer_sync_verified_gmail() plus buyer_get_my_access_state() to return linked=true, verified=true, approved=true and gmail_approved=true. The Gmail approval comes from a confirmed @gmail.com Supabase Auth email matching private.buyer_app_links.gmail; a profile text field is never accepted as proof.
-- No public MSI, EXE, APK, DMG, App Store or TestFlight release is published. Android/Web builds are generated as GitHub Actions artifacts for the `download-project-prep` branch; placeholder download cards remain disabled.
+- Download is rendered only inside buyer-app/. It requires buyer_get_my_access_state() to return linked=true, verified=true and approved=true. Owners are recognized by verified Telegram ID, verified Owner Gmail, or a server-registered numeric Discord ID. Buyers may use Telegram or Discord; a stored matching buyer Gmail is sufficient without a second OTP. User-editable profile fields are never accepted as identity proof.
+- No production-signed Android release is published yet. The existing GitHub Actions Android artifact is a debug APK; it is not the final distribution build. Supabase Free Storage currently limits individual uploads to 50 MB, so the 144 MB extracted debug APK cannot be published there.
 - The platform selector and profile-to-Download navigation are wired in the preview UI. Telegram verification is not simulated as a successful member login.
 
 ## TypeScript / dependency review
@@ -76,3 +76,12 @@ This branch changes only files under `buyer-app/`. It does not modify the main s
 - Buyer-App content tables stay in the non-exposed `private` schema with RLS enabled and direct client table privileges revoked. Owner inventory and all mutations use authenticated RPCs with a server-side Owner check. Members can retrieve a private link only through the gated `buyer_catalog_get_link` RPC for Published content.
 - Statuses: Published (member can open), Coming Soon (visible but no link), Hidden (Owner only). Existing ~700 public catalogue items are not copied or altered; they must be explicitly imported/mapped later.
 - Migration `003_buyer_catalog_channels.sql` is prepared on this branch only. It has not been applied to Supabase production, so the UI will show the migration/access warning until the migration is applied and verified.
+
+
+## Buyer-App redesign (2027-01-01)
+
+- The portal now offers Windows, macOS, iOS and Android tabs with a neutral app-logo placeholder, five language choices (FR / EN / CN / IN / PT), and one-click signed downloads.
+- Owner publishing uses the active platform, derives the displayed app name from the selected filename, stores file size and publication date, and provides Publish / Hide / Delete actions.
+- The portal and native Login / Download screens offer Telegram and Discord. Discord requests only `identify email`; Supabase Auth handles OAuth authorization-code state and PKCE. The Discord callback is `https://afipejmgjkigcbohsxkt.supabase.co/auth/v1/callback`.
+- Discord IDs are numeric and unique. Owner recognition uses the verified Owner Gmail or an explicit server-side Discord ID allowlist; a Discord username is never an Owner credential.
+- The production Discord provider still requires the Client ID and Client Secret to be configured in Supabase Auth. Do not commit the Client Secret.

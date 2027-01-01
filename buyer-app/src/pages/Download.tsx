@@ -1,218 +1,58 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { C } from '../theme';
-import { BrandFooter, BrandHero, BrandLogo } from '../components/branding/Branding';
-import { ActionButton } from '../components/shared/UI';
-import { supabase } from '../../lib/supabase';
+import React,{useEffect,useMemo,useState} from 'react';
+import {ActivityIndicator,Image,Linking,Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {C} from '../theme';
+import {BrandFooter} from '../components/branding/Branding';
+import {ActionButton} from '../components/shared/UI';
+import {supabase} from '../../lib/supabase';
 
-type PlatformName = 'Windows' | 'macOS' | 'iOS' | 'Android';
-type PackageStatus = 'coming_soon' | 'published' | 'disabled';
-type DownloadPackage = {
-  id: string;
-  platform: PlatformName;
-  title: string;
-  version: string;
-  file_name: string | null;
-  status: PackageStatus;
+type PlatformName='Windows'|'macOS'|'iOS'|'Android';
+type AppStatus='coming_soon'|'published'|'disabled';
+type Application={id:string;platform:PlatformName;title:string;file_name:string|null;status:AppStatus;file_size_bytes:number;created_at:string};
+type Lang='fr'|'en'|'cn'|'in'|'pt';
+const PLATFORMS:PlatformName[]=['Windows','macOS','iOS','Android'];
+const ICONS:Record<PlatformName,string>={Windows:'https://cdn.simpleicons.org/windows/0078D4',macOS:'https://cdn.simpleicons.org/apple/FFFFFF',iOS:'https://cdn.simpleicons.org/apple/FFFFFF',Android:'https://cdn.simpleicons.org/android/3DDC84'};
+const COPY:Record<Lang,Record<string,string>>={
+ fr:{downloads:'Téléchargements',intro:'Choisis ta plateforme et télécharge l’application.',empty:'Aucune application disponible pour cette plateforme pour le moment.',download:'Télécharger l’application',preparing:'Préparation du lien sécurisé…',soon:'Bientôt disponible',published:'Publié',hidden:'Masqué',owner:'OWNER',buyer:'BUYER / PREMIUM',login:'Connexion requise',loginCopy:'Connecte-toi avec Telegram ou Discord pour accéder à tes téléchargements.',continue:'Continuer',loadError:'Impossible de charger les applications.',downloadError:'Téléchargement indisponible. Réessaie.',checking:'Vérification de l’accès…',accessPending:'Ta demande d’accès est en attente d’approbation.',banned:'Ton accès a été restreint. Contacte @Njr_edit_10.',denied:'Ton compte ne dispose pas encore d’un accès vérifié.',size:'Taille',date:'Date',ownerManage:'Gérer les applications'},
+ en:{downloads:'Downloads',intro:'Choose your platform and download the application.',empty:'No application is available for this platform right now.',download:'Download the application',preparing:'Preparing secure link…',soon:'Coming soon',published:'Published',hidden:'Hidden',owner:'OWNER',buyer:'BUYER / PREMIUM',login:'Sign-in required',loginCopy:'Continue with Telegram or Discord to access your downloads.',continue:'Continue',loadError:'Unable to load applications.',downloadError:'Download unavailable. Please try again.',checking:'Checking access…',accessPending:'Your access request is still pending approval.',banned:'Your access has been restricted. DM @Njr_edit_10.',denied:'Your account does not have verified access yet.',size:'Size',date:'Date',ownerManage:'Manage applications'},
+ cn:{downloads:'下载',intro:'选择平台并下载应用。',empty:'此平台目前没有可用的应用。',download:'下载应用',preparing:'正在准备安全链接…',soon:'即将推出',published:'已发布',hidden:'已隐藏',owner:'OWNER',buyer:'BUYER / PREMIUM',login:'需要登录',loginCopy:'使用 Telegram 或 Discord 登录以访问下载。',continue:'继续',loadError:'无法加载应用。',downloadError:'暂时无法下载，请重试。',checking:'正在验证访问权限…',accessPending:'访问申请正在等待批准。',banned:'你的访问权限已受限，请联系 @Njr_edit_10。',denied:'你的账户尚未获得验证访问权限。',size:'大小',date:'日期',ownerManage:'管理应用'},
+ in:{downloads:'डाउनलोड',intro:'प्लेटफ़ॉर्म चुनें और ऐप डाउनलोड करें।',empty:'इस प्लेटफ़ॉर्म के लिए अभी कोई ऐप उपलब्ध नहीं है।',download:'ऐप डाउनलोड करें',preparing:'सुरक्षित लिंक तैयार हो रहा है…',soon:'जल्द उपलब्ध',published:'प्रकाशित',hidden:'छिपा हुआ',owner:'OWNER',buyer:'BUYER / PREMIUM',login:'साइन-इन आवश्यक',loginCopy:'डाउनलोड देखने के लिए Telegram या Discord से जारी रखें।',continue:'जारी रखें',loadError:'ऐप लोड नहीं हो सके।',downloadError:'डाउनलोड उपलब्ध नहीं। फिर कोशिश करें।',checking:'पहुँच जाँची जा रही है…',accessPending:'आपका पहुँच अनुरोध स्वीकृति की प्रतीक्षा में है।',banned:'आपकी पहुँच सीमित है। @Njr_edit_10 से संपर्क करें।',denied:'आपके खाते की पहुँच सत्यापित नहीं है।',size:'आकार',date:'तारीख',ownerManage:'ऐप प्रबंधित करें'},
+ pt:{downloads:'Transferências',intro:'Escolhe a plataforma e transfere a aplicação.',empty:'Não existe uma aplicação disponível para esta plataforma neste momento.',download:'Transferir a aplicação',preparing:'A preparar ligação segura…',soon:'Em breve',published:'Publicado',hidden:'Oculto',owner:'OWNER',buyer:'BUYER / PREMIUM',login:'É necessário iniciar sessão',loginCopy:'Continua com Telegram ou Discord para aceder às transferências.',continue:'Continuar',loadError:'Não foi possível carregar as aplicações.',downloadError:'Transferência indisponível. Tenta novamente.',checking:'A verificar o acesso…',accessPending:'O teu pedido de acesso aguarda aprovação.',banned:'O teu acesso foi restringido. Contacta @Njr_edit_10.',denied:'A tua conta ainda não tem acesso verificado.',size:'Tamanho',date:'Data',ownerManage:'Gerir aplicações'}
 };
-
-const platforms: PlatformName[] = ['Windows', 'macOS', 'iOS', 'Android'];
-
-export default function Download({
-  onContinueWithTelegram,
-  onBack,
-}: {
-  onContinueWithTelegram: () => void;
-  onBack: () => void;
-}) {
-  const [platform, setPlatform] = useState<PlatformName>('Windows');
-  const [accessState, setAccessState] = useState<'checking' | 'locked' | 'approved'>('checking');
-  const [role, setRole] = useState<'buyer' | 'owner'>('buyer');
-  const [packages, setPackages] = useState<DownloadPackage[]>([]);
-  const [loadingPackages, setLoadingPackages] = useState(false);
-  const [busyPackage, setBusyPackage] = useState<string | null>(null);
-  const [message, setMessage] = useState('');
-  const isOwner = role === 'owner';
-  const visiblePackages = useMemo(() => packages.filter(pkg =>
-    pkg.platform === platform && (isOwner || pkg.status === 'published')
-  ), [packages, platform, isOwner]);
-
-  const loadPackages = async (owner: boolean) => {
-    setLoadingPackages(true);
-    const result = await supabase.rpc(owner ? 'buyer_owner_list_download_packages' : 'buyer_list_download_packages');
-    setLoadingPackages(false);
-    if (result.error) {
-      setMessage('Unable to load packages.');
-      return;
-    }
-    setPackages((result.data || []) as DownloadPackage[]);
-  };
-
-  useEffect(() => {
-    let active = true;
-    const verifyAccess = async () => {
-      setAccessState('checking');
-      try {
-        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-        if (sessionError || !sessionData.session) {
-          if (active) setAccessState('locked');
-          return;
-        }
-        const gmail = await supabase.rpc('buyer_sync_verified_gmail');
-        if (gmail.error || gmail.data !== true) {
-          if (active) setAccessState('locked');
-          return;
-        }
-        const result = await supabase.rpc('buyer_get_my_access_state');
-        const state = result.data as {
-          linked?: boolean; verified?: boolean; approved?: boolean;
-          gmail_approved?: boolean; role?: 'buyer' | 'owner'; is_owner?: boolean;
-        } | null;
-        const owner = !result.error && (state?.role === 'owner' || state?.is_owner === true);
-        const approved = !result.error && state?.linked === true && state?.verified === true &&
-          (owner ? state?.gmail_approved === true : state?.approved === true && state?.gmail_approved === true);
-        if (!active) return;
-        setRole(owner ? 'owner' : 'buyer');
-        setAccessState(approved ? 'approved' : 'locked');
-        if (approved) await loadPackages(owner);
-      } catch {
-        if (active) setAccessState('locked');
-      }
-    };
-    void verifyAccess();
-    return () => { active = false; };
-  }, []);
-
-  const download = async (pkg: DownloadPackage) => {
-    setBusyPackage(pkg.id);
-    setMessage('');
-    try {
-      const result = await supabase.functions.invoke('buyer-package-download', {
-        body: { package_id: pkg.id },
-      });
-      const signedUrl = (result.data as { signed_url?: string } | null)?.signed_url;
-      if (result.error || !signedUrl) throw new Error('Secure download is unavailable.');
-      await Linking.openURL(signedUrl);
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Secure download is unavailable.');
-    } finally {
-      setBusyPackage(null);
-    }
-  };
-
-  return (
-    <ScrollView style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-      <View style={s.topBar}>
-        <Pressable onPress={onBack} style={s.backButton}><Text style={s.backText}>←</Text></Pressable>
-        <BrandLogo compact />
-        <View style={[s.memberPill, isOwner && s.ownerPill]}>
-          <Text style={[s.memberPillText, isOwner && s.ownerPillText]}>{isOwner ? 'OWNER' : 'PREMIUM'}</Text>
-        </View>
-      </View>
-
-      <BrandHero eyebrow="EUROPEAN SATFEED PREMIUM" title="Downloads" compact />
-
-      <View style={s.accessHeader}>
-        <View>
-          <Text style={s.accessEyebrow}>MEMBERS ONLY</Text>
-          <Text style={s.accessTitle}>Available packages</Text>
-        </View>
-        <View style={s.securePill}>
-          <Text style={s.secureText}>{accessState === 'approved' ? (isOwner ? 'OWNER ACCESS' : 'VERIFIED MEMBER') : accessState === 'checking' ? 'CHECKING' : 'LOCKED'}</Text>
-        </View>
-      </View>
-
-      {accessState !== 'approved' ? (
-        <View style={s.lockedCard}>
-          <Text style={s.lockTitle}>{accessState === 'checking' ? 'Checking access…' : 'Premium access required'}</Text>
-          <Text style={s.lockBody}>Sign in with Telegram and confirm the Gmail address linked to your membership.</Text>
-          <ActionButton title="CONTINUE WITH TELEGRAM →" onPress={onContinueWithTelegram} />
-        </View>
-      ) : (
-        <>
-          <View style={s.platforms}>
-            {platforms.map(item => (
-              <Pressable key={item} onPress={() => setPlatform(item)} style={[s.platformChip, platform === item && s.platformChipActive]}>
-                <Text style={[s.platformChipText, platform === item && s.platformChipTextActive]}>{item}</Text>
-              </Pressable>
-            ))}
-          </View>
-          {loadingPackages ? <Text style={s.muted}>Loading packages…</Text> : null}
-          {!loadingPackages && visiblePackages.length === 0 ? (
-            <View style={s.lockedCard}>
-              <Text style={s.lockTitle}>{isOwner ? 'No packages for this platform' : 'No published packages yet'}</Text>
-              <Text style={s.lockBody}>{isOwner ? 'Upload and manage installers in the secure Download portal.' : 'Published installers will appear here when available.'}</Text>
-            </View>
-          ) : null}
-          {visiblePackages.map(pkg => (
-            <View key={pkg.id} style={s.packageCard}>
-              <View style={s.packageTop}>
-                <View style={{ flex: 1 }}>
-                  <Text style={s.packageTitle}>{pkg.title}</Text>
-                  <Text style={s.packageSubtitle}>{pkg.version}{pkg.file_name ? ' · ' + pkg.file_name : ''}</Text>
-                </View>
-                <View style={[s.statusPill, pkg.status === 'published' && s.publishedPill]}>
-                  <Text style={[s.statusText, pkg.status === 'published' && s.publishedText]}>
-                    {pkg.status === 'published' ? 'PUBLISHED' : 'COMING SOON'}
-                  </Text>
-                </View>
-              </View>
-              {pkg.status === 'published' ? (
-                <Pressable disabled={busyPackage === pkg.id} onPress={() => void download(pkg)} style={s.downloadButton}>
-                  <Text style={s.downloadButtonText}>{busyPackage === pkg.id ? 'PREPARING LINK…' : 'DOWNLOAD'}</Text>
-                </Pressable>
-              ) : null}
-            </View>
-          ))}
-        </>
-      )}
-
-      {!!message && <Text style={s.error}>{message}</Text>}
-      <View style={s.bottomNav}>
-        <Pressable onPress={onBack}><Text style={s.bottomNavText}>← PROFILE</Text></Pressable>
-        <Text style={s.bottomNavBrand}>EUROPEAN SATFEED PREMIUM</Text>
-      </View>
-      <BrandFooter />
-    </ScrollView>
-  );
+export default function Download({onContinueWithTelegram,onBack}:{onContinueWithTelegram:()=>void;onBack:()=>void}){
+ const [platform,setPlatform]=useState<PlatformName>('Windows'),[accessState,setAccessState]=useState<'checking'|'locked'|'approved'>('checking');
+ const [role,setRole]=useState<'buyer'|'owner'>('buyer'),[applications,setApplications]=useState<Application[]>([]);
+ const [busy,setBusy]=useState<string|null>(null),[message,setMessage]=useState(''),[language,setLanguage]=useState<Lang>('en');
+ const isOwner=role==='owner',t=COPY[language];
+ const visible=useMemo(()=>applications.filter(a=>a.platform===platform&&(isOwner||a.status==='published')),[applications,platform,isOwner]);
+ useEffect(()=>{let active=true;AsyncStorage.getItem('esp-language').then(v=>{if(active&&v&&v in COPY)setLanguage(v as Lang)}).catch(()=>{});return()=>{active=false}},[]);
+ const chooseLanguage=async(v:Lang)=>{setLanguage(v);try{await AsyncStorage.setItem('esp-language',v)}catch{}};
+ const loadApplications=async(owner:boolean)=>{const r=await supabase.rpc(owner?'buyer_owner_list_download_packages':'buyer_list_download_packages');if(r.error){setMessage(t.loadError);return}setApplications((r.data||[]) as Application[])};
+ useEffect(()=>{let active=true;const verify=async()=>{setAccessState('checking');setMessage(t.checking);try{const session=await supabase.auth.getSession();if(session.error||!session.data.session){if(active){setAccessState('locked');setMessage(t.loginCopy)}return}const result=await supabase.rpc('buyer_get_my_access_state');const state=result.data as {linked?:boolean;verified?:boolean;approved?:boolean;gmail_approved?:boolean;role?:string;is_owner?:boolean;status?:string}|null;const owner=state?.role==='owner'||state?.is_owner===true;let gmailApproved=state?.gmail_approved===true;if(!owner&&!gmailApproved){const sync=await supabase.rpc('buyer_sync_verified_gmail');gmailApproved=!sync.error&&sync.data===true}const ok=!result.error&&state?.linked===true&&state?.verified===true&&state?.approved===true&&(owner||gmailApproved);if(!active)return;setRole(owner?'owner':'buyer');if(!ok){setAccessState('locked');setMessage(state?.status==='pending'?t.accessPending:state?.status==='banned'?t.banned:t.denied);return}setAccessState('approved');setMessage('');await loadApplications(owner)}catch{if(active){setAccessState('locked');setMessage(t.denied)}}};void verify();return()=>{active=false}},[language]);
+ const download=async(app:Application)=>{setBusy(app.id);setMessage('');try{const r=await supabase.functions.invoke('buyer-package-download',{body:{package_id:app.id}});const url=(r.data as {signed_url?:string}|null)?.signed_url;if(r.error||!url)throw new Error('unavailable');await Linking.openURL(url)}catch{setMessage(t.downloadError)}finally{setBusy(null)}};
+ const size=(n:number)=>n>=1073741824?(n/1073741824).toFixed(2)+' GB':(n/1048576).toFixed(1)+' MB';
+ const date=(v:string)=>new Intl.DateTimeFormat(({fr:'fr-FR',en:'en-GB',cn:'zh-CN',in:'hi-IN',pt:'pt-PT'} as Record<Lang,string>)[language],{day:'2-digit',month:'short',year:'numeric'}).format(new Date(v));
+ return <ScrollView style={s.root} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+  <View style={s.topBar}><Pressable onPress={onBack} style={s.backButton}><Text style={s.backText}>←</Text></Pressable><View style={s.brand}><View style={s.brandMark}/><View><Text style={s.brandEyebrow}>EUROPEAN</Text><Text style={s.brandTitle}>SATFEED <Text style={{color:C.yellow}}>PREMIUM</Text></Text></View></View><View style={s.right}><View style={s.lang}>{(['fr','en','cn','in','pt'] as Lang[]).map(v=><Pressable key={v} onPress={()=>void chooseLanguage(v)} style={[s.langButton,language===v&&s.langActive]}><Text style={[s.langText,language===v&&s.langTextActive]}>{v.toUpperCase()}</Text></Pressable>)}</View><View style={[s.memberPill,isOwner&&s.ownerPill]}><Text style={[s.memberPillText,isOwner&&s.ownerPillText]}>{isOwner?t.owner:t.buyer}</Text></View></View></View>
+  <View style={s.pageTitle}><Text style={s.pageEyebrow}>EUROPEAN SATFEED PREMIUM</Text><Text style={s.pageHeading}>{t.downloads}</Text></View>
+  <Text style={s.intro}>{t.intro}</Text>
+  {accessState!=='approved'?<View style={s.lockedCard}><Text style={s.lockTitle}>{accessState==='checking'?t.checking:t.login}</Text><Text style={s.lockBody}>{message||t.loginCopy}</Text><ActionButton title={t.continue} onPress={onContinueWithTelegram}/></View>:<>
+   <View style={s.platforms}>{PLATFORMS.map(p=><Pressable key={p} onPress={()=>setPlatform(p)} style={[s.platformChip,platform===p&&s.platformChipActive]}><Image source={{uri:ICONS[p]}} style={s.platformIcon}/><Text style={[s.platformText,platform===p&&s.platformTextActive]}>{p}</Text></Pressable>)}</View>
+   {visible.length===0?<View style={s.emptyCard}><Text style={s.emptyText}>{t.empty}</Text></View>:visible.map(app=><View key={app.id} style={s.applicationCard}><Text style={s.appTitle}>{app.title}</Text><View style={s.meta}><Text style={s.metaText}>{size(app.file_size_bytes)}</Text><Text style={s.metaText}>{date(app.created_at)}</Text></View>{app.status==='published'?<Pressable disabled={busy===app.id} onPress={()=>void download(app)} style={s.downloadButton}><Text style={s.downloadText}>{busy===app.id?t.preparing:t.download}</Text></Pressable>:<Text style={s.coming}>{app.status==='disabled'?t.hidden:t.soon}</Text>}</View>)}
+   {isOwner&&<Pressable onPress={()=>void Linking.openURL('https://european-satfeed-premium.satfeed.workers.dev/app-download/')} style={s.ownerLink}><Text style={s.ownerLinkText}>{t.ownerManage} ↗</Text></Pressable>}
+  </>}
+  {!!message&&accessState==='approved'&&<Text style={s.error}>{message}</Text>}
+  <View style={s.bottomNav}><Pressable onPress={onBack}><Text style={s.bottomNavText}>←</Text></Pressable><Text style={s.bottomNavBrand}>EUROPEAN SATFEED PREMIUM</Text></View><BrandFooter/>
+ </ScrollView>;
 }
-
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: C.bg },
-  content: { padding: 18, paddingTop: 20, paddingBottom: 34, width: '100%', maxWidth: 820, alignSelf: 'center', gap: 12 },
-  topBar: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
-  backButton: { width: 36, height: 36, borderRadius: 11, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
-  backText: { color: C.text, fontSize: 19, fontWeight: '800' },
-  memberPill: { marginLeft: 'auto', backgroundColor: '#55A9FF18', borderWidth: 1, borderColor: '#55A9FF55', borderRadius: 30, paddingHorizontal: 10, paddingVertical: 7 },
-  memberPillText: { color: C.blue, fontSize: 8, fontWeight: '900', letterSpacing: 1 },
-  ownerPill: { backgroundColor: C.yellow, borderColor: C.yellow },
-  ownerPillText: { color: C.bg },
-  accessHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, marginBottom: 4 },
-  accessEyebrow: { color: C.yellow, fontSize: 8, fontWeight: '900', letterSpacing: 1.8 },
-  accessTitle: { color: C.text, fontSize: 19, fontWeight: '900', marginTop: 4 },
-  securePill: { borderRadius: 20, backgroundColor: C.soft, paddingHorizontal: 10, paddingVertical: 7 },
-  secureText: { color: C.blue, fontSize: 8, fontWeight: '900', letterSpacing: 1 },
-  lockedCard: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 18, padding: 20, alignItems: 'center', gap: 10 },
-  lockTitle: { color: C.text, fontSize: 16, fontWeight: '900', textAlign: 'center' },
-  lockBody: { color: C.muted, fontSize: 11, lineHeight: 18, textAlign: 'center', maxWidth: 390 },
-  platforms: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginVertical: 8 },
-  platformChip: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 10, paddingHorizontal: 13, paddingVertical: 9 },
-  platformChipActive: { backgroundColor: C.yellow, borderColor: C.yellow },
-  platformChipText: { color: C.muted, fontSize: 10, fontWeight: '800' },
-  platformChipTextActive: { color: C.bg },
-  packageCard: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 17, padding: 15, marginBottom: 10, gap: 14 },
-  packageTop: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  packageTitle: { color: C.text, fontSize: 12, fontWeight: '900' },
-  packageSubtitle: { color: C.muted, fontSize: 9, marginTop: 4 },
-  statusPill: { backgroundColor: '#55A9FF18', borderRadius: 7, paddingHorizontal: 8, paddingVertical: 5 },
-  statusText: { color: C.blue, fontSize: 8, fontWeight: '900' },
-  publishedPill: { backgroundColor: '#E7FF3818' },
-  publishedText: { color: C.yellow },
-  downloadButton: { minHeight: 43, backgroundColor: C.yellow, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  downloadButtonText: { color: C.bg, fontSize: 10, fontWeight: '900', letterSpacing: 0.7 },
-  muted: { color: C.muted, fontSize: 11 },
-  error: { color: '#FF8B8B', fontSize: 11 },
-  bottomNav: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 18, paddingTop: 16, borderTopWidth: 1, borderTopColor: C.line },
-  bottomNavText: { color: C.blue, fontSize: 9, fontWeight: '900', letterSpacing: 1 },
-  bottomNavBrand: { color: C.muted, fontSize: 7, fontWeight: '900', letterSpacing: 0.8 },
+const s=StyleSheet.create({
+ root:{flex:1,backgroundColor:C.bg},content:{padding:18,paddingTop:20,paddingBottom:34,width:'100%',maxWidth:820,alignSelf:'center',gap:12},
+ topBar:{flexDirection:'row',alignItems:'center',gap:9,marginBottom:10},brand:{flexDirection:'row',alignItems:'center',gap:10},brandMark:{width:38,height:38,borderRadius:11,borderWidth:1,borderStyle:'dashed',borderColor:'#536985',backgroundColor:C.surface},brandEyebrow:{color:'#C4D2E7',fontSize:7,fontWeight:'800',letterSpacing:1.4},brandTitle:{color:C.text,fontSize:13,fontWeight:'900',letterSpacing:1,marginTop:2},pageTitle:{paddingVertical:16},pageEyebrow:{color:C.yellow,fontSize:8,fontWeight:'900',letterSpacing:1.7},pageHeading:{color:C.text,fontSize:32,fontWeight:'900',letterSpacing:-.8,marginTop:5},backButton:{width:34,height:34,borderRadius:10,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,alignItems:'center',justifyContent:'center'},backText:{color:C.text,fontSize:18,fontWeight:'800'},
+ right:{marginLeft:'auto',alignItems:'flex-end',gap:8},lang:{flexDirection:'row',padding:3,borderRadius:30,backgroundColor:'#0B172B',borderWidth:1,borderColor:C.line},langButton:{paddingVertical:5,paddingHorizontal:6,borderRadius:20},langActive:{backgroundColor:'#203554'},langText:{color:C.muted,fontSize:8,fontWeight:'900'},langTextActive:{color:C.text},
+ memberPill:{backgroundColor:'#55A9FF18',borderWidth:1,borderColor:'#55A9FF55',borderRadius:30,paddingHorizontal:10,paddingVertical:6},memberPillText:{color:C.blue,fontSize:8,fontWeight:'900',letterSpacing:1},ownerPill:{backgroundColor:C.yellow,borderColor:C.yellow},ownerPillText:{color:C.bg},
+ intro:{color:C.muted,fontSize:13,lineHeight:20,marginTop:-4,marginBottom:10},
+ lockedCard:{backgroundColor:C.surface,borderColor:C.line,borderWidth:1,borderRadius:18,padding:20,alignItems:'center',gap:10},lockTitle:{color:C.text,fontSize:16,fontWeight:'900',textAlign:'center'},lockBody:{color:C.muted,fontSize:11,lineHeight:18,textAlign:'center',maxWidth:390},
+ platforms:{flexDirection:'row',flexWrap:'wrap',gap:8,marginVertical:8},platformChip:{flexGrow:1,flexBasis:'45%',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,backgroundColor:C.surface,borderWidth:1,borderColor:C.line,borderRadius:11,paddingHorizontal:12,paddingVertical:12},platformChipActive:{backgroundColor:'#172A45',borderColor:C.yellow},platformIcon:{width:19,height:19},platformText:{color:C.muted,fontSize:10,fontWeight:'800'},platformTextActive:{color:C.yellow},
+ applicationCard:{backgroundColor:C.surface,borderColor:C.line,borderWidth:1,borderRadius:17,padding:19,gap:12},appTitle:{color:C.text,fontSize:17,fontWeight:'900'},meta:{flexDirection:'row',gap:13,flexWrap:'wrap'},metaText:{color:C.muted,fontSize:11},downloadButton:{backgroundColor:C.yellow,borderRadius:12,paddingVertical:14,paddingHorizontal:16,alignItems:'center'},downloadText:{color:C.bg,fontSize:12,fontWeight:'900'},coming:{color:C.yellow,fontSize:10,fontWeight:'900'},
+ emptyCard:{borderWidth:1,borderStyle:'dashed',borderColor:C.line,borderRadius:15,padding:22},emptyText:{color:C.muted,fontSize:12,lineHeight:19,textAlign:'center'},ownerLink:{padding:14,alignItems:'center'},ownerLinkText:{color:C.blue,fontSize:11,fontWeight:'900'},error:{color:'#FF8B8B',fontSize:11},bottomNav:{flexDirection:'row',justifyContent:'space-between',paddingVertical:18,borderTopWidth:1,borderTopColor:C.line,marginTop:16},bottomNavText:{color:C.muted,fontSize:10,fontWeight:'900'},bottomNavBrand:{color:'#71819C',fontSize:8,letterSpacing:1.2}
 });
