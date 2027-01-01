@@ -131,3 +131,13 @@ input[type=file]{padding:11px}
  .profile-card{grid-template-columns:52px minmax(0,1fr);gap:9px}
  .profile-avatar-large{width:52px;height:52px}
 }
+
+.friend-row{align-items:flex-start}
+.friend-info{min-width:0;flex:1;display:grid;gap:3px}
+.friend-info strong{font-size:11px;color:var(--text)}
+.friend-info small{font-size:9px;color:var(--muted)}
+.friend-bio{font-size:9px;color:var(--muted);margin:2px 0}
+.friend-details{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.friend-detail{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:8px;background:#080f20;color:#55a9ff;font-size:8px;font-weight:800}
+.friend-detail img{width:18px;height:18px;object-fit:contain}
+.friend-badge{min-width:24px;min-height:24px;justify-content:center;color:var(--text);font-size:13px}
