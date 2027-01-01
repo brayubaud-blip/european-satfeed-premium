@@ -196,3 +196,15 @@ input[type=file]{padding:11px}
 .online-buyer-dot.sending{background:#f0b44c;box-shadow:0 0 0 3px #f0b44c22}
 .friends-secondary{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;color:var(--muted)}
 .friends-secondary summary{cursor:pointer;font-size:11px;font-weight:800}
+
+/* Restrained online member roles and Telegram-style account menu. */
+.profile-menu{min-width:210px;padding:7px;background:#111d35;border:1px solid #34465f;border-radius:13px;box-shadow:0 16px 40px #0008}
+.profile-menu button{display:block;width:100%;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:var(--text);text-align:left;font-size:11px;font-weight:800;cursor:pointer}
+.profile-menu button:hover{background:#1b2c47}
+.online-buyer-role,.member-profile-role{display:inline-flex;align-items:center;width:max-content;padding:3px 7px;border-radius:6px;background:#1a2c48;color:#8fbfff;font-size:8px;font-style:normal;font-weight:900;letter-spacing:.08em}
+.online-buyer-role.owner,.member-profile-role.owner{background:#3a3218;color:#f4d36a}
+.online-buyer-role.buyer,.member-profile-role.buyer{background:#142c45;color:#82c3ff}
+.member-profile-role{margin-top:7px;font-size:9px}
+.settings-card{padding:18px;border:1px solid var(--line);border-radius:16px;background:#111d35}
+.settings-language{justify-content:flex-start}
+.member-profile-actions,.friends-secondary,.blocked-members-section{display:none!important}

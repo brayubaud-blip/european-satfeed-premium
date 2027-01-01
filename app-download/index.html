@@ -15,7 +15,7 @@
     <header id="site-header" class="site-header hidden">
       <a class="brand brand-link" href="#home" aria-label="European Satfeed Premium"><span class="brand-logo-placeholder" aria-hidden="true" hidden></span><span class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></span></a>
       <nav class="main-nav" aria-label="Main navigation" data-i18n-aria-label="mainNavigation"><button type="button" data-view="home" class="nav-link" data-i18n="homeNav">Accueil</button><button type="button" data-view="downloads" class="nav-link active" data-i18n="downloads">Téléchargements</button><button type="button" data-view="profile" class="nav-link" data-i18n="myProfile">Profil</button></nav>
-      <div class="header-tools"><div class="language-switch" role="group" aria-label="Language" data-i18n-aria-label="languageLabel"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="cn">CN</button><button type="button" data-lang="in">IN</button><button type="button" data-lang="pt">PT</button></div><button id="profile-menu-button" class="profile-menu-button" type="button" aria-expanded="false"><span id="header-avatar" class="avatar">?</span><span class="profile-menu-copy"><strong id="header-name">Profil</strong><small id="header-role">BUYER</small></span><span class="chevron">⌄</span></button><div id="profile-menu" class="profile-menu hidden"><button type="button" data-view="profile" data-i18n="editProfile">Modifier le profil</button><button type="button" data-view="owner-console" id="owner-menu-link" class="hidden" data-i18n="ownerConsole">Owner Console</button><button type="button" id="sign-out" data-i18n="signOut">Déconnexion</button></div></div>
+      <div class="header-tools"><div class="language-switch" role="group" aria-label="Language" data-i18n-aria-label="languageLabel"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="cn">CN</button><button type="button" data-lang="in">IN</button><button type="button" data-lang="pt">PT</button></div><button id="profile-menu-button" class="profile-menu-button" type="button" aria-expanded="false"><span id="header-avatar" class="avatar">?</span><span class="profile-menu-copy"><strong id="header-name">Profil</strong><small id="header-role">BUYER</small></span><span class="chevron">⌄</span></button><div id="profile-menu" class="profile-menu hidden"><button type="button" id="menu-view-profile" data-i18n="viewMyProfile">Voir mon profil</button><button type="button" data-view="profile" data-i18n="editProfile">Modifier le profil</button><button type="button" data-view="settings" data-i18n="settings">Paramètres</button><button type="button" data-view="owner-console" id="owner-menu-link" class="hidden" data-i18n="ownerConsole">Owner Console</button><button type="button" id="sign-out" data-i18n="signOut">Déconnexion</button></div></div>
     </header>
     <section id="auth-boot" class="auth-boot" role="status" aria-live="polite"><span class="auth-spinner" aria-hidden="true"></span><span data-i18n="checkingSession">Checking secure session…</span></section>
     <section id="entry" class="entry hidden">
@@ -53,6 +53,7 @@
       <div id="applications" class="applications" aria-live="polite"></div>
 
     </section>
+    <section id="settings-view" class="page-view hidden"><div class="page-heading"><p class="eyebrow" data-i18n="settings">Paramètres</p><h1 data-i18n="settings">Paramètres</h1><p class="intro" data-i18n="settingsIntro">Gère la langue de ton espace membre.</p></div><div class="settings-card"><div class="language-switch settings-language" role="group" aria-label="Language" data-i18n-aria-label="languageLabel"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="cn">CN</button><button type="button" data-lang="in">IN</button><button type="button" data-lang="pt">PT</button></div></div></section>
     <section id="home-view" class="page-view hidden"><div class="hero-card"><p class="eyebrow">EUROPEAN SATFEED PREMIUM</p><h1 data-i18n="homeWelcome">Bienvenue dans ton espace membre.</h1><p class="intro" data-i18n="homeIntro">Retrouve tes téléchargements et les informations de ton compte au même endroit.</p><button class="primary" type="button" data-view="downloads"><span data-i18n="seeDownloads">Voir les téléchargements</span> <b>→</b></button></div></section>
     <section id="profile-view" class="page-view hidden">
       <div class="page-heading"><p class="eyebrow" data-i18n="memberArea">ESPACE MEMBRE</p><h1 data-i18n="myProfile">Mon profil</h1><p class="intro" data-i18n="profileIntro">Gère les informations visibles sur ton compte.</p></div>
@@ -70,12 +71,7 @@
         </form>
         <section class="friends-section online-buyers-section"><div class="friends-heading"><h2 data-i18n="buyersOnline">Buyers en ligne</h2><span id="online-buyers-count" class="friends-count">0</span></div>
           <div id="online-buyers-list" class="friend-list" aria-live="polite"></div>
-          <details class="friends-secondary"><summary data-i18n="friendManagement">Gestion des amis</summary>
-            <div id="friend-requests" class="friend-list"></div><div id="friends-list" class="friend-list hidden"></div>
-            <div class="blocked-members-section"><h3 data-i18n="blockedMembers">Membres bloqués</h3><div id="blocked-members-list" class="friend-list"></div></div>
-          </details>
         </section>
-        <button id="profile-sign-out" class="secondary-button" type="button" data-i18n="signOut">Déconnexion</button>
       </div>
     </section>
           <div id="member-profile-modal" class="member-profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="member-profile-name">
