@@ -88,6 +88,16 @@
         <form id="owner-upload-form" class="owner-form">
           <label for="application-platform" data-i18n="platform">Platform</label>
           <select id="application-platform"><option>Windows</option><option>macOS</option><option>iOS</option><option>Android</option></select>
+          <label for="application-title" data-i18n="appTitle">Application name</label>
+          <input id="application-title" type="text" required value="European Satfeed Premium">
+          <label for="application-version" data-i18n="versionName">Version name</label>
+          <input id="application-version" type="text" required value="1.1.0">
+          <label for="application-version-code" data-i18n="versionCode">Version code</label>
+          <input id="application-version-code" type="number" min="1" step="1" required value="2">
+          <label for="application-minimum-version-code" data-i18n="minimumVersionCode">Minimum supported version code</label>
+          <input id="application-minimum-version-code" type="number" min="1" step="1" required value="1">
+          <label for="application-release-notes" data-i18n="releaseNotes">Release notes</label>
+          <textarea id="application-release-notes" rows="3"></textarea>
           <label for="application-file" data-i18n="chooseFile">Choose file</label>
           <input id="application-file" type="file" required accept=".apk,.exe,.msi,.dmg,.pkg,.ipa">
           <label for="application-status" data-i18n="status">Status</label>

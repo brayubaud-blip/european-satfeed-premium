@@ -10,7 +10,8 @@ export default function SpotifyEmbed({url}:{url:string}){
  const src=embedUrl(url);
  if(!src)return <View style={s.fallback}><Text style={s.text}>Spotify · URL non reconnue</Text></View>;
  if(Platform.OS==='web'){
-  return <View style={s.wrap}><Text style={s.heading}>SPOTIFY</Text>{React.createElement('iframe',{src,title:'Spotify profile player',width:'100%',height:'152',style:{border:0,borderRadius:12},allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',loading:'lazy'})}</View>;
+  const playerHeight=352;
+  return <View style={s.wrap}><Text style={s.heading}>SPOTIFY</Text>{React.createElement('iframe',{src,title:'Spotify profile player',width:'100%',height:String(playerHeight),style:{border:0,borderRadius:12},allow:'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',loading:'lazy'})}</View>;
  }
  return <View style={s.fallback}><Text style={s.text}>♫ Lecteur Spotify intégré disponible dans la version web.</Text></View>;
 }

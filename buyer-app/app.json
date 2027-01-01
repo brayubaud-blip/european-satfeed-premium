@@ -3,7 +3,7 @@
     "name": "European Satfeed Premium",
     "slug": "european-satfeed-buyer-app",
     "scheme": "europeansatfeedbuyer",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "assetBundlePatterns": [
@@ -11,8 +11,10 @@
     ],
     "android": {
       "package": "com.europeansatfeed.buyerapp",
-      "versionCode": 1,
-      "permissions": [],
+      "versionCode": 2,
+      "permissions": [
+        "REQUEST_INSTALL_PACKAGES"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#080F20"

@@ -4,7 +4,7 @@ const dist = new URL('../dist/', import.meta.url);
 const indexPath = new URL('index.html', dist);
 if (!existsSync(indexPath)) throw new Error('Expo web export did not create dist/index.html');
 let index = await readFile(indexPath, 'utf8');
-const additions = ['<link rel="manifest" href="/manifest.webmanifest">','<meta name="theme-color" content="#080F20">','<meta name="apple-mobile-web-app-capable" content="yes">','<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">','<script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("/service-worker.js").catch(function (error) { console.warn("PWA service worker registration failed", error); }); }); }</script>'].join('\n');
+const additions = ['<link rel="manifest" href="/manifest.webmanifest">','<meta name="theme-color" content="#080F20">','<meta name="apple-mobile-web-app-capable" content="yes">','<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">','<script src="pwa-update.js" defer></script>','<script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("/service-worker.js").catch(function (error) { console.warn("PWA service worker registration failed", error); }); }); }</script>'].join('\n');
 if (!index.includes('rel="manifest"')) index = index.replace('</head>', additions + '\n</head>');
 
 const SUPABASE_URL = 'https://afipejmgjkigcbohsxkt.supabase.co';
@@ -33,5 +33,5 @@ if (logoUrl) {
 }
 await writeFile(indexPath, index);
 await writeFile(new URL('manifest.webmanifest', dist), JSON.stringify(manifest, null, 2));
-for (const file of ['service-worker.js', 'pwa-icon.svg']) await copyFile(new URL('../public/' + file, import.meta.url), new URL(file, dist));
+for (const file of ['service-worker.js', 'pwa-icon.svg', 'pwa-update.js']) await copyFile(new URL('../public/' + file, import.meta.url), new URL(file, dist));
 console.log(logoUrl ? 'PWA manifest and browser icon use the uploaded official logo.' : 'PWA manifest uses the neutral replaceable icon until the official logo is uploaded.');

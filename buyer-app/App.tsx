@@ -1,5 +1,8 @@
 import React,{useEffect,useState} from 'react';
-import {Alert,Linking,SafeAreaView,StatusBar,StyleSheet} from 'react-native';
+import {Alert,AppState,Linking,Platform,Modal,Pressable,SafeAreaView,StatusBar,StyleSheet,Text,View} from 'react-native';
+import * as Application from 'expo-application';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as IntentLauncher from 'expo-intent-launcher';
 import Login from './src/pages/Login';import Profile from './src/pages/Profile';import Download from './src/pages/Download';
 import Catalog from './src/pages/Catalog';import Channels from './src/pages/Channels';import OwnerConsole from './src/pages/OwnerConsole';
 import {supabase} from './lib/supabase';
@@ -31,6 +34,31 @@ export default function App(){
   {screen==='catalog'&&<Catalog onBack={()=>setScreen('profile')} isOwner={isOwner} onManage={()=>setScreen('owner')}/>}
   {screen==='channels'&&<Channels onBack={()=>setScreen('profile')} isOwner={isOwner}/>}
   {screen==='owner'&&isOwner&&<OwnerConsole onBack={()=>setScreen('profile')}/>}
+  {Platform.OS==='android'&&screen!=='login'&&<AndroidUpdatePrompt/>}
  </SafeAreaView>;
 }
+
+type PublishedAppVersion={package_id:string;version_name:string;version_code:number;minimum_version_code:number;release_notes:string;file_size_bytes:number};
+function AndroidUpdatePrompt(){
+ const [available,setAvailable]=useState<PublishedAppVersion|null>(null),[busy,setBusy]=useState(false),[dismissedCode,setDismissedCode]=useState(0);
+ const installedCode=Number(Application.nativeBuildVersion||0);
+ useEffect(()=>{let active=true;const check=async()=>{const result=await supabase.rpc('buyer_get_latest_app_version',{p_platform:'Android'});if(!active||result.error)return;const row=Array.isArray(result.data)?result.data[0]:result.data;if(!row||Number(row.version_code)<=installedCode){setAvailable(null);return}setAvailable(row as PublishedAppVersion)};void check();const sub=AppState.addEventListener('change',state=>{if(state==='active')void check()});return()=>{active=false;sub.remove()}},[installedCode]);
+ const mandatory=!!available&&Number(available.minimum_version_code)>installedCode;
+ const install=async()=>{if(!available||busy)return;setBusy(true);try{
+  const signed=await supabase.functions.invoke('buyer-package-download',{body:{package_id:available.package_id}});
+  if(signed.error||!signed.data?.signed_url)throw new Error('signed_download_failed');
+  const root=FileSystem.documentDirectory;if(!root)throw new Error('device_storage_unavailable');
+  const folder=root+'updates/';await FileSystem.makeDirectoryAsync(folder,{intermediates:true});
+  const downloaded=await FileSystem.downloadAsync(signed.data.signed_url,folder+'satfeed-'+available.version_code+'-'+Date.now()+'.apk');
+  if(downloaded.status<200||downloaded.status>=300)throw new Error('apk_download_failed');
+  const contentUri=await FileSystem.getContentUriAsync(downloaded.uri);
+  await IntentLauncher.startActivityAsync('android.intent.action.INSTALL_PACKAGE',{data:contentUri,type:'application/vnd.android.package-archive',flags:1});
+ }catch(error){Alert.alert('Mise à jour Android','Le téléchargement ou le lancement de l’installation a échoué. Vérifie l’autorisation « Installer des applications inconnues » puis réessaie.');try{await IntentLauncher.startActivityAsync('android.settings.MANAGE_UNKNOWN_APP_SOURCES',{data:'package:com.europeansatfeed.buyerapp'})}catch{}}finally{setBusy(false)}};
+ if(!available||(!mandatory&&dismissedCode===Number(available.version_code)))return null;
+ const card=<View style={mandatory?u.mandatoryCard:u.wrap}><Text style={u.title}>Mise à jour disponible — Version {available.version_name}</Text>{!!available.release_notes&&<Text style={u.notes}>{available.release_notes}</Text>}<View style={u.actions}><Pressable disabled={busy} onPress={()=>void install()} style={u.primary}><Text style={u.primaryText}>{busy?'Préparation…':'Mettre à jour l’application'}</Text></Pressable>{!mandatory&&<Pressable onPress={()=>setDismissedCode(Number(available.version_code))} style={u.later}><Text style={u.laterText}>Plus tard</Text></Pressable>}</View></View>;
+ if(mandatory)return <Modal visible transparent animationType="fade" onRequestClose={()=>{}}><View style={u.blocking}>{card}</View></Modal>;
+ return card;
+}
+const u=StyleSheet.create({blocking:{flex:1,backgroundColor:'#020817E8',justifyContent:'center',padding:20},mandatoryCard:{backgroundColor:'#172A45',borderColor:'#E7C94A',borderWidth:1,borderRadius:14,padding:16,gap:10},wrap:{position:'absolute',top:8,left:12,right:12,zIndex:999,backgroundColor:'#172A45',borderColor:'#E7C94A',borderWidth:1,borderRadius:14,padding:13,gap:8},title:{color:'#F4D44E',fontSize:12,fontWeight:'900'},notes:{color:'#E8EDF6',fontSize:10},actions:{flexDirection:'row',alignItems:'center',gap:8,flexWrap:'wrap'},primary:{backgroundColor:'#F4D44E',paddingHorizontal:12,paddingVertical:9,borderRadius:9},primaryText:{color:'#080F20',fontSize:10,fontWeight:'900'},later:{paddingHorizontal:10,paddingVertical:9},laterText:{color:'#D8E2F2',fontSize:10,fontWeight:'800'}});
+
 const s=StyleSheet.create({root:{flex:1,backgroundColor:'#080F20'}});
