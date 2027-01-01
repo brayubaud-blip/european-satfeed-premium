@@ -48,7 +48,7 @@ export default function Catalog({onBack,isOwner=false,onManage}:{onBack:()=>void
   </View>
   <TextInput value={search} onChangeText={setSearch} placeholder={t('search')} placeholderTextColor={C.muted} style={s.search}/>
   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>
-   <Pressable onPress={()=>setSelected('')} style={[s.chip,!selected&&s.active]}><Text style={[s.chipText,!selected&&s.activeText]}{t('all')}</Text></Pressable>
+   <Pressable onPress={()=>setSelected('')} style={[s.chip,!selected&&s.active]}><Text style={[s.chipText,!selected&&s.activeText]}>{t('all')}</Text></Pressable>
    {categories.map(c=><Pressable key={c.id} onPress={()=>setSelected(c.id)} style={[s.chip,selected===c.id&&s.active]}><Text style={[s.chipText,selected===c.id&&s.activeText]}>{c.name.toUpperCase()}</Text></Pressable>)}
   </ScrollView>
   {busy?<ActivityIndicator color={C.yellow} style={{margin:28}}/>:error?<Text style={s.error}>{error}</Text>:items.length===0?<Text style={s.empty}>{t('empty')}</Text>:items.map(item=><Pressable key={item.id} onPress={()=>void open(item)} style={s.card}>
