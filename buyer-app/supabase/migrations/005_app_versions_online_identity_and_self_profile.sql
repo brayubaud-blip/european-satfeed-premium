@@ -76,21 +76,21 @@ begin
       and private.esp_member_is_approved(p.user_id)
   ),
   one_row_per_user as (
-    select distinct on (user_id) *
-    from raw_members
-    order by user_id, case when member_role='owner' then 0 else 1 end, last_seen_at desc
+    select distinct on (rm.user_id) rm.*
+    from raw_members rm
+    order by rm.user_id, case when rm.member_role='owner' then 0 else 1 end, rm.last_seen_at desc
   ),
   ranked_identities as (
-    select *,
-      row_number() over (partition by telegram_user_id order by case when member_role='owner' then 0 else 1 end, last_seen_at desc) as telegram_rank,
-      row_number() over (partition by discord_id order by case when member_role='owner' then 0 else 1 end, last_seen_at desc) as discord_rank
-    from one_row_per_user
+    select ou.*,
+      row_number() over (partition by ou.telegram_user_id order by case when ou.member_role='owner' then 0 else 1 end, ou.last_seen_at desc) as telegram_rank,
+      row_number() over (partition by ou.discord_id order by case when ou.member_role='owner' then 0 else 1 end, ou.last_seen_at desc) as discord_rank
+    from one_row_per_user ou
   )
-  select user_id,nickname,avatar_path,presence_activity,last_seen_at,member_role,telegram_user_id,discord_id
-  from ranked_identities
-  where (telegram_user_id is null or telegram_rank=1)
-    and (discord_id is null or discord_rank=1)
-  order by case when member_role='owner' then 0 else 1 end, nickname asc;
+  select ri.user_id,ri.nickname,ri.avatar_path,ri.presence_activity,ri.last_seen_at,ri.member_role,ri.telegram_user_id,ri.discord_id
+  from ranked_identities ri
+  where (ri.telegram_user_id is null or ri.telegram_rank=1)
+    and (ri.discord_id is null or ri.discord_rank=1)
+  order by case when ri.member_role='owner' then 0 else 1 end, ri.nickname asc;
 end;
 $function$;
 
@@ -227,6 +227,14 @@ begin
     raise exception 'invalid_application_metadata';
   end if;
 
+  if exists (
+    select 1 from private.buyer_app_packages old
+    where old.platform=p_platform and old.title=trim(p_app_name)
+      and old.status='published' and old.version_code>=p_version_code
+  ) then
+    raise exception 'version_code_must_increase';
+  end if;
+
   insert into private.buyer_app_packages(
     platform,title,version,version_code,minimum_version_code,release_notes,
     file_name,storage_path,status,file_size_bytes
@@ -254,6 +262,40 @@ $function$;
 
 revoke all on function public.buyer_owner_publish_application_v2(text,text,text,integer,integer,text,text,text,bigint,text) from public, anon;
 grant execute on function public.buyer_owner_publish_application_v2(text,text,text,integer,integer,text,text,text,bigint,text) to authenticated;
+
+create or replace function public.buyer_owner_list_applications_v2()
+returns table(
+  id uuid,
+  platform text,
+  title text,
+  version text,
+  version_code integer,
+  minimum_version_code integer,
+  release_notes text,
+  file_name text,
+  status text,
+  file_size_bytes bigint,
+  created_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $function$
+begin
+  if auth.uid() is null or not private.buyer_is_owner() then
+    raise exception 'owner_access_required' using errcode='42501';
+  end if;
+  return query
+  select p.id,p.platform,p.title,p.version,p.version_code,p.minimum_version_code,
+         p.release_notes,p.file_name,p.status,p.file_size_bytes,p.created_at
+  from private.buyer_app_packages p
+  order by p.platform,p.title;
+end;
+$function$;
+
+revoke all on function public.buyer_owner_list_applications_v2() from public, anon;
+grant execute on function public.buyer_owner_list_applications_v2() to authenticated;
 
 create or replace function public.buyer_get_latest_app_version(p_platform text)
 returns table(
