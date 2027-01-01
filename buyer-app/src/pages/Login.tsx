@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { C } from '../theme';
+import { BrandLogo } from '../components/branding/Branding';
 
 const PORTAL_URL = 'https://european-satfeed-premium.satfeed.workers.dev/app-download/?native=1';
 type Lang = 'fr'|'en'|'cn'|'in'|'pt';
@@ -20,7 +21,7 @@ export default function Login({busy=false}:{busy?:boolean}){
  const openPortal=async(provider:'telegram'|'discord')=>{if(opening||busy)return;setOpening(true);setMessage('');try{await Linking.openURL(provider==='discord'?PORTAL_URL+'&provider=discord':PORTAL_URL)}catch{setMessage(t.error)}finally{setOpening(false)}};
  return <View style={s.root}>
   <View style={s.top}><Text style={s.topLabel}>{t.eyebrow}</Text><View style={s.lang}>{(['fr','en','cn','in','pt'] as Lang[]).map(v=><Pressable key={v} onPress={()=>void chooseLanguage(v)} style={[s.langButton,language===v&&s.langActive]}><Text style={[s.langText,language===v&&s.langTextActive]}>{v.toUpperCase()}</Text></Pressable>)}</View></View>
-  <View style={s.brand}><View style={s.brandMark}/><View><Text style={s.brandEyebrow}>EUROPEAN</Text><Text style={s.brandTitle}>SATFEED <Text style={{color:C.yellow}}>PREMIUM</Text></Text></View></View>
+  <BrandLogo />
   <View style={s.card}>
    <Text style={s.eyebrow}>{t.eyebrow}</Text><Text style={s.title}>{t.title}</Text><Text style={s.copy}>{t.copy}</Text>
    <Pressable onPress={()=>void openPortal('telegram')} disabled={opening||busy} style={s.telegram}><Text style={s.telegramText}>{t.telegram}</Text><Text style={s.arrow}>↗</Text></Pressable>
