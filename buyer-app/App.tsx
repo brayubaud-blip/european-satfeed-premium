@@ -34,7 +34,7 @@ export default function App(){
   {screen==='catalog'&&<Catalog onBack={()=>setScreen('profile')} isOwner={isOwner} onManage={()=>setScreen('owner')}/>}
   {screen==='channels'&&<Channels onBack={()=>setScreen('profile')} isOwner={isOwner}/>}
   {screen==='owner'&&isOwner&&<OwnerConsole onBack={()=>setScreen('profile')}/>}
-  {Platform.OS==='android'&&<AndroidUpdatePrompt/>}
+  {Platform.OS==='android'&&screen!=='login'&&<AndroidUpdatePrompt/>}
  </SafeAreaView>;
 }
 
