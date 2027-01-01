@@ -65,11 +65,16 @@ revoke all on function private.buyer_merge_same_verified_gmail_links() from publ
 insert into private.buyer_app_links(
   user_id,telegram_user_id,telegram_username,discord_id,gmail,role,verified_at,created_at,updated_at
 )
-values(
-  '1f2e7add-fe3d-4792-8c8c-9708e584b9d6',
-  5504884168,'Njr_edit_10','776135138311929896',
+select
+  u.id,5504884168,'Njr_edit_10','776135138311929896',
   'bray.ubaud@gmail.com','owner',now(),now(),now()
-)
+from auth.users u
+where lower(u.email)='bray.ubaud@gmail.com'
+  and u.email_confirmed_at is not null
+  and u.raw_app_meta_data->>'role'='owner'
+  and u.raw_app_meta_data->>'discord_id'='776135138311929896'
+order by u.created_at
+limit 1
 on conflict(user_id) do update set
   telegram_user_id=coalesce(private.buyer_app_links.telegram_user_id,excluded.telegram_user_id),
   telegram_username=coalesce(private.buyer_app_links.telegram_username,excluded.telegram_username),
