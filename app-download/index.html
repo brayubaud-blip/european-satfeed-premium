@@ -5,20 +5,20 @@
   <meta name="theme-color" content="#080F20">
   <meta name="description" content="European Satfeed Premium application downloads.">
   <title>European Satfeed Premium · Downloads</title>
-  <link rel="icon" id="site-favicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='9' y='9' width='46' height='46' rx='12' fill='none' stroke='%2355A9FF' stroke-width='2' stroke-dasharray='4 4'/%3E%3C/svg%3E">
+  <link rel="icon" id="site-favicon">
   <link rel="stylesheet" href="./download.css">
 </head>
 <body>
   <main id="app" class="shell">
     <div id="login-topbar" class="topbar hidden"><div class="language-switch" role="group" aria-label="Langue"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="cn">CN</button><button type="button" data-lang="in">IN</button><button type="button" data-lang="pt">PT</button></div></div>
     <header id="site-header" class="site-header hidden">
-      <a class="brand brand-link" href="#home" aria-label="European Satfeed Premium"><span class="brand-logo-placeholder" aria-hidden="true"></span><span class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></span></a>
-      <nav class="main-nav" aria-label="Navigation principale"><button type="button" data-view="home" class="nav-link">Accueil</button><button type="button" data-view="downloads" class="nav-link active">Téléchargements</button><button type="button" data-view="profile" class="nav-link">Profil</button></nav>
+      <a class="brand brand-link" href="#home" aria-label="European Satfeed Premium"><span class="brand-logo-placeholder" aria-hidden="true" hidden></span><span class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></span></a>
+      <nav class="main-nav" aria-label="Navigation principale"><button type="button" data-view="home" class="nav-link" data-i18n="homeNav">Accueil</button><button type="button" data-view="downloads" class="nav-link active" data-i18n="downloads">Téléchargements</button><button type="button" data-view="profile" class="nav-link" data-i18n="myProfile">Profil</button></nav>
       <div class="header-tools"><div class="language-switch" role="group" aria-label="Langue"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="cn">CN</button><button type="button" data-lang="in">IN</button><button type="button" data-lang="pt">PT</button></div><button id="profile-menu-button" class="profile-menu-button" type="button" aria-expanded="false"><span id="header-avatar" class="avatar">?</span><span class="profile-menu-copy"><strong id="header-name">Profil</strong><small id="header-role">BUYER</small></span><span class="chevron">⌄</span></button><div id="profile-menu" class="profile-menu hidden"><button type="button" data-view="profile" data-i18n="editProfile">Modifier le profil</button><button type="button" data-view="owner-console" id="owner-menu-link" class="hidden" data-i18n="ownerConsole">Owner Console</button><button type="button" id="sign-out" data-i18n="signOut">Déconnexion</button></div></div>
     </header>
-    <section id="auth-boot" class="auth-boot" role="status" aria-live="polite"><span class="auth-spinner" aria-hidden="true"></span><span>Checking secure session…</span></section>
+    <section id="auth-boot" class="auth-boot" role="status" aria-live="polite"><span class="auth-spinner" aria-hidden="true"></span><span data-i18n="checkingSession">Checking secure session…</span></section>
     <section id="entry" class="entry hidden">
-      <div class="brand"><div class="brand-mark asset-placeholder" aria-hidden="true"></div><div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div></div>
+      <div class="brand"><div class="brand-mark asset-placeholder" aria-hidden="true" hidden></div><div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div></div>
       <div class="login-card">
         <p class="eyebrow" data-i18n="welcome">WELCOME BACK</p><h1 data-i18n="signIn">Sign in</h1>
         <p class="intro" data-i18n="loginIntro">Continue with Telegram or Discord.</p>
@@ -28,7 +28,7 @@
       </div>
     </section>
     <section id="gmail-step" class="entry hidden">
-      <div class="brand compact"><div class="brand-mark asset-placeholder" aria-hidden="true"></div><div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div></div>
+      <div class="brand compact"><div class="brand-mark asset-placeholder" aria-hidden="true" hidden></div><div class="wordmark"><span>EUROPEAN</span><strong>SATFEED <i>PREMIUM</i></strong></div></div>
       <div class="login-card">
         <p class="eyebrow" data-i18n="security">SECURE SIGN-IN</p><h1 data-i18n="verifyGmail">Confirm your Gmail</h1>
         <p class="intro" data-i18n="gmailIntro">Enter the Gmail linked to your membership.</p>
@@ -43,7 +43,7 @@
     </section>
     <section id="downloads" class="downloads hidden">
       <div class="download-title"><p class="eyebrow">EUROPEAN SATFEED PREMIUM</p><h1 data-i18n="downloads">Downloads</h1><p class="intro" data-i18n="downloadsIntro">Choose your platform and download the application.</p></div>
-      <nav id="platforms" class="platforms" aria-label="Choose platform">
+      <nav id="platforms" class="platforms" aria-label="Choose platform" data-i18n-aria-label="platforms">
         <button class="active" data-platform="Windows"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 3.5 10.7 2v9H2zm9.8-1.7L22 0v11H11.8zM2 12.8h8.7v9L2 20.3zm9.8 0H22v11l-10.2-1.8z"/></svg> <span>Windows</span></button>
         <button data-platform="macOS"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.8c0-2 1.6-3 1.7-3.1a4 4 0 0 0-3.1-1.7c-1.3-.1-2.5.8-3.2.8-.6 0-1.6-.8-2.7-.8a4.1 4.1 0 0 0-3.5 2.1c-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7s1.7.7 2.8.7 1.8-1 2.5-2a9 9 0 0 0 1.2-2.4 3.8 3.8 0 0 1-2.1-3.5ZM14.3 6.6a3.8 3.8 0 0 0 .9-2.8 4 4 0 0 0-2.6 1.3 3.6 3.6 0 0 0-.9 2.7 3.3 3.3 0 0 0 2.6-1.2Z"/></svg> <span>macOS</span></button>
         <button data-platform="iOS"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.8c0-2 1.6-3 1.7-3.1a4 4 0 0 0-3.1-1.7c-1.3-.1-2.5.8-3.2.8-.6 0-1.6-.8-2.7-.8a4.1 4.1 0 0 0-3.5 2.1c-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7s1.7.7 2.8.7 1.8-1 2.5-2a9 9 0 0 0 1.2-2.4 3.8 3.8 0 0 1-2.1-3.5ZM14.3 6.6a3.8 3.8 0 0 0 .9-2.8 4 4 0 0 0-2.6 1.3 3.6 3.6 0 0 0-.9 2.7 3.3 3.3 0 0 0 2.6-1.2Z"/></svg> <span>iOS</span></button>
@@ -64,7 +64,7 @@
           <label for="profile-bio" data-i18n="bio">Description / bio</label><textarea id="profile-bio" maxlength="180" rows="3" placeholder="Présente-toi en quelques mots…" data-i18n-placeholder="bioHint"></textarea>
           <label for="player-search" data-i18n="favoritePlayer">Joueur préféré</label><input id="player-search" autocomplete="off" placeholder="Rechercher un joueur" data-i18n-placeholder="searchPlayer"><div id="player-results" class="search-results"></div><div id="player-selected" class="selected-choice"></div>
           <label for="team-search" data-i18n="favoriteClub">Club préféré</label><input id="team-search" autocomplete="off" placeholder="Rechercher un club" data-i18n-placeholder="searchClub"><div id="team-results" class="search-results"></div><div id="team-selected" class="selected-choice"></div>
-          <label for="profile-spotify-url" data-i18n="spotifyProfile">Lien Spotify</label><input id="profile-spotify-url" type="url" placeholder="https://open.spotify.com/…"><label data-i18n="profileBadges">Badges du profil</label><div id="profile-badges" class="badge-picker"></div>
+          <label for="profile-spotify-url" data-i18n="spotifyProfile">Lien Spotify</label><input id="profile-spotify-url" type="url" placeholder="https://open.spotify.com/…" data-i18n-placeholder="spotifyPlaceholder"><label data-i18n="profileBadges">Logos de joueur et club préférés</label><div id="profile-badges" class="badge-picker"></div>
           <button class="primary" type="submit"><span data-i18n="saveProfile">Enregistrer le profil</span><b>✓</b></button><p id="profile-status" class="status" role="status"></p>
         </form>
         <section class="friends-section"><div class="friends-heading"><h2 data-i18n="friendsOnline">Amis en ligne</h2><span id="friends-online-count" class="friends-count">0</span></div>
@@ -77,7 +77,7 @@
           <div id="member-profile-modal" class="member-profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="member-profile-name">
             <div class="member-profile-backdrop" data-close-member-profile></div>
             <article class="member-profile-card">
-              <button type="button" class="member-profile-close" data-close-member-profile aria-label="Close">×</button>
+              <button type="button" class="member-profile-close" data-close-member-profile aria-label="Close" data-i18n-aria-label="closeModal">×</button>
               <div id="member-profile-content"></div>
             </article>
           </div>

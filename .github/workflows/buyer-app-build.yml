@@ -6,6 +6,12 @@ on:
       - main
       - download-project-prep
       - buyer-app-redesign-discord-android-2027-01-01
+      - fix/portal-profile-android-release-2027-01-01
+    paths:
+      - "buyer-app/**"
+      - ".github/workflows/buyer-app-build.yml"
+  pull_request:
+    branches: [main]
     paths:
       - "buyer-app/**"
       - ".github/workflows/buyer-app-build.yml"
@@ -44,16 +50,44 @@ jobs:
       - name: Install dependencies
         working-directory: buyer-app
         run: npm install --no-audit --no-fund
+      - name: Generate missing Expo icon
+        working-directory: buyer-app
+        run: node scripts/ensure-icon.mjs
       - name: Generate Android project
         working-directory: buyer-app
-        run: npx expo prebuild --platform android --no-install --non-interactive
-      - name: Build debug APK
+        run: CI=1 npx expo prebuild --platform android --no-install
+      - name: Configure ARM64 Release signing
         working-directory: buyer-app/android
-        run: ./gradlew --no-daemon assembleDebug
+        run: |
+          cat >> app/build.gradle <<'GRADLE'
+          android {
+            defaultConfig { ndk { abiFilters "arm64-v8a" } }
+            buildTypes { release { signingConfig signingConfigs.debug } }
+          }
+          GRADLE
+      - name: Build Release APK
+        working-directory: buyer-app/android
+        run: ./gradlew --no-daemon :app:assembleRelease
+      - name: Verify Release APK signature, ABI and size
+        working-directory: buyer-app
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          SIZE="$(stat -c '%s' "$APK")"
+          if [ "$SIZE" -ge $((50 * 1024 * 1024)) ]; then
+            echo "::error::Release APK is not below 50 MiB ($SIZE bytes)."
+            exit 1
+          fi
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort | tail -n 1)"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
+          "$APKSIGNER" verify --verbose "$APK"
+          "$AAPT" dump badging "$APK" | grep -q "native-code: 'arm64-v8a'"
+          echo "Release APK verified: $SIZE bytes, signed, ARM64." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: european-satfeed-buyer-app-android-debug-apk
-          path: buyer-app/android/app/build/outputs/apk/debug/app-debug.apk
+          name: european-satfeed-buyer-app-android-arm64-release
+          path: buyer-app/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
 
