@@ -83,7 +83,7 @@ jobs:
           GRADLE
       - name: Build Release APK
         working-directory: buyer-app/android
-        run: ./gradlew --no-daemon :app:assembleArm64Release
+        run: ./gradlew --no-daemon :app:assembleRelease
       - name: Verify Release APK signature, ABI and size
         working-directory: buyer-app
         run: |
