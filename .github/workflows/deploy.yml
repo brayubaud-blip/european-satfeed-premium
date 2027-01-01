@@ -67,6 +67,8 @@ jobs:
           rm -rf app-download/buyer-app
           mkdir -p app-download/buyer-app
           cp -R buyer-app/dist/. app-download/buyer-app/
+          grep -R -q 'esp_profile_resolve_identity' buyer-app/dist/_expo || { echo "Canonical self-profile resolver missing from PWA bundle"; exit 1; }
+          grep -R -q 'beforeinstallprompt' buyer-app/dist/_expo || { echo "Desktop PWA install prompt missing from PWA bundle"; exit 1; }
 
       - name: Resolve Cloudflare account
         shell: bash
@@ -134,7 +136,7 @@ jobs:
             admin_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/admin.html")"
             editor_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/visual-editor.js")"
             root_html="$(curl --silent --show-error "$base/")"
-            if [ "$portal_code" = "200" ] && [ "$portal_js_code" = "200" ] && [ "$portal_css_code" = "200" ] && printf '%s' "$portal_js_body" | grep -q 'onlineBuyersLoading' && printf '%s' "$portal_js_body" | grep -q 'buyer_owner_publish_application_v2' && printf '%s' "$portal_css_body" | grep -q 'height:352px' && printf '%s' "$pwa_update_body" | grep -q 'SATFEED_PWA_UPDATE_AVAILABLE' && [ "$buyer_app_code" = "200" ] && [ "$buyer_app_manifest_code" = "200" ] && [ "$buyer_app_icon_code" = "200" ] && printf '%s' "$buyer_app_manifest_body" | grep -q '"start_url": "/app-download/buyer-app/"' && printf '%s' "$buyer_app_manifest_body" | grep -q '"theme_color": "#080F20"' && printf '%s' "$buyer_app_manifest_body" | grep -q '192x192' && printf '%s' "$buyer_app_manifest_body" | grep -q '512x512' && [ "$buyer_app_sw_code" = "200" ] && [ "$buyer_app_update_code" = "200" ] && [ "$backup_code" != "200" ] && [ "$migration_code" != "200" ] && [ "$migration_005_code" != "200" ] && [ "$git_code" != "200" ] && [ "$admin_code" != "200" ] && [ "$editor_code" != "200" ] && printf '%s' "$root_html" | grep -q 'location.replace("/app-download/")'; then
+            if [ "$portal_code" = "200" ] && [ "$portal_js_code" = "200" ] && [ "$portal_css_code" = "200" ] && printf '%s' "$portal_js_body" | grep -q 'onlineBuyersLoading' && printf '%s' "$portal_js_body" | grep -q 'buyer_owner_publish_application_v2' && printf '%s' "$portal_js_body" | grep -q 'resolveCanonicalMyProfileId' && printf '%s' "$portal_js_body" | grep -q 'appendPwaInstallCard' && printf '%s' "$portal_css_body" | grep -q 'height:352px' && printf '%s' "$pwa_update_body" | grep -q 'SATFEED_PWA_UPDATE_AVAILABLE' && [ "$buyer_app_code" = "200" ] && [ "$buyer_app_manifest_code" = "200" ] && [ "$buyer_app_icon_code" = "200" ] && printf '%s' "$buyer_app_manifest_body" | grep -q '"start_url": "/app-download/buyer-app/"' && printf '%s' "$buyer_app_manifest_body" | grep -q '"theme_color": "#080F20"' && printf '%s' "$buyer_app_manifest_body" | grep -q '192x192' && printf '%s' "$buyer_app_manifest_body" | grep -q '512x512' && [ "$buyer_app_sw_code" = "200" ] && [ "$buyer_app_update_code" = "200" ] && [ "$backup_code" != "200" ] && [ "$migration_code" != "200" ] && [ "$migration_005_code" != "200" ] && [ "$git_code" != "200" ] && [ "$admin_code" != "200" ] && [ "$editor_code" != "200" ] && printf '%s' "$root_html" | grep -q 'location.replace("/app-download/")'; then
               echo "Portal is live; catalogue/Owner Admin routes and private source assets are not publicly served."
               exit 0
             fi
