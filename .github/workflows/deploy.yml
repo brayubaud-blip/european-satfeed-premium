@@ -26,6 +26,11 @@ jobs:
         with:
           node-version: 22
 
+      - name: Validate portal and PWA JavaScript syntax
+        run: |
+          node --check app-download/download.js
+          node --check buyer-app/public/pwa-update.js
+
       - name: Build and stage Buyer-App Web PWA
         working-directory: buyer-app
         shell: bash
