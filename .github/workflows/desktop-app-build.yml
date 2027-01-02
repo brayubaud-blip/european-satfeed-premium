@@ -156,7 +156,7 @@ jobs:
           fi
       
       - name: Remove the retired Android ZIP object
-        if: github.event_name != 'pull_request' && matrix.platform == 'Windows'
+        if: always() && github.event_name != 'pull_request' && matrix.platform == 'Windows'
         shell: bash
         run: |
           set -euo pipefail
