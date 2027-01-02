@@ -75,6 +75,13 @@ mergeLangs({
  in:{pwaTitle:"European Satfeed Premium · PWA",pwaDescription:"Windows और macOS के लिए इंस्टॉल करने योग्य PC ऐप। अपडेट अपने-आप मिलेंगे।",installOnPc:"PC पर ऐप इंस्टॉल करें",openPwa:"PWA ऐप खोलें",pwaInstructions:"ब्राउज़र से इंस्टॉल करें",edgeInstall:"Edge: ⋯ मेनू → Apps → Install this site as an app.",chromeInstall:"Chrome: ⋮ मेनू → Cast, save and share → Install page as app.",safariInstall:"macOS Safari: File → Add to Dock.",pwaPublished:"PWA प्रकाशित",pwaAutoUpdates:"स्वचालित अपडेट"},
  pt:{pwaTitle:"European Satfeed Premium · PWA",pwaDescription:"Aplicação para PC instalável em Windows e macOS. Atualizações automáticas.",installOnPc:"Instalar a aplicação no PC",openPwa:"Abrir a aplicação PWA",pwaInstructions:"Instalar através do navegador",edgeInstall:"Edge: menu ⋯ → Aplicações → Instalar este site como aplicação.",chromeInstall:"Chrome: menu ⋮ → Transmitir, guardar e partilhar → Instalar página como aplicação.",safariInstall:"Safari no macOS: Ficheiro → Adicionar à Dock.",pwaPublished:"PWA publicada",pwaAutoUpdates:"Atualizações automáticas"}
 });
+mergeLangs({
+ fr:{activatePcInstall:"Activer l’installation PC",chooseFileOptional:"Choisir le fichier (facultatif pour PWA)",pwaUploadHint:"Pour Windows ou macOS, laisse le fichier vide pour gérer l’installation navigateur (PWA).",pwaDescriptionWindows:"Application installable sur Windows depuis Edge ou Chrome.",pwaDescriptionMac:"Application installable sur macOS avec Safari (Ajouter au Dock) ou Chrome.",installOnWindows:"Installer l’application sur Windows",installOnMac:"Installer l’application sur macOS"},
+ en:{activatePcInstall:"Activate PC installation",chooseFileOptional:"Choose file (optional for PWA)",pwaUploadHint:"For Windows or macOS, leave the file empty to manage browser installation (PWA).",pwaDescriptionWindows:"Install this application on Windows using Edge or Chrome.",pwaDescriptionMac:"Install this application on macOS using Safari (Add to Dock) or Chrome.",installOnWindows:"Install the application on Windows",installOnMac:"Install the application on macOS"},
+ cn:{activatePcInstall:"启用电脑安装",chooseFileOptional:"选择文件（PWA 可留空）",pwaUploadHint:"Windows 或 macOS 可留空文件以管理浏览器安装（PWA）。",pwaDescriptionWindows:"通过 Edge 或 Chrome 在 Windows 上安装此应用。",pwaDescriptionMac:"通过 Safari（添加到程序坞）或 Chrome 在 macOS 上安装此应用。",installOnWindows:"在 Windows 上安装应用",installOnMac:"在 macOS 上安装应用"},
+ in:{activatePcInstall:"PC इंस्टॉलेशन सक्रिय करें",chooseFileOptional:"फ़ाइल चुनें (PWA के लिए वैकल्पिक)",pwaUploadHint:"Windows या macOS के लिए ब्राउज़र इंस्टॉलेशन (PWA) प्रबंधित करने हेतु फ़ाइल खाली छोड़ें।",pwaDescriptionWindows:"Edge या Chrome से Windows पर यह ऐप इंस्टॉल करें।",pwaDescriptionMac:"Safari (Add to Dock) या Chrome से macOS पर यह ऐप इंस्टॉल करें।",installOnWindows:"Windows पर ऐप इंस्टॉल करें",installOnMac:"macOS पर ऐप इंस्टॉल करें"},
+ pt:{activatePcInstall:"Ativar instalação no PC",chooseFileOptional:"Escolher ficheiro (opcional para PWA)",pwaUploadHint:"Em Windows ou macOS, deixa o ficheiro vazio para gerir a instalação pelo navegador (PWA).",pwaDescriptionWindows:"Instala esta aplicação no Windows através do Edge ou Chrome.",pwaDescriptionMac:"Instala esta aplicação no macOS através do Safari (Adicionar à Dock) ou Chrome.",installOnWindows:"Instalar a aplicação no Windows",installOnMac:"Instalar a aplicação no macOS"}
+});
 let lang=localStorage.getItem("esp-language")||"en";if(!LANGS[lang])lang="en";
 let telegramPayload=null,platform="Windows",ownerMode=false,linkingInProgress=false,countdownTimer=null,pendingPollTimer=null,heartbeatTimer=null,deniedKey=null,gmailStatusKey=null,entryStatusKey=null,profileRow=null,currentUserId=null,selectedPlayer=null,selectedTeam=null,selectedBadges=[],profilePresenceKey="onlineLabel",onlineBuyersLoading=false;
 const tr=(key,vars={})=>{const template=LANGS[lang]?.[key]||LANGS.en?.[key]||LANGS[lang]?.textUnavailable||LANGS.en?.textUnavailable||"Text unavailable";return String(template).replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"");};
@@ -82,15 +89,14 @@ const show=id=>$(id).classList.remove("hidden"),hide=id=>$(id).classList.add("hi
 const locale=()=>({fr:"fr-FR",en:"en-GB",cn:"zh-CN",in:"hi-IN",pt:"pt-PT"}[lang]||"en-GB");
 function sizeLabel(bytes){if(!Number(bytes))return "";const n=Number(bytes);return n>=1073741824?(n/1073741824).toFixed(2)+" GB":(n/1048576).toFixed(1)+" MB"}
 function dateLabel(value){return value?new Intl.DateTimeFormat(locale(),{day:"2-digit",month:"short",year:"numeric"}).format(new Date(value)):""}
-function setLang(next){lang=LANGS[next]?next:"en";localStorage.setItem("esp-language",lang);document.documentElement.lang=lang==="cn"?"zh-CN":lang==="in"?"hi":lang;document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("selected",b.dataset.lang===lang));document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=tr(el.dataset.i18n)});document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{el.placeholder=tr(el.dataset.i18nPlaceholder)});document.querySelectorAll("[data-i18n-aria-label]").forEach(el=>{el.setAttribute("aria-label",tr(el.dataset.i18nAriaLabel))});document.querySelectorAll("[data-i18n-title]").forEach(el=>{el.title=tr(el.dataset.i18nTitle)});if(entryStatusKey&&$("entry-status"))$("entry-status").textContent=tr(entryStatusKey);if(gmailStatusKey&&$("gmail-status"))$("gmail-status").textContent=tr(gmailStatusKey);if(deniedKey&&!$("denied").classList.contains("hidden"))$("denied-message").textContent=tr(deniedKey);if($("access-badge"))$("access-badge").textContent=ownerMode?tr("owner"):tr("buyer");if($("header-role"))$("header-role").textContent=ownerMode?tr("owner"):tr("buyer");if($("profile-current-role"))$("profile-current-role").textContent=ownerMode?tr("owner"):tr("buyer");if($("profile-presence-auto"))$("profile-presence-auto").textContent=tr(profilePresenceKey);document.documentElement.classList.remove("i18n-pending");if($("downloads")&&!$("downloads").classList.contains("hidden")){void loadApplications()}if(ownerMode&&$("owner-console")&&!$("owner-console").classList.contains("hidden")){void loadOwnerApplications()}}
+function setLang(next){lang=LANGS[next]?next:"en";localStorage.setItem("esp-language",lang);document.documentElement.lang=lang==="cn"?"zh-CN":lang==="in"?"hi":lang;document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("selected",b.dataset.lang===lang));document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=tr(el.dataset.i18n)});document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{el.placeholder=tr(el.dataset.i18nPlaceholder)});document.querySelectorAll("[data-i18n-aria-label]").forEach(el=>{el.setAttribute("aria-label",tr(el.dataset.i18nAriaLabel))});document.querySelectorAll("[data-i18n-title]").forEach(el=>{el.title=tr(el.dataset.i18nTitle)});if(entryStatusKey&&$("entry-status"))$("entry-status").textContent=tr(entryStatusKey);if(gmailStatusKey&&$("gmail-status"))$("gmail-status").textContent=tr(gmailStatusKey);if(deniedKey&&!$("denied").classList.contains("hidden"))$("denied-message").textContent=tr(deniedKey);if($("access-badge"))$("access-badge").textContent=ownerMode?tr("owner"):tr("buyer");if($("header-role"))$("header-role").textContent=ownerMode?tr("owner"):tr("buyer");if($("profile-current-role"))$("profile-current-role").textContent=ownerMode?tr("owner"):tr("buyer");if($("profile-presence-auto"))$("profile-presence-auto").textContent=tr(profilePresenceKey);updateOwnerUploadMode();document.documentElement.classList.remove("i18n-pending");if($("downloads")&&!$("downloads").classList.contains("hidden")){void loadApplications()}if(ownerMode&&$("owner-console")&&!$("owner-console").classList.contains("hidden")){void loadOwnerApplications()}}
 function showDenied(key){hide("auth-boot");deniedKey=key;entryStatusKey=null;hide("site-header");show("login-topbar");hide("home-view");hide("profile-view");hide("owner-console");hide("settings-view");hide("entry");hide("gmail-step");hide("downloads");show("denied");$("denied-message").textContent=tr(key);if(pendingPollTimer){clearInterval(pendingPollTimer);pendingPollTimer=null}if(key==="pending"||key==="notBuyer"){pendingPollTimer=setInterval(async()=>{const r=await supabase.rpc("buyer_get_my_access_request_status"),s=r.data||{};if(s.status==="approved"){clearInterval(pendingPollTimer);pendingPollTimer=null;const a=await supabase.rpc("buyer_get_my_access_state"),state=a.data||{};ownerMode=state.role==="owner"||state.is_owner===true;const {data:userData}=await supabase.auth.getUser();currentUserId=userData.user?.id||currentUserId;if(state.linked&&state.approved&&state.gmail_approved){await showApplications()}else if(state.linked&&state.approved&&!state.gmail_approved){showGmailRecovery("gmailRequired")}else showDenied("accessCheckFailed")}else if(s.status==="rejected"){clearInterval(pendingPollTimer);pendingPollTimer=null;showDenied("rejected")}else if(s.status==="banned"){clearInterval(pendingPollTimer);pendingPollTimer=null;showDenied("banned")}},10000)}}
 function showGmailRecovery(key){hide("auth-boot");gmailStatusKey=key;deniedKey=null;hide("entry");hide("downloads");hide("denied");show("gmail-step");$("gmail-status").textContent=tr(key);const label=$("gmail-submit").querySelector("[data-i18n]");if(label)label.textContent=tr("resendLink")}
 const BUYER_PWA_URL="https://european-satfeed-premium.satfeed.workers.dev/app-download/buyer-app/";
 function editPwaInstallation(app){
- $("pwa-platform").value=app.platform;$("pwa-title").value=app.title||"European Satfeed Premium";$("pwa-version").value=app.version||"PWA";
- $("pwa-version-code").value=app.version_code||1;$("pwa-minimum-version-code").value=app.minimum_version_code||1;
- $("pwa-url").value=app.install_url||BUYER_PWA_URL;$("pwa-release-notes").value=app.release_notes||"";$("pwa-status").value=app.status||"coming_soon";
- $("pwa-settings").scrollIntoView({behavior:"smooth",block:"start"});
+ $("application-platform").value=app.platform;$("application-title").value=app.title||"European Satfeed Premium";$("application-version").value=app.version||"1.0.0";
+ $("application-file").value="";$("application-release-notes").value=app.release_notes||"";$("application-status").value=app.status||"coming_soon";
+ $("owner-upload-form").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function appendPwaInstallCard(host,ownerList=false,pwaItems=[]){
  if(platform!=="Windows"&&platform!=="macOS")return;
@@ -99,7 +105,7 @@ function appendPwaInstallCard(host,ownerList=false,pwaItems=[]){
   const row=document.createElement("div");row.className="owner-application-row";
   const info=document.createElement("div");info.className="owner-application-info";
   const title=document.createElement("strong");title.textContent=app.title||tr("pwaTitle");
-  const meta=document.createElement("p");meta.textContent=[app.status==="published"?tr("published"):app.status==="disabled"?tr("hidden"):tr("comingSoon"),app.version,"Build "+app.version_code,app.install_url,app.release_notes].filter(Boolean).join(" · ");
+  const meta=document.createElement("p");meta.textContent=[app.status==="published"?tr("published"):app.status==="disabled"?tr("hidden"):tr("comingSoon"),app.version,app.release_notes].filter(Boolean).join(" · ");
   info.append(title,meta);row.append(info);
   const actions=document.createElement("div");actions.className="owner-actions";
   const edit=actionButton("edit","edit",()=>editPwaInstallation(app));actions.append(edit);
@@ -108,14 +114,14 @@ function appendPwaInstallCard(host,ownerList=false,pwaItems=[]){
  }
  const row=document.createElement("article");row.className="application-card pwa-application-card";
  const title=document.createElement("h2");title.textContent=app.title||tr("pwaTitle");
- const description=document.createElement("p");description.className="application-meta";description.textContent=tr("pwaDescription");
+ const description=document.createElement("p");description.className="application-meta";description.textContent=tr(platform==="Windows"?"pwaDescriptionWindows":"pwaDescriptionMac");
  const meta=document.createElement("p");meta.className="application-meta";meta.textContent=[app.version,app.release_notes,tr("pwaAutoUpdates")].filter(Boolean).join(" · ");
  row.append(title,description,meta);
  if(app.status==="published"){
-  const button=document.createElement("button");button.type="button";button.className="primary";button.textContent=tr("installOnPc");button.addEventListener("click",()=>window.open(app.install_url,"_blank","noopener"));row.append(button);
+  const button=document.createElement("button");button.type="button";button.className="primary";button.textContent=tr(platform==="Windows"?"installOnWindows":"installOnMac");button.addEventListener("click",()=>window.open(app.install_url,"_blank","noopener"));row.append(button);
   const details=document.createElement("details");details.className="pwa-install-instructions";
   const summary=document.createElement("summary");summary.textContent=tr("pwaInstructions");details.append(summary);
-  ["edgeInstall","chromeInstall","safariInstall"].forEach(key=>{const line=document.createElement("p");line.textContent=tr(key);details.append(line)});
+  (platform==="Windows"?["edgeInstall","chromeInstall"]:["safariInstall","chromeInstall"]).forEach(key=>{const line=document.createElement("p");line.textContent=tr(key);details.append(line)});
   row.append(details);
  }else{const status=document.createElement("p");status.className="application-meta";status.textContent=tr("comingSoon");row.append(status)}
  host.append(row);
@@ -123,7 +129,8 @@ function appendPwaInstallCard(host,ownerList=false,pwaItems=[]){
 function renderApplicationList(items,ownerList=false,pwaItems=[]){
  const host=$(ownerList?"owner-application-list":"applications");host.replaceChildren();
  const visible=items.filter(a=>a.platform===platform&&(ownerList||a.status!=="disabled"));
- if(!visible.length){const p=document.createElement("p");p.className="empty-state";p.textContent=platform==="Android"?tr("androidNotPublished"):tr("empty");host.append(p)}
+ const hasPwa=platform==="Windows"||platform==="macOS"?pwaItems.some(x=>x.platform===platform&&x.status==="published"):false;
+ if(!visible.length&&!hasPwa){const p=document.createElement("p");p.className="empty-state";p.textContent=platform==="Android"?tr("androidNotPublished"):tr("empty");host.append(p)}
  visible.forEach(app=>{
   const row=document.createElement(ownerList?"div":"article");row.className=ownerList?"owner-application-row":"application-card";
   const info=document.createElement("div");info.className=ownerList?"owner-application-info":"";
@@ -138,6 +145,7 @@ function renderApplicationList(items,ownerList=false,pwaItems=[]){
  });
  appendPwaInstallCard(host,ownerList,pwaItems);
 }
+function updateOwnerUploadMode(){const p=$("application-platform")?.value,file=$("application-file")?.files?.length>0,pwa=(p==="Windows"||p==="macOS")&&!file;const hint=$("pwa-upload-hint"),label=$("owner-upload-form")?.querySelector("button[type=submit] span");if(hint)hint.hidden=p!=="Windows"&&p!=="macOS";if(label)label.textContent=tr(pwa?"activatePcInstall":"send")}
 function actionButton(label,key,callback){const b=document.createElement("button");b.type="button";b.className="owner-action "+(key==="publish"?"publish":"");b.textContent=tr(key);b.addEventListener("click",callback);return b}
 async function loadApplications(){const [r,p]=await Promise.all([supabase.rpc(ownerMode?"buyer_owner_list_download_packages":"buyer_list_download_packages"),supabase.rpc(ownerMode?"buyer_owner_list_pwa_installations":"buyer_list_pwa_installations")]);if(r.error){$("applications").textContent=tr("downloadError");return}renderApplicationList(r.data||[],false,p.error?[]:(p.data||[]))}
 async function loadOwnerApplications(){if(!ownerMode)return;const [r,p]=await Promise.all([supabase.rpc("buyer_owner_list_applications_v2"),supabase.rpc("buyer_owner_list_pwa_installations")]);if(r.error){$("owner-application-list").textContent=tr("uploadError");return}renderApplicationList(r.data||[],true,p.error?[]:(p.data||[]))}
@@ -412,28 +420,28 @@ $("discord-login").addEventListener("click",async()=>{const r=await supabase.aut
 function mountTelegramWidget(){const host=$("telegram-widget");host.replaceChildren();const script=document.createElement("script");script.async=true;script.src="https://telegram.org/js/telegram-widget.js?22";script.setAttribute("data-telegram-login",TELEGRAM_BOT);script.setAttribute("data-size","large");script.setAttribute("data-userpic","false");script.setAttribute("data-request-access","write");script.setAttribute("data-onauth","onTelegramAuth(user)");host.append(script)}
 document.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.lang)));
 $("platforms").addEventListener("click",e=>{const b=e.target.closest("button[data-platform]");if(!b)return;platform=b.dataset.platform;$("platforms").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));if(ownerMode)$("application-platform").value=platform;void loadApplications()});
-$("application-platform").addEventListener("change",e=>{platform=e.target.value;$("platforms").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x.dataset.platform===platform));void loadApplications();if(ownerMode)void loadOwnerApplications()});
-$("pwa-owner-form").addEventListener("submit",async e=>{
- e.preventDefault();if(!ownerMode){$("pwa-owner-status").textContent=tr("ownerRequired");return}
- const payload={p_platform:$("pwa-platform").value,p_title:$("pwa-title").value.trim(),p_version:$("pwa-version").value.trim(),p_version_code:Number($("pwa-version-code").value),p_minimum_version_code:Number($("pwa-minimum-version-code").value),p_release_notes:$("pwa-release-notes").value.trim(),p_install_url:$("pwa-url").value.trim(),p_status:$("pwa-status").value};
- $("pwa-owner-status").textContent=tr("uploading");
- const saved=await supabase.rpc("buyer_owner_save_pwa_installation",payload);
- if(saved.error){$("pwa-owner-status").textContent=saved.error.message||tr("uploadError");return}
- $("pwa-owner-status").textContent=tr("uploaded");await loadApplications();await loadOwnerApplications();
-});
-$("pwa-platform").addEventListener("change",async()=>{const r=await supabase.rpc("buyer_owner_list_pwa_installations");const app=(r.data||[]).find(x=>x.platform===$("pwa-platform").value);if(app)editPwaInstallation(app)});
+$("application-platform").addEventListener("change",e=>{platform=e.target.value;$("platforms").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x.dataset.platform===platform));updateOwnerUploadMode();void loadApplications();if(ownerMode)void loadOwnerApplications()});
+$("application-file").addEventListener("change",updateOwnerUploadMode);
 $("owner-upload-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!ownerMode){$("owner-upload-status").textContent=tr("ownerRequired");return}
  const {data}=await supabase.auth.getSession(),file=$("application-file").files[0];
- if(!data.session||!file){$("owner-upload-status").textContent=tr("fileRequired");return}
- const plat=$("application-platform").value,safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-"),path="applications/"+plat+"/"+Date.now()+"-"+safe,appName=$("application-title").value.trim(),versionName=$("application-version").value.trim(),versionCode=Number($("application-version-code").value),minimumVersionCode=Number($("application-minimum-version-code").value),releaseNotes=$("application-release-notes").value.trim();
+ if(!data.session){$("owner-upload-status").textContent=tr("sessionMissing");return}
+ const plat=$("application-platform").value,appName=$("application-title").value.trim(),versionName=$("application-version").value.trim(),releaseNotes=$("application-release-notes").value.trim(),status=$("application-status").value;
  $("owner-upload-status").textContent=tr("uploading");
  await withAutomaticPresence("sending_file",async()=>{
-  const uploaded=await supabase.storage.from("buyer-downloads").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
-  if(uploaded.error){$("owner-upload-status").textContent=tr("uploadError");return}
-  const saved=await supabase.rpc("buyer_owner_publish_application_v2",{p_platform:plat,p_app_name:appName,p_version_name:versionName,p_version_code:versionCode,p_minimum_version_code:minimumVersionCode,p_release_notes:releaseNotes,p_file_name:file.name,p_storage_path:path,p_file_size_bytes:file.size,p_status:$("application-status").value});
-  if(saved.error){await supabase.storage.from("buyer-downloads").remove([path]);$("owner-upload-status").textContent=saved.error.message?.includes("version_code_must_increase")?tr("versionCodeMustIncrease"):tr("storedNotSaved");return}
-  $("owner-upload-status").textContent=tr("uploaded");$("owner-upload-form").reset();$("application-platform").value=platform;await loadApplications();await loadOwnerApplications();
+  if(!file&&(plat==="Windows"||plat==="macOS")){
+   const saved=await supabase.rpc("buyer_owner_save_pwa_installation",{p_platform:plat,p_title:appName,p_version:versionName,p_version_code:1,p_minimum_version_code:1,p_release_notes:releaseNotes,p_install_url:BUYER_PWA_URL,p_status:status});
+   if(saved.error){$("owner-upload-status").textContent=saved.error.message||tr("uploadError");return}
+  }else{
+   if(!file){$("owner-upload-status").textContent=tr("fileRequired");return}
+   const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-"),path="applications/"+plat+"/"+Date.now()+"-"+safe;
+   const uploaded=await supabase.storage.from("buyer-downloads").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
+   if(uploaded.error){$("owner-upload-status").textContent=tr("uploadError");return}
+   const versionCode=plat==="Android"?2:Math.max(1,Date.now()%2000000000),minimumVersionCode=1;
+   const saved=await supabase.rpc("buyer_owner_publish_application_v2",{p_platform:plat,p_app_name:appName,p_version_name:versionName,p_version_code:versionCode,p_minimum_version_code:minimumVersionCode,p_release_notes:releaseNotes,p_file_name:file.name,p_storage_path:path,p_file_size_bytes:file.size,p_status:status});
+   if(saved.error){await supabase.storage.from("buyer-downloads").remove([path]);$("owner-upload-status").textContent=saved.error.message?.includes("version_code_must_increase")?tr("versionCodeMustIncrease"):saved.error.message||tr("storedNotSaved");return}
+  }
+  $("owner-upload-status").textContent=tr("uploaded");$("owner-upload-form").reset();$("application-platform").value=platform;$("application-title").value="European Satfeed Premium";$("application-version").value="1.1.0";await loadApplications();await loadOwnerApplications();
  });
 });
 $("gmail-form").addEventListener("submit",async e=>{e.preventDefault();const email=$("gmail").value.trim().toLowerCase();if(!/^[^\s@]+@gmail\.com$/.test(email)){$("gmail-status").textContent=tr("gmailInvalid");return}$("gmail-submit").disabled=true;gmailStatusKey="sending";$("gmail-status").textContent=tr(gmailStatusKey);const r=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:AUTH_REDIRECT_URL}});if(r.error){$("gmail-submit").disabled=false;gmailStatusKey="genericSendError";$("gmail-status").textContent=tr(gmailStatusKey);return}try{if(telegramPayload)localStorage.setItem("esp-pending-telegram",JSON.stringify(telegramPayload))}catch{}$("gmail-submit").disabled=false;gmailStatusKey="sent";$("gmail-status").textContent=tr(gmailStatusKey)});
