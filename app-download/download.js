@@ -102,7 +102,7 @@ function showDenied(key){hide("auth-boot");deniedKey=key;entryStatusKey=null;hid
 function showGmailRecovery(key){hide("auth-boot");gmailStatusKey=key;deniedKey=null;hide("entry");hide("downloads");hide("denied");show("gmail-step");$("gmail-status").textContent=tr(key);const label=$("gmail-submit").querySelector("[data-i18n]");if(label)label.textContent=tr("resendLink")}
 const BUYER_PWA_URL="https://european-satfeed-premium.satfeed.workers.dev/app-download/buyer-app/";
 function editPwaInstallation(app){
- platform=app.platform;document.querySelectorAll("#platforms button").forEach(x=>x.classList.toggle("active",x.dataset.platform===platform));$("application-platform").value=app.platform;$("application-title").value=app.title||"European Satfeed Premium";$("application-version").value=app.version||"1.0.0";
+ platform=app.platform;document.querySelectorAll("#platforms button").forEach(x=>x.classList.toggle("active",x.dataset.platform===platform));$("application-platform").value=app.platform;$("application-title").value=app.title||"European Satfeed Premium";$("application-version").value=app.version==="PWA"?"1.1.0":app.version||"1.0.0";
  $("application-file").value="";$("application-release-notes").value=app.release_notes||"";$("application-status").value=app.status||"coming_soon";
  $("owner-upload-form").dataset.editingPwa="true";delete $("owner-upload-form").dataset.replacingPackageId;
  updateOwnerUploadMode();$("owner-upload-form").scrollIntoView({behavior:"smooth",block:"start"});
@@ -114,7 +114,7 @@ function appendPwaInstallCard(host,ownerList=false,pwaItems=[]){
   const row=document.createElement("div");row.className="owner-application-row";
   const info=document.createElement("div");info.className="owner-application-info";
   const title=document.createElement("strong");title.textContent=app.title||tr("pwaTitle");
-  const meta=document.createElement("p");meta.textContent=[app.status==="published"?tr("published"):app.status==="disabled"?tr("hidden"):tr("comingSoon"),app.version,app.release_notes].filter(Boolean).join(" · ");
+  const meta=document.createElement("p");meta.textContent=[app.status==="published"?tr("published"):app.status==="disabled"?tr("hidden"):tr("comingSoon"),app.version==="PWA"?null:app.version,app.release_notes].filter(Boolean).join(" · ");
   info.append(title,meta);row.append(info);
   const actions=document.createElement("div");actions.className="owner-actions";
   const edit=actionButton("edit","edit",()=>editPwaInstallation(app));actions.append(edit);
@@ -125,7 +125,7 @@ function appendPwaInstallCard(host,ownerList=false,pwaItems=[]){
  const row=document.createElement("article");row.className="application-card pwa-application-card";
  const title=document.createElement("h2");title.textContent=app.title||tr("pwaTitle");
  const description=document.createElement("p");description.className="application-meta";description.textContent=tr(platform==="Windows"?"pwaDescriptionWindows":"pwaDescriptionMac");
- const meta=document.createElement("p");meta.className="application-meta";meta.textContent=[app.version,app.release_notes,tr("pwaAutoUpdates")].filter(Boolean).join(" · ");
+ const meta=document.createElement("p");meta.className="application-meta";meta.textContent=[app.version==="PWA"?null:app.version,app.release_notes,tr("pwaAutoUpdates")].filter(Boolean).join(" · ");
  row.append(title,description,meta);
  if(app.status==="published"){
   const button=document.createElement("button");button.type="button";button.className="primary";button.textContent=tr(platform==="Windows"?"installOnWindows":"installOnMac");button.addEventListener("click",()=>{const target=new URL(app.install_url);target.searchParams.set("install","1");location.assign(target.toString())});row.append(button);
