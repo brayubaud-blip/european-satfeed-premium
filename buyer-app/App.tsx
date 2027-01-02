@@ -9,8 +9,6 @@ import Login from './src/pages/Login';import Profile from './src/pages/Profile';
 import Catalog from './src/pages/Catalog';import Channels from './src/pages/Channels';import OwnerConsole from './src/pages/OwnerConsole';
 import {supabase} from './lib/supabase';
 type Screen='login'|'profile'|'download'|'catalog'|'channels'|'owner';
-type BeforeInstallPromptEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:string}>};
-declare global {interface Window {__satfeedBeforeInstallPrompt?:BeforeInstallPromptEvent}}
 export default function App(){
  const [screen,setScreen]=useState<Screen>('login'),[authBusy,setAuthBusy]=useState(false),[isOwner,setIsOwner]=useState(false);
  const acceptHandoff=async(url:string)=>{if(authBusy)return;let ticket:string|null=null;try{ticket=new URL(url).searchParams.get('ticket');}catch{return;}if(!ticket)return;setAuthBusy(true);try{
@@ -57,7 +55,6 @@ export default function App(){
   return()=>{active=false;removeNativeListener?.();removeLinkingListener?.()};
  },[]);
 
- useEffect(()=>{if(Platform.OS!=='web'||typeof window==='undefined')return;const handler=(event:Event)=>{event.preventDefault();window.__satfeedBeforeInstallPrompt=event as BeforeInstallPromptEvent;window.dispatchEvent(new Event('satfeed-beforeinstallprompt'))};window.addEventListener('beforeinstallprompt',handler);return()=>window.removeEventListener('beforeinstallprompt',handler)},[]);
  const signOut=async()=>{await supabase.auth.signOut();setIsOwner(false);setScreen('login');};
  return <SafeAreaView style={s.root}><StatusBar barStyle="light-content"/>
   {screen==='login'&&<Login busy={authBusy}/>}
