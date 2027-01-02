@@ -1,0 +1,149 @@
+name: Native Desktop Build and Publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "buyer-app/**"
+      - "desktop-app/**"
+      - ".github/workflows/desktop-app-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buyer-desktop-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: Windows
+          - os: macos-latest
+            platform: macOS
+    runs-on: ${{ matrix.os }}
+    env:
+      SUPABASE_URL: https://afipejmgjkigcbohsxkt.supabase.co
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install native build targets
+        if: matrix.platform == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - name: Install Buyer-App dependencies
+        working-directory: buyer-app
+        run: |
+          npm install --no-audit --no-fund
+          npx expo install @expo/metro-runtime
+
+      - name: Install Tauri CLI
+        working-directory: desktop-app
+        run: npm install --no-audit --no-fund
+
+      - name: Generate replaceable desktop icon
+        working-directory: desktop-app
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e "const fs=require('fs');const b=fs.readFileSync('../buyer-app/assets/icon.png.b64','utf8').trim();fs.writeFileSync('src-tauri/icon-source.png',Buffer.from(b,'base64'));"
+          npx tauri icon src-tauri/icon-source.png
+          rm src-tauri/icon-source.png
+
+      - name: Build native Windows installers
+        if: matrix.platform == 'Windows'
+        working-directory: desktop-app
+        run: npx tauri build --bundles nsis,msi
+
+      - name: Build universal macOS installer
+        if: matrix.platform == 'macOS'
+        working-directory: desktop-app
+        run: npx tauri build --target universal-apple-darwin --bundles dmg
+
+      - name: Verify native installer outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.platform }}" = "Windows" ]; then
+            compgen -G "desktop-app/src-tauri/target/release/bundle/nsis/*.exe" >/dev/null
+            compgen -G "desktop-app/src-tauri/target/release/bundle/msi/*.msi" >/dev/null
+          else
+            compgen -G "desktop-app/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg" >/dev/null
+          fi
+
+      - name: Upload Windows installers as GitHub artifacts
+        if: matrix.platform == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: european-satfeed-premium-windows-installers
+          path: |
+            desktop-app/src-tauri/target/release/bundle/nsis/*.exe
+            desktop-app/src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload macOS installer as GitHub artifact
+        if: matrix.platform == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: european-satfeed-premium-macos-universal-dmg
+          path: desktop-app/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish native installers to buyer-downloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_SERVICE_ROLE_KEY" || { echo "::error::SUPABASE_SERVICE_ROLE_KEY is required to publish native installers."; exit 1; }
+          VERSION="$(node -p "require('./buyer-app/app.json').expo.version")"
+          publish_one() {
+            local file="$1" platform="$2" title="$3" mime="$4"
+            local filename size path body
+            filename="$(basename "$file")"
+            size="$(node -e "console.log(require('fs').statSync(process.argv[1]).size)" "$file")"
+            if [ "$size" -le 0 ] || [ "$size" -ge 52428800 ]; then
+              echo "::error::Installer must be between 1 byte and 50 MB: $filename ($size bytes)"
+              return 1
+            fi
+            path="applications/$platform/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$filename"
+            curl --fail-with-body --silent --show-error -X POST "$SUPABASE_URL/storage/v1/object/buyer-downloads/$path" \
+              -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+              -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+              -H "Content-Type: $mime" -H "x-upsert: true" --data-binary "@$file"
+            body="$(P_TITLE="$title" P_VERSION="$VERSION" P_CODE="$GITHUB_RUN_NUMBER" P_NOTES="Native desktop release #$GITHUB_RUN_NUMBER" P_NAME="$filename" P_PATH="$path" P_SIZE="$size" node -e "process.stdout.write(JSON.stringify({p_platform:process.env.P_TITLE.includes('macOS')?'macOS':'Windows',p_title:process.env.P_TITLE,p_version:process.env.P_VERSION,p_version_code:Number(process.env.P_CODE),p_release_notes:process.env.P_NOTES,p_file_name:process.env.P_NAME,p_storage_path:process.env.P_PATH,p_file_size_bytes:Number(process.env.P_SIZE)}))")"
+            if ! curl --fail-with-body --silent --show-error -X POST "$SUPABASE_URL/rest/v1/rpc/buyer_service_publish_desktop_package" \
+              -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+              -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+              -H "Content-Type: application/json" --data "$body"; then
+              curl --silent --show-error -X DELETE "$SUPABASE_URL/storage/v1/object/buyer-downloads/$path" \
+                -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" >/dev/null || true
+              return 1
+            fi
+            echo "Published $platform installer: $filename ($size bytes)"
+          }
+          if [ "${{ matrix.platform }}" = "Windows" ]; then
+            shopt -s nullglob
+            exes=(desktop-app/src-tauri/target/release/bundle/nsis/*.exe)
+            msis=(desktop-app/src-tauri/target/release/bundle/msi/*.msi)
+            [ "${#exes[@]}" -gt 0 ] && [ "${#msis[@]}" -gt 0 ]
+            for file in "${exes[@]}"; do publish_one "$file" "Windows" "European Satfeed Premium — Windows EXE" "application/vnd.microsoft.portable-executable"; done
+            for file in "${msis[@]}"; do publish_one "$file" "Windows" "European Satfeed Premium — Windows MSI" "application/x-msi"; done
+          else
+            shopt -s nullglob
+            dmgs=(desktop-app/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg)
+            [ "${#dmgs[@]}" -gt 0 ]
+            for file in "${dmgs[@]}"; do publish_one "$file" "macOS" "European Satfeed Premium — macOS Universal" "application/x-apple-diskimage"; done
+          fi
