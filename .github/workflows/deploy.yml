@@ -75,6 +75,9 @@ jobs:
           grep -R -q 'esp_profile_resolve_identity' buyer-app/dist/_expo || { echo "Canonical self-profile resolver missing from PWA bundle"; exit 1; }
           grep -q 'beforeinstallprompt' buyer-app/dist/pwa-update.js || { echo "Desktop PWA install prompt missing from PWA install script"; exit 1; }
           grep -q 'id="owner-upload-form"' app-download/index.html || { echo "Owner-managed PWA form missing from portal"; exit 1; }
+          test "$(grep -o 'id="owner-upload-form"' app-download/index.html | wc -l)" -eq 1 || { echo "Owner application form must exist exactly once"; exit 1; }
+          grep -q 'Android:\[".apk"\]' app-download/download.js || { echo "Android upload must accept APK only"; exit 1; }
+          grep -q 'pwaDescriptionWindows' app-download/download.js && grep -q 'pwaDescriptionMac' app-download/download.js || { echo "OS-specific PWA instructions missing"; exit 1; }
           grep -q 'buyer_owner_save_pwa_installation' app-download/download.js || { echo "Owner PWA URL/status save action missing from portal"; exit 1; }
           grep -q 'buyer_list_pwa_installations' app-download/download.js || { echo "Buyer PWA configuration lookup missing from portal"; exit 1; }
 
