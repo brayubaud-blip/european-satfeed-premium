@@ -89,7 +89,8 @@ mergeLangs({
  in:{replace:"फ़ाइल बदलें",fileTypeInvalid:"इस प्लेटफ़ॉर्म के लिए फ़ाइल प्रकार गलत है।",pwaUploadHint:"Windows/macOS पर फ़ाइल न चुनकर PC इंस्टॉलेशन (PWA) सक्रिय करें।",pwaManualOpen:"इंस्टॉल करने के लिए ऐप खोलें"},
  pt:{replace:"Substituir ficheiro",fileTypeInvalid:"Formato de ficheiro inválido para esta plataforma.",pwaUploadHint:"Sem ficheiro em Windows/macOS: ativar a instalação no PC (PWA).",pwaManualOpen:"Abrir a aplicação para instalar"}
 });
-\nlet lang=localStorage.getItem("esp-language")||"en";if(!LANGS[lang])lang="en";
+
+let lang=localStorage.getItem("esp-language")||"en";if(!LANGS[lang])lang="en";
 let telegramPayload=null,platform="Windows",ownerMode=false,linkingInProgress=false,countdownTimer=null,pendingPollTimer=null,heartbeatTimer=null,deniedKey=null,gmailStatusKey=null,entryStatusKey=null,profileRow=null,currentUserId=null,selectedPlayer=null,selectedTeam=null,selectedBadges=[],profilePresenceKey="onlineLabel",onlineBuyersLoading=false;
 const tr=(key,vars={})=>{const template=LANGS[lang]?.[key]||LANGS.en?.[key]||LANGS[lang]?.textUnavailable||LANGS.en?.textUnavailable||"Text unavailable";return String(template).replace(/\{(\w+)\}/g,(_,k)=>vars[k]??"");};
 const show=id=>$(id).classList.remove("hidden"),hide=id=>$(id).classList.add("hidden");
