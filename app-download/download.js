@@ -102,7 +102,7 @@ function showDenied(key){hide("auth-boot");deniedKey=key;entryStatusKey=null;hid
 function showGmailRecovery(key){hide("auth-boot");gmailStatusKey=key;deniedKey=null;hide("entry");hide("downloads");hide("denied");show("gmail-step");$("gmail-status").textContent=tr(key);const label=$("gmail-submit").querySelector("[data-i18n]");if(label)label.textContent=tr("resendLink")}
 const BUYER_PWA_URL="https://european-satfeed-premium.satfeed.workers.dev/app-download/buyer-app/";
 function editPwaInstallation(app){
- $("application-platform").value=app.platform;$("application-title").value=app.title||"European Satfeed Premium";$("application-version").value=app.version||"1.0.0";
+ platform=app.platform;document.querySelectorAll("#platforms button").forEach(x=>x.classList.toggle("active",x.dataset.platform===platform));$("application-platform").value=app.platform;$("application-title").value=app.title||"European Satfeed Premium";$("application-version").value=app.version||"1.0.0";
  $("application-file").value="";$("application-release-notes").value=app.release_notes||"";$("application-status").value=app.status||"coming_soon";
  $("owner-upload-form").dataset.editingPwa="true";delete $("owner-upload-form").dataset.replacingPackageId;
  updateOwnerUploadMode();$("owner-upload-form").scrollIntoView({behavior:"smooth",block:"start"});
@@ -166,7 +166,7 @@ function updateOwnerUploadMode(){
 }
 function setPwaStatus(app,status){return supabase.rpc("buyer_owner_save_pwa_installation",{p_platform:app.platform,p_title:app.title,p_version:app.version,p_version_code:app.version_code||1,p_minimum_version_code:app.minimum_version_code||1,p_release_notes:app.release_notes||"",p_install_url:BUYER_PWA_URL,p_status:status}).then(r=>{if(r.error)$("owner-upload-status").textContent=r.error.message||tr("uploadError");else void loadOwnerApplications()})}
 function editPackageApplication(app){
- $("application-platform").value=app.platform;$("application-title").value=app.title||"European Satfeed Premium";$("application-version").value=app.version||"1.0.0";
+ platform=app.platform;document.querySelectorAll("#platforms button").forEach(x=>x.classList.toggle("active",x.dataset.platform===platform));$("application-platform").value=app.platform;$("application-title").value=app.title||"European Satfeed Premium";$("application-version").value=app.version||"1.0.0";
  $("application-file").value="";$("application-release-notes").value=app.release_notes||"";$("application-status").value=app.status||"coming_soon";
  $("owner-upload-form").dataset.replacingPackageId=app.id;delete $("owner-upload-form").dataset.editingPwa;
  updateOwnerUploadMode();$("owner-upload-form").scrollIntoView({behavior:"smooth",block:"start"});
