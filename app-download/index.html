@@ -85,6 +85,31 @@
         <p class="eyebrow" data-i18n="owner">OWNER</p><h2 data-i18n="appManagement">Gestion des applications</h2>
         <section class="owner-section" id="brand-settings"><p class="eyebrow" data-i18n="brandIdentity">IDENTITÉ VISUELLE</p><h2 data-i18n="officialLogo">Logo officiel</h2><p class="intro" data-i18n="logoHelp">Importe ton logo depuis ton téléphone ou ton ordinateur. Il sera utilisé dans le portail et l’application.</p><input id="brand-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><button id="brand-logo-upload" class="primary" type="button" data-i18n="uploadLogo">Importer le logo</button><p id="brand-logo-status" class="status" role="status"></p></section>
 
+        <section class="owner-section" id="pwa-settings">
+          <p class="eyebrow">PC / PWA — WINDOWS &amp; macOS</p>
+          <h2>Gestion de l’installation PWA</h2>
+          <p class="intro">Modifie le lien d’installation, la version, les notes et la visibilité sur les onglets Windows et macOS.</p>
+          <form id="pwa-owner-form" class="owner-form">
+            <label for="pwa-platform">Plateforme</label>
+            <select id="pwa-platform"><option>Windows</option><option>macOS</option></select>
+            <label for="pwa-title">Nom de l’application</label>
+            <input id="pwa-title" type="text" required value="European Satfeed Premium">
+            <label for="pwa-version">Version</label>
+            <input id="pwa-version" type="text" required value="PWA">
+            <label for="pwa-version-code">Code version</label>
+            <input id="pwa-version-code" type="number" min="1" step="1" required value="1">
+            <label for="pwa-minimum-version-code">Version minimale</label>
+            <input id="pwa-minimum-version-code" type="number" min="1" step="1" required value="1">
+            <label for="pwa-url">URL d’installation PWA</label>
+            <input id="pwa-url" type="url" required value="https://european-satfeed-premium.satfeed.workers.dev/app-download/buyer-app/">
+            <label for="pwa-release-notes">Notes de version</label>
+            <textarea id="pwa-release-notes" rows="3"></textarea>
+            <label for="pwa-status">Statut</label>
+            <select id="pwa-status"><option value="coming_soon">Coming Soon</option><option value="published" selected>Published</option><option value="disabled">Hidden</option></select>
+            <button class="primary" type="submit">Enregistrer la configuration PWA</button>
+            <p id="pwa-owner-status" class="status" role="status"></p>
+          </form>
+        </section>
         <form id="owner-upload-form" class="owner-form">
           <label for="application-platform" data-i18n="platform">Platform</label>
           <select id="application-platform"><option>Windows</option><option>macOS</option><option>iOS</option><option>Android</option></select>
