@@ -1,4 +1,6 @@
 import React,{useEffect,useState} from 'react';
+import {isTauri} from '@tauri-apps/api/core';
+import {getCurrent,onOpenUrl} from '@tauri-apps/plugin-deep-link';
 import {Alert,AppState,Linking,Platform,Modal,Pressable,SafeAreaView,StatusBar,StyleSheet,Text,View} from 'react-native';
 import * as Application from 'expo-application';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -25,9 +27,36 @@ export default function App(){
   }
   setIsOwner(owner);setScreen('profile');
  }catch(error){Alert.alert('Sign-in failed',error instanceof Error?error.message:'Please try again.');setScreen('login');}finally{setAuthBusy(false);}};
- useEffect(()=>{let active=true;const restoreSession=async()=>{const {data}=await supabase.auth.getSession();if(!active||!data.session)return;const access=await supabase.rpc('buyer_get_my_access_state');const state=access.data as {linked?:boolean;verified?:boolean;approved?:boolean;gmail_approved?:boolean;role?:string}|null;const owner=state?.role==='owner';
-  if(!access.error&&state?.linked===true&&state?.verified===true&&(owner?state?.gmail_approved===true:state?.approved===true&&state?.gmail_approved===true)){setIsOwner(owner);if(active)setScreen('profile');}else await supabase.auth.signOut();};
-  const sub=Linking.addEventListener('url',({url})=>{void acceptHandoff(url);});Linking.getInitialURL().then(url=>url?acceptHandoff(url):restoreSession()).catch(()=>restoreSession());return()=>{active=false;sub.remove();};},[]);
+ useEffect(()=>{
+  let active=true,removeNativeListener:(()=>void)|null=null,removeLinkingListener:(()=>void)|null=null;
+  const restoreSession=async()=>{
+   const {data}=await supabase.auth.getSession();if(!active||!data.session)return;
+   const access=await supabase.rpc('buyer_get_my_access_state');
+   const state=access.data as {linked?:boolean;verified?:boolean;approved?:boolean;gmail_approved?:boolean;role?:string}|null;
+   const owner=state?.role==='owner';
+   if(!access.error&&state?.linked===true&&state?.verified===true&&(owner?state?.gmail_approved===true:state?.approved===true&&state?.gmail_approved===true)){
+    setIsOwner(owner);if(active)setScreen('profile');
+   }else await supabase.auth.signOut();
+  };
+  const handleUrl=(url:string)=>{void acceptHandoff(url)};
+  const start=async()=>{
+   if(isTauri()){
+    try{
+     removeNativeListener=await onOpenUrl(urls=>urls.forEach(handleUrl));
+     const urls=await getCurrent();
+     if(urls?.length)urls.forEach(handleUrl);else await restoreSession();
+    }catch(error){console.warn('Desktop deep-link setup failed',error);await restoreSession()}
+   }else{
+    const sub=Linking.addEventListener('url',({url})=>handleUrl(url));
+    removeLinkingListener=()=>sub.remove();
+    try{const initial=await Linking.getInitialURL();if(initial)handleUrl(initial);else await restoreSession()}
+    catch{await restoreSession()}
+   }
+  };
+  void start();
+  return()=>{active=false;removeNativeListener?.();removeLinkingListener?.()};
+ },[]);
+
  useEffect(()=>{if(Platform.OS!=='web'||typeof window==='undefined')return;const handler=(event:Event)=>{event.preventDefault();window.__satfeedBeforeInstallPrompt=event as BeforeInstallPromptEvent;window.dispatchEvent(new Event('satfeed-beforeinstallprompt'))};window.addEventListener('beforeinstallprompt',handler);return()=>window.removeEventListener('beforeinstallprompt',handler)},[]);
  const signOut=async()=>{await supabase.auth.signOut();setIsOwner(false);setScreen('login');};
  return <SafeAreaView style={s.root}><StatusBar barStyle="light-content"/>
