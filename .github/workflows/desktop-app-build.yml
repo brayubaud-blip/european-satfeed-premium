@@ -125,11 +125,12 @@ jobs:
               return 1
             fi
             path="applications/$platform/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$filename"
-            curl --fail-with-body --silent --show-error -X POST "$SUPABASE_URL/storage/v1/object/buyer-downloads/$path" \
+            encoded_path="$(node -e "process.stdout.write(process.argv[1].split('/').map(encodeURIComponent).join('/'))" "$path")"
+            curl --fail-with-body --silent --show-error -X POST "$SUPABASE_URL/storage/v1/object/buyer-downloads/$encoded_path" \
               -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
               -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
               -H "Content-Type: $mime" -H "x-upsert: true" --data-binary "@$file"
-            body="$(P_TITLE="$title" P_VERSION="$VERSION" P_CODE="$GITHUB_RUN_NUMBER" P_NOTES="Native desktop release #$GITHUB_RUN_NUMBER" P_NAME="$filename" P_PATH="$path" P_SIZE="$size" node -e "process.stdout.write(JSON.stringify({p_platform:process.env.P_TITLE.includes('macOS')?'macOS':'Windows',p_title:process.env.P_TITLE,p_version:process.env.P_VERSION,p_version_code:Number(process.env.P_CODE),p_release_notes:process.env.P_NOTES,p_file_name:process.env.P_NAME,p_storage_path:process.env.P_PATH,p_file_size_bytes:Number(process.env.P_SIZE)}))")"
+            body="$(P_PLATFORM="$platform" P_TITLE="$title" P_VERSION="$VERSION" P_CODE="$GITHUB_RUN_NUMBER" P_NOTES="Native desktop release #$GITHUB_RUN_NUMBER" P_NAME="$filename" P_PATH="$path" P_SIZE="$size" node -e "process.stdout.write(JSON.stringify({p_platform:process.env.P_PLATFORM,p_title:process.env.P_TITLE,p_version:process.env.P_VERSION,p_version_code:Number(process.env.P_CODE),p_release_notes:process.env.P_NOTES,p_file_name:process.env.P_NAME,p_storage_path:process.env.P_PATH,p_file_size_bytes:Number(process.env.P_SIZE)}))")"
             if ! curl --fail-with-body --silent --show-error -X POST "$SUPABASE_URL/rest/v1/rpc/buyer_service_publish_desktop_package" \
               -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
               -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
