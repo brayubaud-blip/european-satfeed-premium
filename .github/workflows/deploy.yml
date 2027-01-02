@@ -77,9 +77,9 @@ jobs:
           grep -q 'id="owner-upload-form"' app-download/index.html || { echo "Owner-managed PWA form missing from portal"; exit 1; }
           test "$(grep -o 'id="owner-upload-form"' app-download/index.html | wc -l)" -eq 1 || { echo "Owner application form must exist exactly once"; exit 1; }
           grep -q 'Android:\[".apk"\]' app-download/download.js || { echo "Android upload must accept APK only"; exit 1; }
-          grep -q 'pwaDescriptionWindows' app-download/download.js && grep -q 'pwaDescriptionMac' app-download/download.js || { echo "OS-specific PWA instructions missing"; exit 1; }
-          grep -q 'buyer_owner_save_pwa_installation' app-download/download.js || { echo "Owner PWA URL/status save action missing from portal"; exit 1; }
-          grep -q 'buyer_list_pwa_installations' app-download/download.js || { echo "Buyer PWA configuration lookup missing from portal"; exit 1; }
+          grep -q 'desktopPreparing' app-download/download.js || { echo "Desktop coming-soon message missing"; exit 1; }
+          grep -q 'functions/v1/buyer-package-download' app-download/download.js || { echo "Secure package download endpoint missing"; exit 1; }
+          ! grep -q 'buyer_owner_save_pwa_installation\|buyer_list_pwa_installations\|install=1\|appendPwaInstallCard' app-download/download.js || { echo "PWA must not be presented as a PC installer"; exit 1; }
 
       - name: Resolve Cloudflare account
         shell: bash
@@ -147,7 +147,7 @@ jobs:
             admin_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/admin.html")"
             editor_code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$base/visual-editor.js")"
             root_html="$(curl --silent --show-error "$base/")"
-            if [ "$portal_code" = "200" ] && [ "$portal_js_code" = "200" ] && [ "$portal_css_code" = "200" ] && grep -q 'onlineBuyersLoading' <<< "$portal_js_body" && grep -q 'buyer_owner_publish_application_v2' <<< "$portal_js_body" && grep -q 'resolveCanonicalMyProfileId' <<< "$portal_js_body" && grep -q 'appendPwaInstallCard' <<< "$portal_js_body" && grep -q 'height:352px' <<< "$portal_css_body" && grep -q 'SATFEED_PWA_UPDATE_AVAILABLE' <<< "$pwa_update_body" && [ "$buyer_app_code" = "200" ] && [ "$buyer_app_manifest_code" = "200" ] && [ "$buyer_app_icon_code" = "200" ] && grep -q '"start_url": "/app-download/buyer-app/"' <<< "$buyer_app_manifest_body" && grep -q '"theme_color": "#080F20"' <<< "$buyer_app_manifest_body" && grep -q '"sizes": "any"' <<< "$buyer_app_manifest_body" && [ "$buyer_app_sw_code" = "200" ] && [ "$buyer_app_update_code" = "200" ] && [ "$backup_code" != "200" ] && [ "$migration_code" != "200" ] && [ "$migration_005_code" != "200" ] && [ "$git_code" != "200" ] && [ "$admin_code" != "200" ] && [ "$editor_code" != "200" ] && grep -q 'location.replace("/app-download/")' <<< "$root_html"; then
+            if [ "$portal_code" = "200" ] && [ "$portal_js_code" = "200" ] && [ "$portal_css_code" = "200" ] && grep -q 'onlineBuyersLoading' <<< "$portal_js_body" && grep -q 'buyer_owner_publish_application_v2' <<< "$portal_js_body" && grep -q 'resolveCanonicalMyProfileId' <<< "$portal_js_body" && ! grep -q 'appendPwaInstallCard' <<< "$portal_js_body" && grep -q 'desktopPreparing' <<< "$portal_js_body" && grep -q 'height:352px' <<< "$portal_css_body" && grep -q 'SATFEED_PWA_UPDATE_AVAILABLE' <<< "$pwa_update_body" && [ "$buyer_app_code" = "200" ] && [ "$buyer_app_manifest_code" = "200" ] && [ "$buyer_app_icon_code" = "200" ] && grep -q '"start_url": "/app-download/buyer-app/"' <<< "$buyer_app_manifest_body" && grep -q '"theme_color": "#080F20"' <<< "$buyer_app_manifest_body" && grep -q '"sizes": "any"' <<< "$buyer_app_manifest_body" && [ "$buyer_app_sw_code" = "200" ] && [ "$buyer_app_update_code" = "200" ] && [ "$backup_code" != "200" ] && [ "$migration_code" != "200" ] && [ "$migration_005_code" != "200" ] && [ "$git_code" != "200" ] && [ "$admin_code" != "200" ] && [ "$editor_code" != "200" ] && grep -q 'location.replace("/app-download/")' <<< "$root_html"; then
               echo "Portal is live; catalogue/Owner Admin routes and private source assets are not publicly served."
               exit 0
             fi

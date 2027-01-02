@@ -1,0 +1,12 @@
+{
+  "name": "european-satfeed-premium-desktop",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Native desktop shell for European Satfeed Premium",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.0.0"
+  }
+}

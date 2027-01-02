@@ -21,9 +21,9 @@ Useful scripts:
 
 - Login, Register, Profile and Download use the same public brand image URL already configured in the main site's `site_settings.visual.logoUrl`.
 - The image is cropped square in the in-app logo and wide in profile / Download banners. The wordmark is condensed white + `#E7FF38`.
-- The native launcher icon is not yet generated: Expo requires a local raster asset. The connected GitHub/Supabase tools expose the public image URL and metadata but did not provide its binary bytes to the terminal workspace. No substitute artwork has been fabricated.
+- The Android launcher uses the replaceable neutral icon source in `assets/icon.png.b64`. The desktop Tauri build generates Windows/macOS native launcher assets from the same source; replace it with the approved official icon when ready.
 - Download is rendered only inside buyer-app/. It requires buyer_get_my_access_state() to return linked=true, verified=true and approved=true. Owners are recognized by verified Telegram ID, verified Owner Gmail, or a server-registered numeric Discord ID. Buyers may use Telegram or Discord; a stored matching buyer Gmail is sufficient without a second OTP. User-editable profile fields are never accepted as identity proof.
-- No production-signed Android release is published yet. The existing GitHub Actions Android artifact is a debug APK; it is not the final distribution build. Supabase Free Storage currently limits individual uploads to 50 MB, so the 144 MB extracted debug APK cannot be published there.
+- The native Android ARM64 APK (`app-arm64-v8a-release.apk`, 21,702,282 bytes) is currently published in `buyer-downloads` as version 1.1.0. Its secure download is served by `buyer-package-download` with a 120-second signed URL.
 - The platform selector and profile-to-Download navigation are wired in the preview UI. Telegram verification is not simulated as a successful member login.
 
 ## TypeScript / dependency review
@@ -53,7 +53,7 @@ Native token storage uses Expo SecureStore (OS-backed secure storage), and auto-
 
 ## Safety boundaries
 
-This branch changes only files under `buyer-app/`. It does not modify the main site's code, Supabase production schema/data, deployed Edge Functions, bot workflows, quotas, Drive records, member data, or Storage.
+The desktop/portal changes do not modify the Telegram bot, `satfeed_*` tables, the 33 public catalogue rows, or the 76 `covers` objects. Desktop package publishing writes only the isolated `private.buyer_app_packages` registry through a service-role-only RPC.
 
 
 ## Automated builds
@@ -64,7 +64,7 @@ This branch changes only files under `buyer-app/`. It does not modify the main s
 - The PWA placeholder icon is deliberately typographic, not a fabricated brand logo; replace it with the approved official raster/vector asset when supplied.
 - `eas.json` contains preview APK and production Android App Bundle profiles for a future EAS workflow. EAS builds need an Expo account/token and a linked EAS project ID; no token or secret is committed.
 - iOS configuration is prepared with bundle identifier `com.europeansatfeed.buyerapp`. A physical-device/TestFlight/App Store build requires Apple signing credentials and the paid Apple Developer Program. Unsigned simulator builds are a separate target and are not an installable iPhone release.
-- Windows has no Expo/React Native Windows target configured here. The Web PWA is the supported Windows install path. A native `.exe`/`.msi` needs a separate Windows desktop wrapper (for example Tauri/Electron) and its own packaging/signing workflow.
+- Windows/macOS are distributed only through the separate Tauri desktop project in `desktop-app/`. It builds native Windows `.exe`/`.msi` and a universal macOS `.dmg`; the browser/PWA export is not presented as the PC application.
 - Builds are not deployment: these artifacts do not publish to Cloudflare, Supabase or the public site.
 
 

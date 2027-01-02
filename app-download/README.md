@@ -1,31 +1,23 @@
-# Separate Download portal
+# European Satfeed Premium — Download Portal
 
-The dedicated web portal is served from `/app-download/`. It is separate from the catalogue UI; it is not a second Worker/domain yet.
+The member portal is served from `/app-download/`. It uses the existing Supabase Buyer-App identity and approval checks.
 
-## Security flow prepared (not deployed)
+## Platform availability
 
-1. The entry screen exposes only **Continue with Telegram**.
-2. Telegram Login Widget signs the identity payload. The Edge Function verifies Telegram's HMAC and 5-minute freshness window.
-3. The user confirms a Gmail address through Supabase Auth email OTP.
-4. `buyer-auth-link` requires a confirmed Gmail JWT and consumes the one-time Telegram payload hash. A private service-role RPC assigns `role = 'owner'` when the signed Telegram username is `@Njr_edit_10`, the signed Telegram ID matches the `satfeed_buyers` row whose username is `@Njr_edit_10`, or the confirmed Gmail is `bray.ubaud@gmail.com`. Only ordinary buyers must have `satfeed_buyers.status = 'approved'`.
-5. `buyer_app_links.role` is the authoritative server-side role. The client calls `buyer_sync_verified_gmail` and `buyer_get_my_access_state`; Owner bypasses buyer approval and daily quota checks. No client-supplied role is trusted.
+- **Windows / macOS:** only real native Tauri installers are offered. Until a published installer exists, the portal displays **Application PC en préparation**. The browser site and PWA are not presented as the PC application.
+- **Android:** the native ARM64 APK is published as version 1.1.0 (21,702,282 bytes). The portal requests a short-lived signed URL from `buyer-package-download` (120 seconds) and starts the browser download.
+- **iOS:** availability depends on a separately signed iOS release.
 
-No installer URL is embedded in the portal. Windows MSI/EXE, macOS, iOS and Android APK cards remain **COMING SOON**.
+## Owner Console
 
-## Owner package uploads
+One unified application form handles Windows, macOS, iOS and Android. The platform controls the accepted file type: Windows `.exe` / `.msi`, macOS `.dmg`, iOS `.ipa`, Android `.apk`. No PWA URL or technical version-code fields are exposed.
 
-Migration `buyer-app/supabase/migrations/002_buyer_layer.sql` adds the `role` column, a private `buyer-downloads` bucket, package registry and Owner-only package listing/upsert RPCs. The Edge Function writes server-controlled `app_metadata.role` and `app_metadata.is_owner` after the private RPC has recognized the Owner identity. Owner controls support private upload and package status (`coming_soon`, `published`, `disabled`/hidden).
+## Native desktop
 
-The current portal intentionally does not generate public or signed download URLs. Package status management is prepared, but published installers are not yet downloadable: a protected signed-download endpoint and buyer-facing package rendering must be added before release.
+The separate `desktop-app/` project uses Tauri 2 and bundles the shared Buyer-App UI locally inside a native desktop window. GitHub Actions builds Windows NSIS `.exe` + `.msi` and a universal macOS `.dmg`, stores them as workflow artifacts, then publishes them to the private `buyer-downloads` bucket through a service-role-only database function.
 
-## Required configuration after Supabase is unlocked
+The desktop sign-in opens the secure portal in the system browser and returns through the registered `europeansatfeedbuyer://` deep link. Automatic updates are reserved for a later Tauri Updater configuration.
 
-- Supabase Edge Function secret: `TELEGRAM_BOT_TOKEN`. Owner recognition uses the verified Telegram username/ID and confirmed Gmail specified in the migration; no client-side Owner flag or Owner-ID secret is used.
-- Supabase Auth: configure Gmail email delivery and the allowed redirect URL for the final portal URL.
-- Telegram BotFather: allow the exact portal hostname for the Telegram Login Widget.
-- Apply `002_buyer_layer.sql` only after review and explicit go-ahead.
-- Deploy `buyer-auth-link` and `buyer-request-access` only after review. Neither was deployed as part of this preparation.
+## Protected scope
 
-## Important status
-
-This is a preparation branch. No Supabase migration, Storage bucket, Edge Function, bot or production deployment has been changed. The catalogue data itself could not be inspected or restored while the Supabase project is restricted.
+The portal and desktop work do not alter the Telegram bot versions v65/v57/v5, any `satfeed_*` table, the 33 `public.catalogue` rows, or the 76 Storage objects in `covers`.

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import {isTauri} from '@tauri-apps/api/core';
+import {openUrl} from '@tauri-apps/plugin-opener';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { C } from '../theme';
 import { BrandLogo } from '../components/branding/Branding';
@@ -18,7 +20,7 @@ export default function Login({busy=false}:{busy?:boolean}){
  useEffect(()=>{let active=true;AsyncStorage.getItem('esp-language').then(v=>{if(active&&v&&v in COPY)setLanguage(v as Lang)}).catch(()=>{});return()=>{active=false}},[]);
  const t=COPY[language];
  const chooseLanguage=async(v:Lang)=>{setLanguage(v);try{await AsyncStorage.setItem('esp-language',v)}catch{}};
- const openPortal=async(provider:'telegram'|'discord')=>{if(opening||busy)return;setOpening(true);setMessage('');try{const target=new URL(PORTAL_URL.toString());if(provider==='discord')target.searchParams.set('provider','discord');await Linking.openURL(target.toString())}catch{setMessage(t.error)}finally{setOpening(false)}};
+ const openPortal=async(provider:'telegram'|'discord')=>{if(opening||busy)return;setOpening(true);setMessage('');try{const target=new URL(PORTAL_URL.toString());if(provider==='discord')target.searchParams.set('provider','discord');if(isTauri())await openUrl(target.toString());else await Linking.openURL(target.toString())}catch{setMessage(t.error)}finally{setOpening(false)}};
  return <View style={s.root}>
   <View style={s.top}><Text style={s.topLabel}>{t.eyebrow}</Text><View style={s.lang}>{(['fr','en','cn','in','pt'] as Lang[]).map(v=><Pressable key={v} onPress={()=>void chooseLanguage(v)} style={[s.langButton,language===v&&s.langActive]}><Text style={[s.langText,language===v&&s.langTextActive]}>{v.toUpperCase()}</Text></Pressable>)}</View></View>
   <BrandLogo />
