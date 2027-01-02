@@ -7,6 +7,11 @@ on:
       - "buyer-app/**"
       - "desktop-app/**"
       - ".github/workflows/desktop-app-build.yml"
+  pull_request:
+    paths:
+      - "buyer-app/**"
+      - "desktop-app/**"
+      - ".github/workflows/desktop-app-build.yml"
   workflow_dispatch:
 
 permissions:
@@ -104,6 +109,7 @@ jobs:
           retention-days: 30
 
       - name: Publish native installers to buyer-downloads
+        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
@@ -147,3 +153,13 @@ jobs:
             [ "${#dmgs[@]}" -gt 0 ]
             for file in "${dmgs[@]}"; do publish_one "$file" "macOS" "European Satfeed Premium — macOS Universal" "application/x-apple-diskimage"; done
           fi
+      
+      - name: Remove the retired Android ZIP object
+        if: github.event_name != 'pull_request' && matrix.platform == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          OLD_PATH="applications/Android/1798892986819-european-satfeed-buyer-app-android-arm64-release.zip"
+          curl --fail-with-body --silent --show-error -X DELETE "$SUPABASE_URL/storage/v1/object/buyer-downloads/$OLD_PATH" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY"
