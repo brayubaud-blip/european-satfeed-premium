@@ -1,4 +1,6 @@
 /buyer-app/
+!/app-download/buyer-app/
+!/app-download/buyer-app/**
 supabase/
 .git/
 .github/
