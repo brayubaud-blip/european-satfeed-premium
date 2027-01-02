@@ -1,0 +1,67 @@
+name: Publish Android ARM64 artifact to buyer-downloads
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-android-artifact.yml"
+      - "buyer-app/supabase/migrations/007_publish_android_artifact_service.sql"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  publish:
+    name: Publish signed Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified ARM64 Release artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: european-satfeed-buyer-app-android-arm64-release
+          run-id: 53281759486
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: dist/apk
+
+      - name: Validate artifact
+        id: apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find dist/apk -type f -name '*.apk' | head -n 1)"
+          test -n "$APK" && test -s "$APK"
+          SIZE="$(stat -c '%s' "$APK")"
+          test "$SIZE" -lt $((50 * 1024 * 1024))
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          sha256sum "$APK"
+
+      - name: Upload APK to private buyer-downloads bucket and publish package
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_URL: https://afipejmgjkigcbohsxkt.supabase.co
+          APK_PATH: ${{ steps.apk.outputs.path }}
+          APK_SIZE: ${{ steps.apk.outputs.size }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_SERVICE_ROLE_KEY:-}" ]; then
+            echo "::error::Missing GitHub Actions secret SUPABASE_SERVICE_ROLE_KEY. The verified APK cannot be uploaded to buyer-downloads."
+            exit 1
+          fi
+          STORAGE_PATH="applications/Android/20270102-e6e40bbbbc16d7544f479a6ecc6e544667f5ecbc/app-arm64-v8a-release.apk"
+          curl --fail-with-body --silent --show-error \
+            -X POST "$SUPABASE_URL/storage/v1/object/buyer-downloads/$STORAGE_PATH" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            -H "x-upsert: true" \
+            --data-binary "@$APK_PATH"
+          curl --fail-with-body --silent --show-error \
+            -X POST "$SUPABASE_URL/rest/v1/rpc/buyer_service_publish_android_package" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"p_title\":\"European Satfeed Premium\",\"p_version\":\"1.1.0\",\"p_version_code\":2,\"p_minimum_version_code\":1,\"p_release_notes\":\"Canonical profile fix, Android ARM64 release, PWA and profile updates.\",\"p_file_name\":\"app-arm64-v8a-release.apk\",\"p_storage_path\":\"$STORAGE_PATH\",\"p_file_size_bytes\":$APK_SIZE}"
+          echo "Published Android package to buyer-downloads ($APK_SIZE bytes)."
