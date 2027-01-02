@@ -68,7 +68,7 @@ jobs:
           mkdir -p app-download/buyer-app
           cp -R buyer-app/dist/. app-download/buyer-app/
           grep -R -q 'esp_profile_resolve_identity' buyer-app/dist/_expo || { echo "Canonical self-profile resolver missing from PWA bundle"; exit 1; }
-          grep -R -q 'beforeinstallprompt' buyer-app/dist/_expo || { echo "Desktop PWA install prompt missing from PWA bundle"; exit 1; }
+          grep -q 'beforeinstallprompt' buyer-app/dist/pwa-update.js || { echo "Desktop PWA install prompt missing from PWA install script"; exit 1; }
 
       - name: Resolve Cloudflare account
         shell: bash
